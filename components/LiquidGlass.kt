@@ -5,7 +5,9 @@ package com.example.app.ui.components
  * Vendor-copy into your app: change the package line, add the Haze 2.0.0 deps
  * (dev.chrisbanes.haze:haze, haze-blur, haze-glass), and apply ONLY to floating
  * elements (toolbars, FABs, pills) — never to content cards.
- * Learned from BLOO (ServerReset/Bloo GlassSurface/GlassRefraction).
+ * Learned from BLOO (ServerReset/Bloo GlassSurface/GlassRefraction/AppBackdrop):
+ * enable HazeFeatureFlags.isPlatformBackdropEnabled at process start and sample
+ * HazeInput.Backdrop so glass refracts the actual content behind it.
  */
 
 import android.os.Build
@@ -34,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -69,7 +72,7 @@ val LocalGlassHazeState = androidx.compose.runtime.staticCompositionLocalOf<dev.
 @Composable
 fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier =
     this.hazeBlur(
-        input = HazeInput.Sources(state),
+        input = HazeInput.Backdrop(state),
         style = HazeBlurStyle {
             blurRadius(14.dp)
             noiseFactor(0f)
@@ -85,6 +88,19 @@ fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier =
  * Falls back to a flat tinted surface before Android 12 (API 31).
  */
 fun liquidGlassCapable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+/**
+ * BLOO's neutral glass veil ([glassTint] in ServerReset/Bloo): nearly clear
+ * when blurred (white 2% in dark, surfaceContainer 6% in light) so the
+ * refraction underneath actually shows — a heavy tint (our old 66%) smothers
+ * the optics and the glass reads as a flat tinted pill.
+ */
+@Composable
+fun glassVeilTint(): Color {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.surface.luminance() < 0.5f) Color.White.copy(alpha = 0.02f)
+    else colors.surfaceContainer.copy(alpha = 0.06f)
+}
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable
@@ -118,7 +134,7 @@ fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
         }
     }
     return this.hazeGlass(
-        input = HazeInput.Sources(state),
+        input = HazeInput.Backdrop(state),
         style = style,
         performanceMode = HazePerformanceMode.Performance,
     )
@@ -158,7 +174,7 @@ fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
     liquid: Boolean = true,
-    tint: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+    tint: Color = glassVeilTint(),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
@@ -225,55 +241,47 @@ fun LiquidGlassSurface(
 }
 
 /**
- * The blurred-background source every glass surface sits on: soft radial
- * colour fields over the screen surface, marked as a Haze source. Place
- * behind the content column (full size), then glass children sample it back.
- * Feathered radial gradients only — hard-edged discs look broken behind glass.
+ * The app backdrop (BLOO `AppBackdrop` pattern): a full-window surface
+ * gradient with two soft theme glows, marked as a Haze source under
+ * everything. Floating glass primarily samples the real pixels behind it
+ * via the platform backdrop ([HazeInput.Backdrop]); this layer is the
+ * automatic fallback wherever that is unavailable. Its own offscreen
+ * layer keeps the gradient painted once, not every frame.
  */
 @Composable
 fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier.fillMaxSize().background(colors.surface)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .hazeSource(hazeState)
+            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            .background(colors.surface),
+    ) {
         Box(
             Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
-        ) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 90.dp, y = (-70).dp)
-                    .size(300.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(colors.primary.copy(alpha = 0.20f), Color.Transparent),
-                        ),
+                .background(
+                    Brush.verticalGradient(
+                        listOf(colors.surfaceContainerHigh, colors.surface, colors.surfaceContainerLow),
                     ),
-            )
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .offset(x = (-80).dp, y = 70.dp)
-                    .size(280.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(colors.tertiary.copy(alpha = 0.16f), Color.Transparent),
-                        ),
-                    ),
-            )
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .size(360.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(colors.secondary.copy(alpha = 0.10f), Color.Transparent),
-                        ),
-                    ),
-            )
-        }
+                ),
+        )
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .offset(x = (-90).dp, y = (-70).dp)
+                .size(320.dp)
+                .clip(CircleShape)
+                .background(Brush.radialGradient(listOf(colors.primary.copy(alpha = 0.22f), Color.Transparent))),
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 90.dp, y = 70.dp)
+                .size(320.dp)
+                .clip(CircleShape)
+                .background(Brush.radialGradient(listOf(colors.tertiary.copy(alpha = 0.18f), Color.Transparent))),
+        )
     }
 }

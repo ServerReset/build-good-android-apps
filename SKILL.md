@@ -213,6 +213,25 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   1. `Modifier.hazeGlass(HazeInput.Sources(state), GlassStyle.clear.then { shape(); backgroundColor(backing); optics(GlassOptics(refractionStrength=.85, refractionHeightFraction=.35, refractionDisplacement=18.dp, blurRadius≈5.dp, refractionProfile=Edge(16.dp))); chromaticAberrationStrength(.4, Simple); specularIntensity(.7); ... }, HazePerformanceMode.Performance)` — fixed Performance mode, never Adaptive (resolution pops mid-gesture).
   2. a tint veil + sheen in ONE fill (`veilWithSheen`: white sheen stops composited over the tint, light from top-left),
   3. a frosted rim border (vertical white gradient 0.45→0.12 alpha) + optional drop shadow (shadow=false when nested in an elevated card).
+- **Real refraction needs the platform backdrop (BLOO, FNB 2.1.18):** set
+  `HazeFeatureFlags.isPlatformBackdropEnabled = true` once at process
+  start (Application.onCreate, before any glass attaches), sample
+  `HazeInput.Backdrop(state)` (built-in Sources fallback) for floating
+  glass, keep a full-window AppBackdrop-style source (surface gradient +
+  glows, offscreen layer) as that fallback, and keep the veil nearly
+  clear — BLOO `glassTint`: white 2% in dark, surfaceContainer 6% in
+  light. A 66% veil (our old default) smothers the optics: the pill
+  reads flat even with identical GlassOptics constants. Strip-only
+  decorative sources likewise show no bending of real content.
+- **ButtonGroup API (M3 1.5):** `ButtonGroup(overflowIndicator = {}, ...)`
+  is required; children use scope items — `toggleableItem(checked, label,
+  onCheckedChange, icon, weight, enabled)` (weight is a Float param, no
+  Modifier, no content lambda; the item renders its own toggle button +
+  label). Raw `ToggleButton` inside ButtonGroup content does not compile
+  (content lambda is not a composable context). Segmented-button
+  migrations: Theme/Font/TempUnit + chart windows in FNB.
+- **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
+  its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Gate it:** API 31+ only (`liquidGlassCapable()`); below that the same
   composable renders the flat tinted veil+rim, so callers never branch. Put
   a Settings toggle ("Liquid glass") so users/perf modes can disable it.
