@@ -341,6 +341,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   screen cap) with a thin drawWithContent scrollbar, then stacked
   full-width buttons. Opaque Surface fallback at the same shape when
   glass is off. Canonical copy: components/GlassDialog.kt.
+- **Glass bottom sheets:** pair a transparent ModalBottomSheet
+  containerColor with a LiquidGlassSurface content shell (top corners
+  rounded to the sheet's radius, bottom square, tint ~97%) and an
+  opaque Surface fallback at the same shape. Drag-to-dismiss is the
+  sheetState's whole-sheet drag and is unaffected by the transparent
+  container; the system drag handle still renders above the glass.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

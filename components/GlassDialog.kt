@@ -7,6 +7,8 @@ package com.example.app.ui.components
  * from the same components folder. Ported from BLOO GlassAlertDialog/
  * DsDialogCard (ServerReset/Bloo): one elevated glass card per the M3
  * basic-dialog layout, not AlertDialog's disconnected clipped slots.
+ * GlassSheetShell applies the same shell pattern to ModalBottomSheet
+ * content (transparent container + top-rounded glass surface).
  */
 
 import androidx.compose.animation.animateContentSize
@@ -144,5 +146,39 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
             size = Size(w, thumbH),
             cornerRadius = CornerRadius(w / 2f),
         )
+    }
+}
+
+/**
+ * Glass shell for a [androidx.compose.material3.ModalBottomSheet] (BLOO
+ * GlassSurface-shell pattern): pair with a transparent sheet container
+ * color so the liquid glass surface defines the sheet, top corners
+ * rounded to the sheet shape. Falls back to an opaque Surface at the
+ * same shape when glass is off or unavailable. Drag-to-dismiss is the
+ * sheet's own; the shell is ordinary content inside it.
+ */
+@Composable
+fun GlassSheetShell(
+    hazeState: dev.chrisbanes.haze.HazeState?,
+    fallbackColor: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
+        topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp,
+    )
+    if (hazeState != null && liquidGlassCapable()) {
+        LiquidGlassSurface(
+            shape = shape,
+            modifier = modifier,
+            hazeState = hazeState,
+            tint = fallbackColor.copy(alpha = 0.97f),
+            contentColor = colors.onSurface,
+        ) { content() }
+    } else {
+        androidx.compose.material3.Surface(shape = shape, color = fallbackColor, modifier = modifier) {
+            content()
+        }
     }
 }

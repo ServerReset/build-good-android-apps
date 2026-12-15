@@ -254,3 +254,7 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Ported BLOO GlassAlertDialog/DsDialogCard condensed: Dialog(usePlatformDefaultWidth=false) + LiquidGlassSurface(extraLarge, surfaceContainerHigh @ TabTint 0.97) with opaque Surface fallback; body Column animateContentSize (damping .9) heightIn 90% screen, weight(1f, fill=false) verticalScroll + drawWithContent thin scrollbar (thumb alpha .5), buttons stacked full-width spaced 4dp. BLOO's app-wide dialog-layer host (DialogMotion) not ported — platform Dialog fallback is their own secondary path.
 - Converted all six AlertDialog sites (update x2, delete log, Lab trigger/clear, shortcuts); confirm actions are MorphButtons. Verified Pixel 9: shortcuts + delete-confirm frosted over dimmed app/sheet.
 - Audit kept: chart Canvas drag-select (domain), BrandMark (brand), IconBadge (custom chip both apps).
+
+## 2026-12-15 (later) — Glass bottom-sheet shells (FNB Studio 2.1.37)
+
+- BLOO has no ModalBottomSheet usage (custom pebble sheets), so this ports their GlassSurface-shell pattern onto M3 sheets: transparent container + LiquidGlassSurface content shell (top-rounded 28dp, tint @97%, rim+shadow), opaque Surface fallback. Drag-dismiss verified intact on Pixel 9 (swipe from handle dismisses to hero); Pair sheet and log-detail sheet both frosted over the dimmed app.
