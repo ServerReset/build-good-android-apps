@@ -279,6 +279,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   read the press fraction at layout time (cached natural width from a
   resting pass, minWidth zeroed). Canonical copy:
   components/PressGrowBox.kt (pair with PressGrowthGroup.kt).
+- **MorphButton press chrome (BLOO MorphButtonCore):** replace plain
+  M3 Buttons on primary surfaces with a chrome+content split: outer Box
+  holds semantics (role Button + labeled onClick, merged), MorphChrome
+  is a matchParentSize clickable Box whose shape morphs corner percent
+  50% -> 28% on press/active (soft spring damping 0.82, StiffnessLow;
+  resting shape remembered so idle buttons don't dirty clip layers)
+  and whose fill animates container -> active color (StiffnessMediumLow);
+  content Row is a stable sibling (only the chrome recomposes per
+  frame). Share one interactionSource with PressGrowBox for full
+  growth+morph feedback. Canonical copy: components/MorphButton.kt.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
