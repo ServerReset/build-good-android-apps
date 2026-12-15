@@ -4,12 +4,14 @@ package com.lordreset.fnb58.ui.components
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line, add the Haze 2.0.0 deps
  * (dev.chrisbanes.haze:haze, haze-blur, haze-glass), and apply ONLY to floating
- * elements (toolbars, FAB-adjacent chrome, pills) — never to content cards.
+ * elements (toolbars, FABs, pills) — never to content cards.
  * Learned from BLOO (ServerReset/Bloo GlassSurface/GlassRefraction).
  */
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,6 +32,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
@@ -152,15 +157,38 @@ fun LiquidGlassSurface(
     liquid: Boolean = true,
     tint: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    onClick: (() -> Unit)? = null,
+    contentDescription: String? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val rim = Brush.verticalGradient(
         colors = listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.12f)),
     )
+    val clickableModifier = if (onClick != null) {
+        Modifier
+            .clip(shape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(),
+                role = Role.Button,
+                onClickLabel = contentDescription,
+                onClick = onClick,
+            )
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier
+                },
+            )
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier
             .clip(shape)
-            .border(1.dp, rim, shape),
+            .border(1.dp, rim, shape)
+            .then(clickableModifier),
         contentAlignment = Alignment.Center,
     ) {
         val capable = hazeState != null && liquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

@@ -104,3 +104,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - BLOO's `appHazeEffect(cheap=true)` (small-radius blur, no grain, fixed Performance mode) is the right glass for numerous small floating chips: the refraction bend is invisible at chip size but costs extra passes. FNB's StatusPill now uses it via `cheapGlassEffect` + a `LocalGlassHazeState` CompositionLocal (BLOO's `LocalBackdropHaze` pattern) so screens don't thread the state.
 - **Bug caught by re-reading code:** an earlier "48dp target" fix for StatusPill silently no-op'd (replace() without assert on a string that had already changed) — the pill stayed 36dp with no hand cursor for two releases. Replaced with asserted patches.
 - **Rule:** every patch script asserts its anchors; a silent no-op replace is a bug factory. Verify by grepping the result, not by trusting the script's exit code.
+
+## 2026-12-14 (later) — The FAB itself can be glass
+
+- Owner direction: the FAB (floating action button) should be glass too, under the same Settings toggle. `LiquidGlassSurface` gained BLOO's clickable pattern (`Role.Button` + onClickLabel + semantics); the vibrant FAB swaps to a tinted glass circle when glass is on, solid vibrant when off. Verified compact + expanded on emulator.
+- **Rule:** floating elements means ALL of them — bars, pills, and the FAB — behind one toggle.
