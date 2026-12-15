@@ -1,0 +1,227 @@
+---
+name: build-android-material3
+description: Build a dynamic, flexible, beautiful Android app from any concept using real Material 3 Expressive components — accessibility-first, adaptive across phones/foldables/tablets/large displays, keyboard+mouse optimized, Material You wallpaper colors. Use for any new Android app, redesign, or "make it like a real Google app" request. Distilled from building FNB Studio (FNB58 Studio) end-to-end: reverse-engineered protocol app, generic multi-model BLE+USB, foldable/keyboard shell, signed releases.
+---
+
+# Build good Android apps (Material 3 Expressive)
+
+Use this skill whenever asked to build or redesign an Android app from a
+concept. The output should look like something Google would ship: standard
+components in the right places, adaptive at every size, accessible by
+default, fast to read, and boring in the best way (predictable patterns).
+
+## 0. Non-negotiables
+
+- **Real Google components only.** Never hand-roll navigation, FABs,
+  toolbars, dialogs, chips, sliders, switches, lists. If Material3 has it,
+  use it — hand-rolled chrome is the #1 tell of an amateur app.
+- **Accessibility is the design, not a pass at the end.** 48dp targets,
+  labelled icon-only controls, selected-state semantics, never colour-only
+  status, system font scaling always honoured.
+- **Design at every size, verify at every size.** Compact phone, medium,
+  expanded two-pane, extra-wide desktop window. Screenshot each; fix what
+  truncates instead of shipping it.
+- **Evidence over claims.** Build it, run it, screenshot it, run the tests,
+  install the signed APK. "Should work" is not done.
+
+## 1. Stack (pinned, known-good)
+
+- Kotlin + Jetpack Compose, single `:app` module to start.
+- AGP 9.x / Kotlin 2.4.x / Compose BOM 2026.x (Material3 1.5.0) /
+  `androidx.compose.material3.adaptive:adaptive:1.3.0` /
+  `androidx.window:window:1.5.0`. JDK 17, SDK 37, minSdk 26.
+- `MaterialExpressiveTheme(colorScheme, motionScheme = MotionScheme.expressive(), shapes, typography)`.
+- Build on a proper Linux VM with the SDK (`ANDROID_HOME=~/Android/Sdk
+  ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleRelease`);
+  keep the signing key OUTSIDE the project tree (mode 600), passwords via
+  env vars, never printed/committed.
+
+## 2. Concept → app workflow
+
+1. **Spec first, one screen of it.** Purpose in one sentence, the 3–4 top
+   destinations, the one hero metric/action. Everything else is a tab,
+   sheet, or setting — resist feature sprawl in v1; deepen via iterations.
+2. **If a real product/protocol exists, reverse-engineer it; never guess
+   wire formats.** Get the official artifact (APK/IPA/manual/PC tool),
+   decompile (jadx), dump resources (`aapt2 dump resources`), and treat
+   community write-ups as cross-checks only — they contain traps (wrong
+   opcode meanings, wrong CRC scope). Verify CRC/checksum scope against
+   known-good frames with a 10-line script before writing the decoder.
+   Document evidence + corrections in `REVERSE_ENGINEERING.md`; keep the
+   evidence bundle in-repo (`re/evidence/`).
+3. **Skeleton:** theme + adaptive shell + shortcuts (section 5–7) before
+   features. A beautiful shell with stub screens beats feature-first spaghetti.
+4. **Generic-family pattern:** if the concept covers a product family
+   (device models, vendors), build a catalog (`FnbDeviceCatalog`-style:
+   model id, display name, transport IDs, name prefixes, per-model
+   defaults) + transport-agnostic repository. Identity from the device
+   itself (advertised name / descriptor / info frame), never from the
+   user's choice. Unsupported transports/commands must fail loudly in the
+   in-app log with a human reason — never silently no-op, never guess
+   opcodes. Unpublished IDs stay unpublished: match by name/descriptor
+   fallback, do not invent PIDs.
+5. **QA loop per round:** unit tests for every pure function (protocol
+   frames, integrators, math), lint clean, emulator demo/simulation
+   through the REAL parser, screenshots at 4 sizes, signed install on a
+   real device. Append what broke to `JOURNAL.md` (section 10).
+
+## 3. Navigation & components (use the real ones)
+
+| Need | Use (never hand-roll) |
+|---|---|
+| Compact bottom nav | `HorizontalFloatingToolbar` + `FloatingToolbarDefaults.VibrantFloatingActionButton` |
+| Medium/expanded nav | `WideNavigationRail` (collapsed <840dp, expanded ≥840dp) + overlaid `VerticalFloatingToolbar` |
+| Sheets/dialogs | `ModalBottomSheet`/`DeviceSheet` pattern, `AlertDialog` |
+| Choices | `FilterChip`, `SingleChoiceSegmentedButtonRow`+`SegmentedButton`, `ButtonGroup` toggle buttons, `SplitButtonLayout` for primary+menu |
+| Sliders/switches | Material `Slider` (keyboard-focusable), `Switch` rows |
+| Progress | `LinearWavyProgressIndicator`, `ContainedLoadingIndicator` |
+| Shapes/type | `MaterialShapes.*.toShape()`, `MaterialExpressiveTheme` typography roles |
+
+- Floating toolbar content: 4 destinations max + 1 vibrant FAB (primary
+  action, label includes its shortcut, e.g. "Pair tester (Ctrl+P)").
+- Wrap floating-bar icon buttons in `TooltipBox` +
+  `TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above)`
+  + `PlainTooltip` (M3 1.5 API).
+- Content under a vertical floating toolbar gets end padding (≈92dp) so
+  nothing hides beneath it — check the screenshot, don't eyeball the dp math.
+
+## 4. Theming: Material You by default
+
+- `dynamicLightColorScheme(context)` / `dynamicDarkColorScheme(context)`
+  on Android 12+, **on by default**; the house palette (if any) is the
+  Settings opt-out. Wallpaper colours are contrast-safe by construction —
+  trust them over invented near-miss colours.
+- System bar icon polarity follows the resolved dark/light mode
+  (`WindowCompat` insets controller), edge-to-edge always.
+- Dark/light follows the system setting unless the user overrides.
+
+## 5. Typography & fonts
+
+- All sizes in `sp` — the system font-size setting scales everything.
+  Never hardcode dp text. Test once at font_scale 1.3: content must scroll,
+  nothing clips.
+- **Font choice:** system font by default (`FontFamily.SansSerif`);
+  offer bundled **Atkinson Hyperlegible** (Braille Institute, SIL OFL —
+  ship the license file in `assets/fonts/`) as a Settings choice for
+  maximum legibility. Build the type scale from a parameterized
+  `buildStudioTypography(family)` and re-remember on change; persist the
+  choice as a setting. Atkinson only ships Regular/Bold (+italics):
+  weights ≥SemiBold resolve to Bold — fine, don't fake extra weights.
+- **Width-tier scaling** on top of sp: display/headline/title ×1.08
+  (≥600dp), ×1.18 (≥840), ×1.28 (≥1200), ×1.42 (≥1600), bodyLarge at half
+  rate (`typographyScaleForWidth`). Labels stay put.
+- **Pane-aware hero digits:** size giant numbers from the *pane* width
+  (`BoxWithConstraints`, `paneWidth * 0.24` clamped by the window tier),
+  never from window width — two-pane halves clip window-sized digits.
+- Slashed-zero/legibility fonts make readings read correctly; keep
+  `fontFeatureSettings = "tnum"` on numeric text.
+
+## 6. Adaptive & foldable (all screen sizes)
+
+- `currentWindowAdaptiveInfoV2()` + breakpoints: Compact <600,
+  Medium 600–839, Expanded ≥840. `configChanges="orientation|screenSize|
+  screenLayout|smallestScreenSize|density|keyboardHidden"` +
+  `resizeableActivity=true` so folding/resizing never restarts the activity.
+- Fold `Posture` separating hinge bounds: vertical hinge → two panes with
+  an empty hinge lane; horizontal/tabletop → display above, controls
+  below. **Nothing interactive ever crosses a separating hinge.**
+- Content caps grow with width (`contentMaxWidthForWidth`: 680 <600,
+  760 ≥600, 900 ≥840, 1040 ≥1200, 1180 ≥1600) so tablets/ChromeOS/DeX
+  windows fill instead of a phone-width strip. Single-column screens cap
+  and centre; multi-pane screens split.
+- Charts scale height by tier too (220→240→260→300dp).
+- **Truncation rules learned the hard way:**
+  - Values wrap, units don't orphan: render value+unit as one baseline
+    Row (big number + smaller muted unit), never `"2.000 V"` as one Text
+    that wraps the unit alone.
+  - Pills/tags: `maxLines=1, softWrap=false` + horizontally scrolling row;
+    a pill that wraps to two lines looks broken.
+  - Short labels in narrow panes ("AVG" not "AVG POWER", "TOTAL" not
+    "TOTAL DRAWN"); widen the important column weight instead.
+  - Segmented controls: drop to `labelSmall` on wide panes before labels clip.
+  - Debug demo strings are usually longer than real ones — if the demo
+    fits, production fits.
+
+## 7. Keyboard & mouse (first-class, not an afterthought)
+
+- Root focusable + `onPreviewKeyEvent` handler: digits 1–4 / Alt+1–4 tabs,
+  Ctrl/Cmd+P pair/open, Ctrl+L primary toggle, Ctrl+E export, Ctrl+/ or
+  `?` (Shift+/) help dialog, Ctrl+Shift+D disconnect, Esc close/back.
+  Only consume the combos; let Tab/Enter/Space/arrows flow to focusables.
+- **Activity-level fallback:** register the same lambdas from composition
+  (`SideEffect`) and handle Ctrl combos in `onKeyDown` too — right after
+  launch no Compose node may hold focus yet. Keep only one owner per combo
+  (Activity consumes and returns true; Compose preview must not double-fire).
+- **Synthetic-test gotchas:** keycodes are Android numbers — P=44 (37 is
+  `I`; this cost an hour once), L=41, CtrlLeft=113, digits are
+  `keyevent 8+n`. Verify with `logcat` on a THROWAWAY debug tag and remove
+  the tag before release. `event.isCtrlPressed` works under
+  `keycombination`; also track Ctrl/Alt key-down state as belt-and-braces.
+- Mouse: Material hover states everywhere, wheel scrolling (comes free
+  with `verticalScroll`), hand cursor via
+  `Modifier.pointerHoverIcon(PointerIcon.Hand)` — it is `PointerIcon`
+  (singular) in `androidx.compose.ui.input.pointer`, the Hand getter is on
+  the Companion. Cursor on custom clickable rows/cards, not just buttons.
+- Chart drag must yield vertical scrolls: decide direction after touch
+  slop; consume only horizontal drags.
+- Ship a shortcuts dialog (`?` key + Settings entry) listing every combo.
+
+## 8. Accessibility checklist (run before every release)
+
+- [ ] ≥48dp targets everywhere (pills' minHeight 48, icon buttons 48 —
+      audit every `size(40.dp)` you typed).
+- [ ] Icon-only controls have contentDescription or tooltip+semantics;
+      floating-bar buttons carry `selected` semantics when active.
+- [ ] Charts/canvases get a TalkBack description (metric + latest values +
+      how to interact); status is text+shape, never colour-only.
+- [ ] Font scale 1.3 screenshot reviewed; Atkinson option exists.
+- [ ] Contrast: dynamic scheme by default; error containers for danger
+      actions (destructive confirm buttons actually red).
+- [ ] Haptics/tone behind settings toggles, off-able alerts with hysteresis
+      (5%) so banners don't flicker.
+
+## 9. Data & feature patterns that aged well
+
+- **Repository + StateFlow:** single source of truth, transport-agnostic
+  (`connectBle/connectUsb/connectDemo` into one event pipeline). Demo mode
+  emits REAL framed bytes through the production parser — debug builds
+  only (`BuildConfig.DEBUG`), never in release pair sheets.
+- **Phone-side integration:** compute totals (Wh/Ah/avg/peak/cost) by
+  integrating live samples yourself (trapezoidal, gap clamped ~5s, reset
+  per connection). Works on every transport, including ones where the
+  device exposes no readable totals — and it's unit-testable pure Kotlin.
+- **Autosave everything:** stop/disconnect/pause all funnel through one
+  `finishRecording(save=true)`; newest-first list, CSV export via SAF
+  `CreateDocument`, metadata header in the file.
+- **In-app telemetry:** timestamped connection log + optional wire log
+  (TX/RX hex). When hardware misbehaves in the field, this is how you
+  debug it without a cable.
+- **Safety confirms** for anything that renegotiates power, erases device
+  data, or spends money; show the exact frame/bytes that will be sent
+  where a preview toggle exists.
+
+## 10. Journal discipline (keep the skill alive)
+
+Append dated entries to `JOURNAL.md` *in this repo* whenever a lesson is
+earned the hard way (a clipped digit, a wrong keycode, a CRC scope):
+what broke, the evidence (screenshot/test/log line), the fix, the rule it
+became. Then fold durable rules back into SKILL.md. The skill is a living
+document — if a lesson isn't in the journal, the next app relearns it.
+
+## 11. Release checklist
+
+1. `:app:lintDebug :app:testDebugUnitTest :app:assembleRelease` green on the build VM.
+2. Emulator screenshots: compact, medium, expanded, extra-wide, font 1.3.
+3. Signed APK installed over previous version on a real device; versionCode bumps every release.
+4. Docs: README version/APK/test-count, homelab/app doc page, changelog entry, screenshots index; run docs-lint.
+5. Back up hubs/projects after structural changes.
+
+## Provenance
+
+Distilled 2026-12-14 from FNB Studio (initially "FNB58 Studio") v1.0→2.1.5:
+reverse-engineered FNIRSI protocol app rebuilt generic for the whole FNB
+family (BLE + USB HID), Material 3 Expressive adaptive/foldable shell with
+floating toolbars, full keyboard/mouse support, Atkinson/system font
+choice, Material You theming, phone-side energy + cost features, 27 unit
+tests, signed releases installed on a Pixel 9. Per-lesson detail lives in
+`JOURNAL.md`.

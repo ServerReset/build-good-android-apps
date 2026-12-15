@@ -1,0 +1,66 @@
+# Journal — lessons earned the hard way
+
+Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
+
+## 2026-12-14 — FNB Studio 2.1.x (the founding project)
+
+### Window-sized hero digits clip in two-pane layouts
+- **Broke:** at 914dp expanded width the power digits (sized from window width, capped 104sp)
+  overflowed the half-width pane; the "W" was cut off mid-glyph.
+- **Evidence:** emulator capture `v214-meter-expanded.png` (pre-fix).
+- **Fix:** size digits from the actual pane via `BoxWithConstraints`
+  (`paneWidth * 0.24`, clamped by window tier).
+- **Rule:** any hero-sized text takes its constraint from its pane, never the window.
+
+### Units orphan onto their own line; pills wrap mid-tag
+- **Broke:** "2.000 V" wrapped to "2.000 / V"; the Hz tag pill wrapped to two lines.
+- **Fix:** value+unit as one baseline Row (number + smaller muted unit);
+  tags `softWrap=false` in a horizontally scrolling row; short stat labels
+  ("AVG", "TOTAL") in narrow columns.
+- **Rule:** wrap the *content*, never split a value from its unit; pills never wrap.
+
+### Segmented labels clip on wide panes ("10 min" → "10")
+- **Fix:** drop to `labelSmall` at ≥840dp in the chart's segmented control.
+- **Rule:** check every fixed-form control at the narrowest pane it can land in.
+
+### Ctrl+P "didn't work" for an hour — wrong test keycode
+- **Broke:** synthetic Ctrl+P testing used `keycombination 113 37`.
+  Android KEYCODE_P is **44**; 37 is `I`. The app was correct the whole time.
+- **Fix:** debug `logcat` tag printing `event.key == Key.P` settled it in one run. Tag removed after.
+- **Rule:** when a shortcut "fails", log the raw key first. Keycodes: P=44, L=41, CtrlLeft=113, digits = keyevent 8+n.
+
+### `PointerIcons.Hand` doesn't exist
+- **Broke:** compile error — the API is `PointerIcon.Hand`
+  (`androidx.compose.ui.input.pointer.PointerIcon`, Companion getter).
+- **Rule:** verify Compose API names against the cached AAR (`javap`) instead of guessing plurals.
+
+### Tiny costs display as $0.0000
+- **Broke:** `formatUsd` at %.4f turned 0.1578 Wh × $0.16/kWh into "$0.0000".
+- **Fix:** tiered precision — %.6f below $0.00005, %.4f below a cent, %.2f above.
+- **Rule:** formatters need a tiny-value tier; test the boundary values.
+
+### Community protocol write-ups contain load-bearing errors
+- **Broke (in research):** third-party docs claimed `0x87` = clear-all and a
+  4-byte trigger payload; the official app's bytecode says release-trigger
+  and 3-byte payload. USB HID CRC scope was also narrower than documented
+  (bytes 1..62, sync excluded) — verified against INIT vectors 8E/96/9E.
+- **Rule:** the shipped artifact is the only authority. Verify every
+  checksum/length/opcode against captured frames before coding to it.
+
+### Full BLE scan is the cheapest hardware-presence test there is
+- **Lesson:** before concluding "no hardware", run the app's own scan on a
+  real phone and count non-matching devices too (12 found, 0 FNB). It
+  proves radio, permissions, filter, and absence in one screenshot.
+- **Rule:** absence evidence beats assumptions when a pairing test is blocked.
+
+### Settings "View" button wired to a default no-op
+- **Broke:** `onShowShortcuts` defaulted to `{}` and the caller never passed
+  it — the button did nothing, silently.
+- **Rule:** grep every default-empty lambda parameter for call sites; a dead
+  button is worse than no button.
+
+### Backup died quietly at a tool timeout
+- **Broke:** a foreground 900s timeout SIGTERM'd the hub backup mid-tar;
+  the partial tarball looked plausible (2.9G).
+- **Fix:** rerun in background, `gzip -t` the result before trusting it.
+- **Rule:** verify backups by integrity test, not by file size; long jobs go to the background tool.
