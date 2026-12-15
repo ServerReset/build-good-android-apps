@@ -334,6 +334,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   step-aside at the same thresholds and skip voting/GPU hints where
   the panel lacks an intermediate rate. Canonical copy:
   components/FrameGovernor.kt.
+- **Glass dialog shell (BLOO GlassAlertDialog/DsDialogCard):** replace
+  AlertDialog slots (which render as disconnected clipped boxes) with a
+  custom Dialog (usePlatformDefaultWidth=false) hosting a glass
+  extraLarge-shape card: icon badge, title row, scrolling body (90%
+  screen cap) with a thin drawWithContent scrollbar, then stacked
+  full-width buttons. Opaque Surface fallback at the same shape when
+  glass is off. Canonical copy: components/GlassDialog.kt.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

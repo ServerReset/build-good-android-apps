@@ -248,3 +248,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - blooTypography derivation ported: start from Typography() defaults, scale body/label/title steps (titleMedium x1.06, titleSmall x1.08, bodyLarge x1.06/Medium, bodyMedium x1.08/Medium, bodySmall x1.12/Medium, labelLarge x1.08/SemiBold, labelMedium+Small x1.1/Medium), headlines at 1.0 with BLOO weights, every style TextDirection.Content. Kept app display sizes/tnum (hero digits override size at runtime anyway). Static bundled fonts resolve Medium/SemiBold to nearest face — BLOO uses variable fonts for true intermediate weights.
 - Verified Pixel 9 at 411dp (no overflow) and forced 274dp narrow via wm size (wraps gracefully, Theme icons-only from 2.1.24 still engages). TypographyTest asserts scale/weight/direction tokens (52 total pass).
+
+## 2026-12-15 (later) — Glass dialog shells (FNB Studio 2.1.36)
+
+- Ported BLOO GlassAlertDialog/DsDialogCard condensed: Dialog(usePlatformDefaultWidth=false) + LiquidGlassSurface(extraLarge, surfaceContainerHigh @ TabTint 0.97) with opaque Surface fallback; body Column animateContentSize (damping .9) heightIn 90% screen, weight(1f, fill=false) verticalScroll + drawWithContent thin scrollbar (thumb alpha .5), buttons stacked full-width spaced 4dp. BLOO's app-wide dialog-layer host (DialogMotion) not ported — platform Dialog fallback is their own secondary path.
+- Converted all six AlertDialog sites (update x2, delete log, Lab trigger/clear, shortcuts); confirm actions are MorphButtons. Verified Pixel 9: shortcuts + delete-confirm frosted over dimmed app/sheet.
+- Audit kept: chart Canvas drag-select (domain), BrandMark (brand), IconBadge (custom chip both apps).
