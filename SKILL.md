@@ -371,6 +371,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   on, opaque when off. The one badge shape is MaterialShapes
   Cookie4Sided squircle (icon ~50% of badge size); brand marks stay
   custom.
+- **Dialog layer host (BLOO DialogMotion):** instead of a platform
+  Dialog window per dialog, register entries on an app-root host and
+  draw them last in the root (above sheets/bars): pop enter (rise
+  from below screen, scale 0.94->1, alpha 4x gain, floatingSpring
+  damping 0.6/stiffness 200), exit lift-to-1.06 then retreat, scrim
+  alpha 0.34 tracked to progress, top-entry BackHandler, keyboard
+  focus into the card when a keyboard is attached, traversal-group
+  semantics, leaving entries swallow touches. Content stays live via
+  SideEffect-updated entry lambdas; reduced motion snaps. Keep a
+  platform Dialog fallback for no-host contexts.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
