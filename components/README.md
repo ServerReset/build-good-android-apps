@@ -11,3 +11,6 @@ constants). They are the exact files shipping in FNB Studio, generalized.
 Floating-element rule: liquid glass is for floating chrome only (bars,
 pills, FAB-adjacent surfaces). Content cards stay flat M3 surfaces.
 It is always optional (Settings toggle) and inert below Android 12.
+| `FloatingGlassBar.kt` | `Modifier.floatingGlass(hazeState, shape)` + transparent vibrant toolbar colours — the floating-element-only application pattern (effect on the toolbar's own modifier, never a wrapper Box, never content cards) |
+| `AdaptiveLayout.kt` | WindowSizeClass breakpoints, fold `Posture` hinge distillation, `contentMaxWidthForWidth` tiers (680→1180dp) |
+| `KeyboardShortcuts.kt` | Root `onPreviewKeyEvent` handler (digits/Alt tabs, Ctrl+P/L/E, Ctrl+/, Esc) with tracked Ctrl/Alt state; pair with an Activity-level fallback in your MainActivity |

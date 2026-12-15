@@ -235,8 +235,11 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
 - Verify in a screenshot: backdrop colour bleeding through the floating
   element's edges with a bright rim; one pill, no ghost outline.
 - Credit in code comments: "BLOO-style (ServerReset/Bloo GlassSurface)".
-- Canonical copies live in this repo's `components/` — keep app copies and
-  repo copies in sync when you change one.
+- Canonical copies live in this repo's `components/` (`LiquidGlass.kt`,
+  `FloatingGlassBar.kt`, `UpdateChecker.kt`, `AdaptiveLayout.kt`,
+  `KeyboardShortcuts.kt`) — vendor-copy from there into each app (change
+  package + marked constants: update `REPO`/`APK_ASSET_NAME`, toggle
+  defaults), and keep app copies and repo copies in sync when you change one.
 
 ## 11. GitHub self-updates (learned from BLOO)
 
