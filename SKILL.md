@@ -250,7 +250,17 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   right edge full-bleed, or the trailing segment lands underneath it
   and becomes unreachable (FNB Studio 2.1.22 fix).
 - **Press-growth button groups (BLOO):** for segmented selectors, a
-  custom single-line Layout beats stock ButtonGroup/toggleableItem:
+  custom Layout beats stock ButtonGroup/toggleableItem. Full behavior
+  (FNB 2.1.24): balanced line wrapping (greedy + binary-search balance
+  over content+reserve widths, cached by max width) and symbol-only
+  collapse — a glyph/label layout reporting glyph-only min intrinsic
+  (label dropped when measured narrower than glyph+gap+label; whole
+  label or none), group decides drops on resting passes (biggest
+  savers first via chooseSymbolOnly, 24dp return hysteresis,
+  collapseTogether for connected clusters), held through presses.
+  Stack label-above-group (not weighted label beside group) or the
+  group claims natural width first and crushes the label at narrow
+  widths — wrap only engages on the group's own handed width.
   children carry `PressGrowthData(pressFraction, weight)` parent data;
   the measure policy water-fills weighted shares (fill mode) or rests
   at content+reserve (wrap mode), then redistributes per seam —
