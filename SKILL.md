@@ -244,6 +244,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   connection state; a persistent Bluetooth pair/switch utility button
   appears in the same assembly ONLY when connected (when unpaired the
   FAB already is the pair action). One surface per orientation.
+- **Full-bleed behind the floating bar (FNB Studio 2.1.17):** floating
+  bars overlay content — never reserve a black strip/gutter for them.
+  Compact: no Scaffold bottom reserve (bar in an overlay Box aligned
+  BottomCenter); each screen's scrollable gets trailing padding INSIDE
+  the scroll (`.verticalScroll(...).padding(bottom = 88.dp)` when
+  width <600dp — padding after `verticalScroll` in the chain pads the
+  scroll content, so the last item scrolls clear while earlier content
+  draws behind/beside the pill). Expanded: no end gutter — cards run to
+  the edge under the pill, which blocks what's behind it. A reserved
+  92dp black gutter in landscape read as a huge black bar.
 - **Liquid Glass FAB = flush pill end-cap (FNB Studio 2.1.16):** in glass
   mode the docked FAB is a stadium segment filling the bar pill's end —
   caller-sized to the pill height/width (compact ~72×68dp, expanded

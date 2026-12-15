@@ -145,3 +145,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Owner: "The Liquid Glass FAB also features a fully round pill shape" (chosen over a distinct inset circle). The glass FAB is now a stadium segment flush with the bar pill's end — same curvature as the pill end (compact right end 72×68dp, expanded bottom end 68×72dp), glass-tinted primaryContainer veil + frosted rim over the pill's refracted backdrop (no nested hazeGlass). Expanded pill shape changed 28dp corners → RoundedCornerShape(50) fully round to match. Vibrant FAB (toolbar slot circle) unchanged.
 - **Rule:** a docked glass FAB reads best as the pill's own end-cap, not an inset circle floating inside the pill surface.
+
+## 2026-12-15 (later) — Full-bleed behind the floating bar (FNB Studio 2.1.17)
+
+- Owner: the bar should block content behind it; instead there was "a huge black bar when it's horizontal that doesn't let content go behind or next to it" (chosen fix: full-bleed behind bar). Causes: Scaffold bottomBar reserve in compact (content viewport ended above a full-width container strip) and a 92dp end padding gutter in expanded (cards pushed left, black surface strip at right in landscape).
+- Fix: bar overlays page (Box BottomCenter, no Scaffold); expanded page has no end padding — cards run under the pill, pill blocks what's behind. Scroll clearance via trailing padding INSIDE each scrollable (`verticalScroll().padding(bottom = 88.dp)` when window width <600dp; LocalConfiguration avoids plumbing `adaptive` into helper composables that don't receive it — that was the first compile failure here).
+- **Rule:** floating chrome overlays; reserves create black bars. Pad inside the scroll, not around the viewport.
