@@ -355,6 +355,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   opaque Surface fallback at the same shape. Drag-to-dismiss is the
   sheetState's whole-sheet drag and is unaffected by the transparent
   container; the system drag handle still renders above the glass.
+- **Reduce motion resolution (BLOO AccessibilitySuite):** resolve once
+  at the root: Android's Remove animations (Settings.Global
+  ANIMATOR_DURATION_SCALE == 0) first, then Battery Saver, hold reduce
+  motion on with an explained locked switch (subtitle says why and
+  how to release it); otherwise the user's persisted switch. Provide
+  via a static LocalReduceMotion; refresh system inputs on power-save
+  broadcasts, thermal changes, and ON_RESUME. Gate: ambient pulses
+  static, rolling numbers change without rolling, entrances instant,
+  press springs -> plain tweens, morph chrome snaps, page transitions
+  1ms crossfade. Pure resolver + scale test.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

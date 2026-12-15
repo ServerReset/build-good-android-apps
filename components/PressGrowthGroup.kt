@@ -11,6 +11,8 @@ package com.example.app.ui.components
  * the group footprint never changes. Symbol-only collapse: the glyph/
  * label layout reports glyph-only min intrinsic and drops the label
  * when measured too narrow; the group decides drops on resting passes.
+ * Under LocalReduceMotion or the FLAT power tier the press springs
+ * become plain tweens.
  */
 
 import androidx.compose.animation.core.Animatable
@@ -80,8 +82,17 @@ fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boole
     val anim = remember { Animatable(0f) }
     val isPressed = remember { mutableStateOf(false) }
     val isSettling = remember { mutableStateOf(false) }
+    val tierNow = androidx.compose.runtime.rememberUpdatedState(LocalPowerTier.current)
+    val reduceNow = androidx.compose.runtime.rememberUpdatedState(LocalReduceMotion.current)
     LaunchedEffect(interactionSource) {
-        val spec = spring<Float>(dampingRatio = PressDamping, stiffness = Spring.StiffnessMedium)
+        // Under the flat tier or reduced motion springs become plain tweens (BLOO gates).
+        val calm = tierNow.value == PowerTier.FLAT || reduceNow.value
+        val spec: androidx.compose.animation.core.AnimationSpec<Float> =
+            if (calm) androidx.compose.animation.core.tween(120)
+            else spring(dampingRatio = PressDamping, stiffness = Spring.StiffnessMedium)
+        val finishSpec: androidx.compose.animation.core.AnimationSpec<Float> =
+            if (calm) androidx.compose.animation.core.tween(120)
+            else spring(dampingRatio = PressDamping, stiffness = Spring.StiffnessHigh)
         val held = mutableSetOf<PressInteraction.Press>()
         var leg: Job? = null
         fun runTo(target: Float, finishPushFirst: Boolean) {
@@ -90,7 +101,7 @@ fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boole
                 if (target == 0f) isSettling.value = true
                 try {
                     if (finishPushFirst && anim.value < 1f) {
-                        anim.animateTo(1f, spring(dampingRatio = PressDamping, stiffness = Spring.StiffnessHigh))
+                        anim.animateTo(1f, finishSpec)
                     }
                     anim.animateTo(target, spec)
                 } finally {

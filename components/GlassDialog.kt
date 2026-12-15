@@ -99,7 +99,10 @@ private fun DialogCardContent(
     val bodyScroll = rememberScrollState()
     Column(
         Modifier
-            .animateContentSize(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
+            .animateContentSize(
+                if (LocalReduceMotion.current) androidx.compose.animation.core.tween(1)
+                else spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+            )
             .heightIn(max = screenHDp * 0.9f)
             .padding(24.dp),
     ) {

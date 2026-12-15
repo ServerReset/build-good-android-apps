@@ -10,6 +10,8 @@ package com.example.app.ui.components
  * HazeInput.Backdrop so glass refracts the actual content behind it.
  * Power tiers (BLOO DeviceStatus/PowerPolicy): battery saver / thermal
  * CRITICAL+ / manual lean -> CHEAP blur; low-tier hardware -> FLAT.
+ * LocalReduceMotion is resolved once at the app root (system Remove
+ * animations / Battery Saver hold it on) and gates pulses, springs, rolls.
  */
 
 import android.os.Build
@@ -99,13 +101,36 @@ enum class PowerTier { LIQUID, CHEAP, FLAT }
 val LocalPowerTier = androidx.compose.runtime.staticCompositionLocalOf { PowerTier.LIQUID }
 
 /**
+ * True when motion should be calm: the user's Reduce motion switch, held
+ * on by Android's Remove animations or Battery Saver (resolved once at
+ * the app root by `resolveReduceMotion`; BLOO LocalReduceMotion).
+ */
+val LocalReduceMotion = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Whether Android's "Remove animations" is on (animator duration scale 0); a synchronous IPC, read at the root and on resume. */
+fun systemReduceMotion(context: android.content.Context): Boolean = runCatching {
+    val scale = android.provider.Settings.Global.getFloat(
+        context.contentResolver,
+        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f,
+    )
+    com.lordreset.fnb58.data.systemReduceMotionForScale(scale)
+}.getOrDefault(false)
+
+/**
  * Tier for the current device state (BLOO `PowerPolicy.of` + low-tier flat):
  * lean (battery saver, thermal CRITICAL+, or the manual switch) drops
  * refraction to a cheap blur; low-tier hardware or emergency thermals draw
  * glass flat (veil + rim only, no backdrop passes at all).
  */
-internal fun tierFor(batterySaver: Boolean, thermalStatus: Int, manualLean: Boolean, lowTier: Boolean): PowerTier = when {
-    lowTier -> PowerTier.FLAT
+internal fun tierFor(
+    batterySaver: Boolean,
+    thermalStatus: Int,
+    manualLean: Boolean,
+    lowTier: Boolean,
+    struggling: Boolean = false,
+): PowerTier = when {
+    lowTier || struggling -> PowerTier.FLAT
     thermalStatus >= android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> PowerTier.FLAT
     batterySaver || thermalStatus >= android.os.PowerManager.THERMAL_STATUS_CRITICAL || manualLean -> PowerTier.CHEAP
     else -> PowerTier.LIQUID
@@ -285,10 +310,15 @@ fun LiquidGlassSurface(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = 0.55f,
-            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
-        ),
+        // Reduced motion: settle without the spring (BLOO bouncySprings gate).
+        animationSpec = if (LocalReduceMotion.current) {
+            androidx.compose.animation.core.tween(120)
+        } else {
+            androidx.compose.animation.core.spring(
+                dampingRatio = 0.55f,
+                stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+            )
+        },
         label = "glassPressScale",
     )
     val clickableModifier = if (onClick != null) {

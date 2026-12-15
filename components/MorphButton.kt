@@ -7,7 +7,8 @@ package com.example.app.ui.components
  * percent pill 50% -> 28% and container -> active color on soft springs,
  * resting shape remembered, ripple clipped to the morphing shape, semantics
  * on the outer box. Pair with PressGrowBox.kt (same interactionSource) for
- * BLOO's growth + morph press feedback together.
+ * BLOO's growth + morph press feedback together. Under LocalReduceMotion
+ * the morph snaps (1ms tween) instead of springing.
  */
 
 import androidx.compose.animation.core.Spring
@@ -116,9 +117,11 @@ private fun BoxScope.MorphChrome(
     onClick: () -> Unit,
 ) {
     val pressed by interactionSource.collectIsPressedAsState()
+    // Reduced motion: the morph snaps instead of springing (BLOO RollingGlyph pattern).
+    val reduceMotion = LocalReduceMotion.current
     val morph by animateFloatAsState(
         targetValue = if (active || pressed) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessLow),
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(1) else spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessLow),
         label = "morphProgress",
     )
     val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
@@ -132,7 +135,7 @@ private fun BoxScope.MorphChrome(
             active -> activeContainerColor
             else -> containerColor
         },
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(1) else spring(stiffness = Spring.StiffnessMediumLow),
         label = "morphBg",
     )
     Box(
