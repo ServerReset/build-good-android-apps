@@ -263,3 +263,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Completed the AdaptiveFrameRate port: step-1 voting in the same FrameMetrics listener (48-frame late ring, trip at 24, calm restore after 3s, vote reset on uninstall, >=75Hz gate, same-size mode filtering, highest rate >=89.5Hz and < full-1Hz). chooseStepDownHz pure + tested.
 - Pixel 9 evidence: panel modes are 60/120 only (dumpsys display), so step-down correctly resolves null and no vote is cast under scroll stress; preferredRefreshRate stays unset. On 90Hz-capable panels the vote engages. GPU hint sessions (API35+) remain unported: invisible optimization with no UI evidence, gated in BLOO too.
+
+## 2026-12-15 (later) — GPU hint sessions ported (FNB Studio 2.1.39)
+
+- Completed the BLOO governor port: GpuWorkHints now lives in FrameGovernor.kt. API 35+ guard, lazy creation on first judged frame (RenderThread TID via /proc/self/task/*/comm, main TID via Process.myTid()), target = one current refresh period x1.0 (step-down rate while capped), per-frame WorkDuration report (intended-vsync start, total, GPU; CPU=total-GPU clamped >=1ns), reflective GPU_LOAD_UP nudge at most 2/sec when total>target and gpu*2>=target, close() in uninstall, applicationContext captured for the session (listener must not retain the Activity).
+- Pixel 9 (API 37) evidence: logcat "GPU hints: session created (load-up hint not available)" ~0.2s after launch on the signed release; the reflective load-up hint is not exposed on this build (durations still report). Scroll stress: 1422 frames, 90th pct 11ms, no crash, liquid pill intact. Pure gpuHintDurations/shouldNudgeGpu unit-tested (57 total pass).

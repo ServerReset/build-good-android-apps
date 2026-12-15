@@ -3,24 +3,31 @@ package com.example.app.ui.components
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo FrameBudgetJudge + AdaptiveFrameRate): step 1 votes the
- * window's preferredRefreshRate down to the highest intermediate rate
- * (>=90Hz) when frames keep missing the full rate (24 of last 48 late),
- * restoring after 3s calm; step 2 (FrameBudgetJudge) sets the costly
- * drawing aside (struggling -> flat) and latches on a second trip.
+ * (ServerReset/Bloo FrameBudgetJudge + AdaptiveFrameRate + GpuWorkHints):
+ * step 1 votes preferredRefreshRate down to the highest intermediate rate
+ * (>=90Hz) when frames keep missing the full rate; step 2 sets costly
+ * drawing aside (struggling -> flat) and latches on a second trip; GPU
+ * hint sessions report real GPU frame time to PerformanceHintManager on
+ * API 35+ so the platform governor can raise clocks before frames miss.
  */
 
 import android.app.Activity
+import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.PerformanceHintManager
+import android.os.Process
 import android.os.SystemClock
+import android.os.WorkDuration
 import android.util.Log
 import android.view.FrameMetrics
 import android.view.Window
+import androidx.annotation.RequiresApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
 
 /**
  * The frame governor's step-2 decision (BLOO `FrameBudgetJudge` in
@@ -88,11 +95,14 @@ internal class FrameBudgetJudge(
 
 /**
  * Watches the activity's frames and publishes the struggling verdict
- * (BLOO `AdaptiveFrameRate` step 2, condensed: no refresh-rate voting —
- * this panel has no intermediate rate to step down to — and no GPU hint
- * session). When struggling trips, the app's power tier drops to FLAT:
- * backdrop blur/refraction and ambient pulsing step aside, springs
- * become plain tweens. A second trip latches for the rest of the run.
+ * (BLOO `AdaptiveFrameRate`): step 1 votes the refresh rate down where
+ * the panel has an intermediate rate, step 2 sets the costliest drawing
+ * aside when frames cannot hold 60 Hz, and every judged frame is also
+ * reported to the platform GPU hint session ([GpuWorkHints]) so the
+ * system GPU governor can raise clocks before frames actually miss.
+ * When struggling trips, the app's power tier drops to FLAT: backdrop
+ * blur/refraction and ambient pulsing step aside, springs become plain
+ * tweens. A second trip latches for the rest of the run.
  */
 object FrameGovernor {
     private const val TAG = "FrameGovernor"
@@ -120,6 +130,12 @@ object FrameGovernor {
     private var listener: Window.OnFrameMetricsAvailableListener? = null
     private var thread: HandlerThread? = null
 
+    // GPU hint session, created lazily on the first judged frame (BLOO):
+    // the RenderThread only exists once the window has drawn something.
+    private const val GPU_HINT_HEADROOM = 1.0
+    private var gpuHints: GpuWorkHints? = null
+    private var gpuHintsTried = false
+
     fun install(activity: Activity) {
         if (listener != null) return
         // An emulator draws in software, where every frame is slow: judging
@@ -139,6 +155,7 @@ object FrameGovernor {
         thread = t
         val handler = Handler(t.looper)
         if (judge.canRecover) scheduleRecoverCheck(handler)
+        val appContext = activity.applicationContext
         val l = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
             if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return@OnFrameMetricsAvailableListener
             val totalNs = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
@@ -146,6 +163,7 @@ object FrameGovernor {
                 metrics.getMetric(FrameMetrics.DEADLINE)
             } else 0L
             val late = if (deadlineNs > 0L) totalNs > deadlineNs else totalNs / 1_000_000f > judge.budgetMs * 1.05f
+            reportGpuHint(appContext, metrics, refresh)
             judgeSixty(if (late) judge.budgetMs * 2f else 0f, handler)
             // Step 1: rate voting (only where the panel has a step-down rate).
             val step = stepHz
@@ -166,6 +184,35 @@ object FrameGovernor {
         listener = l
         activity.window.addOnFrameMetricsAvailableListener(l, handler)
         Log.d(TAG, "watching frames (budget ${judge.budgetMs} ms)")
+    }
+
+    /**
+     * Reports one frame's timings, GPU time included, against the budget
+     * the screen runs at now (frame-metrics thread; BLOO `reportGpuHint`).
+     * The session is created on the first judged frame, once a render
+     * thread exists, and only once per install.
+     */
+    private fun reportGpuHint(context: Context, metrics: FrameMetrics, refresh: Float) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return
+        val effectiveHz = if (capped) (stepHz ?: refresh) else refresh
+        if (effectiveHz <= 0f) return
+        val budgetNs = (1_000_000_000.0 / effectiveHz * GPU_HINT_HEADROOM).toLong()
+        if (budgetNs <= 0L) return
+        if (!gpuHintsTried) {
+            gpuHintsTried = true
+            gpuHints = GpuWorkHints.create(context, budgetNs)
+        }
+        val hints = gpuHints ?: return
+        hints.setTarget(budgetNs)
+        val totalNs = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
+        val gpuNs = metrics.getMetric(FrameMetrics.GPU_DURATION)
+        hints.report(
+            startNs = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP),
+            totalNs = totalNs,
+            gpuNs = gpuNs,
+        )
+        hints.nudgeIfLate(totalNs = totalNs, gpuNs = gpuNs)
     }
 
     private fun judgeSixty(frameMs: Float, handler: Handler) {
@@ -238,6 +285,10 @@ object FrameGovernor {
     }
 
     fun uninstall(activity: Activity) {
+        // GpuWorkHints wraps API 31 types and is only created on Android 15+.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) gpuHints?.close()
+        gpuHints = null
+        gpuHintsTried = false
         listener?.let { runCatching { activity.window.removeOnFrameMetricsAvailableListener(it) } }
         listener = null
         thread?.quitSafely()
@@ -260,3 +311,131 @@ object FrameGovernor {
  */
 internal fun chooseStepDownHz(rates: List<Float>, fullHz: Float): Float? =
     rates.filter { it >= 89.5f && it < fullHz - 1f }.maxOrNull()
+
+/** CPU/GPU split for one reported frame: GPU clamped to [0, total], CPU at least 1 ns. */
+internal fun gpuHintDurations(totalNs: Long, gpuNs: Long): Pair<Long, Long>? {
+    if (totalNs <= 0L) return null
+    val gpu = gpuNs.coerceIn(0L, totalNs)
+    val cpu = (totalNs - gpu).coerceAtLeast(1L)
+    return cpu to gpu
+}
+
+/** Whether a late, GPU-heavy frame should send the load-up nudge now (at most twice a second). */
+internal fun shouldNudgeGpu(totalNs: Long, gpuNs: Long, targetNs: Long, nowMs: Long, lastNudgeMs: Long): Boolean {
+    if (targetNs <= 0L || totalNs <= targetNs || gpuNs * 2L < targetNs) return false
+    return nowMs - lastNudgeMs >= GPU_LOAD_UP_EVERY_MS
+}
+
+internal const val GPU_LOAD_UP_EVERY_MS = 500L
+
+/**
+ * Tells Android how long each frame took, GPU time included, against the
+ * frame budget (the platform's performance hints; BLOO `GpuWorkHints`).
+ *
+ * The platform's own renderer reports a GPU duration of zero to the hint
+ * session, so nothing told the governor the frames were late on the GPU
+ * and it left the clock low. Reporting the real GPU time (FrameMetrics)
+ * lets it raise the clock as frames near the budget, also when no finger
+ * is down. GPU time can be reported from Android 15 (API 35); earlier
+ * only the CPU time, which the platform already sends. A no-op where
+ * hints are unsupported.
+ */
+// The whole class wraps API 31 types; create() returns null below Android 15, where the
+// GPU-duration reporting is only meaningful.
+@RequiresApi(Build.VERSION_CODES.S)
+internal class GpuWorkHints private constructor(
+    private val session: PerformanceHintManager.Session,
+    initialTargetNs: Long,
+) {
+    private var targetNs: Long = initialTargetNs
+    private var lastLoadUpMs = 0L
+
+    /** The budget a frame should fit, in ns (one refresh period at the rate the screen runs now). */
+    fun setTarget(budgetNs: Long) {
+        if (budgetNs <= 0L || budgetNs == targetNs) return
+        targetNs = budgetNs
+        runCatching { session.updateTargetWorkDuration(budgetNs) }
+    }
+
+    /** One frame: when it was meant to start, how long it took in all, and how much of that the GPU took (0 if unknown). */
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    fun report(startNs: Long, totalNs: Long, gpuNs: Long) {
+        if (startNs <= 0L || totalNs <= 0L) return
+        val (cpuNs, gpuDurationNs) = gpuHintDurations(totalNs, gpuNs) ?: return
+        runCatching {
+            session.reportActualWorkDuration(
+                WorkDuration().apply {
+                    setWorkPeriodStartTimestampNanos(startNs)
+                    setActualTotalDurationNanos(totalNs)
+                    // The CPU part of the frame (main thread and render thread); the platform requires it to be positive.
+                    setActualCpuDurationNanos(cpuNs)
+                    setActualGpuDurationNanos(gpuDurationNs)
+                },
+            )
+        }
+    }
+
+    /**
+     * Asks for more GPU at once (the session's GPU load-up hint) when a
+     * frame ran over its budget with the GPU the larger part. At most
+     * twice a second.
+     */
+    fun nudgeIfLate(totalNs: Long, gpuNs: Long) {
+        val now = SystemClock.uptimeMillis()
+        if (!shouldNudgeGpu(totalNs, gpuNs, targetNs, now, lastLoadUpMs)) return
+        lastLoadUpMs = now
+        val hint = GPU_LOAD_UP ?: return
+        val send = SEND_HINT ?: return
+        runCatching { send.invoke(session, hint) }
+    }
+
+    fun close() {
+        runCatching { session.close() }
+    }
+
+    companion object {
+        /**
+         * The platform's own GPU load-up hint (Session.GPU_LOAD_UP), read
+         * from the platform rather than written here as a number, so a
+         * release without it simply sends nothing.
+         */
+        private val GPU_LOAD_UP: Int? by lazy {
+            runCatching { PerformanceHintManager.Session::class.java.getField("GPU_LOAD_UP").getInt(null) }.getOrNull()
+        }
+
+        /** The session's hint call, where the platform exposes it to apps; absent, only the durations are reported. */
+        private val SEND_HINT: java.lang.reflect.Method? by lazy {
+            runCatching {
+                PerformanceHintManager.Session::class.java.getMethod("sendHint", Int::class.javaPrimitiveType)
+            }.getOrNull()
+        }
+
+        /**
+         * A hint session for this process's main thread and render thread,
+         * or null where GPU hints cannot be reported (before Android 15,
+         * no hint service, or the render thread not found).
+         */
+        @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+        fun create(context: Context, budgetNs: Long): GpuWorkHints? {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null
+            if (budgetNs <= 0L) return null
+            val manager = context.getSystemService(PerformanceHintManager::class.java) ?: return null
+            val renderThread = renderThreadTid() ?: return null
+            val tids = intArrayOf(Process.myTid(), renderThread)
+            val session = runCatching { manager.createHintSession(tids, budgetNs) }.getOrNull() ?: return null
+            val loadUp = SEND_HINT != null && GPU_LOAD_UP != null
+            Log.d(
+                "FrameGovernor",
+                "GPU hints: session created (load-up hint ${if (loadUp) "available" else "not available"})",
+            )
+            return GpuWorkHints(session, budgetNs)
+        }
+
+        /** The render thread's id, found by name among this process's threads. */
+        private fun renderThreadTid(): Int? = runCatching {
+            File("/proc/self/task").listFiles()?.firstOrNull { dir ->
+                runCatching { File(dir, "comm").readText().trim() == "RenderThread" }.getOrDefault(false)
+            }?.name?.toIntOrNull()
+        }.getOrNull()
+    }
+}

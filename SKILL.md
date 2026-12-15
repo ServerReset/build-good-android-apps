@@ -336,8 +336,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   preferredRefreshRate down to the highest intermediate rate >=90Hz
   (restored after 3s calm; reset on uninstall) — a no-op where the
   panel has no intermediate mode (e.g. 60/120Hz). GPU hint sessions
-  remain unported (invisible optimization, API35+ gated). Canonical
-  copy: components/FrameGovernor.kt.
+  (also ported): on API 35+, lazily create a PerformanceHintManager
+  session for main+RenderThread TIDs on the first judged frame and
+  report INTENDED_VSYNC_TIMESTAMP/TOTAL_DURATION/GPU_DURATION per
+  frame (CPU = total-GPU clamped >=1ns); the reflective GPU_LOAD_UP
+  nudge is best-effort (absent on Pixel API 37 builds we tested)
+  throttled to 2/sec. Canonical copy: components/FrameGovernor.kt.
 - **Glass dialog shell (BLOO GlassAlertDialog/DsDialogCard):** replace
   AlertDialog slots (which render as disconnected clipped boxes) with a
   custom Dialog (usePlatformDefaultWidth=false) hosting a glass
