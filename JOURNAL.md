@@ -203,3 +203,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Extended MorphButton (2.1.26) to Settings DeviceCard Pair/Switch and DeviceSheet Scan, USB Refresh/Connect, Explore demo, Allow Bluetooth, Done. Outlined secondaries (Stop scan, Disconnect) intentionally stay plain M3 OutlinedButton — morph chrome is for filled primary/tonal actions.
 - Verified Pixel 9: DeviceCard Pair corners square mid-press (pill 50% -> 28%); sheet Refresh morphs mid-press; sheet renders converted tonal MorphButtons. 41 unit tests pass, release 2.1.27 installed on device.
+
+## 2026-12-15 (later) — Audit ports: liquid StatusPill + single-node switch rows (FNB Studio 2.1.28)
+
+- StatusPill was our richest chip (morphing LoadingIndicator, pulsing dot, rate readout) but used cheap blur; BLOO MetaChip uses full liquid refraction via GlassSurface. Ported: pill now LiquidGlassSurface (CircleShape, status-container tint @45% as veil over platform backdrop, press scale + shadow + adaptive rim from 2.1.19), label/rate ellipsized to one line. cheapGlassEffect remains for small static chips.
+- SettingSwitchRow -> BLOO ToggleRow semantics: row carries toggleable(Role.Switch) so TalkBack sees one switch node; the M3 Switch thumb is visual-only inside clearAndSetSemantics. Audit kept: MetricTile/hero stay custom display surfaces, chart is Canvas, IconBadge/BrandMark have no M3/BLOO equivalent worth replacing.
+- Pixel 9 verified visually + row-text tap toggles (uiautomator dump gets Killed on that device and serves a stale file — do not trust dumps there; identical bounds across builds are the tell).
