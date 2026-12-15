@@ -69,7 +69,7 @@ default, fast to read, and boring in the best way (predictable patterns).
 
 | Need | Use (never hand-roll) |
 |---|---|
-| Compact bottom nav | `HorizontalFloatingToolbar` + `FloatingToolbarDefaults.VibrantFloatingActionButton` |
+| Compact bottom nav | `HorizontalFloatingToolbar` + `FloatingToolbarDefaults.VibrantFloatingActionButton` (standalone use MUST add `Modifier.size(56.dp)` — see §10 trap) |
 | Medium/expanded nav | `WideNavigationRail` (collapsed <840dp, expanded ≥840dp) + overlaid `VerticalFloatingToolbar` |
 | Sheets/dialogs | `ModalBottomSheet`/`DeviceSheet` pattern, `AlertDialog` |
 | Choices | `FilterChip`, `SingleChoiceSegmentedButtonRow`+`SegmentedButton`, `ButtonGroup` toggle buttons, `SplitButtonLayout` for primary+menu |
@@ -234,6 +234,20 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   bars, right strip for vertical bars) — full-window capture is wasted work.
 - Verify in a screenshot: backdrop colour bleeding through the floating
   element's edges with a bright rim; one pill, no ghost outline.
+- **Trap — `VibrantFloatingActionButton` fills its constraints:**
+  `FloatingToolbarDefaults.VibrantFloatingActionButton` applies
+  `Modifier.fillMaxSize()` internally. It is designed for the floating
+  toolbar's FAB slot, which constrains it to the fixed FAB size. Used
+  standalone (e.g. a separate floating FAB in a `Column`) WITHOUT an explicit
+  size, it balloons to the parent constraints — a giant tinted surface
+  covering the whole screen. This is how "turning liquid glass OFF breaks
+  the app" happened in FNB Studio (≤2.1.13): the glass FAB had
+  `requiredSize(56.dp)`, the vibrant FAB had no size. Rule: any standalone
+  vibrant FAB gets `Modifier.size(56.dp)`; same for `AnimatedContent`
+  icons inside a FAB (`size(24.dp)` fixed box). Symptom check: layout/
+  semantics bounds stay correct at 56dp while the *draw* fills the window —
+  it's a measurement-constraint bug, not a Haze/texture bug. Don't bisect
+  glass optics for it.
 - Credit in code comments: "BLOO-style (ServerReset/Bloo GlassSurface)".
 - Canonical copies live in this repo's `components/` (`LiquidGlass.kt`,
   `FloatingGlassBar.kt`, `UpdateChecker.kt`, `AdaptiveLayout.kt`,

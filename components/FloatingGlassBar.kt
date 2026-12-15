@@ -118,7 +118,9 @@ fun AnimatedPrimaryIcon(
                 (fadeOut(animationSpec = tween(120)) + scaleOut(targetScale = 0.6f, animationSpec = tween(120)))
         },
         label = "primaryIcon",
-        modifier = modifier,
+        // Fixed intrinsic box: AnimatedContent otherwise measures to the loosest
+        // incoming constraints (in a Column it can balloon the FAB surface).
+        modifier = modifier.size(24.dp),
     ) { target ->
         if (icon != null && target == icon) {
             Icon(icon, contentDescription = null, tint = tint)
@@ -214,6 +216,15 @@ fun GlassSheetPrimary(
  * spring entrance, icon morph, press spring, recording pulse. Glass form is a
  * tinted glass circle; non-glass form is the standard vibrant FAB — callers
  * pick by passing a null HazeState (gate on the same Settings toggle).
+ *
+ * WARNING (FNB Studio 2.1.14): if you use
+ * FloatingToolbarDefaults.VibrantFloatingActionButton standalone instead of
+ * the standard FloatingActionButton below, it MUST carry an explicit size
+ * (Modifier.size(56.dp)). That component applies fillMaxSize() internally —
+ * it is built for the floating toolbar's fixed-size FAB slot. Standalone in
+ * a Column/Box without a size it balloons to the parent constraints and
+ * paints a giant surface over the whole screen (this is exactly how
+ * "disabling liquid glass breaks the entire app" happened).
  */
 @Composable
 fun FloatingGlassFab(
