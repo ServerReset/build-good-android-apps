@@ -3,12 +3,13 @@ package com.example.app.ui.components
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo MorphButtonCore/MorphChrome): press/active morphs corner
- * percent pill 50% -> 28% and container -> active color on soft springs,
- * resting shape remembered, ripple clipped to the morphing shape, semantics
- * on the outer box. Pair with PressGrowBox.kt (same interactionSource) for
- * BLOO's growth + morph press feedback together. Under LocalReduceMotion
- * the morph snaps (1ms tween) instead of springing.
+ * (ServerReset/Bloo MorphButtonCore/MorphChrome + MorphControls): press/active
+ * morphs corner percent pill 50% -> 28% and container -> active color on soft
+ * springs, resting shape remembered, ripple clipped to the morphing shape,
+ * semantics on the outer box. Pair with PressGrowBox.kt (same
+ * interactionSource) for BLOO's growth + morph press feedback together.
+ * MorphIconButton is the icon-only form (transparent or tonal-filled,
+ * required description). Under LocalReduceMotion the morph snaps (1ms).
  */
 
 import androidx.compose.animation.core.Spring
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
@@ -38,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
@@ -102,6 +105,36 @@ fun MorphButton(
             }
         }
     }
+}
+
+/**
+ * BLOO MorphIconButton: an icon-only [MorphButton] — press morph feedback
+ * with no ripple dependency. [description] is required: an icon has no
+ * words of its own.
+ */
+@Composable
+fun MorphIconButton(
+    onClick: () -> Unit,
+    description: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    filled: Boolean = false,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    MorphButton(
+        onClick = onClick,
+        modifier = modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        enabled = enabled,
+        interactionSource = interactionSource,
+        containerColor = if (filled) scheme.secondaryContainer else Color.Transparent,
+        activeContainerColor = if (filled) scheme.secondaryContainer else Color.Transparent,
+        contentColor = if (filled) scheme.onSecondaryContainer else LocalContentColor.current,
+        contentPadding = PaddingValues(0.dp),
+    ) { content() }
 }
 
 @Composable

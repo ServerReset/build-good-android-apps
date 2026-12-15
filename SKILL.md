@@ -419,6 +419,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   crossfades never re-sample smearing blurs per frame. Deliberate
   non-ports unless asked: app-wide ripple removal (M3 ripple coexists
   with morph/press-growth feedback here), sensor tilt/parallax.
+- **MorphIconButton + polite announces (BLOO MorphControls/AccessibilitySuite):**
+  icon-only buttons ride the MorphButton chrome (press corner/fill morph,
+  transparent or tonal-filled, 48dp minimum, merged semantics with a REQUIRED
+  description) instead of plain IconButton ripple-only feedback. Migrated
+  sites: bar utilities, toast copy/dismiss, card export/delete, steppers,
+  search-clear. Keep custom selected-state buttons (destinations) as-is.
+  Status lines that change meaning (connection phase) get a polite live
+  region on the label only — never on fast-updating readouts (rate text).
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
