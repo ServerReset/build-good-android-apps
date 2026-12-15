@@ -238,3 +238,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Extended MorphButton to Logs Start/Stop (both panes), Meter error Retry + Pair-different, Lab Read-all-groups, Settings View/Check/Install/Working, detail-sheet Export. Kept plain: AlertDialog confirm buttons (dialog platform pattern) and outlined secondaries (Stop, Disconnect, Delete, Clear group).
 - Verified Pixel 9: Logs Stop MorphButton corners square mid-press vs rest pill (50%->28% morph). 41 tests pass, release 2.1.33.
+
+## 2026-12-15 (later) — Frame-governor struggling tier (FNB Studio 2.1.34)
+
+- Ported BLOO FrameBudgetJudge verbatim (window 48, trip 24, settle 5s, recover 20s calm, latch on second trip, pause>700ms ignored) + FrameMetrics listener condensed (no GPU hint session, no refresh-rate voting — Pixel panel has only 60/120 modes so step-downHz is null there anyway). BLOO ships STEP_ASIDE=false (watch-only after measurement); we enable step-aside at identical thresholds: struggling -> PowerTier.FLAT, press springs -> 120ms tween, RecordingPulse/PulsingDot static.
+- Verified Pixel 9: governor arms at launch ("watching frames" logcat), 8 scroll-stress cycles on Settings produce no false trip and pill stays liquid. Judge + tier unit-tested (49 pass). FLAT render path itself was already Pixel-verified via battery-saver CHEAP branch structure in 2.1.32 (same LiquidGlassSurface tier when-block).

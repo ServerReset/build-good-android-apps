@@ -315,6 +315,17 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   for low-tier hardware (media perf class <12, <8GB RAM, <8 cores,
   low-RAM device) and emergency thermals. Refresh on
   ACTION_POWER_SAVE_MODE_CHANGED + thermal-status listener + resume.
+- **Frame governor (BLOO AdaptiveFrameRate step 2):** a pure
+  FrameBudgetJudge (48-frame window at 60Hz budget x1.05, 5s settle,
+  trip at 24 over, 20s calm recovery, second trip latches for the run,
+  >700ms pauses ignored) fed binary late/not by the system's own
+  DEADLINE frame metric on a HandlerThread (emulator-guarded). While
+  struggling: glass drops to flat (no backdrop passes), press springs
+  become tweens, ambient pulses go static. BLOO ships this watch-only
+  (STEP_ASIDE=false) plus refresh-rate step-down voting; we enable the
+  step-aside at the same thresholds and skip voting/GPU hints where
+  the panel lacks an intermediate rate. Canonical copy:
+  components/FrameGovernor.kt.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
