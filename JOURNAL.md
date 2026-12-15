@@ -94,3 +94,7 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - **Evidence:** `/data/anr` trace — main thread parked in `RenderProxy.setStopped`/`future.get` during first draw; input dispatch timed out at launch.
 - **Fix:** defer glass enable ~1.2s after first frame (`glassReady` state) + restrict Haze sources to the bar zones (170dp strips) instead of full-window capture.
 - **Rule:** gate heavy first-frame effects behind a post-first-frame flag; keep backdrop capture area proportional to where glass actually is.
+
+## 2026-12-14 (later) — Ember exclusion
+
+- Ember (Gen5W car head unit, Android 4.4/API 19) intentionally does NOT get liquid glass or self-updates: Haze blur needs API 31+, and unattended installs on a car unit are unsafe. Shared components target modern phones/tablets; check the target platform before vendoring.
