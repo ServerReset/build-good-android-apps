@@ -395,7 +395,9 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   clock must key on the paused flag or holds do nothing); copy
   button copies the message with a 1.4s check-swap. Skip only the
   search-anchor placement unless toasts must coexist with a docked
-  search bar. Placement around floating chrome: measure the bar's
+  search bar. Beside-inset is newest-only: older slots scale their
+  inset by (1-expandFrac), sharing it folded and widening fanned.
+  Placement around floating chrome: measure the bar's
   window rect and clear it (beside-inset when >=220dp remains,
   otherwise lift above by contentBottom-barTop+gap; animate insets/
   lift on the pop spring) instead of a static bottom offset.

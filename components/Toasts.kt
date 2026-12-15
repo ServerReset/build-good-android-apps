@@ -11,8 +11,9 @@ package com.example.app.ui.components
  * auto-fold), kind icon/accent, copy button with check swap, swipe/dismiss,
  * clocks that pause while backgrounded, held, or fanned out, and placement
  * clearance around a measured floating-bar rect (beside when docked to a
- * side with >=220dp left, lifted above when centred). Slots are laid out in
- * one bottom box and moved purely by graphicsLayer transforms.
+ * side with >=220dp left, lifted above when centred; only the newest toast
+ * keeps the beside inset, older slots widen as the pile fans out). Slots are
+ * laid out in one bottom box and moved purely by graphicsLayer transforms.
  */
 
 import android.content.ClipData
@@ -348,8 +349,8 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
                 ToastSlot(
                     entry = entry,
                     paused = state.paused,
-                    startInsetPx = startInset,
-                    endInsetPx = endInset,
+                    startInsetPx = toastSlotInsetPx(startInset, restingIndex, expandFrac),
+                    endInsetPx = toastSlotInsetPx(endInset, restingIndex, expandFrac),
                     liftPx = bottomLift,
                     index = restingIndex,
                     stepPx = stepPx,
@@ -614,6 +615,14 @@ internal fun toastStackOffsetPx(slot: Float, stepPx: Float, peekPx: Float, expan
 /** Folded depth shrink (pure, tested): deeper in the pile, slightly smaller. */
 internal fun toastFoldShrink(slot: Float, expandFrac: Float): Float =
     1f - 0.05f * minOf(slot, 2f) * (1f - expandFrac)
+
+/**
+ * Per-slot beside inset (pure, tested): only the newest toast (slot 0) keeps
+ * the full beside inset; older slots share it while folded and widen to full
+ * width as the pile fans out (BLOO ToastHost inset rule).
+ */
+internal fun toastSlotInsetPx(newestInsetPx: Float, slotIndex: Int, expandFrac: Float): Float =
+    if (slotIndex == 0) newestInsetPx else newestInsetPx * (1f - expandFrac)
 
 /** Folded visibility (pure, tested): at most two slivers show behind the newest. */
 internal fun toastFoldAlpha(slot: Float, expandFrac: Float): Float =
