@@ -15,7 +15,9 @@ package com.example.app.ui.components
  * backdrops mid-crossfade. LocalReduceMotion is resolved once at the app
  * root (system Remove animations / Battery Saver hold it on) and gates
  * pulses/springs/rolls. LocalTilt (Tilt.kt): tilt rim sheen on the LIQUID
- * tier only. GlassCardShell: shared glass/opaque card shell for calm content
+ * tier only. focusRing (BLOO KeyboardFocus): 2dp keyboard focus outline
+ * from the surface interaction source - needed once ripple indications are
+ * removed. GlassCardShell: shared glass/opaque card shell for calm content
  * cards. AnimatedCornerShape + collapsedCornerDp: draw-time corner morph
  * for collapsible cards (collapsed pill = half header height).
  */
@@ -23,6 +25,7 @@ package com.example.app.ui.components
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
@@ -128,6 +131,28 @@ internal fun effectiveTier(tier: PowerTier, frozen: Boolean): PowerTier =
  * the app root by `resolveReduceMotion`; BLOO LocalReduceMotion).
  */
 val LocalReduceMotion = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Whether a keyboard focus ring shows: focused and enabled (pure, tested). */
+fun focusRingVisible(focused: Boolean, enabled: Boolean = true): Boolean = focused && enabled
+
+/**
+ * Keyboard focus ring (BLOO KeyboardFocus ring behaviour): a 2dp outline in
+ * [shape] while the control is focused. Ripple removal app-wide otherwise
+ * leaves Tab focus invisible; pair with the surface's own interaction
+ * source (clickable/toggleable already handle Enter/Space activation).
+ */
+@Composable
+fun Modifier.focusRing(
+    focused: Boolean,
+    shape: androidx.compose.ui.graphics.Shape,
+    enabled: Boolean = true,
+    color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
+): Modifier = if (focusRingVisible(focused, enabled)) {
+    this.border(2.dp, color, shape)
+} else {
+    this
+}
+
 
 /** Whether Android's "Remove animations" is on (animator duration scale 0); a synchronous IPC, read at the root and on resume. */
 fun systemReduceMotion(context: android.content.Context): Boolean = runCatching {
@@ -384,6 +409,7 @@ fun LiquidGlassSurface(
     val shadowColor = Color.Black.copy(alpha = if (darkTheme) 0.38f else 0.06f)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
         // Reduced motion: settle without the spring (BLOO bouncySprings gate).
@@ -418,6 +444,7 @@ fun LiquidGlassSurface(
                     Modifier
                 },
             )
+            .focusRing(focused, shape)
     } else {
         Modifier
     }

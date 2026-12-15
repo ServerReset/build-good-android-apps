@@ -450,6 +450,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   at your type scale - ours clips past ~14 chars half-width, use short
   labels like Confirm); keep explanatory dialogs for resets/actions
   with consequences to spell out. Pure gate decision is unit-testable.
+- **Keyboard focus rings (BLOO KeyboardFocus):** removing ripple
+  indications app-wide also removes visible Tab focus (verified: Tab
+  traversal produced zero pixel change). Restore it with a shared
+  focusRing modifier: collectIsFocusedAsState on the surface's OWN
+  interaction source, 2dp primary border in the surface shape when
+  focused and enabled. Apply centrally where possible (selector
+  toggleItem covers every segmented control; destination circle;
+  clickable glass; card headers; switch rows). Enter/Space activation
+  is already native in clickable/toggleable - the ring is the missing
+  half; do not stack a second focusable (double Tab stops).
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
