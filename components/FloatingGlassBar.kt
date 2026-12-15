@@ -1,6 +1,21 @@
 package com.example.app.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +32,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -78,35 +96,113 @@ fun GlassSheetDestination(
     }
 }
 
-/** Primary action inside a glass sheet: a solid emphasis circle within the sheet. */
+/**
+ * The primary action's icon, animated between states: crossfade+scale morph
+ * on change (expressive springs), spring press-scale on the button, and a
+ * soft expanding halo while in its "active/stop" state. Shared by glass-sheet
+ * primaries and vibrant FABs. Caller supplies the state icon + tint.
+ */
+@Composable
+fun AnimatedPrimaryIcon(
+    icon: ImageVector? = null,
+    drawableRes: Int? = null,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val key = icon ?: drawableRes ?: 0
+    AnimatedContent(
+        targetState = key,
+        transitionSpec = {
+            (fadeIn(animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)) +
+                scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))) togetherWith
+                (fadeOut(animationSpec = tween(120)) + scaleOut(targetScale = 0.6f, animationSpec = tween(120)))
+        },
+        label = "primaryIcon",
+        modifier = modifier,
+    ) { target ->
+        if (icon != null && target == icon) {
+            Icon(icon, contentDescription = null, tint = tint)
+        } else if (drawableRes != null) {
+            Icon(painterResource(drawableRes), contentDescription = null, tint = tint)
+        }
+    }
+}
+
+/** Expanding halo behind the primary circle while recording/active. */
+@Composable
+fun RecordingPulse(color: Color) {
+    val transition = rememberInfiniteTransition(label = "recordingPulse")
+    val scale by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.45f,
+        animationSpec = infiniteRepeatable(tween(1100)),
+        label = "pulseScale",
+    )
+    val alpha by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(tween(1100)),
+        label = "pulseAlpha",
+    )
+    Box(
+        Modifier
+            .size(40.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                this.alpha = alpha
+            }
+            .clip(CircleShape)
+            .background(color),
+    )
+}
+
+/** Primary action inside a glass sheet: a solid emphasis circle within the sheet, animated. */
 @Composable
 fun GlassSheetPrimary(
     label: String,
     icon: ImageVector? = null,
     drawableRes: Int? = null,
     enabled: Boolean = true,
+    pulsing: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        label = "primaryPressScale",
+    )
     IconButton(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interaction,
         modifier = Modifier
             .size(48.dp)
             .semantics { contentDescription = label },
     ) {
         Box(
-            Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(if (enabled) colors.primary else colors.surfaceContainerHighest),
+            Modifier.graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            },
             contentAlignment = Alignment.Center,
         ) {
-            val tint = if (enabled) colors.onPrimary else colors.onSurfaceVariant
-            if (icon != null) {
-                Icon(icon, contentDescription = null, tint = tint)
-            } else if (drawableRes != null) {
-                Icon(painterResource(drawableRes), contentDescription = null, tint = tint)
+            if (pulsing) RecordingPulse(colors.primary)
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(if (enabled) colors.primary else colors.surfaceContainerHighest),
+                contentAlignment = Alignment.Center,
+            ) {
+                AnimatedPrimaryIcon(
+                    icon = icon,
+                    drawableRes = drawableRes,
+                    tint = if (enabled) colors.onPrimary else colors.onSurfaceVariant,
+                )
             }
         }
     }

@@ -114,3 +114,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Owner correction after the glass-FAB build: "like the search bar in BLOO, just a real sheet of floating glass." FNB's compact bar became one `GlassSheetBar` pill (destinations + divider + primary circle inside); vertical bar likewise one sheet column. The separate glass FAB circle was retired.
 - **Rule:** glass-on floating chrome is a single sheet surface; the primary action is a solid circle *inside* it. Bar-plus-blob reads as two competing elements.
+
+## 2026-12-14 (later) — Animate the FAB/primary
+
+- Owner: "Animate the fab as well." Primary action (in both glass sheet and vibrant FAB forms) now: AnimatedContent icon morph (fade+scale springs) on state change, spring press-scale (0.88) from the button's own interactionSource, and an infinite expanding halo while in the stop/recording state. All inside the sheet — animation without breaking the one-sheet rule.
+- Emulator caveat: first glass frame on swiftshader can take >8s of shader compile (kernel time in qemu pipe); deferred glass (1.2s) still lands after the first flat frame, so screenshots taken too early show the pre-glass toolbar. Wait for the sheet, don't debug the delay.
