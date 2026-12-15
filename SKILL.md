@@ -381,6 +381,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   semantics, leaving entries swallow touches. Content stays live via
   SideEffect-updated entry lambdas; reduced motion snaps. Keep a
   platform Dialog fallback for no-host contexts.
+- **Glass pop toasts (BLOO ToastModel/ToastViews, condensed):** replace
+  SnackbarHost with a toast stack whose messages carry a kind (ERROR/
+  INFO/SUCCESS driving icon badge, accent, and linger formula
+  ERROR 5.5s+45ms/char cap 10s, else 3.5s+30ms/char cap 6.5s). Pill is
+  liquid glass (surface tint 16% when blur-capable, opaque fallback),
+  rises from below screen on the pop spring with overshoot, drops back
+  off on exit, announces politely (liveRegion), dismisses via button
+  or fling swipe, clocks pause while backgrounded and shift on resume.
+  Skip BLOO's pile fan-out/search anchoring unless toasts must coexist
+  with a docked search bar.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
