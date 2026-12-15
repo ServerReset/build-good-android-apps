@@ -27,11 +27,17 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -64,6 +70,41 @@ import dev.chrisbanes.haze.hazeSource
 val LocalGlassHazeState = androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
 
 /**
+ * The user's glass choices (BLOO `GlassSettings`/`LocalGlassSettings`):
+ * the app root provides it from Appearance settings; the optics read it so
+ * backing opacity, blur, displacement, and edge profile interpolate
+ * frosty → clear exactly like BLOO.
+ */
+@androidx.compose.runtime.Immutable
+data class GlassSettings(
+    /** Ultra glass: no backing, pure refraction, clearest blur, strongest bend. */
+    val ultraGlass: Boolean = false,
+    /** How clear the backing is, 0 (frosted) to 1 (clear). */
+    val clarity: Float = 0.8f,
+)
+
+val LocalGlassSettings = androidx.compose.runtime.staticCompositionLocalOf { GlassSettings() }
+
+/**
+ * Skip drawing a glass surface while it is off-window (BLOO
+ * `cullOffscreenDraw`): cheap glass sits on the most numerous nodes, and
+ * off-screen ones (scrolled-out pills) should cost no blur passes.
+ */
+@Composable
+fun Modifier.cullOffscreenDraw(): Modifier {
+    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    var onScreen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+    return this
+        .onGloballyPositioned { c ->
+            val y = c.positionInWindow().y
+            val now = y < windowH + marginPx && y + c.size.height > -marginPx
+            if (now != onScreen) onScreen = now
+        }
+        .drawWithContent { if (onScreen) drawContent() }
+}
+
+/**
  * Cheap glass for many small floating surfaces (BLOO `appHazeEffect(cheap = true)`):
  * a plain small-radius blur with no grain pass and no refraction — the bend is
  * invisible at chip size but costs extra passes on the most numerous nodes.
@@ -71,7 +112,7 @@ val LocalGlassHazeState = androidx.compose.runtime.staticCompositionLocalOf<dev.
 @OptIn(ExperimentalHazeApi::class)
 @Composable
 fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier =
-    this.hazeBlur(
+    this.cullOffscreenDraw().hazeBlur(
         input = HazeInput.Backdrop(state),
         style = HazeBlurStyle {
             blurRadius(14.dp)
@@ -107,26 +148,33 @@ fun glassVeilTint(): Color {
 fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
     if (shape !is RoundedCornerShape) return this
     val colors = MaterialTheme.colorScheme
-    val backing = colors.surface.copy(alpha = 0.18f)
-    val style = remember(shape, backing) {
+    val glass = LocalGlassSettings.current
+    val ultra = glass.ultraGlass
+    val clarity = if (ultra) 1f else glass.clarity.coerceIn(0f, 1f)
+    // BLOO GlassRefraction: backing alpha BackingMax*(1-clarity), blur
+    // Frosty(18dp) -> Clear(1.5dp) by clarity; ultra pushes every part of
+    // the bend (displacement/edge/fringe/specular) to its ceiling.
+    val backing = colors.surface.copy(alpha = 0.9f * (1f - clarity))
+    val blur = (18f - (18f - 1.5f) * clarity).dp
+    val style = remember(shape, backing, blur, ultra) {
         GlassStyle.clear.then {
             shape(shape)
             backgroundColor(backing)
             optics(
                 GlassOptics(
-                    refractionStrength = 0.85f,
+                    refractionStrength = if (ultra) 1f else 0.85f,
                     refractionHeightFraction = 0.35f,
-                    refractionDisplacement = 18.dp,
+                    refractionDisplacement = if (ultra) 36.dp else 18.dp,
                     depth = OpticalSizeValue.Fixed(1f),
-                    blurRadius = OpticalSizeValue.Fixed(5.dp),
+                    blurRadius = OpticalSizeValue.Fixed(blur),
                     refractionFoldStrength = 0f,
                     refractionDetailIntensity = 0.7f,
-                    refractionProfile = RefractionProfile.Edge(16.dp),
+                    refractionProfile = RefractionProfile.Edge(if (ultra) 30.dp else 16.dp),
                 ),
             )
-            chromaticAberrationStrength(0.4f)
+            chromaticAberrationStrength(if (ultra) 1f else 0.4f)
             chromaticAberrationMode(ChromaticAberrationMode.Simple)
-            specularIntensity(0.7f)
+            specularIntensity(if (ultra) 1f else 0.7f)
             ambientResponse(0.45f)
             whitePoint(0.05f)
             chromaMultiplier(1.1f)
@@ -180,9 +228,16 @@ fun LiquidGlassSurface(
     contentDescription: String? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val darkTheme = scheme.surface.luminance() < 0.5f
+    // BLOO glassEdge rim: frosted rim tinted from onSurface (adapts to light
+    // theme; a hardcoded white rim vanished on light backgrounds).
     val rim = Brush.verticalGradient(
-        colors = listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.12f)),
+        colors = listOf(scheme.onSurface.copy(alpha = 0.45f), scheme.onSurface.copy(alpha = 0.12f)),
     )
+    // BLOO glassEdge drop shadow: strong soft shadow in dark, faint contact
+    // shadow in light (Shadow.Dark alpha .38 blur 14dp / LightContact .06).
+    val shadowColor = Color.Black.copy(alpha = if (darkTheme) 0.38f else 0.06f)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
@@ -219,6 +274,13 @@ fun LiquidGlassSurface(
     }
     Box(
         modifier = modifier
+            .shadow(
+                elevation = if (darkTheme) 10.dp else 2.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = shadowColor,
+                spotColor = shadowColor,
+            )
             .clip(shape)
             .border(1.dp, rim, shape)
             .then(clickableModifier),

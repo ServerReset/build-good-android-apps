@@ -232,6 +232,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   migrations: Theme/Font/TempUnit + chart windows in FNB.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
+- **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
+  `GlassSettings(ultraGlass, clarity=0.8)` via a static CompositionLocal
+  from your persisted Appearance settings. Optics interpolate:
+  backing = surface @ 0.9*(1-clarity), blur 18dp→1.5dp by clarity;
+  ultra forces clarity 1 and ceilings (displacement 36dp, edge 30dp,
+  fringe/specular 1.0). Surface edge = themed drop shadow (dark strong,
+  light faint contact) + rim tinted from onSurface (hardcoded white rim
+  vanishes on light themes). Cull cheap-glass draw off-window
+  (onGloballyPositioned + drawWithContent gate) — many small pills are
+  the most numerous glass nodes.
 - **Gate it:** API 31+ only (`liquidGlassCapable()`); below that the same
   composable renders the flat tinted veil+rim, so callers never branch. Put
   a Settings toggle ("Liquid glass") so users/perf modes can disable it.
