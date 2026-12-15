@@ -10,11 +10,13 @@ package com.example.app.ui.components
  * HazeInput.Backdrop so glass refracts the actual content behind it.
  * Power tiers (BLOO DeviceStatus/PowerPolicy): battery saver / thermal
  * CRITICAL+ / manual lean -> CHEAP blur; low-tier hardware -> FLAT.
- * LocalReduceMotion is resolved once at the app root (system Remove
- * animations / Battery Saver hold it on) and gates pulses/springs/rolls.
- * GlassCardShell: shared glass/opaque card shell for calm content cards.
- * AnimatedCornerShape + collapsedCornerDp: draw-time corner morph for
- * collapsible cards (collapsed pill = half the header height).
+ * LocalGlassFrozen (BLOO InertFrost): provide true during page/pager
+ * transitions so glass draws flat (veil+rim) and never re-samples smearing
+ * backdrops mid-crossfade. LocalReduceMotion is resolved once at the app
+ * root (system Remove animations / Battery Saver hold it on) and gates
+ * pulses/springs/rolls. GlassCardShell: shared glass/opaque card shell for
+ * calm content cards. AnimatedCornerShape + collapsedCornerDp: draw-time
+ * corner morph for collapsible cards (collapsed pill = half header height).
  */
 
 import android.os.Build
@@ -104,6 +106,18 @@ enum class PowerTier { LIQUID, CHEAP, FLAT }
 val LocalPowerTier = androidx.compose.runtime.staticCompositionLocalOf { PowerTier.LIQUID }
 
 /**
+ * True while a page transition runs: glass draws flat (veil + rim, no
+ * backdrop passes) so the outgoing/incoming pages crossfade without
+ * re-sampling smearing blurs every frame (BLOO InertFrost). Provided at
+ * the app root around tab transitions only.
+ */
+val LocalGlassFrozen = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Effective tier under a freeze: frozen glass is flat glass. Pure, tested. */
+internal fun effectiveTier(tier: PowerTier, frozen: Boolean): PowerTier =
+    if (frozen) PowerTier.FLAT else tier
+
+/**
  * True when motion should be calm: the user's Reduce motion switch, held
  * on by Android's Remove animations or Battery Saver (resolved once at
  * the app root by `resolveReduceMotion`; BLOO LocalReduceMotion).
@@ -179,7 +193,7 @@ fun Modifier.cullOffscreenDraw(): Modifier {
 @OptIn(ExperimentalHazeApi::class)
 @Composable
 fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier {
-    val tier = LocalPowerTier.current
+    val tier = effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current)
     if (tier == PowerTier.FLAT) return this
     return this.cullOffscreenDraw().hazeBlur(
         input = HazeInput.Backdrop(state),
@@ -364,7 +378,7 @@ fun LiquidGlassSurface(
     ) {
         val capable = hazeState != null && liquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         when {
-            capable && LocalPowerTier.current == PowerTier.LIQUID -> {
+            capable && effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current) == PowerTier.LIQUID -> {
                 Box(
                     Modifier
                         .matchParentSize()
@@ -372,7 +386,7 @@ fun LiquidGlassSurface(
                         .liquidGlassEffect(hazeState, shape),
                 )
             }
-            capable && LocalPowerTier.current == PowerTier.CHEAP -> {
+            capable && effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current) == PowerTier.CHEAP -> {
                 // BLOO power-lean: cheap blur instead of refraction.
                 Box(
                     Modifier
@@ -443,6 +457,10 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
     }
 }
 
+
+/** Corner target in dp: the card corner (24) while expanded OR while the header is held; the collapsed pill corner otherwise. Pure, tested. */
+internal fun cardCornerTargetDp(collapsed: Boolean, headerPressed: Boolean, collapsedCornerDp: Float): Float =
+    if (!collapsed || headerPressed) 24f else collapsedCornerDp
 
 /** Collapsed corner radius in dp: half the header row's height (true pill), or the 28dp pre-measure fallback. Pure, tested. */
 internal fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =

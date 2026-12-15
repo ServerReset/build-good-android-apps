@@ -338,3 +338,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Refined clearance to BLOO's rule: slot 0 (newest) keeps the full beside inset; older slots get inset*(1-expandFrac) — full while folded (peek pile shares the beside width), zero when fanned (full width). Pure toastSlotInsetPx + tests.
 - Pixel 9 landscape verified: folded pile shares inset clear of the vertical pill; fanned older pill widens past the newest pill's right edge while the newest stays inset. Adb lesson: landscape FAB segment center is ~(2295,685) on Pixel 9 (the pill segment below the keyboard button) — taps 100px high hit the keyboard button instead.
+
+## 2026-12-15 (later) — Inert-frost glass freeze (FNB Studio 2.1.52)
+
+- Ported BLOO InertFrost condensed: LocalGlassFrozen (static local) provided true for ~450ms around each tab change (LaunchedEffect(selectedTab) in MainActivity, logcat-verified cycles); LiquidGlassSurface and cheapGlassEffect resolve effectiveTier(tier, frozen) so frozen draws veil+rim only with zero backdrop passes in both paths; pure helper tested.
+- Audit of the other recorded omissions: app-wide ripple removal (LocalRippleConfiguration=null) stays skipped — many plain IconButtons here rely on ripple as their only press feedback, and MorphButton/press-growth already carry the expressive press language; tilt/parallax stays skipped (sensor cost, motion sensitivity, no meter-reading value); toast newest-only inset and search-anchor clearance are now done (2.1.49/2.1.51).
+- Pixel 9 verified: freeze/unfreeze logcat pairs per switch, mid-crossfade frame captured (outgoing+incoming ghosting), settled glass identical, rapid switching clean in gfxinfo.

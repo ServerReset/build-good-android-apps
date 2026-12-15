@@ -412,6 +412,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   one-entry outline cache) so the clip reshapes without recomposing;
   snap measurement-only changes, animate user flips (expand bounce
   damping 0.6, close 0.95, both StiffnessLow).
+- **Inert-frost during transitions (BLOO InertFrost):** while a page/
+  pager transition runs, freeze glass flat (veil + rim, zero backdrop
+  passes) via a root-provided frozen local mapped through the power
+  tier (frozen -> FLAT) in both the liquid and cheap paths, so
+  crossfades never re-sample smearing blurs per frame. Deliberate
+  non-ports unless asked: app-wide ripple removal (M3 ripple coexists
+  with morph/press-growth feedback here), sensor tilt/parallax.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
