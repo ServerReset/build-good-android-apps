@@ -220,11 +220,23 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   (window-position cull), don't use the full refraction on the many small
   chips (cheap small-radius `hazeBlur`, no grain), pin performance mode,
   keep one shared sheen Brush instance (no per-card allocation).
-- Apply glass to the hero/floating chrome only — content cards stay legible
-  surfaces. Verify in a screenshot: you should see backdrop colour bleeding
-  through the hero edges with a bright rim; if it looks like flat M3
-  container colour, the backdrop or optics aren't wired.
+- **Floating elements ONLY** (toolbars, FAB-adjacent chrome, pills, chips) —
+  never content cards/heroes; glass on a content card reads as a bug.
+  Apply the effect on the floating element's OWN modifier with a transparent
+  M3 container (`vibrantFloatingToolbarColors(toolbarContainerColor = Transparent)`),
+  not a wrapper Box (wrapper bounds mismatch = ghost double-pill).
+- **Defer enabling until after the first frame settles** (~1.2s): compiling
+  the Haze optics shader blocks the first draw for seconds on software
+  renderers and trips the launch input ANR (main thread parked in
+  `RenderProxy.setStopped`, verified via `/data/anr` trace). Gate with a
+  `glassReady` state set in a `LaunchedEffect`.
+- **Backdrop sources only where glass samples** (bottom strip for compact
+  bars, right strip for vertical bars) — full-window capture is wasted work.
+- Verify in a screenshot: backdrop colour bleeding through the floating
+  element's edges with a bright rim; one pill, no ghost outline.
 - Credit in code comments: "BLOO-style (ServerReset/Bloo GlassSurface)".
+- Canonical copies live in this repo's `components/` — keep app copies and
+  repo copies in sync when you change one.
 
 ## 11. GitHub self-updates (learned from BLOO)
 

@@ -79,3 +79,18 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 ### Glass cost check
 - Haze 2.0 (`haze`, `haze-blur`, `haze-glass`) needs a `HazeState` + `hazeSource` backdrop; `hazeGlass` optics API is ExperimentalHazeApi. API<31 falls back to veil+rim only. Fixed `HazePerformanceMode.Performance` (BLOO pins it; Adaptive pops resolution mid-gesture).
+
+## 2026-12-14 (later) — Glass belongs on floating elements only; first-frame ANR
+
+### Hero-card glass removed by owner direction
+- Glass on the big content hero read as decoration fighting the content; BLOO itself reserves refraction for floating elements (search pill, tab chrome) and flat blur/cheap glass for nested panels and chips.
+- **Rule:** liquid glass = floating chrome only (bars/pills), always optional (Settings toggle), API 31+ with flat fallback.
+
+### Wrapper-Box glass double-pill ghost
+- Wrapping VerticalFloatingToolbar in a Box with the effect produced a mismatched ghost pill behind the real one.
+- **Fix:** apply `liquidGlassEffect` on the toolbar's own modifier + transparent M3 container colour (`toolbarContainerColor` param — note the name, javap-verified).
+
+### First-frame ANR from shader compile (emulator)
+- **Evidence:** `/data/anr` trace — main thread parked in `RenderProxy.setStopped`/`future.get` during first draw; input dispatch timed out at launch.
+- **Fix:** defer glass enable ~1.2s after first frame (`glassReady` state) + restrict Haze sources to the bar zones (170dp strips) instead of full-window capture.
+- **Rule:** gate heavy first-frame effects behind a post-first-frame flag; keep backdrop capture area proportional to where glass actually is.
