@@ -198,3 +198,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Audit of remaining surfaces vs BLOO/M3E: plain M3 Buttons on primary paths (Lab pair, Meter logging, device-row Pair) had only state-layer ripple — no shape/color morph. Display surfaces (MetricTile, hero) and StatusPill (glass chip over LoadingIndicator) and SettingSwitchRow (real M3 Switch inside a row) stay custom compositions over real primitives; chart is Canvas by necessity.
 - Ported MorphChrome condensed: morph = animateFloatAsState(active||pressed, spring(damping .82, StiffnessLow)); cornerPercent lerp 50->28; restingShape remembered; fill animateColorAsState spring MediumLow (disabled>active>container); combinedClickable ripple clipped to morphing shape; clearAndSetSemantics on chrome, semantics (role+onClick/disabled) merged on outer Box. Applied with shared interactionSource inside PressGrowBox (Lab) and standalone (logging active=recording primary->error; device-row Pair tonal).
 - Verified Pixel 9: Lab button mid-press corners squared + grown; logging button rests in active morph (error fill, 28% corners) while recording.
+
+## 2026-12-15 (later) — MorphButton extended to all primary actions (FNB Studio 2.1.27)
+
+- Extended MorphButton (2.1.26) to Settings DeviceCard Pair/Switch and DeviceSheet Scan, USB Refresh/Connect, Explore demo, Allow Bluetooth, Done. Outlined secondaries (Stop scan, Disconnect) intentionally stay plain M3 OutlinedButton — morph chrome is for filled primary/tonal actions.
+- Verified Pixel 9: DeviceCard Pair corners square mid-press (pill 50% -> 28%); sheet Refresh morphs mid-press; sheet renders converted tonal MorphButtons. 41 unit tests pass, release 2.1.27 installed on device.
