@@ -389,8 +389,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   rises from below screen on the pop spring with overshoot, drops back
   off on exit, announces politely (liveRegion), dismisses via button
   or fling swipe, clocks pause while backgrounded and shift on resume.
-  Skip BLOO's pile fan-out/search anchoring unless toasts must coexist
-  with a docked search bar.
+  Pile behavior: older toasts fold behind the newest (9dp peeks,
+  depth shrink, fade past two), tap or vertical swipe fans out,
+  auto-fold after 7s idle; clocks pause while fanned or held (slot
+  clock must key on the paused flag or holds do nothing); copy
+  button copies the message with a 1.4s check-swap. Skip only the
+  search-anchor placement unless toasts must coexist with a docked
+  search bar.
 - **Collapsible settings cards (BLOO PebbleShell, condensed):** header
   row toggles with rotating chevron + AnimatedVisibility body
   (expand/shrink + fade; snap under reduce-motion), heading() title +
