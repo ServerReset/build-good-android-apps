@@ -3,13 +3,15 @@ package com.example.app.ui.components
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo MorphButtonCore/MorphChrome + MorphControls): press/active
- * morphs corner percent pill 50% -> 28% and container -> active color on soft
- * springs, resting shape remembered, ripple clipped to the morphing shape,
- * optional BorderStroke drawn in the chrome, semantics on the outer box.
- * Pair with PressGrowBox.kt (same interactionSource) for BLOO's growth +
- * morph press feedback together. MorphIconButton is the icon-only form
- * (transparent or tonal-filled, required description). Under
+ * (ServerReset/Bloo MorphButtonCore/MorphChrome + MorphControls + ArmedDeleteButton):
+ * press/active morphs corner percent pill 50% -> 28% and container -> active
+ * color on soft springs, resting shape remembered, ripple clipped to the
+ * morphing shape, optional BorderStroke drawn in the chrome, semantics on
+ * the outer box. Pair with PressGrowBox.kt (same interactionSource) for
+ * BLOO's growth + morph press feedback together. MorphIconButton is the
+ * icon-only form (transparent or tonal/danger-filled, required
+ * description). ArmedDeleteButton + rememberConfirmArm: two-tap arm gate
+ * (4s auto-disarm) for deletes instead of confirm dialogs. Under
  * LocalReduceMotion the morph snaps (1ms).
  */
 
@@ -30,15 +32,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -125,6 +130,8 @@ fun MorphIconButton(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     filled: Boolean = false,
+    /** Deny emphasis (BLOO ButtonEmphasis.Deny): filled uses errorContainer/onErrorContainer. */
+    danger: Boolean = false,
     border: BorderStroke? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -136,12 +143,72 @@ fun MorphIconButton(
             .semantics(mergeDescendants = true) { contentDescription = description },
         enabled = enabled,
         interactionSource = interactionSource,
-        containerColor = if (filled) scheme.secondaryContainer else Color.Transparent,
-        activeContainerColor = if (filled) scheme.secondaryContainer else Color.Transparent,
+        containerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
+        activeContainerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
         border = border ?: if (filled) BorderStroke(1.dp, scheme.outline.copy(alpha = 0.18f)) else null,
-        contentColor = if (filled) scheme.onSecondaryContainer else LocalContentColor.current,
+        contentColor = if (filled) (if (danger) scheme.onErrorContainer else scheme.onSecondaryContainer) else LocalContentColor.current,
         contentPadding = PaddingValues(0.dp),
     ) { content() }
+}
+
+/** What a tap on an armed-delete control does (pure, tested). */
+enum class ConfirmGateAction { ARM, CONFIRM }
+
+/** First tap arms, second tap (while armed) confirms (BLOO rememberConfirmArm gate). */
+fun confirmGateAction(armed: Boolean): ConfirmGateAction =
+    if (armed) ConfirmGateAction.CONFIRM else ConfirmGateAction.ARM
+
+/**
+ * Stable holder for the two-tap confirm gate (BLOO SharedUi ConfirmArm):
+ * [arm] arms it; callers act on `if (armed) confirm() else arm()`.
+ */
+data class ConfirmArm(val armed: Boolean, val arm: () -> Unit)
+
+/**
+ * Two-tap confirm gate (BLOO): the first tap arms, a second within
+ * [resetMillis] confirms, and the gate auto-disarms after [resetMillis].
+ * Put the action behind it instead of a dialog for small removable things.
+ */
+@Composable
+fun rememberConfirmArm(resetMillis: Long = 4000L): ConfirmArm {
+    var armed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(armed) {
+        if (armed) {
+            kotlinx.coroutines.delay(resetMillis)
+            armed = false
+        }
+    }
+    return ConfirmArm(armed = armed, arm = { armed = true })
+}
+
+/**
+ * The delete button every removable thing uses (BLOO ArmedDeleteButton):
+ * a bin, and a second tap to confirm — the first arms it and turns it the
+ * deny red, so a mis-aimed tap removes nothing. [name] is what it deletes,
+ * for the spoken label; the arm resets itself after a moment.
+ */
+@Composable
+fun ArmedDeleteButton(
+    name: String,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    glyphSize: androidx.compose.ui.unit.Dp = 20.dp,
+) {
+    val confirm = rememberConfirmArm()
+    MorphIconButton(
+        onClick = { if (confirmGateAction(confirm.armed) == ConfirmGateAction.CONFIRM) onConfirm() else confirm.arm() },
+        description = if (confirm.armed) "Confirm delete $name" else "Delete $name",
+        modifier = modifier,
+        filled = confirm.armed,
+        danger = confirm.armed,
+    ) {
+        androidx.compose.material3.Icon(
+            painterResource(com.lordreset.fnb58.R.drawable.ic_delete),
+            contentDescription = null,
+            modifier = Modifier.size(glyphSize),
+            tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        )
+    }
 }
 
 @Composable

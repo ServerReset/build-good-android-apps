@@ -442,6 +442,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   tier only, resolved reduced-motion off -> null tilt and the listener
   stands down. Audit consumers first: BLOO's backdrop no longer drifts with
   tilt, so only the rim sheen is live there - do not port dead parallax.
+- **Armed delete (BLOO ArmedDeleteButton/rememberConfirmArm):** small
+  destructive actions use a two-tap arm instead of a confirm dialog -
+  first tap fills deny-red (errorContainer) and changes the spoken label,
+  second tap within 4s confirms, then it auto-disarms. Apply to icon
+  deletes and wide delete buttons (armed label must fit the button width
+  at your type scale - ours clips past ~14 chars half-width, use short
+  labels like Confirm); keep explanatory dialogs for resets/actions
+  with consequences to spell out. Pure gate decision is unit-testable.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
