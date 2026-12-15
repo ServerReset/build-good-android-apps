@@ -434,6 +434,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   non-ripple feedback (MorphButton chrome, press-growth, glass press
   scale, switch thumb, destination circle press-scale). Tradeoff: clickable
   focus rings go too (focus movement unchanged) — BLOO accepts this.
+- **Tilt rim sheen (BLOO Tilt/liquidRim):** one NORMAL-rate accelerometer
+  listener feeds a pure seeded fast/slow filter (high-passed lean + held
+  angle, clamped, publish-throttled with write thresholds); read the state
+  in the draw cache so samples redraw the rim (broad glow + bright core
+  strokes, centre from held angle) without recomposing. Gate: full-motion
+  tier only, resolved reduced-motion off -> null tilt and the listener
+  stands down. Audit consumers first: BLOO's backdrop no longer drifts with
+  tilt, so only the rim sheen is live there - do not port dead parallax.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

@@ -14,9 +14,10 @@ package com.example.app.ui.components
  * transitions so glass draws flat (veil+rim) and never re-samples smearing
  * backdrops mid-crossfade. LocalReduceMotion is resolved once at the app
  * root (system Remove animations / Battery Saver hold it on) and gates
- * pulses/springs/rolls. GlassCardShell: shared glass/opaque card shell for
- * calm content cards. AnimatedCornerShape + collapsedCornerDp: draw-time
- * corner morph for collapsible cards (collapsed pill = half header height).
+ * pulses/springs/rolls. LocalTilt (Tilt.kt): tilt rim sheen on the LIQUID
+ * tier only. GlassCardShell: shared glass/opaque card shell for calm content
+ * cards. AnimatedCornerShape + collapsedCornerDp: draw-time corner morph
+ * for collapsible cards (collapsed pill = half header height).
  */
 
 import android.os.Build
@@ -49,12 +50,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -294,6 +299,60 @@ private fun veilWithSheen(veil: Color): Brush {
     }
 }
 
+/** A soft slanted band of light, [halfWidth] either side of [centre] along the sweep (BLOO sheenBrush). */
+private fun sheenBrush(size: Size, centre: Float, halfWidth: Float, peak: Float, light: Color): Brush {
+    val clear = light.copy(alpha = 0f)
+    // The sweep runs along a direction leaning 0.45 (rise over run), so the
+    // band's stripes slant; 0..1 spans the surface corner to corner along it.
+    val slant = 0.45f
+    val norm = kotlin.math.sqrt(1f + slant * slant)
+    val ux = 1f / norm
+    val uy = slant / norm
+    val extent = size.width * ux + size.height * uy
+    return Brush.linearGradient(
+        0f to clear,
+        (centre - halfWidth).coerceIn(0f, 1f) to clear,
+        centre.coerceIn(0f, 1f) to light.copy(alpha = peak),
+        (centre + halfWidth).coerceIn(0f, 1f) to clear,
+        1f to clear,
+        start = Offset.Zero,
+        end = Offset(ux * extent, uy * extent),
+    )
+}
+
+/**
+ * Tilt-driven rim sheen (BLOO `liquidRim` sheen strokes): a broad glow and a
+ * brighter core stroke the outline, gliding with the held angle. The tilt is
+ * read inside the draw cache, so a sample redraws the rim without
+ * recomposing anything. Drawn only on the LIQUID tier with motion allowed
+ * (null tilt -> this is a no-op and the plain rim border stands alone).
+ */
+@Composable
+private fun Modifier.tiltRimSheen(shape: Shape, dark: Boolean): Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val motion = effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current) == PowerTier.LIQUID &&
+        !LocalReduceMotion.current
+    val tilt = if (motion) LocalTilt.current else null
+    if (tilt == null) return this
+    // White on a dark surface; on a pale one white would vanish, so the light
+    // is the theme's own primary there, softened (BLOO SheenLightSoften).
+    val light = if (dark) Color.White else scheme.primary
+    val soften = if (dark) 1f else 0.8f
+    return this.drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val centre = sheenCentre(tilt.holdX, tilt.holdY)
+        val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
+        val glow = sheenBrush(size, centre, 0.40f, 0.40f * soften * strength, light)
+        val core = sheenBrush(size, centre, 0.13f, 0.85f * soften * strength, light)
+        val line = 1.25.dp.toPx()
+        onDrawWithContent {
+            drawContent()
+            drawOutline(outline, glow, style = Stroke(line * 3f))
+            drawOutline(outline, core, style = Stroke(line * 1.5f))
+        }
+    }
+}
+
 /**
  * The one floating-glass surface. With a capable device, a [hazeState] whose
  * sources were marked by [GlassBackdrop], and [liquid] on, the backdrop is
@@ -373,6 +432,7 @@ fun LiquidGlassSurface(
             )
             .clip(shape)
             .border(1.dp, rim, shape)
+            .tiltRimSheen(shape, darkTheme)
             .then(clickableModifier),
         contentAlignment = Alignment.Center,
     ) {
