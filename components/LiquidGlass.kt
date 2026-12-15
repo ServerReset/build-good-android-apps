@@ -13,6 +13,8 @@ package com.example.app.ui.components
  * LocalReduceMotion is resolved once at the app root (system Remove
  * animations / Battery Saver hold it on) and gates pulses/springs/rolls.
  * GlassCardShell: shared glass/opaque card shell for calm content cards.
+ * AnimatedCornerShape + collapsedCornerDp: draw-time corner morph for
+ * collapsible cards (collapsed pill = half the header height).
  */
 
 import android.os.Build
@@ -441,6 +443,38 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
     }
 }
 
+
+/** Collapsed corner radius in dp: half the header row's height (true pill), or the 28dp pre-measure fallback. Pure, tested. */
+internal fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =
+    if (headerHeightPx > 0 && pxPerDp > 0f) (headerHeightPx / 2f) / pxPerDp else 28f
+
+/**
+ * A rounded rectangle whose corner is read when the outline is drawn, not when
+ * it is composed, so an animated corner reshapes the clip without recomposing
+ * the card that wears it (BLOO AnimatedCornerShape). One-entry outline cache:
+ * several consumers ask for the same outline in the same frame.
+ */
+internal class AnimatedCornerShape(private val corner: androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>) :
+    androidx.compose.ui.graphics.Shape {
+    private var atSize: androidx.compose.ui.geometry.Size? = null
+    private var atCorner: androidx.compose.ui.unit.Dp? = null
+    private var cached: androidx.compose.ui.graphics.Outline? = null
+
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density,
+    ): androidx.compose.ui.graphics.Outline {
+        val c = corner.value
+        val hit = cached
+        if (hit != null && atSize == size && atCorner == c) return hit
+        val fresh = RoundedCornerShape(c).createOutline(size, layoutDirection, density)
+        atSize = size
+        atCorner = c
+        cached = fresh
+        return fresh
+    }
+}
 
 /**
  * Shared glass-card shell for plain content cards (BLOO PebbleShell/GlassSurface

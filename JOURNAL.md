@@ -303,3 +303,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Persistence: AppSettings.collapsedCards Set<String> via getStringSet/putStringSet (BLOO stores per-section CSV in DataStore; same read-modify-write shape). Pure Set.toggled() helper + tests.
 - Deliberately skipped: BLOO's collapsed pill-corner morph (radius = headerRowHeight/2 vs expanded square) — with a uniform 24dp corner token the morph reads as noise; hero-only features (photo background, title growth, headerContent) not applicable.
 - Pixel 9 verified: Alerts header tap collapses to pill (Help card moves up), survives force-stop/relaunch, re-expand clears the persisted set (verified in shared_prefs XML).
+
+## 2026-12-15 (later) — Collapsed-corner morph (FNB Studio 2.1.46)
+
+- Completed the PebbleShell port: Animatable<Dp> corner (Dp.VectorConverter lives in androidx.compose.animation.core — import VectorConverter, not ui.unit) animated between expanded card corner (24dp) and collapsedCorner = measured header height/2 (onSizeChanged outermost on the header Row so padding is included). Read at draw time via AnimatedCornerShape (State<Dp>-backed Shape, one-entry cache) passed as GlassCardShell shape — zero recomposition during the spring.
+- Spec logic ported: mode-flip detection (lastMode array) — measurement-only target changes snapTo, user flips animateTo; expand spring damping 0.6 (BLOO BounceDamping), collapse 0.95 (PebbleCloseDamping), both StiffnessLow; reduced-motion/FLAT snap via tween(1).
+- Pixel 9 verified: collapsed Alerts shows pill ends beside expanded Appearance square corners; re-expand restores. Note our header (~50dp) makes collapsed radius ~25dp vs BLOO's taller header — subtle by design, end-state pill look still reads.

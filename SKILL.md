@@ -395,9 +395,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   row toggles with rotating chevron + AnimatedVisibility body
   (expand/shrink + fade; snap under reduce-motion), heading() title +
   Expanded/Collapsed stateDescription, and the collapsed set persisted
-  by card title (StringSet pref) restored on launch. BLOO's
-  collapsed-corner morph can be skipped when the card corner token is
-  uniform.
+  by card title (StringSet pref) restored on launch. Corner morph:
+  collapsed corner = half the measured header-row height (true
+  pill), expanded = card corner; drive an Animatable<Dp> read at
+  draw time via an AnimatedCornerShape (State-backed Shape with a
+  one-entry outline cache) so the clip reshapes without recomposing;
+  snap measurement-only changes, animate user flips (expand bounce
+  damping 0.6, close 0.95, both StiffnessLow).
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
