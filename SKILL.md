@@ -479,6 +479,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   driver resets claiming per open and tweens progress; provide null
   under reduced motion/flat tier and items simply show. Replace ad-hoc
   per-item entrance delays with cascadeItem() on the block roots.
+- **Reveal text entrance (BLOO RevealText, condensed):** multi-line text
+  reveals line by line (draw-phase clip bands from layout line tops,
+  110ms/line clamped 160-900ms, launched from onTextLayout so layout is
+  never read in composition); single-line text is marked done at first
+  layout (no per-label coroutine); >320 chars draws settled; changed
+  values crossfade 180ms. Gate reduced-motion + lean tier only - a
+  transition freeze true while entering content composes would settle
+  every reveal. Apply to titles/banners/descriptions, not tickers.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
