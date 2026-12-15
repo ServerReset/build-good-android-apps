@@ -119,3 +119,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Owner: "Animate the fab as well." Primary action (in both glass sheet and vibrant FAB forms) now: AnimatedContent icon morph (fade+scale springs) on state change, spring press-scale (0.88) from the button's own interactionSource, and an infinite expanding halo while in the stop/recording state. All inside the sheet — animation without breaking the one-sheet rule.
 - Emulator caveat: first glass frame on swiftshader can take >8s of shader compile (kernel time in qemu pipe); deferred glass (1.2s) still lands after the first flat frame, so screenshots taken too early show the pre-glass toolbar. Wait for the sheet, don't debug the delay.
+
+## 2026-12-14 (later) — FAB must float, not sit in a cutout
+
+- Owner direction: "the fab should actually be floating instead of a cutout so that stuff can go behind it." The primary action moved out of the toolbar/sheet slot into a separate always-on-top floating element (overlapping the sheet's edge; content scrolls behind it), in both glass and vibrant forms.
+- Startup artifact (emulator only): for the first seconds after launch on swiftshader, the FAB glass surface can paint at window size before its first capture settles (semantics bounds stay correct 56dp throughout; warmed-up renders and real GPUs are clean). Don't chase it — verify warmed up.
+- AnimatedContent inside a FAB needs an explicit intrinsic size (24dp) or it can balloon the surface in a Column.

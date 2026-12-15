@@ -208,7 +208,72 @@ fun GlassSheetPrimary(
     }
 }
 
-/** The compact glass sheet: destinations, flexible space, divider, primary action — one pill. */
+/**
+ * The FAB as a genuinely floating element (owner direction): separate from the
+ * sheet/toolbar, overlapping its edge, content scrolling behind it. Animated:
+ * spring entrance, icon morph, press spring, recording pulse. Glass form is a
+ * tinted glass circle; non-glass form is the standard vibrant FAB — callers
+ * pick by passing a null HazeState (gate on the same Settings toggle).
+ */
+@Composable
+fun FloatingGlassFab(
+    label: String,
+    icon: ImageVector? = null,
+    drawableRes: Int? = null,
+    enabled: Boolean = true,
+    pulsing: Boolean = false,
+    hazeState: HazeState? = null,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    var appeared by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { appeared = true }
+    val entranceScale by animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        label = "fabEntranceScale",
+    )
+    val entranceModifier = modifier.graphicsLayer {
+        scaleX = entranceScale
+        scaleY = entranceScale
+    }
+    if (hazeState != null && liquidGlassCapable()) {
+        Box(entranceModifier.requiredSize(56.dp), contentAlignment = Alignment.Center) {
+            if (pulsing) RecordingPulse(colors.primary)
+            LiquidGlassSurface(
+                shape = CircleShape,
+                modifier = Modifier.requiredSize(56.dp),
+                hazeState = hazeState,
+                tint = colors.primaryContainer.copy(alpha = 0.55f),
+                contentColor = colors.onPrimaryContainer,
+                onClick = onClick,
+                contentDescription = label,
+            ) {
+                AnimatedPrimaryIcon(
+                    icon = icon,
+                    drawableRes = drawableRes,
+                    tint = colors.onPrimaryContainer,
+                )
+            }
+        }
+    } else {
+        Box(entranceModifier) {
+            androidx.compose.material3.FloatingActionButton(
+                onClick = onClick,
+                modifier = Modifier.semantics { contentDescription = label },
+            ) {
+                AnimatedPrimaryIcon(
+                    icon = icon,
+                    drawableRes = drawableRes,
+                    tint = colors.onPrimary,
+                )
+            }
+        }
+    }
+}
+
+/** The compact glass sheet: destinations only (the FAB floats separately, overlapping its edge). */
 @Composable
 fun GlassSheetBar(
     hazeState: HazeState?,
@@ -229,10 +294,6 @@ fun GlassSheetBar(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             destinations()
-            Spacer(Modifier.weight(1f))
-            Box(Modifier.width(1.dp).height(32.dp).background(MaterialTheme.colorScheme.outlineVariant))
-            Spacer(Modifier.width(4.dp))
-            primary()
         }
     }
 }
