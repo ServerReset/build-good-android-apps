@@ -162,3 +162,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Ported BLOO LocalGlassSettings faithfully: persisted clarity (0.8) + ultraGlass; optics backing 0.9*(1-clarity), blur lerp 18dp→1.5dp, ultra ceilings displacement 36dp / edge 30dp / fringe+specular 1.0. Settings UI: Ultra switch + clarity slider (disabled under ultra/off). Verified on Pixel 9 (prefs persist glass_ultra=true; ultra pill rim shows vivid chromatic fringe vs normal).
 - glassEdge: drop shadow before clip (dark 10dp @.38, light 2dp @.06 via foundation shadow()) + rim from onSurface (was hardcoded white gradient — invisible on light themes). Cheap glass gained BLOO cullOffscreenDraw (y-window gate + drawWithContent). Evaluated and deferred: DeviceSheet SearchBar (expressive, next round candidate) and BLOO's org-wide ExpressiveButtonGroup press-growth layout (custom Layout, too deep to port whole).
+
+## 2026-12-15 (later) — Expressive SearchBar filter in device picker (FNB Studio 2.1.20)
+
+- Built the deferred DeviceSheet SearchBar: M3 SearchBar (InputField overload — direct-params overload fails to resolve on material3 1.5.0, verified by compiler) filtering scanned BLE devices by name/address substring, searching FNB+other devices while querying, match-count line, no-matches card, trailing clear icon. Pure filterDevices() + 3 unit tests (32 total pass).
+- Verified on Pixel 9 end-to-end: typed "zzqq" → "0 matches for zzqq" + NoDevicesMatch card; tapped clear (x) → placeholder/list/show-all restored. Also verified on signed release install.
+- Next candidates noted: BLOO ExpressiveButtonGroup press-growth layout (custom Layout port), SplitButtonLayout for Pair actions.

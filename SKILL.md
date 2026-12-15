@@ -230,6 +230,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   label). Raw `ToggleButton` inside ButtonGroup content does not compile
   (content lambda is not a composable context). Segmented-button
   migrations: Theme/Font/TempUnit + chart windows in FNB.
+- **SearchBar (M3 1.5):** the direct-params overload
+  `SearchBar(query, onQueryChange, onSearch, expanded, ...)` does NOT
+  resolve on 1.5.0 — use the InputField form:
+  `SearchBar(inputField = { SearchBarDefaults.InputField(query,
+  onQueryChange, onSearch, expanded, onExpandedChange, placeholder,
+  leadingIcon, trailingIcon) }, expanded, onExpandedChange) { content }`.
+  For an inline filter (no full-screen expansion), pin `expanded=false`
+  and filter your list below the bar; add a trailing clear icon.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
