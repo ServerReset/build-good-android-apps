@@ -116,6 +116,14 @@ default, fast to read, and boring in the best way (predictable patterns).
 - Slashed-zero/legibility fonts make readings read correctly; keep
   `fontFeatureSettings = "tnum"` on numeric text.
 
+- **Type scale (BLOO blooTypography):** derive from Material defaults
+  scaled up a notch — titleMedium x1.06, titleSmall x1.08, bodyLarge
+  x1.06/Medium, bodyMedium x1.08/Medium, bodySmall x1.12/Medium,
+  labelLarge x1.08/SemiBold, labelMedium/labelSmall x1.1/Medium —
+  with every style `TextDirection.Content` so RTL layouts never
+  reorder numbers. Verify at a forced narrow width (wm size) that
+  the larger steps wrap instead of clipping.
+
 ## 6. Adaptive & foldable (all screen sizes)
 
 - `currentWindowAdaptiveInfoV2()` + breakpoints: Compact <600,

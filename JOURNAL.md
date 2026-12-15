@@ -243,3 +243,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Ported BLOO FrameBudgetJudge verbatim (window 48, trip 24, settle 5s, recover 20s calm, latch on second trip, pause>700ms ignored) + FrameMetrics listener condensed (no GPU hint session, no refresh-rate voting — Pixel panel has only 60/120 modes so step-downHz is null there anyway). BLOO ships STEP_ASIDE=false (watch-only after measurement); we enable step-aside at identical thresholds: struggling -> PowerTier.FLAT, press springs -> 120ms tween, RecordingPulse/PulsingDot static.
 - Verified Pixel 9: governor arms at launch ("watching frames" logcat), 8 scroll-stress cycles on Settings produce no false trip and pill stays liquid. Judge + tier unit-tested (49 pass). FLAT render path itself was already Pixel-verified via battery-saver CHEAP branch structure in 2.1.32 (same LiquidGlassSurface tier when-block).
+
+## 2026-12-15 (later) — BLOO type scale ported (FNB Studio 2.1.35)
+
+- blooTypography derivation ported: start from Typography() defaults, scale body/label/title steps (titleMedium x1.06, titleSmall x1.08, bodyLarge x1.06/Medium, bodyMedium x1.08/Medium, bodySmall x1.12/Medium, labelLarge x1.08/SemiBold, labelMedium+Small x1.1/Medium), headlines at 1.0 with BLOO weights, every style TextDirection.Content. Kept app display sizes/tnum (hero digits override size at runtime anyway). Static bundled fonts resolve Medium/SemiBold to nearest face — BLOO uses variable fonts for true intermediate weights.
+- Verified Pixel 9 at 411dp (no overflow) and forced 274dp narrow via wm size (wraps gracefully, Theme icons-only from 2.1.24 still engages). TypographyTest asserts scale/weight/direction tokens (52 total pass).
