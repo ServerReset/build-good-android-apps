@@ -109,3 +109,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Owner direction: the FAB (floating action button) should be glass too, under the same Settings toggle. `LiquidGlassSurface` gained BLOO's clickable pattern (`Role.Button` + onClickLabel + semantics); the vibrant FAB swaps to a tinted glass circle when glass is on, solid vibrant when off. Verified compact + expanded on emulator.
 - **Rule:** floating elements means ALL of them — bars, pills, and the FAB — behind one toggle.
+
+## 2026-12-14 (later) — Glass sheet, not bar-plus-FAB
+
+- Owner correction after the glass-FAB build: "like the search bar in BLOO, just a real sheet of floating glass." FNB's compact bar became one `GlassSheetBar` pill (destinations + divider + primary circle inside); vertical bar likewise one sheet column. The separate glass FAB circle was retired.
+- **Rule:** glass-on floating chrome is a single sheet surface; the primary action is a solid circle *inside* it. Bar-plus-blob reads as two competing elements.
