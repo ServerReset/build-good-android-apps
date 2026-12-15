@@ -15,6 +15,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
@@ -267,18 +269,35 @@ fun FloatingGlassFab(
                 scaleX *= pressScale
                 scaleY *= pressScale
             }
-            .requiredSize(56.dp),
+            ,
         contentAlignment = Alignment.Center,
     ) {
         if (pulsing) RecordingPulse(colors.primary)
         if (hazeState != null && liquidGlassCapable()) {
-            // Docked inside a glass pill: a solid emphasis circle (nested
-            // glass-on-glass reads as a blob).
+            // Docked inside a glass pill: a flush, fully-round pill END-CAP
+            // segment (stadium filling the pill's end, sharing its curvature;
+            // caller sizes it via modifier, e.g. Modifier.width(72.dp)
+            // .height(68.dp) compact / width(68.dp).height(72.dp) expanded,
+            // with no padding on the end sides). Glass-tinted veil over the
+            // pill's refracted backdrop, not nested hazeGlass.
             Box(
                 Modifier
-                    .requiredSize(56.dp)
-                    .clip(CircleShape)
-                    .background(if (enabled) colors.primaryContainer else colors.surfaceContainerHighest)
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        if (enabled) colors.primaryContainer.copy(alpha = 0.55f)
+                        else colors.surfaceContainerHighest,
+                    )
+                    .border(
+                        1.dp,
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f),
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f),
+                            ),
+                        ),
+                        RoundedCornerShape(50),
+                    )
                     .clickable(
                         interactionSource = interaction,
                         indication = androidx.compose.material3.ripple(),

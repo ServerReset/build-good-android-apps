@@ -140,3 +140,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Fix: docked assembly. Vibrant: FAB in the floating toolbar's own `floatingActionButton` slot (reserved space, standard M3). Glass: solid emphasis circle inside the one glass pill. FAB morphs pair (unpaired) → record → stop; a Bluetooth pair/switch utility button joins the SAME assembly only when connected (no duplicate icon in any state). Vertical bar drops its own record button (the FAB is record).
 - **Rule update:** supersedes the 2026-12-14 "FAB must float, not sit in a cutout" entry. A separate overlapping FAB reads as a stacked blob against a bar; dock it in the bar's own slot/surface. `components/FloatingGlassBar.kt` `FloatingGlassFab` now implements the docked form (solid-in-pill / vibrant-in-slot, explicit 56dp).
 - Verified on Pixel 9: compact + expanded × glass on/off. Connected-state layout (Bluetooth utility appears, FAB morphs to record) not device-verified — no physical meter available; same ToolbarIconButton component, conditional only.
+
+## 2026-12-15 (later) — Liquid Glass FAB as flush pill end-cap (FNB Studio 2.1.16)
+
+- Owner: "The Liquid Glass FAB also features a fully round pill shape" (chosen over a distinct inset circle). The glass FAB is now a stadium segment flush with the bar pill's end — same curvature as the pill end (compact right end 72×68dp, expanded bottom end 68×72dp), glass-tinted primaryContainer veil + frosted rim over the pill's refracted backdrop (no nested hazeGlass). Expanded pill shape changed 28dp corners → RoundedCornerShape(50) fully round to match. Vibrant FAB (toolbar slot circle) unchanged.
+- **Rule:** a docked glass FAB reads best as the pill's own end-cap, not an inset circle floating inside the pill surface.

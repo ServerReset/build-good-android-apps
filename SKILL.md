@@ -244,6 +244,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   connection state; a persistent Bluetooth pair/switch utility button
   appears in the same assembly ONLY when connected (when unpaired the
   FAB already is the pair action). One surface per orientation.
+- **Liquid Glass FAB = flush pill end-cap (FNB Studio 2.1.16):** in glass
+  mode the docked FAB is a stadium segment filling the bar pill's end —
+  caller-sized to the pill height/width (compact ~72×68dp, expanded
+  ~68×72dp) with no padding on the end sides, `RoundedCornerShape(50)`
+  (fully round), glass-tinted veil + frosted rim over the pill's
+  refracted backdrop (never nested hazeGlass). Expanded glass pill shape
+  is also `RoundedCornerShape(50)` so its ends are fully round and match
+  the segment curvature. Vibrant mode keeps the M3 FAB-slot circle.
 - **Trap — `VibrantFloatingActionButton` fills its constraints:**
   `FloatingToolbarDefaults.VibrantFloatingActionButton` applies
   `Modifier.fillMaxSize()` internally. It is designed for the floating
