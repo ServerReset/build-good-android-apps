@@ -238,6 +238,17 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   leadingIcon, trailingIcon) }, expanded, onExpandedChange) { content }`.
   For an inline filter (no full-screen expansion), pin `expanded=false`
   and filter your list below the bar; add a trailing clear icon.
+- **SplitButtonLayout (M3 Expressive):** `SplitButtonLayout(leadingButton,
+  trailingButton, modifier, spacing)` with buttons built from
+  `SplitButtonDefaults.LeadingButton(onClick, modifier, enabled, shapes,
+  colors, elevation, border, contentPadding, interactionSource) { ... }`
+  and `TrailingButton` likewise. Trailing measures first at intrinsic
+  width; leading gets the remaining width (give it `fillMaxWidth()` +
+  fixed height; the layout forces both to the same height). Anchor a
+  `DropdownMenu` in a `Box` wrapping ONLY the trailing button. Reserve
+  end inset (92dp) in wide layouts when a floating pill overlays the
+  right edge full-bleed, or the trailing segment lands underneath it
+  and becomes unreachable (FNB Studio 2.1.22 fix).
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

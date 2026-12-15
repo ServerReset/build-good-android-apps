@@ -168,3 +168,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Built the deferred DeviceSheet SearchBar: M3 SearchBar (InputField overload — direct-params overload fails to resolve on material3 1.5.0, verified by compiler) filtering scanned BLE devices by name/address substring, searching FNB+other devices while querying, match-count line, no-matches card, trailing clear icon. Pure filterDevices() + 3 unit tests (32 total pass).
 - Verified on Pixel 9 end-to-end: typed "zzqq" → "0 matches for zzqq" + NoDevicesMatch card; tapped clear (x) → placeholder/list/show-all restored. Also verified on signed release install.
 - Next candidates noted: BLOO ExpressiveButtonGroup press-growth layout (custom Layout port), SplitButtonLayout for Pair actions.
+
+## 2026-12-15 (later) — SplitButtonLayout Pair actions + expanded pill collision (FNB Studio 2.1.21/2.1.22)
+
+- Built SplitButtonLayout for hero Pair CTA: leading Pair (fillMaxWidth, 56dp), trailing chevron opening DropdownMenu anchored in a Box around the trailing button (USB meters / Reconnect saved / Demo in debug). Replaces stacked separate Reconnect button. Verified on Pixel 9: menu items conditional on saved-meter presence; Demo action connects + streams live.
+- Collision found in expanded verification: with full-bleed content (2.1.17), the trailing segment sat under the floating vertical pill and was unreachable. Fix: 92dp end inset on hero buttons in wide modes (adaptive.mode != COMPACT). Re-verified expanded: chevron clear of pill, menu opens upward anchored to trailing button.
+- Also: stale `wm size` override on the test Pixel (1812x2176) distorted layouts and poisoned screenshots for a while — reset with `wm size reset` when aspect looks wrong.
