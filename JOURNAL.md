@@ -222,3 +222,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - TopAppBar container/scrolledContainer transparent when glass on (backdrop shows through flexible bar).
 - Saved-log cards -> LiquidGlassSurface shells (tint @45%, press scale, rim+shadow) with opaque Surface fallback; nested export/delete IconButtons unaffected (content layer above glass). Verified Pixel 9 with a live-saved demo session: frosted card, sharp sparkline/stats; scrim taper visible behind clock.
 - IconBadge/BrandMark audit: no BLOO/M3 equivalent worth replacing (BLOO badges are custom dot/badge fills too) — kept, documented.
+
+## 2026-12-15 (later) — Glass log detail + device-row press morph (FNB Studio 2.1.31)
+
+- LogDetailPane: DetailStat tiles use cheap blur glass (small+numerous rule, no shadow when nested), MeterChartCard is a LiquidGlassSurface shell (tint @45%), Export CSV is a MorphButton. DeviceRow: BLOO list-row press feedback — expressivePressFraction drives corner 16dp->12dp + fill lerp toward primaryContainer on the row's own interactionSource (Surface shape/color animated; row recomposes only during the ~300ms press).
+- Audit kept custom: chart Canvas + drag-range selection (domain chart, no BLOO equivalent), BrandMark (brand asset), IconBadge (container chip; BLOO badges likewise custom fills).
+- Verified Pixel 9: detail sheet tiles/chart/Export render glass; held device row fill lightens toward primary while siblings stay dark.
