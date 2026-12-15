@@ -69,7 +69,7 @@ default, fast to read, and boring in the best way (predictable patterns).
 
 | Need | Use (never hand-roll) |
 |---|---|
-| Compact bottom nav | `HorizontalFloatingToolbar` + `FloatingToolbarDefaults.VibrantFloatingActionButton` (standalone use MUST add `Modifier.size(56.dp)` — see §10 trap) |
+| Compact bottom nav | `HorizontalFloatingToolbar` with the FAB in its own `floatingActionButton` slot (docked, reserved space) — never a separate overlapping circle (see §10 docked-FAB rule) |
 | Medium/expanded nav | `WideNavigationRail` (collapsed <840dp, expanded ≥840dp) + overlaid `VerticalFloatingToolbar` |
 | Sheets/dialogs | `ModalBottomSheet`/`DeviceSheet` pattern, `AlertDialog` |
 | Choices | `FilterChip`, `SingleChoiceSegmentedButtonRow`+`SegmentedButton`, `ButtonGroup` toggle buttons, `SplitButtonLayout` for primary+menu |
@@ -234,6 +234,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   bars, right strip for vertical bars) — full-window capture is wasted work.
 - Verify in a screenshot: backdrop colour bleeding through the floating
   element's edges with a bright rim; one pill, no ghost outline.
+- **Dock the FAB, don't stack it (FNB Studio 2.1.15):** the primary FAB
+  lives INSIDE the bar surface — the floating toolbar's own FAB slot
+  (vibrant) or a solid circle inside the glass pill. A separate floating
+  FAB circle stacked against the bar covered the Logs destination in
+  compact and duplicated icons in expanded (Bluetooth button + FAB both
+  showing pair when unpaired, both showing record when connected).
+  Pattern that avoids duplicates: FAB morphs pair→record→stop by
+  connection state; a persistent Bluetooth pair/switch utility button
+  appears in the same assembly ONLY when connected (when unpaired the
+  FAB already is the pair action). One surface per orientation.
 - **Trap — `VibrantFloatingActionButton` fills its constraints:**
   `FloatingToolbarDefaults.VibrantFloatingActionButton` applies
   `Modifier.fillMaxSize()` internally. It is designed for the floating

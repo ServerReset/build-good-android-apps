@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +33,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -211,21 +216,21 @@ fun GlassSheetPrimary(
 }
 
 /**
- * The FAB as a genuinely floating element (owner direction): separate from the
- * sheet/toolbar, overlapping its edge, content scrolling behind it. Animated:
- * spring entrance, icon morph, press spring, recording pulse. Glass form is a
- * tinted glass circle; non-glass form is the standard vibrant FAB — callers
- * pick by passing a null HazeState (gate on the same Settings toggle).
+ * The primary FAB DOCKED into the bar assembly (owner direction, FNB Studio
+ * 2.1.15): inside the glass pill (solid emphasis circle) or in the floating
+ * toolbar's own FAB slot (vibrant). "# Bluetooth part of the fab":
+ * when unpaired the FAB's morph state IS the pair action; when connected a
+ * Bluetooth utility button sits beside it in the same surface — never a
+ * second identical icon stacked against the bar, and never a separate
+ * overlapping circle covering destinations (the pre-2.1.15 floating FAB
+ * covered the Logs tab in compact and duplicated Bluetooth/record in
+ * expanded). Animated: spring entrance, icon morph, press spring, pulse.
  *
- * WARNING (FNB Studio 2.1.14): if you use
- * FloatingToolbarDefaults.VibrantFloatingActionButton standalone instead of
- * the standard FloatingActionButton below, it MUST carry an explicit size
- * (Modifier.size(56.dp)). That component applies fillMaxSize() internally —
- * it is built for the floating toolbar's fixed-size FAB slot. Standalone in
- * a Column/Box without a size it balloons to the parent constraints and
- * paints a giant surface over the whole screen (this is exactly how
- * "disabling liquid glass breaks the entire app" happened).
+ * VibrantFloatingActionButton applies fillMaxSize() internally (built for
+ * the toolbar FAB slot) — always pass Modifier.size(56.dp) so it is safe
+ * in any parent (see JOURNAL 2026-12-14).
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingGlassFab(
     label: String,
@@ -249,35 +254,58 @@ fun FloatingGlassFab(
         scaleX = entranceScale
         scaleY = entranceScale
     }
-    if (hazeState != null && liquidGlassCapable()) {
-        Box(entranceModifier.requiredSize(56.dp), contentAlignment = Alignment.Center) {
-            if (pulsing) RecordingPulse(colors.primary)
-            LiquidGlassSurface(
-                shape = CircleShape,
-                modifier = Modifier.requiredSize(56.dp),
-                hazeState = hazeState,
-                tint = colors.primaryContainer.copy(alpha = 0.55f),
-                contentColor = colors.onPrimaryContainer,
-                onClick = onClick,
-                contentDescription = label,
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        label = "fabPressScale",
+    )
+    Box(
+        entranceModifier
+            .graphicsLayer {
+                scaleX *= pressScale
+                scaleY *= pressScale
+            }
+            .requiredSize(56.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (pulsing) RecordingPulse(colors.primary)
+        if (hazeState != null && liquidGlassCapable()) {
+            // Docked inside a glass pill: a solid emphasis circle (nested
+            // glass-on-glass reads as a blob).
+            Box(
+                Modifier
+                    .requiredSize(56.dp)
+                    .clip(CircleShape)
+                    .background(if (enabled) colors.primaryContainer else colors.surfaceContainerHighest)
+                    .clickable(
+                        interactionSource = interaction,
+                        indication = androidx.compose.material3.ripple(),
+                        enabled = enabled,
+                        role = androidx.compose.ui.semantics.Role.Button,
+                        onClickLabel = label,
+                        onClick = onClick,
+                    )
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
             ) {
                 AnimatedPrimaryIcon(
                     icon = icon,
                     drawableRes = drawableRes,
-                    tint = colors.onPrimaryContainer,
+                    tint = if (enabled) colors.onPrimaryContainer else colors.onSurfaceVariant,
                 )
             }
-        }
-    } else {
-        Box(entranceModifier) {
-            androidx.compose.material3.FloatingActionButton(
+        } else {
+            androidx.compose.material3.FloatingToolbarDefaults.VibrantFloatingActionButton(
                 onClick = onClick,
-                modifier = Modifier.semantics { contentDescription = label },
+                interactionSource = interaction,
+                modifier = Modifier.size(56.dp).semantics { contentDescription = label },
             ) {
                 AnimatedPrimaryIcon(
                     icon = icon,
                     drawableRes = drawableRes,
-                    tint = colors.onPrimary,
+                    tint = androidx.compose.ui.graphics.Color.Unspecified,
                 )
             }
         }
