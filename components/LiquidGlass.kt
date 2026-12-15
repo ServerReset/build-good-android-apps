@@ -11,7 +11,8 @@ package com.example.app.ui.components
  * Power tiers (BLOO DeviceStatus/PowerPolicy): battery saver / thermal
  * CRITICAL+ / manual lean -> CHEAP blur; low-tier hardware -> FLAT.
  * LocalReduceMotion is resolved once at the app root (system Remove
- * animations / Battery Saver hold it on) and gates pulses, springs, rolls.
+ * animations / Battery Saver hold it on) and gates pulses/springs/rolls.
+ * GlassCardShell: shared glass/opaque card shell for calm content cards.
  */
 
 import android.os.Build
@@ -437,6 +438,43 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
                 .clip(CircleShape)
                 .background(Brush.radialGradient(listOf(colors.tertiary.copy(alpha = 0.18f), Color.Transparent))),
         )
+    }
+}
+
+
+/**
+ * Shared glass-card shell for plain content cards (BLOO PebbleShell/GlassSurface
+ * pattern as used by LogCard/chart heroes): the card's container colour at 50%
+ * over the platform backdrop (full liquid refraction, power-tier aware), with
+ * an opaque [androidx.compose.material3.Surface] fallback at the same shape
+ * when glass is off, unavailable, or drawn flat by the power tier. Content
+ * stays sharp on top; nested controls keep working. Use for calm content
+ * cards, never for alert/code surfaces that need full opacity.
+ */
+@Composable
+fun GlassCardShell(
+    shape: Shape,
+    containerColor: Color,
+    modifier: Modifier = Modifier,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    content: @Composable () -> Unit,
+) {
+    val glassState = LocalGlassHazeState.current
+    if (glassState != null && liquidGlassCapable()) {
+        LiquidGlassSurface(
+            shape = shape,
+            modifier = modifier,
+            hazeState = glassState,
+            tint = containerColor.copy(alpha = 0.5f),
+            contentColor = contentColor,
+        ) { content() }
+    } else {
+        androidx.compose.material3.Surface(
+            shape = shape,
+            color = containerColor,
+            contentColor = contentColor,
+            modifier = modifier,
+        ) { content() }
     }
 }
 
