@@ -41,7 +41,33 @@ import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.RefractionProfile
 import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
+
+/**
+ * Shared backdrop [HazeState] for glass chrome (BLOO's `LocalBackdropHaze` pattern):
+ * the app root provides it once glass is enabled; floating elements read it
+ * optionally instead of threading a parameter through every screen.
+ */
+val LocalGlassHazeState = androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
+
+/**
+ * Cheap glass for many small floating surfaces (BLOO `appHazeEffect(cheap = true)`):
+ * a plain small-radius blur with no grain pass and no refraction — the bend is
+ * invisible at chip size but costs extra passes on the most numerous nodes.
+ */
+@OptIn(ExperimentalHazeApi::class)
+@Composable
+fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier =
+    this.hazeBlur(
+        input = HazeInput.Sources(state),
+        style = HazeBlurStyle {
+            blurRadius(14.dp)
+            noiseFactor(0f)
+        },
+        performanceMode = HazePerformanceMode.Performance,
+    )
 
 /**
  * Liquid glass, BLOO-style (ServerReset/Bloo `GlassSurface`/`GlassRefraction`):

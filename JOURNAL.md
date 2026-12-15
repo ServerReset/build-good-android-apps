@@ -98,3 +98,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 ## 2026-12-14 (later) — Ember exclusion
 
 - Ember (Gen5W car head unit, Android 4.4/API 19) intentionally does NOT get liquid glass or self-updates: Haze blur needs API 31+, and unattended installs on a car unit are unsafe. Shared components target modern phones/tablets; check the target platform before vendoring.
+
+## 2026-12-14 (later) — Cheap glass for small floating surfaces; a silent no-op patch
+
+- BLOO's `appHazeEffect(cheap=true)` (small-radius blur, no grain, fixed Performance mode) is the right glass for numerous small floating chips: the refraction bend is invisible at chip size but costs extra passes. FNB's StatusPill now uses it via `cheapGlassEffect` + a `LocalGlassHazeState` CompositionLocal (BLOO's `LocalBackdropHaze` pattern) so screens don't thread the state.
+- **Bug caught by re-reading code:** an earlier "48dp target" fix for StatusPill silently no-op'd (replace() without assert on a string that had already changed) — the pill stayed 36dp with no hand cursor for two releases. Replaced with asserted patches.
+- **Rule:** every patch script asserts its anchors; a silent no-op replace is a bug factory. Verify by grepping the result, not by trusting the script's exit code.
