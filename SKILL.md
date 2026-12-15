@@ -296,6 +296,15 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   glass is off/unavailable. Corner tokens follow BLOO BlooShape
   concentric steps (card 24dp, inner 16dp; inner = outer - padding);
   a signature asymmetric scoop corner may ride on the card token.
+- **Status-bar scrim (BLOO Widgets StatusBarScrim):** a tapering tint
+  gradient strip (dark: white @0.18 -> 0; light: surfaceContainer @0.36)
+  over the status-bar inset at the app root, under sheets/dialogs.
+  BLOO measured the frost blur pass itself not worth its cost over
+  smooth backdrops (max channel diff 2/255) — tint only, blur left to
+  the map/full-screen layer if you have one. Pair with a transparent
+  top-app-bar container on glass so the backdrop shows through the
+  bar chrome. List/status cards can be LiquidGlassSurface shells
+  (card tint ~45%) with opaque fallback — nested row buttons still work.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

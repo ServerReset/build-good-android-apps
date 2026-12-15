@@ -215,3 +215,10 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Audit correction: BLOO's "aurora" is car-photo imagery, not an animated gradient — AppBackdrop (static gradient + glows, offscreen) is already the faithful port (done in 2.1.18). Real remaining gap was hero material: BLOO hero/status cards are GlassSurface shells, ours were opaque Surfaces.
 - Ported: welcome + live heroes -> LiquidGlassSurface (HeroShape, primaryContainer @45% veil over platform backdrop, contentColor onPrimaryContainer), opaque Surface fallback when glass off. Extracted PairHero content into a lambda so both branches share it. Verified Pixel 9: frosted heroes with glows through tint, digits sharp.
 - Corner tokens aligned to BlooShape concentric system: TileShape 28->24dp (CardCorner), SmallTileShape 24/10 asymmetric -> uniform 16dp (InnerCorner), TileAccent base 28->24 keeping 10dp scoop. HeroShape asymmetric signature kept.
+
+## 2026-12-15 (later) — Status-bar scrim + glass list cards (FNB Studio 2.1.30)
+
+- Audit: StudioTopBar already MediumFlexibleTopAppBar (kept) but opaque in both states; BLOO's signature top chrome is StatusBarScrim (Widgets.kt) — tapering tint gradient over the status strip, blur measured not worth it on Pixel (2/255 max diff) so tint-only in current BLOO. Ported exactly: StatusStripTint 0.18 dark / x2 light, stops 0/.45/.8/1, drawn at root under sheets, glass-gated here.
+- TopAppBar container/scrolledContainer transparent when glass on (backdrop shows through flexible bar).
+- Saved-log cards -> LiquidGlassSurface shells (tint @45%, press scale, rim+shadow) with opaque Surface fallback; nested export/delete IconButtons unaffected (content layer above glass). Verified Pixel 9 with a live-saved demo session: frosted card, sharp sparkline/stats; scrim taper visible behind clock.
+- IconBadge/BrandMark audit: no BLOO/M3 equivalent worth replacing (BLOO badges are custom dot/badge fills too) — kept, documented.

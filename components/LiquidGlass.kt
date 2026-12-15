@@ -18,7 +18,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -346,4 +352,39 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
                 .background(Brush.radialGradient(listOf(colors.tertiary.copy(alpha = 0.18f), Color.Transparent))),
         )
     }
+}
+
+/**
+ * Status-bar scrim (BLOO `StatusBarScrim` in ServerReset/Bloo Widgets):
+ * a tapering tint gradient over the status-bar strip so system icons sit
+ * on a calm pane while content shows through; both tint and (in BLOO's
+ * map mode) blur fall to zero at the strip's bottom edge. BLOO measured
+ * the frost blur itself not worth its cost over smooth backdrops, so
+ * this port draws the tint gradient only. Drawn last at the app root,
+ * under sheets/dialogs.
+ */
+@Composable
+fun StatusBarScrim(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars
+        .asPaddingValues().calculateTopPadding()
+    if (topInset <= 0.dp) return
+    val dark = colors.surface.luminance() < 0.5f
+    val tint = if (dark) Color.White else colors.surfaceContainer
+    val topAlpha = if (dark) 0.18f else 0.36f
+    val stripTint = remember(tint, topAlpha) {
+        Brush.verticalGradient(
+            0f to tint.copy(alpha = topAlpha),
+            0.45f to tint.copy(alpha = topAlpha * 0.55f),
+            0.8f to tint.copy(alpha = topAlpha * 0.12f),
+            1f to Color.Transparent,
+        )
+    }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(topInset)
+            .clipToBounds()
+            .background(stripTint),
+    )
 }
