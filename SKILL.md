@@ -249,6 +249,18 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   end inset (92dp) in wide layouts when a floating pill overlays the
   right edge full-bleed, or the trailing segment lands underneath it
   and becomes unreachable (FNB Studio 2.1.22 fix).
+- **Press-growth button groups (BLOO):** for segmented selectors, a
+  custom single-line Layout beats stock ButtonGroup/toggleableItem:
+  children carry `PressGrowthData(pressFraction, weight)` parent data;
+  the measure policy water-fills weighted shares (fill mode) or rests
+  at content+reserve (wrap mode), then redistributes per seam —
+  delta = press[a]*min(capacity, slackB) - press[b]*min(capacity,
+  slackA), capacity = ExpressivePressGrowth(0.42)*basis/2 — clamped to
+  budget and largest-remainder rounded so the total width is exact at
+  every press fraction. Press fraction from an Animatable driven by
+  the interaction stream (spring damping 0.88; finish-push-first on
+  release so a tap reads as a push), read at layout time only.
+  Canonical copy: components/PressGrowthGroup.kt.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
