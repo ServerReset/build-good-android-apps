@@ -209,3 +209,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - StatusPill was our richest chip (morphing LoadingIndicator, pulsing dot, rate readout) but used cheap blur; BLOO MetaChip uses full liquid refraction via GlassSurface. Ported: pill now LiquidGlassSurface (CircleShape, status-container tint @45% as veil over platform backdrop, press scale + shadow + adaptive rim from 2.1.19), label/rate ellipsized to one line. cheapGlassEffect remains for small static chips.
 - SettingSwitchRow -> BLOO ToggleRow semantics: row carries toggleable(Role.Switch) so TalkBack sees one switch node; the M3 Switch thumb is visual-only inside clearAndSetSemantics. Audit kept: MetricTile/hero stay custom display surfaces, chart is Canvas, IconBadge/BrandMark have no M3/BLOO equivalent worth replacing.
 - Pixel 9 verified visually + row-text tap toggles (uiautomator dump gets Killed on that device and serves a stale file — do not trust dumps there; identical bounds across builds are the tell).
+
+## 2026-12-15 (later) — Glass hero cards + concentric corners (FNB Studio 2.1.29)
+
+- Audit correction: BLOO's "aurora" is car-photo imagery, not an animated gradient — AppBackdrop (static gradient + glows, offscreen) is already the faithful port (done in 2.1.18). Real remaining gap was hero material: BLOO hero/status cards are GlassSurface shells, ours were opaque Surfaces.
+- Ported: welcome + live heroes -> LiquidGlassSurface (HeroShape, primaryContainer @45% veil over platform backdrop, contentColor onPrimaryContainer), opaque Surface fallback when glass off. Extracted PairHero content into a lambda so both branches share it. Verified Pixel 9: frosted heroes with glows through tint, digits sharp.
+- Corner tokens aligned to BlooShape concentric system: TileShape 28->24dp (CardCorner), SmallTileShape 24/10 asymmetric -> uniform 16dp (InnerCorner), TileAccent base 28->24 keeping 10dp scoop. HeroShape asymmetric signature kept.

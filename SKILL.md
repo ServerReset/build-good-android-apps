@@ -289,6 +289,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   content Row is a stable sibling (only the chrome recomposes per
   frame). Share one interactionSource with PressGrowBox for full
   growth+morph feedback. Canonical copy: components/MorphButton.kt.
+- **Glass hero/status cards (BLOO):** hero and status cards are
+  GlassSurface shells over the backdrop (tint = card container colour
+  at ~45% over the platform backdrop, rim + shadow), content sharp on
+  top — not opaque Surfaces. Fall back to the opaque Surface when
+  glass is off/unavailable. Corner tokens follow BLOO BlooShape
+  concentric steps (card 24dp, inner 16dp; inner = outer - padding);
+  a signature asymmetric scoop corner may ride on the card token.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
