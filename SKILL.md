@@ -271,6 +271,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   the interaction stream (spring damping 0.88; finish-push-first on
   release so a tap reads as a push), read at layout time only.
   Canonical copy: components/PressGrowthGroup.kt.
+- **Standalone press-growth (BLOO SafeExpansiveButton):** outside a
+  group, a button re-measures itself wider on press —
+  `cached * (1 + 0.42*p)` capped by handed room; `fillOnPress` grows
+  toward room capped at min(max(cached, 480dp), 1.25x cached). Wire the
+  SAME MutableInteractionSource into the button and the growth wrapper;
+  read the press fraction at layout time (cached natural width from a
+  resting pass, minWidth zeroed). Canonical copy:
+  components/PressGrowBox.kt (pair with PressGrowthGroup.kt).
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

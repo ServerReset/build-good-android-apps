@@ -186,3 +186,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - Completed the BLOO port: balancedLineBreaks (greedy + balance binary search over basis+reserve, cached by maxWidth), per-line symbol-only decisions (chooseSymbolOnly biggest-savers-first, resting-pass cache with 24dp return hysteresis, collapseTogether), and MorphButtonLabel-style glyph/label Layout (min intrinsic = glyph; label dropped whole when measured < glyph+gap+label; height still accounts for undrawn label).
 - Assignments: connected clusters (Theme: wrap=false, collapseTogether=true, icons phone/sun/moon) vs wrapping rows (Font/Temp/chart: wrap=true). Font/Temp rows restacked label-above-group — a weighted label column beside a wrap group gets crushed because Row measures the unweighted group at natural width first.
 - Verified Pixel 9 at 411dp (icon+label), 274dp wm-override (Theme icons-only together), 228dp (Font wraps two balanced lines, labels intact). 39 unit tests pass (wrap/collapse math added).
+
+## 2026-12-15 (later) — Standalone SafeExpansiveButton press-growth (FNB Studio 2.1.25)
+
+- Ported BLOO SafeExpansiveButton's non-group Layout path as PressGrowBox: cached natural width from a resting pass (minWidth zeroed), pressed width = cached*(1+0.42p) capped by room; fillOnPress grows toward room capped min(max(cached,480dp),1.25*cached). Same interactionSource feeds button + growth; fraction read at layout time.
+- Applied to hero split-button leading Pair (grows, pushing trailing segment; leading rest is natural width — the split layout measures trailing first at intrinsic width so growth consumes the slack before it) and Lab pair button. Pixel 9 verified: press-hold grew assembly 570px→755px. grownWidth() unit-tested.
+- Note: PressGrowthGroup fill-mode water-fill already implements BLOO's equalWidths sharing pass (basis-protected proportional shares) — no separate port needed.
