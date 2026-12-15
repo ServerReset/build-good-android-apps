@@ -8,6 +8,8 @@ package com.example.app.ui.components
  * Learned from BLOO (ServerReset/Bloo GlassSurface/GlassRefraction/AppBackdrop):
  * enable HazeFeatureFlags.isPlatformBackdropEnabled at process start and sample
  * HazeInput.Backdrop so glass refracts the actual content behind it.
+ * Power tiers (BLOO DeviceStatus/PowerPolicy): battery saver / thermal
+ * CRITICAL+ / manual lean -> CHEAP blur; low-tier hardware -> FLAT.
  */
 
 import android.os.Build
@@ -91,6 +93,37 @@ data class GlassSettings(
 
 val LocalGlassSettings = androidx.compose.runtime.staticCompositionLocalOf { GlassSettings() }
 
+/** BLOO power-lean tiers (DeviceStatus/PowerPolicy): full refraction, cheap blur, or flat. */
+enum class PowerTier { LIQUID, CHEAP, FLAT }
+
+val LocalPowerTier = androidx.compose.runtime.staticCompositionLocalOf { PowerTier.LIQUID }
+
+/**
+ * Tier for the current device state (BLOO `PowerPolicy.of` + low-tier flat):
+ * lean (battery saver, thermal CRITICAL+, or the manual switch) drops
+ * refraction to a cheap blur; low-tier hardware or emergency thermals draw
+ * glass flat (veil + rim only, no backdrop passes at all).
+ */
+internal fun tierFor(batterySaver: Boolean, thermalStatus: Int, manualLean: Boolean, lowTier: Boolean): PowerTier = when {
+    lowTier -> PowerTier.FLAT
+    thermalStatus >= android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> PowerTier.FLAT
+    batterySaver || thermalStatus >= android.os.PowerManager.THERMAL_STATUS_CRITICAL || manualLean -> PowerTier.CHEAP
+    else -> PowerTier.LIQUID
+}
+
+/** BLOO `DeviceStatus.isLowTier`: older/mid-range hardware draws glass flat from the start. */
+fun isLowTierDevice(context: android.content.Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+    val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false
+    val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+    val gb = info.totalMem / (1024.0 * 1024 * 1024)
+    if (am.isLowRamDevice || gb < 5.5) return true
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        android.os.Build.VERSION.MEDIA_PERFORMANCE_CLASS >= 12
+    ) return false
+    return gb < 7.5 || Runtime.getRuntime().availableProcessors() < 8
+}
+
 /**
  * Skip drawing a glass surface while it is off-window (BLOO
  * `cullOffscreenDraw`): cheap glass sits on the most numerous nodes, and
@@ -117,15 +150,19 @@ fun Modifier.cullOffscreenDraw(): Modifier {
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier =
-    this.cullOffscreenDraw().hazeBlur(
+fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier {
+    val tier = LocalPowerTier.current
+    if (tier == PowerTier.FLAT) return this
+    return this.cullOffscreenDraw().hazeBlur(
         input = HazeInput.Backdrop(state),
         style = HazeBlurStyle {
-            blurRadius(14.dp)
+            // BLOO: lean falls back to the cheap card blur (22dp); normal chips keep 14dp.
+            blurRadius(if (tier == PowerTier.CHEAP) 22.dp else 14.dp)
             noiseFactor(0f)
         },
         performanceMode = HazePerformanceMode.Performance,
     )
+}
 
 /**
  * Liquid glass, BLOO-style (ServerReset/Bloo `GlassSurface`/`GlassRefraction`):
@@ -293,13 +330,32 @@ fun LiquidGlassSurface(
         contentAlignment = Alignment.Center,
     ) {
         val capable = hazeState != null && liquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        if (capable) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .clip(shape)
-                    .liquidGlassEffect(hazeState, shape),
-            )
+        when {
+            capable && LocalPowerTier.current == PowerTier.LIQUID -> {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .clip(shape)
+                        .liquidGlassEffect(hazeState, shape),
+                )
+            }
+            capable && LocalPowerTier.current == PowerTier.CHEAP -> {
+                // BLOO power-lean: cheap blur instead of refraction.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .clip(shape)
+                        .hazeBlur(
+                            input = HazeInput.Backdrop(hazeState),
+                            style = HazeBlurStyle {
+                                blurRadius(22.dp)
+                                noiseFactor(0f)
+                            },
+                            performanceMode = HazePerformanceMode.Performance,
+                        ),
+                )
+            }
+            // FLAT tier (or incapable): veil + rim only, no backdrop pass.
         }
         Box(Modifier.matchParentSize().clip(shape).background(veilWithSheen(tint)))
         CompositionLocalProvider(LocalContentColor provides contentColor) {

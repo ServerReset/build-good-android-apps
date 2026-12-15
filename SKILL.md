@@ -305,6 +305,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   top-app-bar container on glass so the backdrop shows through the
   bar chrome. List/status cards can be LiquidGlassSurface shells
   (card tint ~45%) with opaque fallback — nested row buttons still work.
+- **Power-lean glass tiers (BLOO DeviceStatus/PowerPolicy):** derive
+  lean once from system state — Battery Saver
+  (PowerManager.isPowerSaveMode), thermal >= CRITICAL (many devices
+  report SEVERE for an ordinary warm phone), or the user's manual
+  reduce-effects switch — provided app-wide via a composition local.
+  LIQUID: full refraction. CHEAP: plain blur at the card radius
+  (22dp, no refraction). FLAT: veil+rim only, zero backdrop passes —
+  for low-tier hardware (media perf class <12, <8GB RAM, <8 cores,
+  low-RAM device) and emergency thermals. Refresh on
+  ACTION_POWER_SAVE_MODE_CHANGED + thermal-status listener + resume.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
