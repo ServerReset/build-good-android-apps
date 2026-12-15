@@ -487,6 +487,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   values crossfade 180ms. Gate reduced-motion + lean tier only - a
   transition freeze true while entering content composes would settle
   every reveal. Apply to titles/banners/descriptions, not tickers.
+- **One glass profile, identical bar in both modes:** pin glass optics
+  to BLOO normal (clarity 0.8: backing 0.18, blur 4.8dp, displacement
+  18dp, edge 16dp) in code - no clarity/ultra/lean settings to tune;
+  power tiers still step effects down internally. Render the floating
+  bar as the same glass pill whether glass is on or off (off = null
+  haze state, veil+rim only); never swap to an opaque expressive
+  toolbar/vibrant FAB. Split buttons inside/over glass get translucent
+  glass segment fills (or a glass pill behind transparent segments).
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's

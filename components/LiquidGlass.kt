@@ -4,22 +4,19 @@ package com.example.app.ui.components
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line, add the Haze 2.0.0 deps
  * (dev.chrisbanes.haze:haze, haze-blur, haze-glass), and apply ONLY to floating
- * elements (toolbars, FABs, pills) — never to content cards.
+ * elements (toolbars, FABs, pills) - never to content cards.
  * Learned from BLOO (ServerReset/Bloo GlassSurface/GlassRefraction/AppBackdrop):
  * enable HazeFeatureFlags.isPlatformBackdropEnabled at process start and sample
  * HazeInput.Backdrop so glass refracts the actual content behind it.
- * Power tiers (BLOO DeviceStatus/PowerPolicy): battery saver / thermal
- * CRITICAL+ / manual lean -> CHEAP blur; low-tier hardware -> FLAT.
- * LocalGlassFrozen (BLOO InertFrost): provide true during page/pager
- * transitions so glass draws flat (veil+rim) and never re-samples smearing
- * backdrops mid-crossfade. LocalReduceMotion is resolved once at the app
- * root (system Remove animations / Battery Saver hold it on) and gates
- * pulses/springs/rolls. LocalTilt (Tilt.kt): tilt rim sheen on the LIQUID
- * tier only. focusRing (BLOO KeyboardFocus): 2dp keyboard focus outline
- * from the surface interaction source - needed once ripple indications are
- * removed. GlassCardShell: shared glass/opaque card shell for calm content
- * cards. AnimatedCornerShape + collapsedCornerDp: draw-time corner morph
- * for collapsible cards (collapsed pill = half header height).
+ * ONE fixed profile (BLOO normal, clarity 0.8): mostly transparent backing,
+ * bend at the edges - no clarity/ultra settings. Power tiers (BLOO
+ * DeviceStatus/PowerPolicy) step the effect down internally: battery saver /
+ * thermal CRITICAL+ -> CHEAP blur; low-tier hardware -> FLAT.
+ * LocalGlassFrozen (BLOO InertFrost): true during page transitions so glass
+ * draws flat. LocalReduceMotion resolved once at the root. LocalTilt
+ * (Tilt.kt): rim sheen on LIQUID tier only. focusRing (BLOO KeyboardFocus).
+ * GlassCardShell: glass/opaque card shell (25% tint). AnimatedCornerShape:
+ * draw-time corner morph for collapsible cards.
  */
 
 import android.os.Build
@@ -93,20 +90,29 @@ import dev.chrisbanes.haze.hazeSource
 val LocalGlassHazeState = androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
 
 /**
- * The user's glass choices (BLOO `GlassSettings`/`LocalGlassSettings`):
- * the app root provides it from Appearance settings; the optics read it so
- * backing opacity, blur, displacement, and edge profile interpolate
- * frosty → clear exactly like BLOO.
+ * THE glass profile (owner direction: one profile, BLOO normal): BLOO's
+ * default clarity 0.8, non-ultra - mostly transparent backing with the
+ * refraction bend concentrated at the edges. No user settings adjust it;
+ * the power tier still steps the EFFECT down under saver/thermal/low-tier.
  */
-@androidx.compose.runtime.Immutable
-data class GlassSettings(
-    /** Ultra glass: no backing, pure refraction, clearest blur, strongest bend. */
-    val ultraGlass: Boolean = false,
-    /** How clear the backing is, 0 (frosted) to 1 (clear). */
-    val clarity: Float = 0.8f,
+internal data class GlassProfile(
+    val backingAlpha: Float,
+    val blurDp: Float,
+    val displacementDp: Float,
+    val edgeDp: Float,
+    val specular: Float,
+    val chromatic: Float,
 )
 
-val LocalGlassSettings = androidx.compose.runtime.staticCompositionLocalOf { GlassSettings() }
+/** BLOO normal profile constants (clarity 0.8, BackingMax 0.9, BlurFrosty 18 -> BlurClear 1.5). Pure, tested. */
+internal fun glassProfile(): GlassProfile = GlassProfile(
+    backingAlpha = 0.9f * (1f - 0.8f),
+    blurDp = 18f - (18f - 1.5f) * 0.8f,
+    displacementDp = 18f,
+    edgeDp = 16f,
+    specular = 0.7f,
+    chromatic = 0.4f,
+)
 
 /** BLOO power-lean tiers (DeviceStatus/PowerPolicy): full refraction, cheap blur, or flat. */
 enum class PowerTier { LIQUID, CHEAP, FLAT }
@@ -173,13 +179,12 @@ fun systemReduceMotion(context: android.content.Context): Boolean = runCatching 
 internal fun tierFor(
     batterySaver: Boolean,
     thermalStatus: Int,
-    manualLean: Boolean,
     lowTier: Boolean,
     struggling: Boolean = false,
 ): PowerTier = when {
     lowTier || struggling -> PowerTier.FLAT
     thermalStatus >= android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> PowerTier.FLAT
-    batterySaver || thermalStatus >= android.os.PowerManager.THERMAL_STATUS_CRITICAL || manualLean -> PowerTier.CHEAP
+    batterySaver || thermalStatus >= android.os.PowerManager.THERMAL_STATUS_CRITICAL -> PowerTier.CHEAP
     else -> PowerTier.LIQUID
 }
 
@@ -263,33 +268,30 @@ fun glassVeilTint(): Color {
 fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
     if (shape !is RoundedCornerShape) return this
     val colors = MaterialTheme.colorScheme
-    val glass = LocalGlassSettings.current
-    val ultra = glass.ultraGlass
-    val clarity = if (ultra) 1f else glass.clarity.coerceIn(0f, 1f)
-    // BLOO GlassRefraction: backing alpha BackingMax*(1-clarity), blur
-    // Frosty(18dp) -> Clear(1.5dp) by clarity; ultra pushes every part of
-    // the bend (displacement/edge/fringe/specular) to its ceiling.
-    val backing = colors.surface.copy(alpha = 0.9f * (1f - clarity))
-    val blur = (18f - (18f - 1.5f) * clarity).dp
-    val style = remember(shape, backing, blur, ultra) {
+    // One fixed profile (BLOO normal): mostly transparent backing, the
+    // bend concentrated at the edges. No clarity/ultra settings.
+    val profile = glassProfile()
+    val backing = colors.surface.copy(alpha = profile.backingAlpha)
+    val blur = profile.blurDp.dp
+    val style = remember(shape, backing, blur) {
         GlassStyle.clear.then {
             shape(shape)
             backgroundColor(backing)
             optics(
                 GlassOptics(
-                    refractionStrength = if (ultra) 1f else 0.85f,
+                    refractionStrength = 0.85f,
                     refractionHeightFraction = 0.35f,
-                    refractionDisplacement = if (ultra) 36.dp else 18.dp,
+                    refractionDisplacement = profile.displacementDp.dp,
                     depth = OpticalSizeValue.Fixed(1f),
                     blurRadius = OpticalSizeValue.Fixed(blur),
                     refractionFoldStrength = 0f,
                     refractionDetailIntensity = 0.7f,
-                    refractionProfile = RefractionProfile.Edge(if (ultra) 30.dp else 16.dp),
+                    refractionProfile = RefractionProfile.Edge(profile.edgeDp.dp),
                 ),
             )
-            chromaticAberrationStrength(if (ultra) 1f else 0.4f)
+            chromaticAberrationStrength(profile.chromatic)
             chromaticAberrationMode(ChromaticAberrationMode.Simple)
-            specularIntensity(if (ultra) 1f else 0.7f)
+            specularIntensity(profile.specular)
             ambientResponse(0.45f)
             whitePoint(0.05f)
             chromaMultiplier(1.1f)
@@ -604,7 +606,7 @@ fun GlassCardShell(
             shape = shape,
             modifier = modifier,
             hazeState = glassState,
-            tint = containerColor.copy(alpha = 0.5f),
+            tint = containerColor.copy(alpha = 0.25f),
             contentColor = contentColor,
         ) { content() }
     } else {
