@@ -495,6 +495,17 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   haze state, veil+rim only); never swap to an opaque expressive
   toolbar/vibrant FAB. Split buttons inside/over glass get translucent
   glass segment fills (or a glass pill behind transparent segments).
+- **Live Updates readout (Android 16+):** while something streams, run a
+  specialUse foreground service posting a promoted ongoing notification:
+  setRequestPromotedOngoing(true) (API 36+) for the status-bar chip,
+  ProgressStyle (segment scaled to a user limit, point at the limit)
+  for the shade progress bar, title = headline value, body = detail
+  segments. Channel IMPORTANCE_DEFAULT (LOW buries it in Silent and may
+  block promotion; recreate the channel to upgrade existing installs -
+  createNotificationChannel alone will not raise importance). Request
+  POST_NOTIFICATIONS at first stream start. Formatting/progress math
+  as pure helpers. Chip rendering itself is SystemUI-ranked - verify
+  the posted record (promoted flag + extras) via dumpsys, not just eyes.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
