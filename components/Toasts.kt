@@ -6,10 +6,12 @@ package com.example.app.ui.components
  * LiquidGlass.kt (LiquidGlassSurface/LocalGlassHazeState/liquidGlassCapable/
  * LocalReduceMotion) + IconBadge from the same components folder, and a
  * ToastKind/ToastMessage message type in your data layer. Ported from BLOO
- * (ServerReset/Bloo ToastModel/ToastViews/Toasts): glass pill toasts in a
- * folded pile behind the newest (tap/vertical-swipe fan-out, 7s auto-fold),
- * kind icon/accent, copy button with check swap, swipe/dismiss, and clocks
- * that pause while backgrounded, held, or fanned out. Slots are laid out in
+ * (ServerReset/Bloo ToastModel/ToastViews/Toasts + ToastClearance): glass pill
+ * toasts in a folded pile behind the newest (tap/vertical-swipe fan-out, 7s
+ * auto-fold), kind icon/accent, copy button with check swap, swipe/dismiss,
+ * clocks that pause while backgrounded, held, or fanned out, and placement
+ * clearance around a measured floating-bar rect (beside when docked to a
+ * side with >=220dp left, lifted above when centred). Slots are laid out in
  * one bottom box and moved purely by graphicsLayer transforms.
  */
 
@@ -31,6 +33,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -95,6 +102,48 @@ import kotlinx.coroutines.launch
  * Deliberate simplifications vs BLOO: no search-anchor placement (our bar is
  * always docked at the bottom), fixed slot step, whole-card alpha folding.
  */
+
+/** The newest toast's inset and the stack's lift, from where the floating bar is (BLOO ToastClearance). */
+data class ToastClearance(val startInsetPx: Float, val endInsetPx: Float, val bottomLiftPx: Float)
+
+/**
+ * Where the toast stack goes around the floating bar. A bar docked to a side
+ * lets the stack slot beside it (inset on that side) as long as at least
+ * [minToastWidthPx] remains; a centred bar always lifts the whole stack
+ * above itself. The lift is measured against the stack's own content bottom
+ * (window minus nav/ime insets and the edge), plus one gap.
+ */
+fun toastClearance(
+    barRect: androidx.compose.ui.geometry.Rect?,
+    windowWidthPx: Float,
+    windowHeightPx: Float,
+    imeBottomPx: Float,
+    navBottomPx: Float,
+    baseEdgePx: Float,
+    gapPx: Float,
+    minToastWidthPx: Float = 0f,
+): ToastClearance {
+    if (barRect == null || windowWidthPx <= 0f) return ToastClearance(0f, 0f, 0f)
+    val contentBottom = windowHeightPx - maxOf(imeBottomPx, navBottomPx) - baseEdgePx
+    val lift = ToastClearance(
+        startInsetPx = 0f,
+        endInsetPx = 0f,
+        bottomLiftPx = (contentBottom - barRect.top + gapPx).coerceAtLeast(0f),
+    )
+    val contentWidth = windowWidthPx - 2 * baseEdgePx
+    val frac = ((barRect.left + barRect.right) / 2f) / windowWidthPx
+    return when {
+        frac < 0.34f -> {
+            val inset = (barRect.right + gapPx - baseEdgePx).coerceAtLeast(0f)
+            if (contentWidth - inset < minToastWidthPx) lift else ToastClearance(inset, 0f, 0f)
+        }
+        frac > 0.66f -> {
+            val inset = ((windowWidthPx - baseEdgePx) - (barRect.left - gapPx)).coerceAtLeast(0f)
+            if (contentWidth - inset < minToastWidthPx) lift else ToastClearance(0f, inset, 0f)
+        }
+        else -> lift
+    }
+}
 
 /** How long a message stays: longer text and errors linger longer, up to a cap (BLOO). */
 fun toastDurationMs(message: String, type: ToastKind): Long =
@@ -210,7 +259,7 @@ private val ToastMaxWidth = 420.dp
  * One shared-clock effect: clocks pause while backgrounded, held, or fanned.
  */
 @Composable
-fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Modifier) {
+fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Modifier, barRect: androidx.compose.ui.geometry.Rect? = null) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var resumed by remember {
         mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
@@ -246,7 +295,48 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
     DisposableEffect(state) { onDispose { state.pauseClocks(false) } }
 
     val stepPx = with(LocalDensity.current) { (56.dp + 8.dp).toPx() }
-    Box(modifier.fillMaxWidth()) {
+    // Placement around the floating bar (BLOO toastClearance): beside a
+    // side-docked bar when it fits, lifted above a centred one. Animated so
+    // the stack slides when the bar moves instead of snapping.
+    val density = LocalDensity.current
+    val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val imeBottomPx = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density).toFloat()
+    val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density).toFloat()
+    val edgePx = with(density) { 16.dp.toPx() }
+    val gapPx = with(density) { 12.dp.toPx() }
+    val minWidthPx = with(density) { 220.dp.toPx() }
+    val clearance = if (state.items.isNotEmpty()) {
+        toastClearance(
+            barRect = barRect,
+            windowWidthPx = windowSize.width.toFloat(),
+            windowHeightPx = windowSize.height.toFloat(),
+            imeBottomPx = imeBottomPx,
+            navBottomPx = navBottomPx,
+            baseEdgePx = edgePx,
+            gapPx = gapPx,
+            minToastWidthPx = minWidthPx,
+        )
+    } else {
+        ToastClearance(0f, 0f, 0f)
+    }
+    val placeSpec = if (LocalReduceMotion.current || LocalPowerTier.current == PowerTier.FLAT) {
+        androidx.compose.animation.core.tween<Float>(1)
+    } else {
+        spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
+    }
+    val startInset by animateFloatAsState(clearance.startInsetPx, placeSpec, label = "toastStartInset")
+    val endInset by animateFloatAsState(clearance.endInsetPx, placeSpec, label = "toastEndInset")
+    val bottomLift by animateFloatAsState(clearance.bottomLiftPx, placeSpec, label = "toastLift")
+    Box(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                androidx.compose.foundation.layout.WindowInsets.navigationBars.union(
+                    androidx.compose.foundation.layout.WindowInsets.ime,
+                ),
+            )
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+    ) {
         visible.forEachIndexed { i, entry ->
             key(entry.id) {
                 // Slot 0 is the NEWEST (bottom); older toasts count up from it. Only LIVE
@@ -258,6 +348,9 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
                 ToastSlot(
                     entry = entry,
                     paused = state.paused,
+                    startInsetPx = startInset,
+                    endInsetPx = endInset,
+                    liftPx = bottomLift,
                     index = restingIndex,
                     stepPx = stepPx,
                     expandFrac = { expandFrac },
@@ -277,6 +370,9 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
 private fun BoxScope.ToastSlot(
     entry: ToastEntry,
     paused: Boolean,
+    startInsetPx: Float,
+    endInsetPx: Float,
+    liftPx: Float,
     index: Int,
     stepPx: Float,
     expandFrac: () -> Float,
@@ -335,6 +431,7 @@ private fun BoxScope.ToastSlot(
             .align(Alignment.BottomCenter)
             .zIndex(if (entry.leaving) -1f else 0f)
             .fillMaxWidth()
+            .padding(start = with(density) { startInsetPx.coerceAtLeast(0f).toDp() }, end = with(density) { endInsetPx.coerceAtLeast(0f).toDp() })
             .onSizeChanged { heightPx = it.height.toFloat().coerceAtLeast(1f) }
             .graphicsLayer {
                 val e = expandFrac()
@@ -342,7 +439,7 @@ private fun BoxScope.ToastSlot(
                 val enterV = enter.value
                 // Folded, each older toast peeks a sliver above the newest (two at most);
                 // fanned out, each takes its own full slot above it.
-                val stackY = toastStackOffsetPx(s, stepPx, peekPx, e)
+                val stackY = toastStackOffsetPx(s, stepPx, peekPx, e) - liftPx
                 val offscreen = heightPx + 64f
                 var ty = stackY
                 val merge = 1f - enterV
