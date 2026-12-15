@@ -233,3 +233,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Ported BLOO DeviceStatus/PowerPolicy tiering: lean = batterySaver || thermal>=CRITICAL || manualLean -> cheap blur (CardBlurRadius 22dp); lowTier hardware (media class <12 / <8GB / <8 cores / isLowRamDevice) -> flat; our addition: thermal EMERGENCY+ also flat (hard tier). Detected via isPowerSaveMode + ACTION_POWER_SAVE_MODE_CHANGED receiver + OnThermalStatusChangedListener (API29+) + ON_RESUME refresh; provided via LocalPowerTier; LiquidGlassSurface branches liquid/cheap(22dp Backdrop blur)/flat-skip; cheapGlassEffect goes flat under FLAT and 22dp under CHEAP (14dp normal).
 - tierFor() pure + 4 unit tests (45 total). Pixel 9: battery saver on (settings global low_power=1) -> CHEAP pill screenshot (flat soft blur, no fringe); gfxinfo scroll runs liquid 1300f/90th12ms/3.0% janky vs saver 701f/90th13ms/0.43% janky — totals confounded by saver's refresh cap, tier behavior is the evidence. low_power restored 0 after.
+
+## 2026-12-15 (later) — MorphButton completed across primary actions (FNB Studio 2.1.33)
+
+- Extended MorphButton to Logs Start/Stop (both panes), Meter error Retry + Pair-different, Lab Read-all-groups, Settings View/Check/Install/Working, detail-sheet Export. Kept plain: AlertDialog confirm buttons (dialog platform pattern) and outlined secondaries (Stop, Disconnect, Delete, Clear group).
+- Verified Pixel 9: Logs Stop MorphButton corners square mid-press vs rest pill (50%->28% morph). 41 tests pass, release 2.1.33.
