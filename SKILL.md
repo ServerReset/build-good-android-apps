@@ -470,6 +470,15 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   setProgress so assistive tech changes values through the same settle.
   Match steps to your quantizations (steps = intervals-1) so the snap
   grid and stored rounding agree.
+- **Page cascade (BLOO Cascade, opening branch):** components claim an
+  index in composition order and pop in as the surface-open progress
+  reaches them (each owns a 0.25 window starting at reached*0.6+0.08 of
+  shared progress; smoothstep alpha, 0.82->1 scale with a 1.15-overshoot
+  curve, left-center origin, ModulateAlpha to avoid offscreen copies).
+  Progress is read in the draw phase - zero recomposition. The root
+  driver resets claiming per open and tweens progress; provide null
+  under reduced motion/flat tier and items simply show. Replace ad-hoc
+  per-item entrance delays with cascadeItem() on the block roots.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
