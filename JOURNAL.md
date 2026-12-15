@@ -258,3 +258,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 ## 2026-12-15 (later) — Glass bottom-sheet shells (FNB Studio 2.1.37)
 
 - BLOO has no ModalBottomSheet usage (custom pebble sheets), so this ports their GlassSurface-shell pattern onto M3 sheets: transparent container + LiquidGlassSurface content shell (top-rounded 28dp, tint @97%, rim+shadow), opaque Surface fallback. Drag-dismiss verified intact on Pixel 9 (swipe from handle dismisses to hero); Pair sheet and log-detail sheet both frosted over the dimmed app.
+
+## 2026-12-15 (later) — Refresh-rate voting step 1 ported (FNB Studio 2.1.38)
+
+- Completed the AdaptiveFrameRate port: step-1 voting in the same FrameMetrics listener (48-frame late ring, trip at 24, calm restore after 3s, vote reset on uninstall, >=75Hz gate, same-size mode filtering, highest rate >=89.5Hz and < full-1Hz). chooseStepDownHz pure + tested.
+- Pixel 9 evidence: panel modes are 60/120 only (dumpsys display), so step-down correctly resolves null and no vote is cast under scroll stress; preferredRefreshRate stays unset. On 90Hz-capable panels the vote engages. GPU hint sessions (API35+) remain unported: invisible optimization with no UI evidence, gated in BLOO too.

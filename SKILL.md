@@ -331,9 +331,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   struggling: glass drops to flat (no backdrop passes), press springs
   become tweens, ambient pulses go static. BLOO ships this watch-only
   (STEP_ASIDE=false) plus refresh-rate step-down voting; we enable the
-  step-aside at the same thresholds and skip voting/GPU hints where
-  the panel lacks an intermediate rate. Canonical copy:
-  components/FrameGovernor.kt.
+  step-aside at the same thresholds. Step 1 (refresh voting, also
+  ported): on >=75Hz panels, >=24 of the last 48 frames late votes
+  preferredRefreshRate down to the highest intermediate rate >=90Hz
+  (restored after 3s calm; reset on uninstall) — a no-op where the
+  panel has no intermediate mode (e.g. 60/120Hz). GPU hint sessions
+  remain unported (invisible optimization, API35+ gated). Canonical
+  copy: components/FrameGovernor.kt.
 - **Glass dialog shell (BLOO GlassAlertDialog/DsDialogCard):** replace
   AlertDialog slots (which render as disconnected clipped boxes) with a
   custom Dialog (usePlatformDefaultWidth=false) hosting a glass

@@ -3,11 +3,11 @@ package com.example.app.ui.components
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo FrameBudgetJudge + AdaptiveFrameRate step 2): a pure
- * frame-budget judge (48-frame window, settle, trip, recover, latch) fed by
- * Window.OnFrameMetricsAvailableListener. When struggling trips, callers
- * drop glass to flat and gate springs/ambient motion (see LiquidGlass.kt
- * PowerTier + PressGrowthGroup.kt expressivePressFraction).
+ * (ServerReset/Bloo FrameBudgetJudge + AdaptiveFrameRate): step 1 votes the
+ * window's preferredRefreshRate down to the highest intermediate rate
+ * (>=90Hz) when frames keep missing the full rate (24 of last 48 late),
+ * restoring after 3s calm; step 2 (FrameBudgetJudge) sets the costly
+ * drawing aside (struggling -> flat) and latches on a second trip.
  */
 
 import android.app.Activity
@@ -102,6 +102,21 @@ object FrameGovernor {
     val struggling: StateFlow<Boolean> = _struggling.asStateFlow()
 
     private val judge = FrameBudgetJudge()
+
+    // Step 1 (BLOO refresh-rate voting): step down to a steady intermediate
+    // rate while frames cannot keep up with the full rate, back up when calm.
+    private const val HIGH_REFRESH_HZ = 75f
+    private const val CAPPED_HZ = 90f
+    private const val VOTE_WINDOW = 48
+    private const val HEAVY_TO_CAP = 24
+    private const val CALM_MS = 3_000L
+    private val recentLate = BooleanArray(VOTE_WINDOW)
+    private var lateCursor = 0
+    private var heavyCount = 0
+    private var capped = false
+    private var stepHz: Float? = null
+    private var lastHeavyAt = 0L
+    private var activityRef = java.lang.ref.WeakReference<android.app.Activity?>(null)
     private var listener: Window.OnFrameMetricsAvailableListener? = null
     private var thread: HandlerThread? = null
 
@@ -111,6 +126,15 @@ object FrameGovernor {
         // it would only switch the effects off in CI screenshots (BLOO guard).
         if (Build.HARDWARE == "ranchu" || Build.HARDWARE == "goldfish") return
         judge.restart(SystemClock.uptimeMillis())
+        activityRef = java.lang.ref.WeakReference(activity)
+        val refresh = refreshRate(activity)
+        stepHz = if (refresh >= HIGH_REFRESH_HZ && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            stepDownHz(activity, refresh)
+        } else null
+        recentLate.fill(false)
+        lateCursor = 0
+        heavyCount = 0
+        capped = false
         val t = HandlerThread("fnb-frame-rate").also { it.start() }
         thread = t
         val handler = Handler(t.looper)
@@ -123,6 +147,21 @@ object FrameGovernor {
             } else 0L
             val late = if (deadlineNs > 0L) totalNs > deadlineNs else totalNs / 1_000_000f > judge.budgetMs * 1.05f
             judgeSixty(if (late) judge.budgetMs * 2f else 0f, handler)
+            // Step 1: rate voting (only where the panel has a step-down rate).
+            val step = stepHz
+            if (step != null) {
+                if (recentLate[lateCursor]) heavyCount--
+                recentLate[lateCursor] = late
+                if (late) heavyCount++
+                lateCursor = (lateCursor + 1) % VOTE_WINDOW
+                if (late) lastHeavyAt = SystemClock.uptimeMillis()
+                if (!capped && heavyCount >= HEAVY_TO_CAP) {
+                    capped = true
+                    Handler(android.os.Looper.getMainLooper()).post { vote(step) }
+                    Log.d(TAG, "frame rate: stepping down to ${step.toInt()} Hz ($heavyCount of $VOTE_WINDOW frames late)")
+                    scheduleCalmCheck(handler)
+                }
+            }
         }
         listener = l
         activity.window.addOnFrameMetricsAvailableListener(l, handler)
@@ -148,10 +187,76 @@ object FrameGovernor {
         }, RECOVER_CHECK_MS)
     }
 
+    private fun scheduleCalmCheck(handler: Handler) {
+        handler.postDelayed({
+            if (!capped) return@postDelayed
+            if (SystemClock.uptimeMillis() - lastHeavyAt >= CALM_MS) {
+                capped = false
+                recentLate.fill(false)
+                lateCursor = 0
+                heavyCount = 0
+                Handler(android.os.Looper.getMainLooper()).post { vote(0f) }
+                Log.d(TAG, "frame rate: back to the screen's full rate")
+            } else {
+                scheduleCalmCheck(handler)
+            }
+        }, CALM_MS)
+    }
+
+    /** Asks the window for [hz] (0 = no preference); the system decides. */
+    private fun vote(hz: Float) {
+        val activity = activityRef.get() ?: return
+        if (activity.isFinishing || activity.isDestroyed) return
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
+        val window = activity.window
+        val attributes = window.attributes
+        if (attributes.preferredRefreshRate == hz) return
+        attributes.preferredRefreshRate = hz
+        window.attributes = attributes
+    }
+
+    @Suppress("DEPRECATION")
+    private fun refreshRate(activity: Activity): Float =
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            activity.display?.refreshRate ?: 60f
+        } else {
+            activity.windowManager.defaultDisplay.refreshRate
+        }
+
+    @Suppress("DEPRECATION")
+    private fun stepDownHz(activity: Activity, full: Float): Float? {
+        val display = (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            activity.display
+        } else {
+            activity.windowManager.defaultDisplay
+        }) ?: return null
+        val current = display.mode
+        val rates = display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .map { it.refreshRate }
+        return chooseStepDownHz(rates, full)
+    }
+
     fun uninstall(activity: Activity) {
         listener?.let { runCatching { activity.window.removeOnFrameMetricsAvailableListener(it) } }
         listener = null
         thread?.quitSafely()
         thread = null
+        if (capped) {
+            capped = false
+            vote(0f)
+        }
+        recentLate.fill(false)
+        lateCursor = 0
+        heavyCount = 0
+        activityRef = java.lang.ref.WeakReference(null)
     }
 }
+
+/**
+ * The rate to step down to: the highest rate in [rates] at least 90 Hz and
+ * below [fullHz], or null when the panel has none there (BLOO stepDownHz
+ * selection, without the mode/size filtering of the call site).
+ */
+internal fun chooseStepDownHz(rates: List<Float>, fullHz: Float): Float? =
+    rates.filter { it >= 89.5f && it < fullHz - 1f }.maxOrNull()
