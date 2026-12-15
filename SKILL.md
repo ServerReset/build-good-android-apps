@@ -427,6 +427,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   search-clear. Keep custom selected-state buttons (destinations) as-is.
   Status lines that change meaning (connection phase) get a polite live
   region on the label only — never on fast-updating readouts (rate text).
+- **App-wide ripple removal (BLOO):** provide
+  `LocalRippleConfiguration provides null` at the root (material3's, not
+  foundation's) so default M3 ripple indications vanish and press feedback
+  is entirely morph/scale/growth. Audit first: every clickable needs a
+  non-ripple feedback (MorphButton chrome, press-growth, glass press
+  scale, switch thumb, destination circle press-scale). Tradeoff: clickable
+  focus rings go too (focus movement unchanged) — BLOO accepts this.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
