@@ -365,6 +365,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   static, rolling numbers change without rolling, entrances instant,
   press springs -> plain tweens, morph chrome snaps, page transitions
   1ms crossfade. Pure resolver + scale test.
+- **Stat tiles + badges (BLOO StatTiles/IconBadge):** stat tiles are a
+  translucent wash (containerHighest @0.36, errorContainer @0.5 for
+  alerts) at the inner corner radius — over cheap blur when glass is
+  on, opaque when off. The one badge shape is MaterialShapes
+  Cookie4Sided squircle (icon ~50% of badge size); brand marks stay
+  custom.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
