@@ -200,7 +200,64 @@ default, fast to read, and boring in the best way (predictable patterns).
   data, or spends money; show the exact frame/bytes that will be sent
   where a preview toggle exists.
 
-## 10. Journal discipline (keep the skill alive)
+## 10. Liquid glass (learned from BLOO)
+
+BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
+(`dev.chrisbanes.haze:haze`, `haze-blur`, `haze-glass`). Port this shape:
+
+- **Backdrop first:** a full-size background layer marked
+  `Modifier.hazeSource(hazeState)` — soft radial-gradient colour fields
+  (feathered! hard-edged discs look broken behind glass), never flat colour
+  blocks. Glass only refracts what the backdrop actually contains.
+- **Glass surface:** `LiquidGlassSurface` = clipped Box with
+  1. `Modifier.hazeGlass(HazeInput.Sources(state), GlassStyle.clear.then { shape(); backgroundColor(backing); optics(GlassOptics(refractionStrength=.85, refractionHeightFraction=.35, refractionDisplacement=18.dp, blurRadius≈5.dp, refractionProfile=Edge(16.dp))); chromaticAberrationStrength(.4, Simple); specularIntensity(.7); ... }, HazePerformanceMode.Performance)` — fixed Performance mode, never Adaptive (resolution pops mid-gesture).
+  2. a tint veil + sheen in ONE fill (`veilWithSheen`: white sheen stops composited over the tint, light from top-left),
+  3. a frosted rim border (vertical white gradient 0.45→0.12 alpha) + optional drop shadow (shadow=false when nested in an elevated card).
+- **Gate it:** API 31+ only (`liquidGlassCapable()`); below that the same
+  composable renders the flat tinted veil+rim, so callers never branch. Put
+  a Settings toggle ("Liquid glass") so users/perf modes can disable it.
+- **Perf rules from BLOO:** don't draw blur for off-window surfaces
+  (window-position cull), don't use the full refraction on the many small
+  chips (cheap small-radius `hazeBlur`, no grain), pin performance mode,
+  keep one shared sheen Brush instance (no per-card allocation).
+- Apply glass to the hero/floating chrome only — content cards stay legible
+  surfaces. Verify in a screenshot: you should see backdrop colour bleeding
+  through the hero edges with a bright rim; if it looks like flat M3
+  container colour, the backdrop or optics aren't wired.
+- Credit in code comments: "BLOO-style (ServerReset/Bloo GlassSurface)".
+
+## 11. GitHub self-updates (learned from BLOO)
+
+BLOO's update system (`app/.../update/`) for sideload builds. Adaptations
+for plain signed-APK apps (semver tags instead of BLOO's CI run numbers):
+
+- **Endpooint:** `GET https://api.github.com/repos/{owner}/{repo}/releases/latest`.
+  Only count assets with `state == "uploaded" && size > 0 && browser_download_url`
+  non-blank (BLOO's `ready` check) — a half-uploaded asset must never install.
+- **Compare:** strip `v`, split on `.`, numeric compare vs
+  `BuildConfig.VERSION_NAME`. Unit-test the comparator (equal, newer major/minor/patch, suffixes).
+- **Gate (pure + persisted):** 24h debounce + snooze (7d "Later"); manual
+  Check forces. **Stamp last-checked even on failure** so a rate-limited
+  API never hot-loops. Distinct `Skipped` vs `UpToDate` results so a
+  skipped check never clears a known-available update.
+- **Installer detection:** if `PackageManager` install source is
+  `com.android.vending` (Play), never self-update — Play owns the copy.
+- **Download/install:** plain `HttpURLConnection` (no OkHttp dep needed) to
+  `cacheDir/updates/`, progress % on a wavy indicator; install via
+  FileProvider (`${applicationId}.fileprovider`, cache-path xml) +
+  `ACTION_VIEW` `application/vnd.android.package-archive`.
+  Permissions: INTERNET + REQUEST_INSTALL_PACKAGES (sideload builds only).
+- **UX:** auto-check once at launch (silent unless newer); Settings →
+  "App updates" card shows live status ("You're up to date (vX)"); an
+  offer dialog shows release name/body with Download & install / Later.
+- **Publish flow:** repo per app (`ServerReset/<App>`), `gh release create
+  vX.Y.Z` with the signed APK named exactly as the checker expects
+  (`FNBStudio.apk`-style constant). After publishing, verify ON DEVICE:
+  install the same version, open Settings, confirm "up to date" — that
+  proves fetch+parse+compare live. Full download-install of a *newer*
+  build needs a second release to prove; say so honestly until done.
+
+## 12. Journal discipline (keep the skill alive)
 
 Append dated entries to `JOURNAL.md` *in this repo* whenever a lesson is
 earned the hard way (a clipped digit, a wrong keycode, a CRC scope):
@@ -208,13 +265,14 @@ what broke, the evidence (screenshot/test/log line), the fix, the rule it
 became. Then fold durable rules back into SKILL.md. The skill is a living
 document — if a lesson isn't in the journal, the next app relearns it.
 
-## 11. Release checklist
+## 13. Release checklist
 
 1. `:app:lintDebug :app:testDebugUnitTest :app:assembleRelease` green on the build VM.
 2. Emulator screenshots: compact, medium, expanded, extra-wide, font 1.3.
 3. Signed APK installed over previous version on a real device; versionCode bumps every release.
 4. Docs: README version/APK/test-count, homelab/app doc page, changelog entry, screenshots index; run docs-lint.
-5. Back up hubs/projects after structural changes.
+5. Publish the signed APK to the app's GitHub repo as a release (asset name = the checker's constant), then verify the installed app's update check reads "up to date".
+6. Back up hubs/projects after structural changes.
 
 ## Provenance
 

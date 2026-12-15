@@ -64,3 +64,18 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
   the partial tarball looked plausible (2.9G).
 - **Fix:** rerun in background, `gzip -t` the result before trusting it.
 - **Rule:** verify backups by integrity test, not by file size; long jobs go to the background tool.
+
+## 2026-12-14 (later) — Liquid glass + GitHub updates, learned from BLOO
+
+### Hard-edged backdrop discs look broken behind glass
+- **Broke:** first GlassBackdrop used solid alpha circles; at tablet density they rendered as giant flat discs with visible edges across the pairing screen.
+- **Fix:** radial gradients (colour → transparent) at lower alpha, smaller, corner-anchored. Screenshot-verified subtle bleed with no disc edges.
+- **Rule:** backdrop fields for glass are always feathered radial gradients.
+
+### BLOO update gate: Skipped ≠ UpToDate, stamp on failure
+- **Learned from ServerReset/Bloo `update/`:** debounce/snooze gate, last-checked stamped even when the fetch fails, Play-installer detection suppresses self-update, assets must be `state=="uploaded" && size>0`.
+- **Adapted:** semver tag compare instead of BLOO's CI run numbers; HttpURLConnection instead of OkHttp.
+- **Verified live:** published ServerReset/FNB-Studio v2.1.6, installed it on a Pixel 9, Settings read "You're up to date (v2.1.6)" from the launch auto-check. (Download-install of a strictly newer build still needs a second release to prove end-to-end.)
+
+### Glass cost check
+- Haze 2.0 (`haze`, `haze-blur`, `haze-glass`) needs a `HazeState` + `hazeSource` backdrop; `hazeGlass` optics API is ExperimentalHazeApi. API<31 falls back to veil+rim only. Fixed `HazePerformanceMode.Performance` (BLOO pins it; Adaptive pops resolution mid-gesture).
