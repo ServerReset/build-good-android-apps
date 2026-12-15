@@ -8,7 +8,9 @@ package com.example.app
  * service posts a promoted ongoing notification (API 36+
  * setRequestPromotedOngoing + ProgressStyle scaled to a limit) while the
  * measured thing streams; content title carries the headline value, body
- * the detail segments. Start/stop from stream state, refresh <=1/sec.
+ * the detail segments. Calm the readout: refresh <=1/3s from the caller,
+ * EMA-smooth displayed values, deadband on the rounded snapshot so equal
+ * frames never re-post, coarse display precision (0.1 headline units).
  */
 
 import android.app.Notification
@@ -162,8 +164,12 @@ data class LiveSnapshot(
     val alertsEnabled: Boolean = true,
 )
 
-/** Chip title: the draw itself. Pure, tested. */
-fun liveTitle(powerW: Double): String = String.format(Locale.US, "%.2f W", powerW)
+/** Chip title: the draw itself, one decimal - finer digits flicker on a live meter. Pure, tested. */
+fun liveTitle(powerW: Double): String = String.format(Locale.US, "%.1f W", powerW)
+
+/** Exponential smoothing step for displayed values: [previous] a weighted majority, [next] the new sample. Pure, tested. */
+fun emaStep(previous: Double, next: Double, alpha: Double = 0.4): Double =
+    previous + (next - previous) * alpha.coerceIn(0.0, 1.0)
 
 /** Shade body: voltage · current · temperature · integrated energy (+ recording/alerts). Pure, tested. */
 fun liveBody(s: LiveSnapshot): String {
@@ -171,7 +177,7 @@ fun liveBody(s: LiveSnapshot): String {
         String.format(Locale.US, "%.2f V · %.2f A", s.voltageV, s.currentA),
     )
     s.temperatureC?.let { parts += String.format(Locale.US, "%.0f°C", it) }
-    if (s.energyWh > 0.0) parts += String.format(Locale.US, "%.3f Wh", s.energyWh)
+    if (s.energyWh > 0.0) parts += String.format(Locale.US, "%.2f Wh", s.energyWh)
     if (s.recording) parts += "Recording"
     if (s.alertCount == 1) parts += "1 alert"
     else if (s.alertCount > 1) parts += "${s.alertCount} alerts"
