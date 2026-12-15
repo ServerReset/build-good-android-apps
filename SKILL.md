@@ -460,6 +460,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   clickable glass; card headers; switch rows). Enter/Space activation
   is already native in clickable/toggleable - the ring is the missing
   half; do not stack a second focusable (double Tab stops).
+- **Animated slider (BLOO AnimatedSlider, condensed):** hand-drawn
+  dotted track + pill thumb; drag past either end rubber-bands the thumb
+  (value stays clamped, EdgeOverscrollFraction 0.07 of span) and release
+  settles onto the step with a spring (snap under reduced motion);
+  tap-vs-horizontal-drag via slop+axis dominance (vertical presses left
+  to scroll); commit-on-settle callback after final onValueChange;
+  keyboard arrows/Home/End/Page+nudge; focus ring; progressSemantics +
+  setProgress so assistive tech changes values through the same settle.
+  Match steps to your quantizations (steps = intervals-1) so the snap
+  grid and stored rounding agree.
 - **Badge:** `WideNavigationRailItem` has NO badge param in 1.5.0 — wrap
   its icon lambda in `BadgedBox { Badge() }` (recording dot on Logs).
 - **Glass settings + edge (BLOO, FNB 2.1.19):** ship BLOO's
