@@ -6,10 +6,11 @@ package com.example.app.ui.components
  * (ServerReset/Bloo MorphButtonCore/MorphChrome + MorphControls): press/active
  * morphs corner percent pill 50% -> 28% and container -> active color on soft
  * springs, resting shape remembered, ripple clipped to the morphing shape,
- * semantics on the outer box. Pair with PressGrowBox.kt (same
- * interactionSource) for BLOO's growth + morph press feedback together.
- * MorphIconButton is the icon-only form (transparent or tonal-filled,
- * required description). Under LocalReduceMotion the morph snaps (1ms).
+ * optional BorderStroke drawn in the chrome, semantics on the outer box.
+ * Pair with PressGrowBox.kt (same interactionSource) for BLOO's growth +
+ * morph press feedback together. MorphIconButton is the icon-only form
+ * (transparent or tonal-filled, required description). Under
+ * LocalReduceMotion the morph snaps (1ms).
  */
 
 import androidx.compose.animation.core.Spring
@@ -17,6 +18,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -69,6 +72,7 @@ fun MorphButton(
     containerColor: Color = MaterialTheme.colorScheme.primary,
     activeContainerColor: Color = containerColor,
     disabledContainerColor: Color? = null,
+    border: BorderStroke? = null,
     contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     pillCornerPercent: Float = 50f,
     morphedCornerPercent: Float = 28f,
@@ -92,6 +96,7 @@ fun MorphButton(
             containerColor = containerColor,
             activeContainerColor = activeContainerColor,
             disabledContainerColor = disabledContainerColor,
+            border = border,
             enabled = enabled,
             onClick = onClick,
         )
@@ -120,6 +125,7 @@ fun MorphIconButton(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     filled: Boolean = false,
+    border: BorderStroke? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -132,6 +138,7 @@ fun MorphIconButton(
         interactionSource = interactionSource,
         containerColor = if (filled) scheme.secondaryContainer else Color.Transparent,
         activeContainerColor = if (filled) scheme.secondaryContainer else Color.Transparent,
+        border = border ?: if (filled) BorderStroke(1.dp, scheme.outline.copy(alpha = 0.18f)) else null,
         contentColor = if (filled) scheme.onSecondaryContainer else LocalContentColor.current,
         contentPadding = PaddingValues(0.dp),
     ) { content() }
@@ -146,6 +153,7 @@ private fun BoxScope.MorphChrome(
     containerColor: Color,
     activeContainerColor: Color,
     disabledContainerColor: Color?,
+    border: BorderStroke?,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
@@ -176,6 +184,7 @@ private fun BoxScope.MorphChrome(
             .matchParentSize()
             .clip(shape)
             .background(color = fill, shape = shape)
+            .then(if (border != null) Modifier.border(border.width, border.brush, shape) else Modifier)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(),

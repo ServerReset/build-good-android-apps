@@ -9,8 +9,10 @@ package com.example.app.ui.components
  * entries on an app-root DialogHost and DialogLayer draws them in the
  * app's own window with BLOO's pop enter/exit (rise from below screen,
  * lift-and-retreat), stepped scrim, back handling, and keyboard focus;
- * reduced motion snaps. Platform Dialog is the no-host fallback.
- * GlassSheetShell applies the same shell pattern to ModalBottomSheet.
+ * reduced motion snaps. While a ModalBottomSheet window is open the host
+ * count is non-zero and dialogs fall back to a platform Dialog so they
+ * stack above the sheet. GlassSheetShell applies the same shell pattern
+ * to ModalBottomSheet content (transparent container + glass surface).
  */
 
 import androidx.activity.compose.BackHandler
@@ -105,7 +107,7 @@ fun GlassAlertDialog(
     // back, focus), not a platform window. The platform Dialog below is
     // the no-host fallback (previews, secondary windows).
     val host = LocalDialogHost.current
-    if (host != null) {
+    if (host != null && host.sheetWindowsOpen == 0) {
         val entry = remember { DialogEntry() }
         SideEffect {
             entry.onDismiss = onDismissRequest
@@ -260,6 +262,15 @@ class DialogEntry {
 @Stable
 class DialogHost(val hazeState: HazeState) {
     val entries = mutableStateListOf<DialogEntry>()
+    /**
+     * How many ModalBottomSheet windows are currently open. M3 sheets live in
+     * their own platform windows ABOVE this activity-window layer, so a layer
+     * dialog opened from a sheet would render hidden underneath it; while
+     * this is non-zero, GlassAlertDialog falls back to a platform Dialog
+     * (which stacks above the sheet). Sheets increment/decrement on
+     * compose/dispose.
+     */
+    var sheetWindowsOpen by mutableStateOf(0)
 }
 
 val LocalDialogHost = staticCompositionLocalOf<DialogHost?> { null }
