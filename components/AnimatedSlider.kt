@@ -1,17 +1,4 @@
-package com.example.app.ui.components
-
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line; depends on
- * LiquidGlass.kt (LocalReduceMotion, focusRing-adjacent patterns) from the
- * same components folder. Ported condensed from BLOO (ServerReset/Bloo
- * AnimatedSlider + EdgeBounce rubberBand + TapOrDrag): hand-drawn dotted
- * track and pill thumb, rubber-band overscroll past either end with the
- * value clamped, settle spring (snap under reduced motion) onto steps,
- * tap-vs-horizontal-drag gesture, keyboard arrows/Home/End/PageUp/Down,
- * focus ring, progress semantics + setProgress. Dropped vs BLOO:
- * fillFrom two-sided fill and inactiveBrush overlay.
- */
+package com.lordreset.fnb58.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -24,11 +11,18 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -380,6 +374,33 @@ private suspend fun AwaitPointerEventScope.awaitTapOrHorizontalDrag(
         lift != null -> {
             lift.consume()
             onTap(down)
+        }
+    }
+}
+
+/**
+ * What each end of a slider means, under it (BLOO SliderEnds, condensed: plain
+ * single-line Text instead of RevealText). A null end fades away and the other
+ * keeps its place via the weighted spacer. Under reduced motion there is no
+ * fade - labels simply are or are not there.
+ */
+@Composable
+fun SliderEnds(start: String?, end: String?, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.bodySmall
+    Row(modifier.fillMaxWidth()) {
+        if (LocalReduceMotion.current) {
+            if (start != null) Text(start, style = style, color = colors.onSurfaceVariant, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            if (end != null) Text(end, style = style, color = colors.onSurfaceVariant, maxLines = 1)
+        } else {
+            AnimatedVisibility(start != null, enter = fadeIn(), exit = fadeOut()) {
+                Text(start.orEmpty(), style = style, color = colors.onSurfaceVariant, maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            AnimatedVisibility(end != null, enter = fadeIn(), exit = fadeOut()) {
+                Text(end.orEmpty(), style = style, color = colors.onSurfaceVariant, maxLines = 1)
+            }
         }
     }
 }

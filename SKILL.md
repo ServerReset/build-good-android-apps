@@ -501,6 +501,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   inserting if-closings anchored on the NEXT card's opener after
   inserting the ifs shifts every gate by one section - verify with a
   one-section-only query on device, not just compile + unit tests.
+- **Slider range ends (BLOO SliderEnds, condensed):** put the range
+  bounds under the track in secondary text, per-end fade when an end is
+  absent (weighted spacer keeps the surviving end put). Plain Text is
+  enough - RevealText earns nothing on one-liners. Format ends with the
+  same formatter as the value readout (units/quantization must agree),
+  and skip sliders that already carry a range+step caption.
 - **Session-once entrances (BLOO MotionExtras.entrance, condensed):**
   a staggered fade/rise that replays on every tab return is noise after
   the first visit. Guard it with a process-session claim set: first
