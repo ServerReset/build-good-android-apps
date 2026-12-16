@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -70,6 +72,8 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -207,7 +211,7 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun GallerySection(title: String, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
-    androidx.compose.material3.Surface(shape = TileShape, color = colors.surfaceContainerLow) {
+    androidx.compose.material3.Surface(shape = TileShape, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
         Column(
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

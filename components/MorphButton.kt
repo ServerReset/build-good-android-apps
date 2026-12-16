@@ -1,19 +1,4 @@
-package com.example.app.ui.components
-
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo MorphButtonCore/MorphChrome + MorphControls + ArmedDeleteButton):
- * press/active morphs corner percent pill 50% -> 28% and container -> active
- * color on soft springs, resting shape remembered, ripple clipped to the
- * morphing shape, optional BorderStroke drawn in the chrome, semantics on
- * the outer box. Pair with PressGrowBox.kt (same interactionSource) for
- * BLOO's growth + morph press feedback together. MorphIconButton is the
- * icon-only form (transparent or tonal/danger-filled, required
- * description). ArmedDeleteButton + rememberConfirmArm: two-tap arm gate
- * (4s auto-disarm) for deletes instead of confirm dialogs. Under
- * LocalReduceMotion the morph snaps (1ms).
- */
+package com.lordreset.fnb58.ui.components
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.animateColorAsState
@@ -110,7 +95,7 @@ fun MorphButton(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) {
+            CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) {
                 content()
             }
         }
@@ -239,7 +224,9 @@ private fun BoxScope.MorphChrome(
     val shape: Shape = if (morph == 0f) restingShape else androidx.compose.foundation.shape.RoundedCornerShape(percent = cornerPercent)
     val fill by animateColorAsState(
         targetValue = when {
-            !enabled && disabledContainerColor != null -> disabledContainerColor
+            // M3 disabled container token when no explicit disabled color:
+            // without this a disabled button renders identical to enabled.
+            !enabled -> disabledContainerColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
             active -> activeContainerColor
             else -> containerColor
         },
