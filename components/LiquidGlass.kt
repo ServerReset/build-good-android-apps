@@ -101,17 +101,6 @@ enum class PowerTier { LIQUID, CHEAP, FLAT }
 
 val LocalPowerTier = androidx.compose.runtime.staticCompositionLocalOf { PowerTier.LIQUID }
 
-/**
- * True while a page transition runs: glass draws flat (veil + rim, no
- * backdrop passes) so the outgoing/incoming pages crossfade without
- * re-sampling smearing blurs every frame (BLOO InertFrost). Provided at
- * the app root around tab transitions only.
- */
-val LocalGlassFrozen = androidx.compose.runtime.staticCompositionLocalOf { false }
-
-/** Effective tier under a freeze: frozen glass is flat glass. Pure, tested. */
-internal fun effectiveTier(tier: PowerTier, frozen: Boolean): PowerTier =
-    if (frozen) PowerTier.FLAT else tier
 
 /**
  * True when motion should be calm: the user's Reduce motion switch, held
@@ -318,7 +307,7 @@ private fun sheenBrush(size: Size, centre: Float, halfWidth: Float, peak: Float,
 @Composable
 private fun Modifier.tiltRimSheen(shape: Shape, dark: Boolean): Modifier {
     val scheme = MaterialTheme.colorScheme
-    val motion = effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current) == PowerTier.LIQUID &&
+    val motion = LocalPowerTier.current == PowerTier.LIQUID &&
         !LocalReduceMotion.current
     val tilt = if (motion) LocalTilt.current else null
     if (tilt == null) return this
@@ -428,7 +417,7 @@ fun LiquidGlassSurface(
     ) {
         val capable = hazeState != null && liquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         when {
-            capable && effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current) == PowerTier.LIQUID -> {
+            capable && LocalPowerTier.current == PowerTier.LIQUID -> {
                 Box(
                     Modifier
                         .matchParentSize()
@@ -436,7 +425,7 @@ fun LiquidGlassSurface(
                         .liquidGlassEffect(hazeState, shape),
                 )
             }
-            capable && effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current) == PowerTier.CHEAP -> {
+            capable && LocalPowerTier.current == PowerTier.CHEAP -> {
                 // BLOO power-lean: cheap blur instead of refraction.
                 Box(
                     Modifier

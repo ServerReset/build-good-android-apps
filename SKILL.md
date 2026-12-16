@@ -258,7 +258,7 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   glass surfaces with a gap, so each rim closes on its own shape.
   Make it universal whenever the setting is on: blur-first (CHEAP)
   until the optics shader compile window passes instead of a
-  material flash at launch, veil+rim during transition freezes and
+  material flash at launch, veil+rim on the flat power tier and
   flat tiers (glassy, never opaque material), and refresh the power
   tier when the frame governor's struggling flag flips — sampling
   tier once at startup latches FLAT from the cold-start hitch.
@@ -452,11 +452,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   one-entry outline cache) so the clip reshapes without recomposing;
   snap measurement-only changes, animate user flips (expand bounce
   damping 0.6, close 0.95, both StiffnessLow).
-- **Inert-frost during transitions (BLOO InertFrost):** while a page/
-  pager transition runs, freeze glass flat (veil + rim, zero backdrop
-  passes) via a root-provided frozen local mapped through the power
-  tier (frozen -> FLAT) in both the liquid and cheap paths, so
-  crossfades never re-sample smearing blurs per frame. Deliberate
+- **Glass stays live through motion (supersedes BLOO InertFrost):**
+  when the owner wants the glass backdrop refracting during page
+  transitions, do NOT freeze it flat while a transition runs — keep
+  sampling the backdrop every frame (accept the extra passes during
+  ~500ms crossfades). FNB removed its frozen-local entirely
+  (2.1.101): tier branches read the power tier directly, and the
+  flat look only ever comes from the power tier itself. Deliberate
   non-ports unless asked: app-wide ripple removal (M3 ripple coexists
   with morph/press-growth feedback here), sensor tilt/parallax.
 - **MorphIconButton + polite announces (BLOO MorphControls/AccessibilitySuite):**
@@ -519,6 +521,15 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   driver resets claiming per open and tweens progress; provide null
   under reduced motion/flat tier and items simply show. Replace ad-hoc
   per-item entrance delays with cascadeItem() on the block roots.
+  **Reset timing is load-bearing (FNB 2.1.101 grey-dim bug):** reset
+  the claim counter during composition (keyed `remember(tab)` in the
+  parent, before children compose), NEVER in the post-composition
+  effect that tweens progress — resetting there zeroes the counter
+  under already-claimed indexes, `total` collapses to 1,
+  `reached = index`, every item from index 2 saturates the window
+  start and strands at vis≈0.35 forever (lower Settings cards stuck
+  grey-dim on device while top cards looked fine). Pin claim/reset
+  semantics with a unit test.
 - **Animated list-item exit (BLOO DisplayedItems, condensed):** when a
   list deletes rows, keep a just-left row drawn ~500ms fading/shrinking
   in place instead of the gap snapping shut. Extract the merge as a pure
