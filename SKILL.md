@@ -74,8 +74,10 @@ default, fast to read, and boring in the best way (predictable patterns).
 | Sheets/dialogs | `ModalBottomSheet`/`DeviceSheet` pattern, `AlertDialog` |
 | Choices | `FilterChip`, `SingleChoiceSegmentedButtonRow`+`SegmentedButton`, `ButtonGroup` toggle buttons, `SplitButtonLayout` for primary+menu |
 | Sliders/switches | Material `Slider` (keyboard-focusable), `Switch` rows |
-| Progress | `LinearWavyProgressIndicator`, `ContainedLoadingIndicator` |
-| Shapes/type | `MaterialShapes.*.toShape()`, `MaterialExpressiveTheme` typography roles |
+| Progress | `LinearWavyProgressIndicator`, `ContainedLoadingIndicator`, `LoadingIndicator`; stock `Snackbar` via `SnackbarHost` + `SnackbarHostState.showSnackbar(..., actionLabel=)` |
+| Shapes/type | `MaterialShapes.*.toShape()` (composable), `MaterialExpressiveTheme` typography roles |
+| App bars/search | `TopAppBar` (actions + overflow), `CenterAlignedTopAppBar`, `BottomAppBar` (actions + FAB slot) with `windowInsets = WindowInsets(0,0,0,0)` inside inset-padded scroll; `SearchBar` + `rememberSearchBarState()` + `SearchBarDefaults.InputField(textFieldState = rememberTextFieldState(), searchBarState, onSearch)` + `ExpandedFullScreenSearchBar` |
+| Swipe rows | `SwipeToDismissBox` + `rememberSwipeToDismissBoxState(confirmValueChange =)`, `key(n)` to reset after dismissal |
 
 - Floating toolbar content: 4 destinations max + 1 vibrant FAB (primary
   action, label includes its shortcut, e.g. "Pair tester (Ctrl+P)").
