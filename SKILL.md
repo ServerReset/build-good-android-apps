@@ -841,7 +841,7 @@ Material 3 (1.5.0) component directly with the pattern noted;
 | Containers | Cards (shell, collapsible, persisted) | `GlassCardShell` in `LiquidGlass.kt`; collapsible pattern §3-9 | Ships |
 | Containers | Dialogs (hosted layer + platform fallback) | `GlassDialog.kt` (DialogLayer) | Ships |
 | Containers | Bottom sheets | `GlassSheetShell` in `GlassDialog.kt`; sheet pattern in DeviceSheet | Ships |
-| Containers | Menus, tooltips | Stock `DropdownMenu` (anchor pattern §10), `TooltipBox` | Ships |
+| Containers | Menus, tooltips | Stock `DropdownMenu` (anchor pattern §10); `TooltipBox` + `PlainTooltip` + `TooltipDefaults.rememberPlainTooltipPositionProvider()` + `rememberTooltipState()` for long-press hints (verified live on device) | Ships |
 | Containers | Chips & tags | Stock `FilterChip`/`AssistChip`; `InfoTag` + status pill in `Common.kt` | Ships |
 | Containers | Lists with animated delete | `DisplayedItems.kt` (leaving-row hold + fade) | Ships |
 | Display | Live stat tiles / hero readouts | `MetricTile.kt` (pure color resolution), `RollingNumber.kt` | Ships |
