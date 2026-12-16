@@ -218,7 +218,7 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   (feathered! hard-edged discs look broken behind glass), never flat colour
   blocks. Glass only refracts what the backdrop actually contains.
 - **Glass surface:** `LiquidGlassSurface` = clipped Box with
-  1. `Modifier.hazeGlass(HazeInput.Sources(state), GlassStyle.clear.then { shape(); backgroundColor(backing); optics(GlassOptics(refractionStrength=.85, refractionHeightFraction=.35, refractionDisplacement=18.dp, blurRadius≈5.dp, refractionProfile=Edge(16.dp))); chromaticAberrationStrength(.4, Simple); specularIntensity(.7); ... }, HazePerformanceMode.Performance)` — fixed Performance mode, never Adaptive (resolution pops mid-gesture).
+  1. `Modifier.hazeGlass(HazeInput.Sources(state), GlassStyle.clear.then { shape(); backgroundColor(backing); optics(GlassOptics(refractionStrength=.85, refractionHeightFraction=.35, refractionDisplacement=18.dp, blurRadius=1.5.dp, refractionProfile=Edge(16.dp))); chromaticAberrationStrength(.4, Simple); specularIntensity(.3); ... }, HazePerformanceMode.Performance)` — fixed Performance mode, never Adaptive (resolution pops mid-gesture).
   2. a tint veil + sheen in ONE fill (`veilWithSheen`: white sheen stops composited over the tint, light from top-left),
   3. a frosted rim border (vertical white gradient 0.45→0.12 alpha) + optional drop shadow (shadow=false when nested in an elevated card).
 - **Real refraction needs the platform backdrop (BLOO, FNB 2.1.18):** set
@@ -231,6 +231,24 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   light. A 66% veil (our old default) smothers the optics: the pill
   reads flat even with identical GlassOptics constants. Strip-only
   decorative sources likewise show no bending of real content.
+- **Clear glass, FAB only, every state (FNB 2.1.97, owner direction):**
+  when liquid glass is reserved for the single primary FAB, run the
+  clarity-1.0 profile (backing ~0.02, BlurClear 1.5dp, specular .3,
+  ambient .15, veil sheen stops ≤.035) so the backdrop shows through
+  and rim + edge refraction carry the glass. Apply it in EVERY primary
+  state (pair/record/stop) and layer state art OVER the surface, under
+  the icon — a recording pulse drawn behind the opaque surface is
+  fully covered and invisible. **Backdrop glow placement is the
+  dominant clarity term:** never park a radial glow hotspot under the
+  docked FAB. Measured on a Pixel: the bottom-end tertiary glow sat
+  dead-center under the FAB and the "clear" disc read lum 62 against
+  a 14-lum page (milky purple-grey) despite clarity-1.0 constants —
+  blur/specular tweaks changed nothing measurable on the smooth
+  gradient. Pushing the glow out (offset 90/70→150/110dp) and fading
+  it (.18→.07 alpha) dropped the disc to lum 37. Before tuning optics
+  constants, measure the disc interior against the surrounding page
+  pixels on device; on smooth backdrops the backdrop VALUE under the
+  glass is what you are actually seeing.
 - **ButtonGroup API (M3 1.5):** `ButtonGroup(overflowIndicator = {}, ...)`
   is required; children use scope items — `toggleableItem(checked, label,
   onCheckedChange, icon, weight, enabled)` (weight is a Float param, no

@@ -71,10 +71,11 @@ import dev.chrisbanes.haze.hazeSource
 val LocalGlassHazeState = androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
 
 /**
- * THE glass profile (owner direction: one profile, BLOO normal): BLOO's
- * default clarity 0.8, non-ultra - mostly transparent backing with the
- * refraction bend concentrated at the edges. No user settings adjust it;
- * the power tier still steps the EFFECT down under saver/thermal/low-tier.
+ * THE glass profile (owner direction 2026-12-15: CLEAR glass): BLOO clarity
+ * 1.0 - near-zero backing and the clear blur stop, so the backdrop shows
+ * through sharply and the refraction bend at the edges plus the specular
+ * rim carry the glass. No user settings adjust it; the power tier still
+ * steps the EFFECT down under saver/thermal/low-tier.
  */
 internal data class GlassProfile(
     val backingAlpha: Float,
@@ -85,13 +86,13 @@ internal data class GlassProfile(
     val chromatic: Float,
 )
 
-/** BLOO normal profile constants (clarity 0.8, BackingMax 0.9, BlurFrosty 18 -> BlurClear 1.5). Pure, tested. */
+/** BLOO clear profile constants (clarity 1.0, BackingMax 0.9, BlurClear 1.5); specular cut so the optics lighting doesn't wash the disc milky. Pure, tested. */
 internal fun glassProfile(): GlassProfile = GlassProfile(
-    backingAlpha = 0.9f * (1f - 0.8f),
-    blurDp = 18f - (18f - 1.5f) * 0.8f,
+    backingAlpha = 0.9f * (1f - 1.0f) + 0.02f,
+    blurDp = 1.5f,
     displacementDp = 18f,
     edgeDp = 16f,
-    specular = 0.7f,
+    specular = 0.3f,
     chromatic = 0.4f,
 )
 
@@ -252,7 +253,7 @@ fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
             chromaticAberrationStrength(profile.chromatic)
             chromaticAberrationMode(ChromaticAberrationMode.Simple)
             specularIntensity(profile.specular)
-            ambientResponse(0.45f)
+            ambientResponse(0.15f)
             whitePoint(0.05f)
             chromaMultiplier(1.1f)
             contrast(0.04f)
@@ -277,9 +278,9 @@ private fun veilWithSheen(veil: Color): Brush {
     }
     return remember(veil) {
         Brush.linearGradient(
-            0f to over(0.09f),
-            0.45f to over(0.01f),
-            1f to over(0.04f),
+            0f to over(0.035f),
+            0.45f to over(0.005f),
+            1f to over(0.015f),
             start = Offset.Zero,
             end = Offset.Infinite,
         )
@@ -444,7 +445,7 @@ fun LiquidGlassSurface(
                         .hazeBlur(
                             input = HazeInput.Backdrop(hazeState),
                             style = HazeBlurStyle {
-                                blurRadius(22.dp)
+                                blurRadius(8.dp)
                                 noiseFactor(0f)
                             },
                             performanceMode = HazePerformanceMode.Performance,
@@ -498,10 +499,14 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .offset(x = 90.dp, y = 70.dp)
+                // Fainter + pushed out (owner: clearer FAB glass): the FAB
+                // docks bottom-end, dead-center on this glow's hotspot, which
+                // made the clear disc read milky purple-grey (measured lum
+                // 62 against a 14-lum page). Faint tail only under the FAB.
+                .offset(x = 150.dp, y = 110.dp)
                 .size(320.dp)
                 .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(colors.tertiary.copy(alpha = 0.18f), Color.Transparent))),
+                .background(Brush.radialGradient(listOf(colors.tertiary.copy(alpha = 0.07f), Color.Transparent))),
         )
     }
 }

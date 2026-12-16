@@ -317,7 +317,7 @@ private fun Modifier.fabEntrance(): Modifier {
  * glass preference is on (real backdrop refraction via [hazeState], veil+
  * rim while deferred), otherwise the standard Material Expressive vibrant
  * FAB at an explicit 56dp (the 2.1.14 balloon lesson). Recording pulse
- * halo behind the FAB in both materials.
+ * halo over the surface, under the icon, in both materials.
  */
 @Composable
 private fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
@@ -344,16 +344,19 @@ private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
         LiquidGlassSurface(
             shape = CircleShape,
             modifier = Modifier.fillMaxSize(),
             hazeState = hazeState,
-            // Mostly transparent (owner direction): no veil tint - the refraction,
-            // rim and sheen carry the glass; backdrop shows through.
+            // Clear glass (owner direction): no veil tint and the clarity-1.0
+            // profile - refraction, rim and sheen carry the whole FAB surface
+            // in every primary state (pair/record/stop); backdrop shows through.
             tint = Color.Transparent,
             contentColor = colors.onSurface,
         ) {}
+        // Recording halo OVER the glass (under the icon): drawn behind the
+        // surface it was fully covered by the 56dp FAB.
+        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
         Box(
             Modifier
                 .fillMaxSize()
@@ -382,16 +385,18 @@ private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
 private fun VibrantFab(primary: PrimaryAction) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(56.dp).fabEntrance(), contentAlignment = Alignment.Center) {
-        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
         androidx.compose.material3.FloatingActionButton(
             onClick = primary.onClick,
             modifier = Modifier.size(56.dp),
             containerColor = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
             contentColor = colors.onPrimaryContainer,
-        ) {
+        ) {}
+        // Same layering as GlassFab: pulse over the surface, icon on top.
+        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
+        Box(Modifier.fillMaxSize().clip(CircleShape), contentAlignment = Alignment.Center) {
             AnimatedPrimaryIcon(
                 primary = primary,
-                tint = androidx.compose.material3.LocalContentColor.current.copy(
+                tint = colors.onPrimaryContainer.copy(
                     alpha = if (primary.enabled) 1f else 0.38f,
                 ),
             )
