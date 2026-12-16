@@ -810,6 +810,60 @@ document — if a lesson isn't in the journal, the next app relearns it.
 5. Publish the signed APK to the app's GitHub repo as a release (asset name = the checker's constant), then verify the installed app's update check reads "up to date".
 6. Back up hubs/projects after structural changes.
 
+## 14. Component catalog — every standard component, and where it lives
+
+Point any new app at this table first. "Ships" = production code in
+FNB Studio, vendor-copied into `components/` here; "Stock" = use the
+Material 3 (1.5.0) component directly with the pattern noted;
+"Absent" = deliberately not built (add stock when a real need appears).
+
+| Area | Component | Where / pattern | Status |
+|---|---|---|---|
+| Actions | Filled / tonal / outlined / text buttons, disabled + danger states | `MorphButton.kt` (corner/fill morph, border sweep — no ripple) | Ships |
+| Actions | Icon buttons (plain, filled, danger) | `MorphIconButton` in `MorphButton.kt` | Ships |
+| Actions | FAB (pair/record/stop states, recording pulse over surface) | `PrimaryFab` in `PrimaryFab.kt` | Ships |
+| Actions | Extended FAB (icon + label stadium) | `ExtendedFab` in `PrimaryFab.kt` | Ships (2.1.102) |
+| Actions | Split button (primary + menu) | Stock `SplitButtonLayout`, §10 pattern (anchor menu to trailing only) | Ships (hero Pair) |
+| Actions | Segmented selection | `PressGrowthGroup.kt` (balanced wrap, symbol collapse) or stock `ButtonGroup` | Ships |
+| Navigation | Bottom bar destinations + top app bar | `FloatingBar.kt` assemblies; `StudioTopBar` pattern (§3) | Ships |
+| Navigation | Wide navigation rail (medium/expanded) | `FloatingBar.kt` + `AdaptiveLayout.kt` | Ships |
+| Navigation | Tabs / navigation drawer | Absent by design — bar+rail cover app navigation; add stock `TabRow`/drawer only for in-page sub-navigation | Absent |
+| Inputs | Switch rows | `SettingSwitchRow` in `Common.kt` | Ships |
+| Inputs | Sliders (rubber-band, settle, keyboard, range ends) | `AnimatedSlider.kt` + `SliderEnds` | Ships |
+| Inputs | Range (dual-thumb) slider | Absent — stock M3 `RangeSlider` when a range input truly appears | Absent |
+| Inputs | Text fields (stadium outlined) | `StudioTextField.kt` | Ships (2.1.102) |
+| Inputs | Search | Stock `SearchBar` InputField form (§10) + row-level token matcher | Ships |
+| Inputs | Checkbox / radio / date / time pickers | Absent — stock M3; FNB uses segmented/pills for choices | Absent |
+| Feedback | Toasts (stack, fan-out, hold-pause, bar clearance) | `Toasts.kt` (replaces SnackbarHost deliberately) | Ships |
+| Feedback | Badges (count + dot) | Stock `Badge`/`BadgedBox`; `UpdateBadge.kt` for the corner dot | Ships |
+| Feedback | Progress (linear/circular wavy, contained loading) | Stock M3 Expressive indicators | Ships |
+| Feedback | Skeleton loaders | Absent — live readouts animate via RollingNumber instead | Absent |
+| Containers | Cards (shell, collapsible, persisted) | `GlassCardShell` in `LiquidGlass.kt`; collapsible pattern §3-9 | Ships |
+| Containers | Dialogs (hosted layer + platform fallback) | `GlassDialog.kt` (DialogLayer) | Ships |
+| Containers | Bottom sheets | `GlassSheetShell` in `GlassDialog.kt`; sheet pattern in DeviceSheet | Ships |
+| Containers | Menus, tooltips | Stock `DropdownMenu` (anchor pattern §10), `TooltipBox` | Ships |
+| Containers | Chips & tags | Stock `FilterChip`/`AssistChip`; `InfoTag` + status pill in `Common.kt` | Ships |
+| Containers | Lists with animated delete | `DisplayedItems.kt` (leaving-row hold + fade) | Ships |
+| Display | Live stat tiles / hero readouts | `MetricTile.kt` (pure color resolution), `RollingNumber.kt` | Ships |
+| Display | Charts | App-specific (`MeterChart.kt` pattern: canvas, tiered heights) — extract per app | Pattern |
+| Motion | Page cascade, reveal text, entrances | `Cascade.kt`, `RevealText.kt`, `MotionEntrance.kt` | Ships |
+| Motion | Tilt rim sheen, press growth/scale | `Tilt.kt`, `PressGrowBox.kt` | Ships |
+| Motion | Live readout calm (cadence/smoothing/deadband) | `LiveUpdates.kt` + §9 patterns | Ships |
+| Data | Persistent rotating log + diagnostics export | `RotatingLog.kt`, `DiagnosticsReport.kt` | Ships |
+| Data | Session CSV export (pure formatter) | Tested pattern: header + summary + per-sample rows, US-locale fixed decimals | Ships (FNB) |
+| Data | Cold-start frame telemetry | `StartupFrameMonitor.kt` | Ships |
+| Data | Self-updates | `UpdateChecker.kt` (§11) | Ships |
+| Glass | Liquid glass surfaces + bar/FAB assembly | `LiquidGlass.kt` + `FloatingBar.kt` (§10) | Ships |
+
+**Using this in a new app:** vendor-copy the files, change the package
+line, pin the §1 stack (material3 1.5.0, adaptive 1.3.0, haze 2.0.0),
+then open the gallery (`ComponentsGalleryScreen.kt` — include it behind
+a debug flag or a 7-tap version easter egg, as FNB does) and tap every
+control before building screens on top. Unit-test the pure halves
+(color resolution, gates, formatters, claim counters) exactly as the
+FNB tests do — every row above marked Ships has a passing JVM test for
+its pure logic in FNB Studio.
+
 ## Provenance
 
 Distilled 2026-12-14 from FNB Studio (initially "FNB58 Studio") v1.0→2.1.5:

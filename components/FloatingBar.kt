@@ -79,7 +79,7 @@ data class PrimaryAction(
 object BarMetrics {
     val fabSize = 56.dp
     val pillHeight = 56.dp
-    val pillWidth = 56.dp
+    val pillWidth = 64.dp // vertical cross-size: fabSize + 4dp inset per side
     val gap = 12.dp
     val contentPaddingHorizontal = 8.dp
     val contentPaddingVertical = 8.dp
@@ -186,17 +186,15 @@ fun StudioVerticalFloatingBar(
     glass: Boolean = false,
     hazeState: HazeState? = null,
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(BarMetrics.gap),
-    ) {
-        BarPillSurface(glass = glass, hazeState = hazeState) {
-            Column(
-                Modifier.width(BarMetrics.pillWidth).padding(vertical = BarMetrics.contentPaddingVertical),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(BarMetrics.itemSpacing),
-            ) {
+    // One surface, one outline: buttons + FAB read as a single vertical
+    // module (the split pill/FAB islands read as trash in landscape).
+    BarPillSurface(glass = glass, hazeState = hazeState, modifier = modifier) {
+        Column(
+            Modifier.width(BarMetrics.pillWidth)
+                .padding(horizontal = 4.dp, vertical = BarMetrics.contentPaddingVertical),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             if (showPair) {
                 ToolbarIconButton(
                     icon = R.drawable.ic_bluetooth_searching,
@@ -213,9 +211,8 @@ fun StudioVerticalFloatingBar(
                 onClick = onShowShortcuts,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            }
+            PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState)
         }
-        PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState)
     }
 }
 

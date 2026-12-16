@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -229,6 +230,90 @@ private fun VibrantFab(primary: PrimaryAction) {
                     alpha = if (primary.enabled) 1f else 0.38f,
                 ),
             )
+        }
+    }
+}
+
+/**
+ * Extended FAB (M3 Expressive): icon + label in a stadium at FAB height,
+ * for primary actions that deserve words. Same layering as [GlassFab] /
+ * [VibrantFab]: surface, recording pulse over it, icon+label on top.
+ */
+@Composable
+fun ExtendedFab(
+    primary: PrimaryAction,
+    glass: Boolean,
+    hazeState: HazeState?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        label = "extFabPressScale",
+    )
+    Box(
+        modifier
+            .height(BarMetrics.fabSize)
+            .fabEntrance()
+            .graphicsLayer {
+                scaleX *= pressScale
+                scaleY *= pressScale
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (glass) {
+            LiquidGlassSurface(
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.fillMaxSize(),
+                hazeState = hazeState,
+                tint = Color.Transparent,
+                contentColor = colors.onSurface,
+            ) {}
+        } else {
+            androidx.compose.material3.Surface(
+                shape = RoundedCornerShape(50),
+                color = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
+                modifier = Modifier.fillMaxSize(),
+            ) {}
+        }
+        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(50))
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    enabled = primary.enabled,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClickLabel = primary.label,
+                    onClick = primary.onClick,
+                )
+                .semantics { contentDescription = primary.label }
+                .padding(horizontal = 20.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedPrimaryIcon(
+                    primary = primary,
+                    tint = if (glass) {
+                        if (primary.enabled) colors.onSurface else colors.onSurfaceVariant
+                    } else {
+                        colors.onPrimaryContainer.copy(alpha = if (primary.enabled) 1f else 0.38f)
+                    },
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    primary.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (glass) colors.onSurface else colors.onPrimaryContainer,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
     }
 }

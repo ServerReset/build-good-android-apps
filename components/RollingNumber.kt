@@ -1,0 +1,60 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+
+/** Per-character rolling digits; cheap enough for a 4 Hz readout and gives the hero real motion. Under reduced motion digits simply change (BLOO AnimatedValue). */
+@Composable
+fun RollingNumber(
+    value: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalReduceMotion.current) {
+        Text(text = value, style = style, color = color, maxLines = 1, softWrap = false, modifier = modifier)
+        return
+    }
+    Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
+        value.forEachIndexed { index, ch ->
+            key(index) {
+                AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        if (initialState == targetState) {
+                            fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                        } else {
+                            (slideInVertically(tween(160, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(110))) togetherWith
+                                (slideOutVertically(tween(120, easing = FastOutSlowInEasing)) { -it / 2 } + fadeOut(tween(90))) using
+                                SizeTransform(clip = false)
+                        }
+                    },
+                    label = "rollingDigit",
+                ) { c ->
+                    Text(
+                        text = c.toString(),
+                        style = style,
+                        color = color,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+        }
+    }
+}
