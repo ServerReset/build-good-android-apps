@@ -827,13 +827,13 @@ Material 3 (1.5.0) component directly with the pattern noted;
 | Actions | Segmented selection | `PressGrowthGroup.kt` (balanced wrap, symbol collapse) or stock `ButtonGroup` | Ships |
 | Navigation | Bottom bar destinations + top app bar | `FloatingBar.kt` assemblies; `StudioTopBar` pattern (§3) | Ships |
 | Navigation | Wide navigation rail (medium/expanded) | `FloatingBar.kt` + `AdaptiveLayout.kt` | Ships |
-| Navigation | Tabs / navigation drawer | Tabs: stock `TabRow` (gallery demo, in-page sub-navigation only). Drawer: absent by design — bar+rail cover app navigation | Stock/Absent |
+| Navigation | Tabs / navigation drawer | Tabs: stock `TabRow` (gallery demo, in-page sub-navigation only). Drawer: stock `ModalNavigationDrawer` demonstrated in the gallery as a FULL-SCREEN SIBLING overlay (never inside the scroll column), with an explicit panel surface and animate-open-from-closed (`LaunchedEffect { drawerState.open() }`); `DrawerValue.Open`, not `Expanded` (material3 1.5) | Stock |
 | Inputs | Switch rows | `SettingSwitchRow` in `Common.kt` | Ships |
 | Inputs | Sliders (rubber-band, settle, keyboard, range ends) | `AnimatedSlider.kt` + `SliderEnds` | Ships |
 | Inputs | Range (dual-thumb) slider | Stock `RangeSlider` (gallery demo, steps matched to quantization) | Stock |
 | Inputs | Text fields (stadium outlined) | `StudioTextField.kt` | Ships (2.1.102) |
 | Inputs | Search | Stock `SearchBar` InputField form (§10) + row-level token matcher | Ships |
-| Inputs | Checkbox / radio / date / time pickers | Absent — stock M3; FNB uses segmented/pills for choices | Absent |
+| Inputs | Checkbox / radio / date / time pickers | Stock M3 with gallery demos: `Checkbox`, `RadioButton`, `DatePickerDialog`, `TimePickerDialog` (its `title` parameter is REQUIRED) | Stock |
 | Feedback | Toasts (stack, fan-out, hold-pause, bar clearance) | `Toasts.kt` (replaces SnackbarHost deliberately) | Ships |
 | Feedback | Badges (count + dot) | Stock `Badge`/`BadgedBox`; `UpdateBadge.kt` for the corner dot | Ships |
 | Feedback | Progress (linear/circular wavy, contained loading) | Stock M3 Expressive indicators | Ships |

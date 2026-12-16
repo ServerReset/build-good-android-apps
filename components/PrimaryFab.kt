@@ -267,7 +267,7 @@ fun ExtendedFab(
         if (glass) {
             LiquidGlassSurface(
                 shape = RoundedCornerShape(50),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.matchParentSize(),
                 hazeState = hazeState,
                 tint = Color.Transparent,
                 contentColor = colors.onSurface,
@@ -276,13 +276,12 @@ fun ExtendedFab(
             androidx.compose.material3.Surface(
                 shape = RoundedCornerShape(50),
                 color = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.matchParentSize(),
             ) {}
         }
         if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
         Box(
             Modifier
-                .fillMaxSize()
                 .clip(RoundedCornerShape(50))
                 .clickable(
                     interactionSource = interaction,

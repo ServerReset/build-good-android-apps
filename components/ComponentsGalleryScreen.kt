@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,10 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,13 +34,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -72,7 +86,11 @@ import com.lordreset.fnb58.ui.theme.TileShape
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ComponentsGalleryScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onToast: (String) -> Unit = {},
+) {
     val colors = MaterialTheme.colorScheme
     val hazeState = LocalGlassHazeState.current
     var glassOn by remember { mutableStateOf(true) }
@@ -90,7 +108,17 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var showDialog by remember { mutableStateOf(false) }
     var showSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var checked by remember { mutableStateOf(true) }
+    var radio by remember { mutableIntStateOf(0) }
+    var showDate by remember { mutableStateOf(false) }
+    var showTime by remember { mutableStateOf(false) }
+    val dateState = rememberDatePickerState()
+    val timeState = rememberTimePickerState(initialHour = 9, initialMinute = 30, is24Hour = false)
+    var showDrawer by remember { mutableStateOf(false) }
+    var fabMenuOpen by remember { mutableStateOf(false) }
+    var standaloneMenu by remember { mutableStateOf(false) }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier
             .fillMaxSize()
@@ -308,6 +336,88 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             SkeletonBox(Modifier.fillMaxWidth().height(72.dp))
         }
 
+
+        GallerySection("Selection (stock checkbox & radio)") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = checked, onCheckedChange = { checked = it })
+                Text("Sync on connect", style = MaterialTheme.typography.bodyMedium)
+            }
+            listOf("USB", "Bluetooth LE", "Demo").forEachIndexed { i, label ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = radio == i, onClick = { radio = i })
+                    Text(label, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+
+        GallerySection("Pickers (stock date & time)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MorphButton(onClick = { showDate = true }) { Text("Date") }
+                MorphButton(
+                    onClick = { showTime = true },
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Time") }
+            }
+            val dateText = dateState.selectedDateMillis?.let { ms ->
+                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }.format(java.util.Date(ms))
+            } ?: "none picked"
+            Text("Date: $dateText", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text("Time: %02d:%02d".format(timeState.hour, timeState.minute), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Toast (app ToastState)") {
+            MorphButton(onClick = { onToast("Gallery toast — fired live") }) { Text("Fire toast") }
+        }
+
+        GallerySection("FAB menu (custom pattern)") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomEnd) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (fabMenuOpen) {
+                        MorphIconButton(onClick = { onToast("USB meters") }, description = "USB meters", filled = true) {
+                            Icon(painterResource(R.drawable.ic_usb), null)
+                        }
+                        MorphIconButton(onClick = { onToast("Demo meter") }, description = "Demo meter", filled = true) {
+                            Icon(painterResource(R.drawable.ic_flash_on), null)
+                        }
+                    }
+                    ExtendedFab(
+                        primary = PrimaryAction(
+                            icon = R.drawable.ic_flash_on,
+                            label = if (fabMenuOpen) "Close" else "Actions",
+                            onClick = { fabMenuOpen = !fabMenuOpen },
+                        ),
+                        glass = glassOn,
+                        hazeState = if (glassOn) hazeState else null,
+                    )
+                }
+            }
+        }
+
+        GallerySection("Standalone menu") {
+            Box {
+                MorphButton(
+                    onClick = { standaloneMenu = true },
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Open menu") }
+                DropdownMenu(expanded = standaloneMenu, onDismissRequest = { standaloneMenu = false }) {
+                    DropdownMenuItem(text = { Text("Export CSV") }, onClick = { onToast("Export CSV"); standaloneMenu = false })
+                    DropdownMenuItem(text = { Text("Share…") }, onClick = { onToast("Share"); standaloneMenu = false })
+                    DropdownMenuItem(text = { Text("Delete") }, onClick = { onToast("Delete"); standaloneMenu = false })
+                }
+            }
+        }
+
+        GallerySection("Navigation drawer (stock)") {
+            MorphButton(onClick = { showDrawer = true }) { Text("Open drawer") }
+        }
+
         Spacer(Modifier.height(24.dp))
 
         if (showDialog) {
@@ -341,6 +451,68 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Spacer(Modifier.height(16.dp))
                     MorphButton(onClick = { showSheet = false }) { Text("Close") }
                     Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
+
+        if (showDate) {
+            DatePickerDialog(
+                onDismissRequest = { showDate = false },
+                confirmButton = {
+                    TextButton(onClick = { showDate = false }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDate = false }) { Text("Cancel") }
+                },
+            ) {
+                DatePicker(state = dateState)
+            }
+        }
+        if (showTime) {
+            TimePickerDialog(
+                onDismissRequest = { showTime = false },
+                confirmButton = {
+                    TextButton(onClick = { showTime = false }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showTime = false }) { Text("Cancel") }
+                },
+                title = { Text("Select time") },
+            ) {
+                TimePicker(state = timeState)
+            }
+        }
+    }
+        if (showDrawer) {
+            val drawerState = rememberDrawerState(DrawerValue.Closed)
+            androidx.compose.runtime.LaunchedEffect(Unit) { drawerState.open() }
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                drawerContent = {
+                    androidx.compose.material3.Surface(
+                        Modifier.fillMaxHeight().width(300.dp),
+                        color = colors.surfaceContainerLow,
+                    ) {
+                    Column(Modifier.statusBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Drawer", style = MaterialTheme.typography.titleMedium)
+                        NavigationDrawerItem(
+                            label = { Text("Meter") }, selected = true,
+                            onClick = { showDrawer = false },
+                        )
+                        NavigationDrawerItem(
+                            label = { Text("Settings") }, selected = false,
+                            onClick = { showDrawer = false },
+                        )
+                    }
+                    }
+                },
+            ) {
+                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = colors.surface) {
+                    Column(Modifier.statusBarsPadding().padding(20.dp)) {
+                        Text("Content behind the drawer", style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(12.dp))
+                        MorphButton(onClick = { showDrawer = false }) { Text("Close drawer") }
+                    }
                 }
             }
         }
