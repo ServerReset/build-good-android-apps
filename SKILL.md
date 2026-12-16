@@ -501,6 +501,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   inserting if-closings anchored on the NEXT card's opener after
   inserting the ifs shifts every gate by one section - verify with a
   one-section-only query on device, not just compile + unit tests.
+- **Update-available dot (BLOO UpdateBadgedCard, condensed):** a 12dp
+  dot on the settings card corner while an update is Available,
+  scale/fade in-out (static under reduced motion), surface ring so its
+  edge reads against the card curve. Verify via a DEBUG-only seeded
+  Available state when the test device cannot reach the update API -
+  same pattern as other debug pref overrides; keep the seed inert in
+  release and remove any instrumentation before shipping.
 - **Slider range ends (BLOO SliderEnds, condensed):** put the range
   bounds under the track in secondary text, per-end fade when an end is
   absent (weighted spacer keeps the surviving end put). Plain Text is
