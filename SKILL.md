@@ -479,6 +479,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   driver resets claiming per open and tweens progress; provide null
   under reduced motion/flat tier and items simply show. Replace ad-hoc
   per-item entrance delays with cascadeItem() on the block roots.
+- **Animated list-item exit (BLOO DisplayedItems, condensed):** when a
+  list deletes rows, keep a just-left row drawn ~500ms fading/shrinking
+  in place instead of the gap snapping shut. Extract the merge as a pure
+  function (leaving items reinserted at their old relative slots;
+  survivors keep next-order) and unit-test slot stability incl. rapid
+  successive removals. Consumer animates alpha/scale via a latched
+  leavingFade modifier (identity while live, no hold under reduced
+  motion). KEY the rows by stable id: a latched fade remembered
+  positionally makes the NEXT row inherit the deleted row's gone state
+  and stay invisible - caught on emulator, fixed with key(id).
 - **Reveal text entrance (BLOO RevealText, condensed):** multi-line text
   reveals line by line (draw-phase clip bands from layout line tops,
   110ms/line clamped 160-900ms, launched from onTextLayout so layout is
