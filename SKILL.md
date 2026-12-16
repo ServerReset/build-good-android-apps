@@ -489,6 +489,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   motion). KEY the rows by stable id: a latched fade remembered
   positionally makes the NEXT row inherit the deleted row's gone state
   and stay invisible - caught on emulator, fixed with key(id).
+- **Row-level search inside matched cards:** card-level filtering is
+  only half the job - once a card matches, hide the rows whose own
+  haystack (title + descriptor words) misses the query, via the same
+  token-AND matcher the section filter uses. Fallback: if NO row in a
+  matched card matches, show them all - a keyword-only card match must
+  never render an empty body.
 - **Settings search, card level (BLOO SettingsIndex, condensed):** when
   a settings screen outgrows scrolling, add a docked SearchBar whose
   query filters whole cards via a pure token-AND matcher over a small

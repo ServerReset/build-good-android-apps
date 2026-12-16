@@ -556,3 +556,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 ## 2026-12-15 (later) — Wire log inside diagnostics exports (FNB Studio 2.1.85)
 
 - diagnosticsSnapshotFile now appends wireLogSection(_wireLog.value) after the rotating log body: entries reversed to chronological (store is newest-first), "HH:mm:ss TX|RX label" + hex lines, section omitted when empty (wire log is per-session memory only, unlike the persistent rotating log - stated in the fn KDoc). Redaction runs over the concatenated body, so wire labels carrying serials ("RX FNB58 · fw V1.11 · SN <serial>" after redaction) are covered - verified in the exported snapshot on Bloo17 along with TX Get device info / RX info / TX Start stream frames from the demo handshake. Pure formatter + 3 tests (160 total); v2.1.85 published (sha256 9d05e9d5...), installed on Pixel.
+
+## 2026-12-15 (later) — Row-level settings search (FNB Studio 2.1.86)
+
+- Deepened 2.1.74 card-level search to rows: shared settingsRowMatches(haystack, query) token-AND matcher (settingsSectionMatches delegates to it), per-card rowGate(haystacks) in SettingsScreen - Alerts (8 rows) and Logging (4 rows + temp-unit block) hide non-matching rows while searching; if no row haystack matches, gate opens fully (keyword-only card match never renders empty). Appearance blocks deliberately left card-level (theme/font selectors are blocks, not rows). 2 new matcher tests (162 total).
+- Verified on Bloo17: query "tone" -> Alerts card containing only the Alert tone row; count line and forced-expand unchanged. v2.1.86 published (sha256 def40c47...), installed on Pixel.
