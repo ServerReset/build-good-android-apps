@@ -1,15 +1,4 @@
-package com.example.app.ui.components
-
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line; depends on
- * LiquidGlass.kt + MorphButton.kt (MorphIconButton) from the same folder.
- * ONE glass pill assembly in both modes: destinations + primary action
- * share a single LiquidGlassSurface (null hazeState = veil+rim only when
- * glass is off - identical shapes, no backdrop passes). The primary
- * action is a flush glass pill end-cap segment, never a separate FAB.
- * Destination selection is a translucent glass disc + focus ring.
- */
+package com.lordreset.fnb58.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
@@ -36,6 +25,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,11 +71,10 @@ data class PrimaryAction(
 )
 
 /**
- * Floating chrome (owner direction): ONE sheet of glass (BLOO's
- * search-pill pattern) in both modes - a single [LiquidGlassSurface]
- * pill carrying the destinations and the primary action inside it, no
- * separate FAB circle beside the bar. Glass off passes a null
- * [hazeState]: same pill, veil+rim only, no backdrop passes.
+ * Floating chrome (owner direction, revised): the bar itself is Material
+ * Expressive (floating toolbar material); liquid glass applies ONLY to the
+ * bottom/end FAB, never to the bar surface. Glass off swaps the FAB to the
+ * standard vibrant FAB - bar identical either way.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -98,54 +87,46 @@ fun StudioHorizontalFloatingBar(
     onPair: () -> Unit,
     recording: Boolean = false,
     modifier: Modifier = Modifier,
+    glassFab: Boolean = false,
     hazeState: HazeState? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-    // One docked assembly (owner direction): destinations + Bluetooth
-    // (when connected) + the primary FAB share ONE glass surface. No
-    // separate floating FAB circle stacked against the bar (that covered
-    // the Logs destination in compact and duplicated Bluetooth in expanded).
-        LiquidGlassSurface(
-            shape = RoundedCornerShape(50),
-            modifier = modifier,
-            hazeState = hazeState,
-            contentColor = colors.onSurface,
+    androidx.compose.material3.HorizontalFloatingToolbar(
+        expanded = true,
+        modifier = modifier,
+        floatingActionButtonPosition = androidx.compose.material3.FloatingToolbarHorizontalFabPosition.End,
+        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glassFab, hazeState = hazeState) },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(
-                // End/top/bottom padding 0: the FAB segment is a flush pill
-                // end-cap (see PillEndFab); destinations center vertically.
-                Modifier.padding(start = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                tabs.forEachIndexed { index, (label, icon) ->
-                    DestinationButton(
-                        label = label,
-                        icon = icon,
-                        selected = index == selectedTab,
-                        onClick = { onSelectTab(index) },
-                        unselectedTint = colors.onSurfaceVariant,
-                        showBadge = recording && index == 2,
-                    )
-                }
-                if (showPair) {
-                    ToolbarIconButton(
-                        icon = R.drawable.ic_bluetooth_searching,
-                        label = "Pair or switch meter (Ctrl+P)",
-                        enabled = true,
-                        onClick = onPair,
-                        tint = colors.onSurfaceVariant,
-                    )
-                }
-                PillEndFab(primary = primary, modifier = Modifier.width(72.dp).height(68.dp))
+            tabs.forEachIndexed { index, (label, icon) ->
+                DestinationButton(
+                    label = label,
+                    icon = icon,
+                    selected = index == selectedTab,
+                    onClick = { onSelectTab(index) },
+                    unselectedTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    showBadge = recording && index == 2,
+                )
+            }
+            if (showPair) {
+                ToolbarIconButton(
+                    icon = R.drawable.ic_bluetooth_searching,
+                    label = "Pair or switch meter (Ctrl+P)",
+                    enabled = true,
+                    onClick = onPair,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
+    }
 }
 
 /**
  * Vertical floating chrome for medium/expanded (and foldable) windows:
- * one glass sheet column (pair when connected / shortcuts / primary FAB
- * docked inside) in both modes, same contract as the horizontal bar.
+ * Material Expressive vertical toolbar; liquid glass only on the bottom
+ * FAB (same contract as the horizontal bar).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -155,44 +136,36 @@ fun StudioVerticalFloatingBar(
     onPair: () -> Unit,
     onShowShortcuts: () -> Unit,
     modifier: Modifier = Modifier,
+    glassFab: Boolean = false,
     hazeState: HazeState? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-    // One docked assembly: Bluetooth (when connected; when unpaired the FAB
-    // itself is the Bluetooth pair action) + keyboard + primary FAB share
-    // ONE glass surface.
-        LiquidGlassSurface(
-            shape = RoundedCornerShape(50),
-            modifier = modifier,
-            hazeState = hazeState,
-            contentColor = colors.onSurface,
+    androidx.compose.material3.VerticalFloatingToolbar(
+        expanded = true,
+        modifier = modifier,
+        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glassFab, hazeState = hazeState) },
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Column(
-                // Bottom/side padding 0: the FAB segment is a flush pill
-                // end-cap (same 68dp width + fully-round curvature as the pill).
-                Modifier.padding(top = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (showPair) {
-                    ToolbarIconButton(
-                        icon = R.drawable.ic_bluetooth_searching,
-                        label = "Pair or switch meter (Ctrl+P)",
-                        enabled = true,
-                        onClick = onPair,
-                        tint = colors.onSurfaceVariant,
-                    )
-                }
+            if (showPair) {
                 ToolbarIconButton(
-                    icon = R.drawable.ic_keyboard,
-                    label = "Keyboard shortcuts",
+                    icon = R.drawable.ic_bluetooth_searching,
+                    label = "Pair or switch meter (Ctrl+P)",
                     enabled = true,
-                    onClick = onShowShortcuts,
-                    tint = colors.onSurfaceVariant,
+                    onClick = onPair,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                PillEndFab(primary = primary, modifier = Modifier.width(68.dp).height(72.dp))
             }
+            ToolbarIconButton(
+                icon = R.drawable.ic_keyboard,
+                label = "Keyboard shortcuts",
+                enabled = true,
+                onClick = onShowShortcuts,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -200,7 +173,7 @@ fun StudioVerticalFloatingBar(
 private fun DestinationButton(label: String, icon: Int, selected: Boolean, onClick: () -> Unit, unselectedTint: Color, showBadge: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val selectedBg by androidx.compose.animation.animateColorAsState(
-        targetValue = if (selected) colors.onSurface.copy(alpha = 0.14f) else colors.surface.copy(alpha = 0f),
+        targetValue = if (selected) colors.secondaryContainer else colors.surface.copy(alpha = 0f),
         animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
         label = "destinationSelectedBg",
     )
@@ -230,7 +203,12 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
                     this.selected = selected
                 },
         ) {
-            androidx.compose.material3.BadgedBox(badge = { if (showBadge) androidx.compose.material3.Badge() }) {
+            // Badge nudged onto the circle so the dot reads as on the icon, not clipped at its edge.
+            androidx.compose.material3.BadgedBox(badge = {
+                if (showBadge) {
+                    androidx.compose.material3.Badge(modifier = Modifier.offset(x = (-3).dp, y = 3.dp))
+                }
+            }) {
                 Box(
                     Modifier
                         .size(40.dp)
@@ -246,7 +224,7 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
                     Icon(
                         painterResource(icon),
                         contentDescription = null,
-                        tint = if (selected) colors.onSurface else unselectedTint,
+                        tint = if (selected) colors.onSecondaryContainer else unselectedTint,
                     )
                 }
             }
@@ -283,13 +261,15 @@ private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: M
 private fun RecordingPulse(color: Color) {
     // Ambient motion steps aside under the flat power tier or reduced motion (BLOO gates).
     if (LocalPowerTier.current == PowerTier.FLAT || LocalReduceMotion.current) {
-        Box(Modifier.size(40.dp).alpha(0.35f).clip(CircleShape).background(color))
+        Box(Modifier.size(32.dp).alpha(0.35f).clip(CircleShape).background(color))
         return
     }
     val transition = rememberInfiniteTransition(label = "recordingPulse")
+    // Capped so the halo (32dp * 1.2 = ~38dp) stays inside the 68dp pill
+    // end-cap: at the old 40dp x 1.45 the pulse was clipped by the pill edge.
     val scale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.45f,
+        targetValue = 1.2f,
         animationSpec = infiniteRepeatable(tween(1100)),
         label = "pulseScale",
     )
@@ -301,7 +281,7 @@ private fun RecordingPulse(color: Color) {
     )
     Box(
         Modifier
-            .size(40.dp)
+            .size(32.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -333,30 +313,30 @@ private fun Modifier.fabEntrance(): Modifier {
 }
 
 /**
- * The Liquid Glass FAB as a flush, fully-round pill END-CAP of the bar pill
- * (owner direction): a stadium segment filling the pill's end — its outer
- * edge shares the pill end's curvature (callers size it to the pill height/
- * width with no padding on the end sides) — tinted glass (primaryContainer
- * veil over the pill's refracted backdrop) with the frosted rim. Animated
- * icon morph, press spring, entrance spring, recording pulse. Non-glass
- * chrome uses [VibrantAnimatedFab] in the toolbar's FAB slot instead.
+ * The primary FAB in the toolbar slot: liquid glass ONLY here when the
+ * glass preference is on (real backdrop refraction via [hazeState], veil+
+ * rim while deferred), otherwise the standard Material Expressive vibrant
+ * FAB at an explicit 56dp (the 2.1.14 balloon lesson). Recording pulse
+ * halo behind the FAB in both materials.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PillEndFab(primary: PrimaryAction, modifier: Modifier = Modifier) {
+private fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
+    if (glassFab) GlassFab(primary, hazeState) else VibrantFab(primary)
+}
+
+@Composable
+private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.92f else 1f,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
-        label = "pillFabPressScale",
-    )
-    val rim = Brush.verticalGradient(
-        colors = listOf(colors.onSurface.copy(alpha = 0.45f), colors.onSurface.copy(alpha = 0.12f)),
+        label = "glassFabPressScale",
     )
     Box(
-        modifier
+        Modifier
+            .size(56.dp)
             .fabEntrance()
             .graphicsLayer {
                 scaleX *= pressScale
@@ -365,18 +345,22 @@ private fun PillEndFab(primary: PrimaryAction, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
+        LiquidGlassSurface(
+            shape = CircleShape,
+            modifier = Modifier.fillMaxSize(),
+            hazeState = hazeState,
+            // Mostly transparent (owner direction): no veil tint - the refraction,
+            // rim and sheen carry the glass; backdrop shows through.
+            tint = Color.Transparent,
+            contentColor = colors.onSurface,
+        ) {}
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(50))
-                .background(
-                    if (primary.enabled) colors.onSurface.copy(alpha = 0.12f)
-                    else colors.onSurface.copy(alpha = 0.05f),
-                )
-                .border(1.dp, rim, RoundedCornerShape(50))
+                .clip(CircleShape)
                 .clickable(
                     interactionSource = interaction,
-                    indication = androidx.compose.material3.ripple(),
+                    indication = null,
                     enabled = primary.enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
                     onClickLabel = primary.label,
@@ -393,7 +377,27 @@ private fun PillEndFab(primary: PrimaryAction, modifier: Modifier = Modifier) {
     }
 }
 
-
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun VibrantFab(primary: PrimaryAction) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.size(56.dp).fabEntrance(), contentAlignment = Alignment.Center) {
+        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
+        androidx.compose.material3.FloatingActionButton(
+            onClick = primary.onClick,
+            modifier = Modifier.size(56.dp),
+            containerColor = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
+            contentColor = colors.onPrimaryContainer,
+        ) {
+            AnimatedPrimaryIcon(
+                primary = primary,
+                tint = androidx.compose.material3.LocalContentColor.current.copy(
+                    alpha = if (primary.enabled) 1f else 0.38f,
+                ),
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

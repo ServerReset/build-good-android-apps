@@ -1,23 +1,4 @@
-package com.example.app.ui.components
-
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line, add the Haze 2.0.0 deps
- * (dev.chrisbanes.haze:haze, haze-blur, haze-glass), and apply ONLY to floating
- * elements (toolbars, FABs, pills) - never to content cards.
- * Learned from BLOO (ServerReset/Bloo GlassSurface/GlassRefraction/AppBackdrop):
- * enable HazeFeatureFlags.isPlatformBackdropEnabled at process start and sample
- * HazeInput.Backdrop so glass refracts the actual content behind it.
- * ONE fixed profile (BLOO normal, clarity 0.8): mostly transparent backing,
- * bend at the edges - no clarity/ultra settings. Power tiers (BLOO
- * DeviceStatus/PowerPolicy) step the effect down internally: battery saver /
- * thermal CRITICAL+ -> CHEAP blur; low-tier hardware -> FLAT.
- * LocalGlassFrozen (BLOO InertFrost): true during page transitions so glass
- * draws flat. LocalReduceMotion resolved once at the root. LocalTilt
- * (Tilt.kt): rim sheen on LIQUID tier only. focusRing (BLOO KeyboardFocus).
- * GlassCardShell: glass/opaque card shell (25% tint). AnimatedCornerShape:
- * draw-time corner morph for collapsible cards.
- */
+package com.lordreset.fnb58.ui.components
 
 import android.os.Build
 import androidx.compose.foundation.background
@@ -218,27 +199,6 @@ fun Modifier.cullOffscreenDraw(): Modifier {
             if (now != onScreen) onScreen = now
         }
         .drawWithContent { if (onScreen) drawContent() }
-}
-
-/**
- * Cheap glass for many small floating surfaces (BLOO `appHazeEffect(cheap = true)`):
- * a plain small-radius blur with no grain pass and no refraction — the bend is
- * invisible at chip size but costs extra passes on the most numerous nodes.
- */
-@OptIn(ExperimentalHazeApi::class)
-@Composable
-fun Modifier.cheapGlassEffect(state: HazeState, shape: Shape): Modifier {
-    val tier = effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current)
-    if (tier == PowerTier.FLAT) return this
-    return this.cullOffscreenDraw().hazeBlur(
-        input = HazeInput.Backdrop(state),
-        style = HazeBlurStyle {
-            // BLOO: lean falls back to the cheap card blur (22dp); normal chips keep 14dp.
-            blurRadius(if (tier == PowerTier.CHEAP) 22.dp else 14.dp)
-            noiseFactor(0f)
-        },
-        performanceMode = HazePerformanceMode.Performance,
-    )
 }
 
 /**
@@ -600,56 +560,11 @@ fun GlassCardShell(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     content: @Composable () -> Unit,
 ) {
-    val glassState = LocalGlassHazeState.current
-    if (glassState != null && liquidGlassCapable()) {
-        LiquidGlassSurface(
-            shape = shape,
-            modifier = modifier,
-            hazeState = glassState,
-            tint = containerColor.copy(alpha = 0.25f),
-            contentColor = contentColor,
-        ) { content() }
-    } else {
-        androidx.compose.material3.Surface(
-            shape = shape,
-            color = containerColor,
-            contentColor = contentColor,
-            modifier = modifier,
-        ) { content() }
-    }
-}
-
-/**
- * Status-bar scrim (BLOO `StatusBarScrim` in ServerReset/Bloo Widgets):
- * a tapering tint gradient over the status-bar strip so system icons sit
- * on a calm pane while content shows through; both tint and (in BLOO's
- * map mode) blur fall to zero at the strip's bottom edge. BLOO measured
- * the frost blur itself not worth its cost over smooth backdrops, so
- * this port draws the tint gradient only. Drawn last at the app root,
- * under sheets/dialogs.
- */
-@Composable
-fun StatusBarScrim(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars
-        .asPaddingValues().calculateTopPadding()
-    if (topInset <= 0.dp) return
-    val dark = colors.surface.luminance() < 0.5f
-    val tint = if (dark) Color.White else colors.surfaceContainer
-    val topAlpha = if (dark) 0.18f else 0.36f
-    val stripTint = remember(tint, topAlpha) {
-        Brush.verticalGradient(
-            0f to tint.copy(alpha = topAlpha),
-            0.45f to tint.copy(alpha = topAlpha * 0.55f),
-            0.8f to tint.copy(alpha = topAlpha * 0.12f),
-            1f to Color.Transparent,
-        )
-    }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(topInset)
-            .clipToBounds()
-            .background(stripTint),
-    )
+    // Material always (owner direction): liquid glass touches only the FAB.
+    androidx.compose.material3.Surface(
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+        modifier = modifier,
+    ) { content() }
 }
