@@ -489,6 +489,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   motion). KEY the rows by stable id: a latched fade remembered
   positionally makes the NEXT row inherit the deleted row's gone state
   and stay invisible - caught on emulator, fixed with key(id).
+- **Screen-reader detection (BLOO AccessibilitySuite remainder):**
+  track touch-exploration via AccessibilityManager listener and
+  REPORT it in Settings (informational line) - by design it changes
+  no setting; motion resolution stays system-animator + battery
+  saver. Verify with the real TalkBack service enabled via secure
+  settings - raw touch_exploration_enabled writes reset to 0 without
+  a bound service (AMS owns that setting).
 - **Row-level search inside matched cards:** card-level filtering is
   only half the job - once a card matches, hide the rows whose own
   haystack (title + descriptor words) misses the query, via the same
