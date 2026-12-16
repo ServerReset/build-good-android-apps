@@ -702,3 +702,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Ruler overlays drawn with PIL onto native screenshots are the reliable way to locate controls; scaling-based estimates from previews were off by ~100 px twice. Row-cluster luminance scans also mislead when text is dim - draw gridlines and read coordinates off the full-res image.
 - Long galleries at density 170 on this build stopped receiving taps entirely; always `wm density reset` before interaction testing.
 - 177 tests pass; v2.1.105 published (sha256 21428872...), installed on Pixel.
+
+## 2026-12-16 (continued) — Gallery tranche 5: loading indicators, shapes, app bars, snackbar, swipe, search (FNB Studio 2.1.106)
+
+- Added and verified rendering on the Pixel 9: expressive `LoadingIndicator`/`ContainedLoadingIndicator`, a `MaterialShapes` row (Cookie9Sided, Clover4Leaf, Burst, Gem, Pill via `polygon.toShape()`), stock app bars (`TopAppBar` with actions + overflow menu, `CenterAlignedTopAppBar`, `BottomAppBar` with FAB slot), stock `Snackbar` through `SnackbarHost`, `SwipeToDismissBox`, and the `SearchBar` state API (`rememberSearchBarState`, `SearchBarDefaults.InputField(textFieldState = rememberTextFieldState(), searchBarState, onSearch)`, `ExpandedFullScreenSearchBar`).
+- API gotchas hit this round: `SearchBarDefaults.InputField` names its first parameter `textFieldState`, not `state`; app bars inside an inset-padded scroll should get `windowInsets = WindowInsets(0,0,0,0)` to avoid double padding; the `SearchBar` composable renders only the collapsed bar, the expanded UI is a separate `ExpandedFullScreenSearchBar` composable you render while `state.currentValue != SearchBarValue.Collapsed`.
+- Device input quirks observed again: adb-injected clicks were flaky across sessions while long-presses, TAB focus and stepped motionevent drags kept working; verify interactive components by long-press or keyboard when clicks misbehave. `input swipe` can be too fast for a Compose scrollable - use stepped `motionevent DOWN/MOVE/UP`.
+- 177 tests pass; v2.1.106 published (sha256 01ab4b3f...), installed on Pixel.
