@@ -501,6 +501,16 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   inserting if-closings anchored on the NEXT card's opener after
   inserting the ifs shifts every gate by one section - verify with a
   one-section-only query on device, not just compile + unit tests.
+- **Persistent diagnostics log (BLOO RotatingLog, condensed):** mirror
+  every user-visible event line into an append-only file (private
+  files dir, rotate at cap keeping one previous generation). Append
+  only QUEUES the line; one daemon background thread drains batches -
+  per-line open/write/close on the caller thread blocked BLOO's main
+  thread ~200ms at startup. Failures are silent (a log must never break
+  the app). Export = flush queue, read oldest-first, prepend a small
+  header (app version, generated time), write a cache snapshot and
+  share via FileProvider. Test rotation with a dir-taking constructor
+  and interleaved flushes (rotation is per-drain, not per-line).
 - **Temperature color (BLOO tempColor, adapted):** map a temperature
   reading to an accent gradient (cool->mid->warm->hot knots over the
   sensor's real range) with theme-aware light/dark stop sets - text
