@@ -542,7 +542,10 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   identifiers from the BODY too, not just the header - identity log
   lines carry serials/addresses in prose. Keep both pieces pure and
   unit-tested (header string equality, redaction on MAC/serial/partial
-  non-matches).
+  non-matches). Append volatile in-memory evidence (e.g. wire frames)
+  as its own chronological section after the persistent log, and run
+  redaction over the CONCATENATED body so labels in the appended
+  section are covered too.
 - **Persistent diagnostics log (BLOO RotatingLog, condensed):** mirror
   every user-visible event line into an append-only file (private
   files dir, rotate at cap keeping one previous generation). Append
