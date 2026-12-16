@@ -694,3 +694,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - adb input testing lesson (important): `input swipe` can be too fast/coalesced for a Compose scrollable to register as a drag (a swipe that scrolled Settings did nothing in the gallery). Use stepped raw events instead: `input motionevent DOWN x y`, several `MOVE`s with small sleeps, then `UP`. Also `uiautomator dump` is unreliable on the Pixel (no output file) - prefer pixel measurement (PIL row-cluster scans), focus navigation (`keyevent 61` TAB scrolls focused items into view), and native-resolution crops over guessing from scaled previews.
 - Long-gallery inspection trick: temporarily `wm density 170` (then `wm density reset`) fits ~2.5x more of a long scrollable per screenshot; always restore density afterwards.
 - 177 tests pass; published v2.1.104 (sha256 7b0fbc22...), installed on Pixel.
+
+## 2026-12-16 (continued) — Gallery tranche 4: tooltip, animated list delete, rolling number, glass card (FNB Studio 2.1.105)
+
+- Tranche 4 verified rendering on the Pixel 9 at native density 420: stock TooltipBox/PlainTooltip (tooltip shown live by long-press), ListItem rows with animated delete (rememberDisplayedItems + animateFloatAsState alpha on graphicsLayer), RollingNumber + RevealText, GlassCardShell.
+- adb input lesson (important): clicks can silently stop registering while long-press and drags keep working. `input tap` and even `motionevent DOWN; sleep 0.15; UP` did nothing, but `DOWN; sleep 1.2; UP` fired the tooltip's long-press and stepped motionevent drags still scrolled. Long-press fires on timeout while the pointer is still down, so it survives a lost UP; a click needs the UP. When clicks misbehave, verify interactions by long-press or keyboard focus+ENTER, and treat tap failures as an input-injection problem, not an app bug.
+- Ruler overlays drawn with PIL onto native screenshots are the reliable way to locate controls; scaling-based estimates from previews were off by ~100 px twice. Row-cluster luminance scans also mislead when text is dim - draw gridlines and read coordinates off the full-res image.
+- Long galleries at density 170 on this build stopped receiving taps entirely; always `wm density reset` before interaction testing.
+- 177 tests pass; v2.1.105 published (sha256 21428872...), installed on Pixel.
