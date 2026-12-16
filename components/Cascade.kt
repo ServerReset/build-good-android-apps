@@ -2,19 +2,22 @@ package com.example.app.ui.components
 
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line. Ported opening-branch
- * from BLOO (ServerReset/Bloo Cascade + StaggeredRevealColumn): components
- * claim an index in composition order and pop in (smoothstep alpha +
- * 0.82->1 overshoot scale, left-center origin, ModulateAlpha) as the
- * surface-open progress reaches them, read in the draw phase. The driver
- * owns an Animatable progress + reset per open; provide null (reduced
- * motion / flat tier) and components simply show. Closing-branch cascade
- * dropped where surfaces have no close progress (page fade-out covers it).
+ * Vendor-copy into your app: change the package line. Ported from BLOO
+ * (ServerReset/Bloo Cascade + StaggeredRevealColumn): components claim an
+ * index in composition order and pop in as the surface-open progress
+ * reaches them (smoothstep alpha + 0.82->1 overshoot scale, left-center
+ * origin, ModulateAlpha), and pop out bottom-first on close (closing
+ * window start=(1-reached)*0.5+0.08, inverse scale, no overshoot).
+ * Progress read in the draw phase - zero recomposition. Drive per-surface
+ * cascades from the surface's own open/exit progress (per-tab Animatable
+ * map for page transitions); provide null under reduced motion/flat tier.
  */
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -23,15 +26,24 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.max
 
 /**
- * One pop-in cascade (BLOO `Cascade`, opening branch): a surface opening,
- * and its components popping in one after another. Each [cascadeItem]
- * claims an index in composition order; progress is read in the draw
- * phase, so it never recomposes the components. Outside a cascade (null
- * local: reduced motion / flat tier) every component simply shows.
+ * One pop-in cascade (BLOO `Cascade`): a surface opening or closing,
+ * and its components popping in (or out, bottom first) one after
+ * another. Each [cascadeItem] claims an index in composition order;
+ * progress is read in the draw phase, so it never recomposes the
+ * components. Outside a cascade (null local: reduced motion / flat
+ * tier) every component simply shows.
  */
 class Cascade internal constructor(
     private val progress: () -> Float,
 ) {
+    /** True while this surface is closing (pop-out direction). Read in draw phase. */
+    internal var closing by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
+    internal fun setClosing(value: Boolean) {
+        closing = value
+    }
+
     private var claimed = 0
 
     internal fun claim(): Int = claimed++
@@ -73,6 +85,9 @@ internal const val CascadePopDelay = 0.08f
 /** How much progress a component's pop takes. */
 internal const val CascadePopWindow = 0.25f
 
+/** How much of the closing a component's position maps onto (BLOO CascadeExitCoverage). */
+internal const val CascadeExitCoverage = 0.5f
+
 /** Smoothstep easing for the pop's visibility window. Pure, tested. */
 internal fun cascadeSmoothStep(t: Float): Float {
     val x = t.coerceIn(0f, 1f)
@@ -83,6 +98,16 @@ internal fun cascadeSmoothStep(t: Float): Float {
 internal fun cascadeWindowRaw(reached: Float, progress: Float): Float {
     val start = (reached * CascadeRevealCoverage + CascadePopDelay).coerceAtMost(0.9f)
     return ((progress - start) / CascadePopWindow).coerceIn(0f, 1f)
+}
+
+/**
+ * Closing twin of [cascadeWindowRaw]: progress falls 1 -> 0, so
+ * (1 - progress) is the closing clock and the BOTTOM components leave
+ * first. Pure, tested.
+ */
+internal fun cascadeClosingRaw(reached: Float, progress: Float): Float {
+    val start = ((1f - reached) * CascadeExitCoverage + CascadePopDelay).coerceAtMost(0.9f)
+    return (((1f - progress) - start) / CascadePopWindow).coerceIn(0f, 1f)
 }
 
 /** A short overshoot-then-settle curve for the pop (BLOO cascadeOvershoot). Pure, tested. */
@@ -98,14 +123,23 @@ private fun GraphicsLayerScope.applyCascade(cascade: Cascade, index: Int) {
     val total = max(1, cascade.count)
     // Where this component sits in the surface, 0 at the top to just under 1 at the bottom.
     val reached = index.toFloat() / total
-    val raw = cascadeWindowRaw(reached, progress)
-    val vis = cascadeSmoothStep(raw)
+    val closing = cascade.closing
+    val vis: Float
+    val scaleT: Float
+    if (closing) {
+        val gone = cascadeSmoothStep(cascadeClosingRaw(reached, progress))
+        vis = 1f - gone
+        scaleT = 1f - gone
+    } else {
+        val raw = cascadeWindowRaw(reached, progress)
+        vis = cascadeSmoothStep(raw)
+        // 0.82 to 1.0 rather than 0.9: a smaller change is lost next to the alpha fade.
+        scaleT = cascadeOvershoot(raw)
+    }
     // Opacity is modulated, not rendered into its own buffer, so glass rows
     // do not get an offscreen copy for the length of the open.
     compositingStrategy = CompositingStrategy.ModulateAlpha
     alpha = vis
-    // 0.82 to 1.0 rather than 0.9: a smaller change is lost next to the alpha fade.
-    val scaleT = cascadeOvershoot(raw)
     scaleX = 0.82f + 0.18f * scaleT
     scaleY = 0.82f + 0.18f * scaleT
     transformOrigin = TransformOrigin(0f, 0.5f)
