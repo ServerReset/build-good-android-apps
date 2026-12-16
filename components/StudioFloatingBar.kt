@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,10 +72,11 @@ data class PrimaryAction(
 )
 
 /**
- * Floating chrome (owner direction, revised): the bar itself is Material
- * Expressive (floating toolbar material); liquid glass applies ONLY to the
- * bottom/end FAB, never to the bar surface. Glass off swaps the FAB to the
- * standard vibrant FAB - bar identical either way.
+ * Floating chrome (owner direction 2026-12-15, latest): Material Expressive
+ * floating toolbar geometry; with the liquid-glass setting ON the bar pill
+ * itself and the FAB both carry the clear glass profile (transparent
+ * container + [glassBarEffect]); with it OFF (or a flat power tier) the
+ * bar is standard material and the FAB is the standard vibrant FAB.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -87,14 +89,28 @@ fun StudioHorizontalFloatingBar(
     onPair: () -> Unit,
     recording: Boolean = false,
     modifier: Modifier = Modifier,
-    glassFab: Boolean = false,
+    glass: Boolean = false,
     hazeState: HazeState? = null,
 ) {
+    val barShape = RoundedCornerShape(50)
+    val glassBar = barGlassActive(
+        glass, hazeState != null,
+        effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current),
+    )
     androidx.compose.material3.HorizontalFloatingToolbar(
         expanded = true,
-        modifier = modifier,
+        modifier = modifier.then(
+            if (glassBar) Modifier.glassBarEffect(hazeState, barShape) else Modifier,
+        ),
+        colors = if (glassBar) {
+            FloatingToolbarDefaults.standardFloatingToolbarColors()
+                .copy(toolbarContainerColor = Color.Transparent)
+        } else {
+            FloatingToolbarDefaults.standardFloatingToolbarColors()
+        },
+        shape = barShape,
         floatingActionButtonPosition = androidx.compose.material3.FloatingToolbarHorizontalFabPosition.End,
-        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glassFab, hazeState = hazeState) },
+        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState) },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -125,8 +141,8 @@ fun StudioHorizontalFloatingBar(
 
 /**
  * Vertical floating chrome for medium/expanded (and foldable) windows:
- * Material Expressive vertical toolbar; liquid glass only on the bottom
- * FAB (same contract as the horizontal bar).
+ * Material Expressive vertical toolbar geometry; clear glass on the pill
+ * and FAB when the setting is on (same contract as the horizontal bar).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -136,13 +152,27 @@ fun StudioVerticalFloatingBar(
     onPair: () -> Unit,
     onShowShortcuts: () -> Unit,
     modifier: Modifier = Modifier,
-    glassFab: Boolean = false,
+    glass: Boolean = false,
     hazeState: HazeState? = null,
 ) {
+    val barShape = RoundedCornerShape(50)
+    val glassBar = barGlassActive(
+        glass, hazeState != null,
+        effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current),
+    )
     androidx.compose.material3.VerticalFloatingToolbar(
         expanded = true,
-        modifier = modifier,
-        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glassFab, hazeState = hazeState) },
+        modifier = modifier.then(
+            if (glassBar) Modifier.glassBarEffect(hazeState, barShape) else Modifier,
+        ),
+        colors = if (glassBar) {
+            FloatingToolbarDefaults.standardFloatingToolbarColors()
+                .copy(toolbarContainerColor = Color.Transparent)
+        } else {
+            FloatingToolbarDefaults.standardFloatingToolbarColors()
+        },
+        shape = barShape,
+        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState) },
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

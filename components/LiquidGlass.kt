@@ -266,6 +266,41 @@ fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
     )
 }
 
+/**
+ * Clear-glass backdrop for the floating BAR pill (owner direction
+ * 2026-12-15, superseding FAB-only): same clarity-1.0 optics as the FAB
+ * surface, applied to the toolbar container (whose own container color
+ * the caller sets transparent). LIQUID = full refraction, CHEAP = plain
+ * blur, FLAT / no state = untouched (caller keeps the material colors).
+ * Rim border matches [LiquidGlassSurface] so bar and FAB read as one glass
+ * assembly.
+ */
+@OptIn(ExperimentalHazeApi::class)
+@Composable
+fun Modifier.glassBarEffect(hazeState: HazeState?, shape: Shape): Modifier {
+    if (hazeState == null) return this
+    val scheme = MaterialTheme.colorScheme
+    val rim = Brush.verticalGradient(
+        colors = listOf(scheme.onSurface.copy(alpha = 0.45f), scheme.onSurface.copy(alpha = 0.12f)),
+    )
+    return when (effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current)) {
+        PowerTier.LIQUID -> this.clip(shape).border(1.dp, rim, shape).liquidGlassEffect(hazeState, shape)
+        PowerTier.CHEAP -> this.clip(shape).border(1.dp, rim, shape).hazeBlur(
+            input = HazeInput.Backdrop(hazeState),
+            style = HazeBlurStyle {
+                blurRadius(8.dp)
+                noiseFactor(0f)
+            },
+            performanceMode = HazePerformanceMode.Performance,
+        )
+        PowerTier.FLAT -> this
+    }
+}
+
+/** Whether the bar pill itself should go glass: setting on + backdrop + a non-flat tier. Pure, tested. */
+internal fun barGlassActive(glassOn: Boolean, hazeReady: Boolean, tier: PowerTier): Boolean =
+    glassOn && hazeReady && tier != PowerTier.FLAT
+
 /** Tint veil with BLOO's sheen stops (white light from the top-left), composited as one fill. */
 @Composable
 private fun veilWithSheen(veil: Color): Brush {

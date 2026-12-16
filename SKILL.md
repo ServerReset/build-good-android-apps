@@ -231,8 +231,8 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   light. A 66% veil (our old default) smothers the optics: the pill
   reads flat even with identical GlassOptics constants. Strip-only
   decorative sources likewise show no bending of real content.
-- **Clear glass, FAB only, every state (FNB 2.1.97, owner direction):**
-  when liquid glass is reserved for the single primary FAB, run the
+- **Clear glass on the FAB + main bar, every state (FNB 2.1.97 FAB,
+  2.1.98 bar, owner direction):** run the
   clarity-1.0 profile (backing ~0.02, BlurClear 1.5dp, specular .3,
   ambient .15, veil sheen stops ≤.035) so the backdrop shows through
   and rim + edge refraction carry the glass. Apply it in EVERY primary
@@ -248,7 +248,17 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   it (.18→.07 alpha) dropped the disc to lum 37. Before tuning optics
   constants, measure the disc interior against the surrounding page
   pixels on device; on smooth backdrops the backdrop VALUE under the
-  glass is what you are actually seeing.
+  glass is what you are actually seeing. **Bar pill technique (M3
+  1.5):** keep `Horizontal/VerticalFloatingToolbar` geometry +
+  destinations; when glass is on pass
+  `colors = FloatingToolbarDefaults.standardFloatingToolbarColors().copy(toolbarContainerColor = Color.Transparent)`
+  plus an explicit stadium `shape`, and apply a tiered backdrop
+  modifier (LIQUID `liquidGlassEffect` / CHEAP 8dp `hazeBlur` / FLAT =
+  untouched) with the shared 1dp rim — verified API via the 1.5.0 AAR
+  (`FloatingToolbarColors.copy(toolbarContainerColor=...)`). Off/flat
+  restores the stock material colors + vibrant FAB with zero geometry
+  change. Gate it with one pure predicate (`barGlassActive`) so the
+  FAB and bar can never disagree about which mode they are in.
 - **ButtonGroup API (M3 1.5):** `ButtonGroup(overflowIndicator = {}, ...)`
   is required; children use scope items — `toggleableItem(checked, label,
   onCheckedChange, icon, weight, enabled)` (weight is a Float param, no
