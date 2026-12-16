@@ -2,16 +2,19 @@
 
 Vendor-copy these into your app (change the `package` line + the marked
 constants). They are the exact files shipping in FNB Studio, generalized.
+This table is a highlights index, not exhaustive — see SKILL.md sections
+3/6/9/10 for the full component notes (cascade, sliders, toasts, dialogs,
+diagnostics, frame governor, floating bar assembly).
 
 | File | What | App-side wiring |
 |---|---|---|
-| `LiquidGlass.kt` | BLOO-style liquid glass: `GlassBackdrop` (Haze source fields), `LiquidGlassSurface`, `Modifier.liquidGlassEffect(...)` for applying the effect to a floating toolbar's own modifier | Deps: `dev.chrisbanes.haze:haze:2.0.0`, `haze-blur`, `haze-glass`. Gate: API 31+, Settings toggle, **enable only after first frame settles** (see SKILL.md §10 — shader compile can ANR on software renderers). Backdrop sources only in the bar zones, not full-window. |
+| `LiquidGlass.kt` | BLOO-style liquid glass: `GlassBackdrop` (Haze source fields), `LiquidGlassSurface`, `Modifier.liquidGlassEffect(...)` (clarity-1.0 clear profile) | Deps: `dev.chrisbanes.haze:haze:2.0.0`, `haze-blur`, `haze-glass`. Gate: API 31+, Settings toggle; blur-first until the optics shader compiles (no material flash), live through transitions (no freeze). |
+| `FloatingBar.kt` + `PrimaryFab.kt` | Modular floating bar: `BarMetrics` tokens (pill cross-size == FAB 56dp), separate glass pill surface + FAB disc (never rim the whole toolbar bounds — the border slices behind the FAB slot), destinations with press-scale + focus rings; FAB pair/record/stop states, recording pulse over the glass | Deps: LiquidGlass.kt. Glass on = clear pill + FAB in every power tier; off = material pill + vibrant FAB, same geometry. |
+| `MetricTile.kt` | Live-reading stat tile (icon/label, tabular value+unit, footnote); pure `metricTileColors` (alert outranks tint, tinted values contrast-guarded) | Deps: ReadableText.kt (`readableOn`/`bandOf`), theme tile shapes. |
 | `UpdateChecker.kt` | GitHub Releases self-update: semver compare, 24h gate + snooze (stamp-on-failure), Play-installer detection, download with progress, FileProvider install | Set `REPO` + `APK_ASSET_NAME`. Manifest: INTERNET + REQUEST_INSTALL_PACKAGES + FileProvider with `cache-path "updates/"`. Publish with `gh release create vX.Y.Z <APK>`. |
+| `AdaptiveLayout.kt` | WindowSizeClass breakpoints, fold `Posture` hinge distillation, `contentMaxWidthForWidth` tiers (680→1180dp) | — |
+| `KeyboardShortcuts.kt` | Root `onPreviewKeyEvent` handler (digits/Alt tabs, Ctrl+P/L/E, Ctrl+/, Esc) with tracked Ctrl/Alt state; pair with an Activity-level fallback in your MainActivity | — |
 
-Floating-element rule: liquid glass is for floating chrome only (bars,
-pills, FAB-adjacent surfaces). Content cards stay flat M3 surfaces.
-It is always optional (Settings toggle) and inert below Android 12.
-| `FloatingGlassBar.kt` | `Modifier.floatingGlass(hazeState, shape)` + transparent vibrant toolbar colours — the floating-element-only application pattern (effect on the toolbar's own modifier, never a wrapper Box, never content cards) |
-| `AdaptiveLayout.kt` | WindowSizeClass breakpoints, fold `Posture` hinge distillation, `contentMaxWidthForWidth` tiers (680→1180dp) |
-| `KeyboardShortcuts.kt` | Root `onPreviewKeyEvent` handler (digits/Alt tabs, Ctrl+P/L/E, Ctrl+/, Esc) with tracked Ctrl/Alt state; pair with an Activity-level fallback in your MainActivity |
-| `FloatingGlassBar.kt` | `GlassSheetBar` (one BLOO-style glass sheet: destinations + divider + primary inside), `GlassSheetDestination`, `GlassSheetPrimary` — use when glass is on; the real M3 `HorizontalFloatingToolbar`/`VerticalFloatingToolbar` + vibrant FAB when off |
+Floating-element rule: liquid glass is for floating chrome only (the bar
+pill + FAB assembly). Content cards stay flat M3 surfaces. It is always
+optional (Settings toggle) and inert below Android 12.
