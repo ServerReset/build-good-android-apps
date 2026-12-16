@@ -489,6 +489,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   motion). KEY the rows by stable id: a latched fade remembered
   positionally makes the NEXT row inherit the deleted row's gone state
   and stay invisible - caught on emulator, fixed with key(id).
+- **Session-once entrances (BLOO MotionExtras.entrance, condensed):**
+  a staggered fade/rise that replays on every tab return is noise after
+  the first visit. Guard it with a process-session claim set: first
+  claim for a stable item key plays, later compositions start settled.
+  Extract the claim as a pure function over a MutableSet and unit-test
+  it. Key by stable item id (never index). Pager-only companions
+  (pageTurn offsets) stay skipped on tabbed apps.
 - **Reveal text entrance (BLOO RevealText, condensed):** multi-line text
   reveals line by line (draw-phase clip bands from layout line tops,
   110ms/line clamped 160-900ms, launched from onTextLayout so layout is
