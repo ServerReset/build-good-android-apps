@@ -59,3 +59,26 @@ fun wireLogSection(entries: List<WireEntry>): String {
         }
     }
 }
+
+/**
+ * Current settings as key=value lines for the export appendix: thresholds,
+ * units and toggles a bug report needs to be reproducible. [AppSettings]
+ * carries the last paired BLE address, which the body redaction pass strips
+ * (MAC regex) along with serials — same treatment as event/wire lines.
+ * Pure; unit-tested.
+ */
+fun settingsSection(settings: AppSettings): String = buildString {
+    appendLine()
+    appendLine("===== Settings =====")
+    appendLine("theme=${settings.themeMode} font=${settings.font} dynamicColor=${settings.dynamicColor} liquidGlass=${settings.liquidGlass} reduceMotion=${settings.reduceMotion}")
+    appendLine("alertsEnabled=${settings.alertsEnabled} lowV=${fmt1(settings.alertLowVoltageV)} highV=${fmt1(settings.alertHighVoltageV)} highA=${fmt1(settings.alertHighCurrentA)} highW=${settings.alertHighPowerW.toInt()} highTempC=${fmt1(settings.alertHighTempC)} tempUnit=${settings.tempUnit}")
+    appendLine("haptics=${settings.haptics} alertSound=${settings.alertSound}")
+    appendLine("autoRecord=${settings.autoRecord} autoConnect=${settings.autoConnect} liveActivity=${settings.liveActivity} keepScreenOn=${settings.keepScreenOn} electricityRate=${fmt2(settings.electricityRatePerKwh)}")
+    appendLine("batteryV=${fmt1(settings.batteryVoltageV)} batteryEff=${settings.batteryEfficiencyPct.toInt()} showWireLog=${settings.showWireLog} showFramePreview=${settings.showFramePreview}")
+    appendLine("lastDevice=${settings.lastName} lastAddress=${settings.lastAddress}")
+    appendLine("collapsedCards=${settings.collapsedCards.sorted()}")
+}
+
+private fun fmt1(v: Float): String = String.format(Locale.US, "%.1f", v)
+
+private fun fmt2(v: Float): String = String.format(Locale.US, "%.2f", v)
