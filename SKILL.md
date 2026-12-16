@@ -489,6 +489,18 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   motion). KEY the rows by stable id: a latched fade remembered
   positionally makes the NEXT row inherit the deleted row's gone state
   and stay invisible - caught on emulator, fixed with key(id).
+- **Settings search, card level (BLOO SettingsIndex, condensed):** when
+  a settings screen outgrows scrolling, add a docked SearchBar whose
+  query filters whole cards via a pure token-AND matcher over a small
+  id/title/keywords catalog (blank = all; every token must substring-
+  match). Force-expand matched cards while searching (persisted
+  collapsed state yields to the query). Count line agrees in number
+  ("1 section matches" / "0 sections match") + empty-state card with
+  Clear. BLOO's per-row spec catalog + scoring stay unported until
+  rows, not cards, are the navigation unit. Patch braces carefully:
+  inserting if-closings anchored on the NEXT card's opener after
+  inserting the ifs shifts every gate by one section - verify with a
+  one-section-only query on device, not just compile + unit tests.
 - **Session-once entrances (BLOO MotionExtras.entrance, condensed):**
   a staggered fade/rise that replays on every tab return is noise after
   the first visit. Guard it with a process-session claim set: first
