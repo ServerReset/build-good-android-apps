@@ -501,6 +501,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   inserting if-closings anchored on the NEXT card's opener after
   inserting the ifs shifts every gate by one section - verify with a
   one-section-only query on device, not just compile + unit tests.
+- **Temperature color (BLOO tempColor, adapted):** map a temperature
+  reading to an accent gradient (cool->mid->warm->hot knots over the
+  sensor's real range) with theme-aware light/dark stop sets - text
+  needs dark stops on light themes, light stops on dark; derive the
+  variant from the resolved scheme background luminance, not the
+  system setting. Pure stops function (null -> Unspecified = caller
+  default) + animated wrapper (snap under reduced motion). Alert
+  states must outrank the gradient where both apply.
 - **Update-available dot (BLOO UpdateBadgedCard, condensed):** a 12dp
   dot on the settings card corner while an update is Available,
   scale/fade in-out (static under reduced motion), surface ring so its
