@@ -535,6 +535,11 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   capture (`perfetto -t 9s -a <package>`) then shows per-screen
   composition cost during tab switches. Section names as strings in
   the trace binary are the verification (`strings | grep`).
+- **Title + subtitle stacks (BLOO TitleSubtitle, condensed):** one
+  two-line header component (titleLarge over muted bodySmall, both
+  through the reveal-text entrance) for card headers with a name and a
+  one-line explanation. Beware stacking it with a SectionHeading icon
+  where the row already carries a badge - pick ONE glyph source.
 - **Section headings (BLOO SectionHeading, condensed):** one heading
   row for every section - optional glyph, title, optional trailing
   verdict (e.g. the currently selected item) - carrying heading()

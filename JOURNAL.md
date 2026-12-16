@@ -571,3 +571,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Snapshot body is now: header / rotating event log / wire section / settings appendix. settingsSection(AppSettings) dumps every field as key=value lines (thresholds formatted %.1f/%.2f US, collapsed cards sorted); the stored lastAddress is covered by the existing whole-body redaction (verified: redacted in test composition). Pure + 2 tests (164 total).
 - Verified on Bloo17 via live export: appendix shows real persisted emulator values (liquidGlass=false from the debug seed prefs). Infra note: Bloo17 qemu died twice under VM memory pressure (18-19G/23G used with BlooWatch + builds); relaunched with -memory 3072 and it stayed up. APK size also grew this release (2,054,563B vs 2,038,179B) - new code only, no asset change.
+
+## 2026-12-15 (later) — TitleSubtitle header + temp-tile legible (FNB Studio 2.1.89)
+
+- Ported BLOO TitleSubtitle condensed into Common.kt (Column + RevealText titleLarge/bodySmall, ellipsis, maxLines=2; watch round-face cap dropped). First application: Lab Battery capacity header - replacing SectionHeading+Text also FIXED a double-icon bug introduced in 2.1.83 (IconBadge ic_calculate beside SectionHeading's ic_battery_charging_full; now badge + TitleSubtitle only). DeviceCard header deliberately NOT converted (eyebrow+title+subtitle three-line pattern differs).
+- Temp MetricTile: value color now readableOn(bandOf(tileColor)) when temp-tinted (tileColor extracted to a val reused by Surface color); alert error still outranks. Completes ReadableText adoption outside the hero.
+- Infra note: Bloo17 qemu died twice under VM memory pressure this session (19G/23G with BlooWatch + builds); relaunched with -memory 3072, adb port reassigned (5554). One blank-screen launch was a swiftshader hang on raced relaunch, recovered by force-stop + clean start. 164 tests pass; v2.1.89 published (sha256 bb30997b...), installed on Pixel.

@@ -334,6 +334,39 @@ fun SectionHeading(
     }
 }
 
+/**
+ * A name and, under it, what it is (BLOO TitleSubtitle, condensed): the two
+ * lines of a card header, both through RevealText. Null subtitle = title only.
+ */
+@Composable
+fun TitleSubtitle(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    titleColor: Color = Color.Unspecified,
+    subtitleColor: Color = Color.Unspecified,
+    maxLines: Int = 2,
+) {
+    Column(modifier) {
+        RevealText(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            color = titleColor,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (subtitle != null) {
+            RevealText(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (subtitleColor == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else subtitleColor,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 @Composable
 fun EmptyState(
     @DrawableRes icon: Int,
