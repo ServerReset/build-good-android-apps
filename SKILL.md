@@ -516,6 +516,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   pure label function for unit tests (thresholds: 60s/min/hr/day).
   The ticker recomposes only at the label's own cadence (10s under a
   minute old, 60s under an hour, 15min after) and only while STARTED.
+- **System-trace sections (BLOO Traced):** wrap screen roots (and any
+  hero-heavy subtree) in android.os.Trace begin/end via an inline
+  @Composable helper - free with no trace running, and a Perfetto
+  capture (`perfetto -t 9s -a <package>`) then shows per-screen
+  composition cost during tab switches. Section names as strings in
+  the trace binary are the verification (`strings | grep`).
 - **Section headings (BLOO SectionHeading, condensed):** one heading
   row for every section - optional glyph, title, optional trailing
   verdict (e.g. the currently selected item) - carrying heading()
