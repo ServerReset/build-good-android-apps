@@ -501,6 +501,15 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   inserting if-closings anchored on the NEXT card's opener after
   inserting the ifs shifts every gate by one section - verify with a
   one-section-only query on device, not just compile + unit tests.
+- **Cold-start frame telemetry (BLOO StartupFrameMonitor, condensed):**
+  a bounded Choreographer window from the earliest app entry point
+  (6s or ~400 frames, handler backstop, then unregister) - hitches
+  over 2 frames logged individually, one end-of-window summary with
+  buckets (not just an average, which hides 100ms+ frames) sent to
+  logcat AND the diagnostics sink so exported logs carry startup
+  evidence. reportFullyDrawn on first frame via a weak activity ref.
+  Keep bucket/format math pure and unit-tested; the monitor itself is
+  a thin Android shell around it.
 - **Relative timestamps (BLOO RelativeTime, condensed):** pair an
   absolute date title with a live relative subtitle ("just now",
   "5 min ago", "2 hr ago", "3 days ago"). Inject the clock into the
