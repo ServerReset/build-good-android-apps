@@ -427,3 +427,9 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - Owner: "The live power change is way too fast and too often at the real thing." Raw frames arrive at stream rate; posting them (even throttled to 1s) makes the chip/shade flicker with jitter. Fix stack: refresh throttle 3s; EMA smoothing (alpha 0.4) on watts/volts/amps with state reset on stream stop; deadband = skip notify when the rounded display snapshot equals the last posted one; coarser precision (title %.1f, Wh %.2f) so more frames compare equal.
 - Verification honesty: on-device cadence sampling blocked this session - Pixel locked (fingerprint keyguard; wm dismiss-keyguard and shade-collapse over adb both failed against owner-active SystemUI). Evidence is unit tests (emaStep incl. steady-jitter convergence) + construction; 2.1.64's posted-record proof stands. Re-sample cadence when the phone is next idle/unlocked.
+
+## 2026-12-15 (later) — Cleanup release + GitHub README (FNB Studio 2.1.66)
+
+- Owner: "Clean up the app and the aesthetics and just make everything work well and push to GitHub." Audit found: no compiler warnings, but 60+ unused imports across 12 files from the migration-heavy sessions (script-audited with delegate-import exemption, removed, full build verifies). VM 117 disk was 100% full from Gradle caches (27G) which broke builds outright ("No space left" writing daemon registry); pruned ~17G regenerable cache. First post-prune release failed in R8/lint on stale transform metadata (missing haze transform jars) - partial cache-dir deletion leaves dangling metadata; deleting the whole version cache dir fixed it.
+- GitHub FNB-Studio repo contained only a 182-byte README stub + releases; replaced with a proper sanitized public README (install/features/supported meters, no local paths or secrets) via contents API.
+- Published v2.1.66 cleanup release; 115 tests pass.

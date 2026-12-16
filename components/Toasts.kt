@@ -45,7 +45,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -549,7 +548,7 @@ private fun ToastCard(
                 modifier = Modifier.weight(1f),
             )
             // The copy glyph swaps to a check for a moment so the tap visibly registers (BLOO).
-            IconButton(
+            MorphIconButton(
                 onClick = {
                     runCatching {
                         val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -561,7 +560,7 @@ private fun ToastCard(
                         copied = false
                     }
                 },
-                modifier = Modifier.size(48.dp),
+                description = if (copied) "Copied" else "Copy message",
             ) {
                 Icon(
                     painterResource(if (copied) R.drawable.ic_check else R.drawable.ic_content_copy),
@@ -570,8 +569,8 @@ private fun ToastCard(
                     tint = if (copied) accent else LocalContentColor.current,
                 )
             }
-            IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                Icon(painterResource(R.drawable.ic_close), "Dismiss", Modifier.size(20.dp))
+            MorphIconButton(onClick = onDismiss, description = "Dismiss") {
+                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp))
             }
         }
     }
