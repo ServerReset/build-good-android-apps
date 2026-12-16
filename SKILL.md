@@ -516,6 +516,13 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   pure label function for unit tests (thresholds: 60s/min/hr/day).
   The ticker recomposes only at the label's own cadence (10s under a
   minute old, 60s under an hour, 15min after) and only while STARTED.
+- **Diagnostics report shape (BLOO LogReport, condensed):** header =
+  build+type, device manufacturer/model + Android/API, connected
+  peripheral model+firmware (never its serial), generated time. Redact
+  identifiers from the BODY too, not just the header - identity log
+  lines carry serials/addresses in prose. Keep both pieces pure and
+  unit-tested (header string equality, redaction on MAC/serial/partial
+  non-matches).
 - **Persistent diagnostics log (BLOO RotatingLog, condensed):** mirror
   every user-visible event line into an append-only file (private
   files dir, rotate at cap keeping one previous generation). Append
