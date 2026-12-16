@@ -516,6 +516,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   pure label function for unit tests (thresholds: 60s/min/hr/day).
   The ticker recomposes only at the label's own cadence (10s under a
   minute old, 60s under an hour, 15min after) and only while STARTED.
+- **Section headings (BLOO SectionHeading, condensed):** one heading
+  row for every section - optional glyph, title, optional trailing
+  verdict (e.g. the currently selected item) - carrying heading()
+  semantics so TalkBack can navigate by section. Replace ad-hoc
+  titleLarge Texts; keep the trailing slot for live state, not counts
+  already stated elsewhere.
 - **Readable-over-glass text (BLOO ReadableText, condensed):** when text
   sits on glass/veil/photo, publish a brightness BAND (low/mean/high
   luminance) behind it via a CompositionLocal and let text nudge its
