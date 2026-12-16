@@ -516,6 +516,14 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   pure label function for unit tests (thresholds: 60s/min/hr/day).
   The ticker recomposes only at the label's own cadence (10s under a
   minute old, 60s under an hour, 15min after) and only while STARTED.
+- **Readable-over-glass text (BLOO ReadableText, condensed):** when text
+  sits on glass/veil/photo, publish a brightness BAND (low/mean/high
+  luminance) behind it via a CompositionLocal and let text nudge its
+  own lightness (binary search toward black/white, hue preserved) only
+  until worst-case WCAG contrast >= 4.5. Token-designed pairs already
+  pass and render unchanged - the guard exists for wallpaper/dynamic
+  and glass variance. Keep band math pure + unit-tested, including
+  "earliest passing blend" semantics (not the extreme).
 - **Diagnostics report shape (BLOO LogReport, condensed):** header =
   build+type, device manufacturer/model + Android/API, connected
   peripheral model+firmware (never its serial), generated time. Redact
