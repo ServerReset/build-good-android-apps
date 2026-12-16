@@ -501,6 +501,12 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   inserting if-closings anchored on the NEXT card's opener after
   inserting the ifs shifts every gate by one section - verify with a
   one-section-only query on device, not just compile + unit tests.
+- **Relative timestamps (BLOO RelativeTime, condensed):** pair an
+  absolute date title with a live relative subtitle ("just now",
+  "5 min ago", "2 hr ago", "3 days ago"). Inject the clock into the
+  pure label function for unit tests (thresholds: 60s/min/hr/day).
+  The ticker recomposes only at the label's own cadence (10s under a
+  minute old, 60s under an hour, 15min after) and only while STARTED.
 - **Persistent diagnostics log (BLOO RotatingLog, condensed):** mirror
   every user-visible event line into an append-only file (private
   files dir, rotate at cap keeping one previous generation). Append
