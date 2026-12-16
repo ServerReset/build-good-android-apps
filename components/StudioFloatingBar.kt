@@ -33,7 +33,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,12 +71,36 @@ data class PrimaryAction(
 )
 
 /**
- * Floating chrome (owner direction 2026-12-15, latest): Material Expressive
- * floating toolbar geometry; with the liquid-glass setting ON the bar pill
- * itself and the FAB both carry the clear glass profile (transparent
- * container + [glassBarEffect]); with it OFF (or a flat power tier) the
- * bar is standard material and the FAB is the standard vibrant FAB.
+ * Bar pill surface (owner direction 2026-12-15, latest): the pill and the
+ * FAB are SEPARATE glass surfaces with a gap - a single border drawn on
+ * the whole toolbar bounds slices behind the FAB disc and reads as a
+ * broken outline around it. Glass on: clear [LiquidGlassSurface] in every
+ * power tier (flat = veil + rim, still glassy); glass off: standard
+ * material pill. The FAB beside it carries its own complete rim.
  */
+@Composable
+private fun BarPillSurface(
+    glass: Boolean,
+    hazeState: HazeState?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (glass) {
+        LiquidGlassSurface(
+            shape = RoundedCornerShape(50),
+            modifier = modifier,
+            hazeState = hazeState,
+            tint = Color.Transparent,
+        ) { content() }
+    } else {
+        androidx.compose.material3.Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = modifier,
+        ) { content() }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun StudioHorizontalFloatingBar(
@@ -92,30 +115,17 @@ fun StudioHorizontalFloatingBar(
     glass: Boolean = false,
     hazeState: HazeState? = null,
 ) {
-    val barShape = RoundedCornerShape(50)
-    val glassBar = barGlassActive(
-        glass, hazeState != null,
-        effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current),
-    )
-    androidx.compose.material3.HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = modifier.then(
-            if (glassBar) Modifier.glassBarEffect(hazeState, barShape) else Modifier,
-        ),
-        colors = if (glassBar) {
-            FloatingToolbarDefaults.standardFloatingToolbarColors()
-                .copy(toolbarContainerColor = Color.Transparent)
-        } else {
-            FloatingToolbarDefaults.standardFloatingToolbarColors()
-        },
-        shape = barShape,
-        floatingActionButtonPosition = androidx.compose.material3.FloatingToolbarHorizontalFabPosition.End,
-        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState) },
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        BarPillSurface(glass = glass, hazeState = hazeState) {
+            Row(
+                Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
             tabs.forEachIndexed { index, (label, icon) ->
                 DestinationButton(
                     label = label,
@@ -135,7 +145,9 @@ fun StudioHorizontalFloatingBar(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            }
         }
+        PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState)
     }
 }
 
@@ -155,29 +167,17 @@ fun StudioVerticalFloatingBar(
     glass: Boolean = false,
     hazeState: HazeState? = null,
 ) {
-    val barShape = RoundedCornerShape(50)
-    val glassBar = barGlassActive(
-        glass, hazeState != null,
-        effectiveTier(LocalPowerTier.current, LocalGlassFrozen.current),
-    )
-    androidx.compose.material3.VerticalFloatingToolbar(
-        expanded = true,
-        modifier = modifier.then(
-            if (glassBar) Modifier.glassBarEffect(hazeState, barShape) else Modifier,
-        ),
-        colors = if (glassBar) {
-            FloatingToolbarDefaults.standardFloatingToolbarColors()
-                .copy(toolbarContainerColor = Color.Transparent)
-        } else {
-            FloatingToolbarDefaults.standardFloatingToolbarColors()
-        },
-        shape = barShape,
-        floatingActionButton = { PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState) },
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        BarPillSurface(glass = glass, hazeState = hazeState) {
+            Column(
+                Modifier.padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
             if (showPair) {
                 ToolbarIconButton(
                     icon = R.drawable.ic_bluetooth_searching,
@@ -194,7 +194,9 @@ fun StudioVerticalFloatingBar(
                 onClick = onShowShortcuts,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            }
         }
+        PrimaryFab(primary = primary, glassFab = glass, hazeState = hazeState)
     }
 }
 
