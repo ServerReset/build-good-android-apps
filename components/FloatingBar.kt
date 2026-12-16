@@ -71,6 +71,24 @@ data class PrimaryAction(
 )
 
 /**
+ * Single source for bar/FAB geometry: the pill cross-size EQUALS the FAB
+ * size in both orientations, so bar and button read as one row of
+ * equal-height modules (owner: pill was 64dp vs 56dp FAB). Destinations
+ * keep 48dp touch targets centered inside the 56dp pill.
+ */
+object BarMetrics {
+    val fabSize = 56.dp
+    val pillHeight = 56.dp
+    val pillWidth = 56.dp
+    val gap = 12.dp
+    val contentPaddingHorizontal = 8.dp
+    val contentPaddingVertical = 8.dp
+    val itemSpacing = 4.dp
+    val destinationSize = 48.dp
+    val selectedDiscSize = 40.dp
+}
+
+/**
  * Bar pill surface (owner direction 2026-12-15, latest): the pill and the
  * FAB are SEPARATE glass surfaces with a gap - a single border drawn on
  * the whole toolbar bounds slices behind the FAB disc and reads as a
@@ -96,6 +114,7 @@ private fun BarPillSurface(
         androidx.compose.material3.Surface(
             shape = RoundedCornerShape(50),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 6.dp,
             modifier = modifier,
         ) { content() }
     }
@@ -118,13 +137,13 @@ fun StudioHorizontalFloatingBar(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(BarMetrics.gap),
     ) {
         BarPillSurface(glass = glass, hazeState = hazeState) {
             Row(
-                Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                Modifier.height(BarMetrics.pillHeight).padding(horizontal = BarMetrics.contentPaddingHorizontal),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(BarMetrics.itemSpacing),
             ) {
             tabs.forEachIndexed { index, (label, icon) ->
                 DestinationButton(
@@ -170,13 +189,13 @@ fun StudioVerticalFloatingBar(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(BarMetrics.gap),
     ) {
         BarPillSurface(glass = glass, hazeState = hazeState) {
             Column(
-                Modifier.padding(8.dp),
+                Modifier.width(BarMetrics.pillWidth).padding(vertical = BarMetrics.contentPaddingVertical),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(BarMetrics.itemSpacing),
             ) {
             if (showPair) {
                 ToolbarIconButton(
@@ -229,7 +248,7 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
             onClick = onClick,
             interactionSource = interaction,
             modifier = Modifier
-                .size(48.dp)
+                .size(BarMetrics.destinationSize)
                 .semantics {
                     contentDescription = label
                     this.selected = selected
@@ -243,7 +262,7 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
             }) {
                 Box(
                     Modifier
-                        .size(40.dp)
+                        .size(BarMetrics.selectedDiscSize)
                         .clip(CircleShape)
                         .background(selectedBg)
                         .focusRing(focused, CircleShape)
@@ -265,177 +284,6 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
 }
 
 
-/**
- * The primary action's icon, animated between states (pair / record / stop):
- * a crossfade+scale morph on icon change, a spring press-scale on the whole
- * button content, and a soft expanding halo while recording (stop state).
- * Shared by the glass sheet primary and the vibrant FAB.
- */
-@Composable
-private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: Modifier = Modifier) {
-    AnimatedContent(
-        targetState = primary.icon,
-        transitionSpec = {
-            (fadeIn(animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)) +
-                scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))) togetherWith
-                (fadeOut(animationSpec = tween(120)) + scaleOut(targetScale = 0.6f, animationSpec = tween(120)))
-        },
-        label = "primaryIcon",
-        // Fixed intrinsic box: AnimatedContent otherwise measures to the loosest
-        // incoming constraints (in a Column it balloons the FAB surface).
-        modifier = modifier.size(24.dp),
-    ) { icon ->
-        Icon(painterResource(icon), contentDescription = null, tint = tint)
-    }
-}
-
-@Composable
-private fun RecordingPulse(color: Color) {
-    // Ambient motion steps aside under the flat power tier or reduced motion (BLOO gates).
-    if (LocalPowerTier.current == PowerTier.FLAT || LocalReduceMotion.current) {
-        Box(Modifier.size(32.dp).alpha(0.35f).clip(CircleShape).background(color))
-        return
-    }
-    val transition = rememberInfiniteTransition(label = "recordingPulse")
-    // Capped so the halo (32dp * 1.2 = ~38dp) stays inside the 68dp pill
-    // end-cap: at the old 40dp x 1.45 the pulse was clipped by the pill edge.
-    val scale by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(tween(1100)),
-        label = "pulseScale",
-    )
-    val alpha by transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(1100)),
-        label = "pulseAlpha",
-    )
-    Box(
-        Modifier
-            .size(32.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                this.alpha = alpha
-            }
-            .clip(CircleShape)
-            .background(color),
-    )
-}
-
-
-/**
- * Spring entrance scale for a docked FAB (shared by the solid glass-pill FAB
- * and the vibrant toolbar-slot FAB).
- */
-@Composable
-private fun Modifier.fabEntrance(): Modifier {
-    var appeared by remember { androidx.compose.runtime.mutableStateOf(false) }
-    LaunchedEffect(Unit) { appeared = true }
-    val entranceScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (appeared) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
-        label = "fabEntranceScale",
-    )
-    return this.graphicsLayer {
-        scaleX = entranceScale
-        scaleY = entranceScale
-    }
-}
-
-/**
- * The primary FAB in the toolbar slot: liquid glass ONLY here when the
- * glass preference is on (real backdrop refraction via [hazeState], veil+
- * rim while deferred), otherwise the standard Material Expressive vibrant
- * FAB at an explicit 56dp (the 2.1.14 balloon lesson). Recording pulse
- * halo over the surface, under the icon, in both materials.
- */
-@Composable
-private fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
-    if (glassFab) GlassFab(primary, hazeState) else VibrantFab(primary)
-}
-
-@Composable
-private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
-    val colors = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val pressScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
-        label = "glassFabPressScale",
-    )
-    Box(
-        Modifier
-            .size(56.dp)
-            .fabEntrance()
-            .graphicsLayer {
-                scaleX *= pressScale
-                scaleY *= pressScale
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        LiquidGlassSurface(
-            shape = CircleShape,
-            modifier = Modifier.fillMaxSize(),
-            hazeState = hazeState,
-            // Clear glass (owner direction): no veil tint and the clarity-1.0
-            // profile - refraction, rim and sheen carry the whole FAB surface
-            // in every primary state (pair/record/stop); backdrop shows through.
-            tint = Color.Transparent,
-            contentColor = colors.onSurface,
-        ) {}
-        // Recording halo OVER the glass (under the icon): drawn behind the
-        // surface it was fully covered by the 56dp FAB.
-        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
-        Box(
-            Modifier
-                .fillMaxSize()
-                .clip(CircleShape)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    enabled = primary.enabled,
-                    role = androidx.compose.ui.semantics.Role.Button,
-                    onClickLabel = primary.label,
-                    onClick = primary.onClick,
-                )
-                .semantics { contentDescription = primary.label },
-            contentAlignment = Alignment.Center,
-        ) {
-            AnimatedPrimaryIcon(
-                primary = primary,
-                tint = if (primary.enabled) colors.onSurface else colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun VibrantFab(primary: PrimaryAction) {
-    val colors = MaterialTheme.colorScheme
-    Box(Modifier.size(56.dp).fabEntrance(), contentAlignment = Alignment.Center) {
-        androidx.compose.material3.FloatingActionButton(
-            onClick = primary.onClick,
-            modifier = Modifier.size(56.dp),
-            containerColor = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
-            contentColor = colors.onPrimaryContainer,
-        ) {}
-        // Same layering as GlassFab: pulse over the surface, icon on top.
-        if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
-        Box(Modifier.fillMaxSize().clip(CircleShape), contentAlignment = Alignment.Center) {
-            AnimatedPrimaryIcon(
-                primary = primary,
-                tint = colors.onPrimaryContainer.copy(
-                    alpha = if (primary.enabled) 1f else 0.38f,
-                ),
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ToolbarIconButton(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit, tint: Color) {
@@ -444,7 +292,7 @@ private fun ToolbarIconButton(icon: Int, label: String, enabled: Boolean, onClic
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
     ) {
-        MorphIconButton(onClick = onClick, description = label, enabled = enabled, modifier = Modifier.size(48.dp)) {
+        MorphIconButton(onClick = onClick, description = label, enabled = enabled, modifier = Modifier.size(BarMetrics.destinationSize)) {
             Icon(painterResource(icon), contentDescription = null, tint = if (enabled) tint else tint.copy(alpha = 0.38f))
         }
     }

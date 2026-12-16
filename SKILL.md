@@ -262,7 +262,15 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   flat tiers (glassy, never opaque material), and refresh the power
   tier when the frame governor's struggling flag flips — sampling
   tier once at startup latches FLAT from the cold-start hitch.
-  Off = material pill + vibrant FAB, same geometry.
+  Off = material pill + vibrant FAB, same geometry. **Modularize the
+  assembly (FNB 2.1.100):** split `FloatingBar.kt` (assemblies, pill
+  surface, destinations) from `PrimaryFab.kt` (FAB states/pulse/
+  entrance) and put ALL geometry in one `BarMetrics` token object —
+  pill cross-size must EQUAL the FAB size (56dp; a padded 64dp pill
+  reads as a taller sibling module), destinations keep 48dp targets
+  centered inside it. Measure both heights in device pixels
+  (contiguous-run scan at threshold just above page background)
+  before declaring them equal.
 - **ButtonGroup API (M3 1.5):** `ButtonGroup(overflowIndicator = {}, ...)`
   is required; children use scope items — `toggleableItem(checked, label,
   onCheckedChange, icon, weight, enabled)` (weight is a Float param, no
