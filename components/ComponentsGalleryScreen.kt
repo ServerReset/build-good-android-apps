@@ -2,6 +2,7 @@ package com.lordreset.fnb58.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,12 +20,22 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,6 +50,9 @@ import androidx.compose.ui.unit.dp
 import com.lordreset.fnb58.R
 import com.lordreset.fnb58.ui.components.AnimatedSlider
 import com.lordreset.fnb58.ui.components.ExtendedFab
+import com.lordreset.fnb58.ui.components.GlassAlertDialog
+import com.lordreset.fnb58.ui.components.PressGrowthGroup
+import com.lordreset.fnb58.ui.components.SkeletonBox
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -56,7 +70,7 @@ import com.lordreset.fnb58.ui.theme.TileShape
  * Settings version line 7 times. Everything here is the real component —
  * no mocks — so overnight polish happens against shipping code.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -68,6 +82,14 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var switchB by remember { mutableStateOf(false) }
     var volts by remember { mutableFloatStateOf(20f) }
     var text by remember { mutableStateOf("") }
+    var seg by remember { mutableIntStateOf(1) }
+    var splitResult by remember { mutableStateOf("nothing tapped yet") }
+    var menuOpen by remember { mutableStateOf(false) }
+    var tabIndex by remember { mutableIntStateOf(0) }
+    var range by remember { mutableStateOf(10f..30f) }
+    var showDialog by remember { mutableStateOf(false) }
+    var showSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     Column(
         modifier
@@ -203,7 +225,125 @@ fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 Text("Streaming…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
+        GallerySection("Segmented (PressGrowthGroup)") {
+            PressGrowthGroup(Modifier.fillMaxWidth(), wrap = false, collapseTogether = true) {
+                listOf("Day", "Week", "Month").forEachIndexed { i, label ->
+                    toggleItem(
+                        checked = seg == i,
+                        label = label,
+                        onSelect = { seg = i },
+                        weight = 1f,
+                    )
+                }
+            }
+            Text("Selected: ${listOf("Day", "Week", "Month")[seg]}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Split button + menu") {
+            Box {
+                SplitButtonLayout(
+                    leadingButton = {
+                        SplitButtonDefaults.LeadingButton(onClick = { splitResult = "Pair tapped" }) {
+                            Text("Pair")
+                        }
+                    },
+                    trailingButton = {
+                        SplitButtonDefaults.TrailingButton(onClick = { menuOpen = true }) {
+                            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.size(20.dp))
+                        }
+                    },
+                )
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("USB meters") },
+                        onClick = { splitResult = "USB meters"; menuOpen = false },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Demo meter") },
+                        onClick = { splitResult = "Demo meter"; menuOpen = false },
+                    )
+                }
+            }
+            Text(splitResult, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Tabs (stock, in-page sub-navigation)") {
+            TabRow(selectedTabIndex = tabIndex) {
+                listOf("Overview", "Readings", "Events").forEachIndexed { i, label ->
+                    Tab(
+                        selected = tabIndex == i,
+                        onClick = { tabIndex = i },
+                        text = { Text(label) },
+                    )
+                }
+            }
+            Text("Tab ${tabIndex + 1} of 3", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Range slider (stock)") {
+            Text("Range ${range.start.toInt()}–${range.endInclusive.toInt()} V", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            RangeSlider(
+                value = range,
+                onValueChange = { range = it },
+                valueRange = 0f..50f,
+                steps = 49,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        GallerySection("Dialog & sheet") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MorphButton(onClick = { showDialog = true }) { Text("Open dialog") }
+                MorphButton(
+                    onClick = { showSheet = true },
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Open sheet") }
+            }
+        }
+
+        GallerySection("Skeleton loading") {
+            SkeletonBox(Modifier.fillMaxWidth().height(20.dp))
+            SkeletonBox(Modifier.fillMaxWidth(0.7f).height(20.dp))
+            SkeletonBox(Modifier.fillMaxWidth().height(72.dp))
+        }
+
         Spacer(Modifier.height(24.dp))
+
+        if (showDialog) {
+            GlassAlertDialog(
+                onDismissRequest = { showDialog = false },
+                title = "Delete this log?",
+                text = { Text("Demo dialog through the app DialogLayer host, with the pop motion and scrim.") },
+                buttons = {
+                    MorphButton(
+                        onClick = { showDialog = false },
+                        containerColor = colors.errorContainer,
+                        contentColor = colors.onErrorContainer,
+                    ) { Text("Delete") }
+                    MorphButton(
+                        onClick = { showDialog = false },
+                        containerColor = colors.secondaryContainer,
+                        contentColor = colors.onSecondaryContainer,
+                    ) { Text("Cancel") }
+                },
+            )
+        }
+        if (showSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showSheet = false },
+                sheetState = sheetState,
+            ) {
+                Column(Modifier.padding(20.dp)) {
+                    Text("Sheet content", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Stock ModalBottomSheet demo — drag down or tap Close.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    Spacer(Modifier.height(16.dp))
+                    MorphButton(onClick = { showSheet = false }) { Text("Close") }
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
     }
 }
 
