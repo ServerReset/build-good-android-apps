@@ -723,3 +723,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - API gotchas hit this round: `SegmentedButton` is an extension on `SingleChoiceSegmentedButtonRowScope` / `MultiChoiceSegmentedButtonRowScope` (single choice takes `selected`/`onClick`, multi choice takes `checked`/`onCheckedChange`); `FloatingToolbar` classes exist in the material3 1.5.0 AAR but there is no public composable (only `rememberFloatingToolbarState`) - verify with `javap` on classes.jar before using an API that only appears in the sources.
 - Verification workflow that worked: install APK, open the gallery (Settings scroll to bottom + 7 taps on version row), then capture a contact sheet of sequential 800ms swipes (`input swipe 540 1900 540 500 800`) - slow swipes register reliably on Compose scrollables where fast ones and motionevent drags die.
 - 177 tests pass; v2.1.108 published (sha256 f724cc41...), installed on Pixel.
+
+## 2026-12-16 (continued) — Gallery tranche 8: cards, navigation and dialogs (FNB Studio 2.1.109)
+
+- Added: stock `Card` / `ElevatedCard` / `OutlinedCard`, `ShortNavigationBar` + `ShortNavigationBarItem`, `WideNavigationRail` + `WideNavigationRailItem` (`railExpanded = state.targetValue == WideNavigationRailValue.Expanded`), `HorizontalDivider` / `VerticalDivider`, `ExtendedFloatingActionButton`, and `BasicAlertDialog` (you supply the Surface + content).
+- Naming gotcha: in material3 1.5 the bottom-bar item is `ShortNavigationBarItem` (the classic `NavigationBarItem` no longer exists as a public composable; `NavigationBar` itself still does). Always grep the full sources jar for `fun X(` before assuming a component exists.
+- When adb input injection dies on a physical device (taps, TAB, D-pad and motionevent all ignored even after app restart), do NOT keep retrying: boot a headless AVD on the build VM (`emulator -avd Bloo17 -no-window -no-audio -gpu swiftshader_indirect`) and verify there. Emulator input is reliable, `uiautomator dump` works, and you can also do interactive checks (e.g. tap a button and confirm the dialog content appears in the second dump).
+- Verify a tap target with a dump taken immediately before the tap; a swipe between dump and tap invalidates the coordinates.
+- 177 tests pass; v2.1.109 published (sha256 14ee2990...), installed on Pixel.
