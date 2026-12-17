@@ -819,6 +819,12 @@ FNB Studio, vendor-copied into `components/` here; "Stock" = use the
 Material 3 (1.5.0) component directly with the pattern noted;
 "Absent" = deliberately not built (add stock when a real need appears).
 
+`starter/` is a minimal buildable app that boots into the gallery: copy it to
+scaffold a new app. It adds `../components` as a source dir (one copy of every
+component), carries the support code (theme, models, protocol, drawables), and
+its `:app:assembleDebug` + `:app:testDebugUnitTest` are the compile proof for
+the whole component set.
+
 | Area | Component | Where / pattern | Status |
 |---|---|---|---|
 | Actions | Filled / tonal / outlined / text buttons, disabled + danger states | `MorphButton.kt` (corner/fill morph, border sweep — no ripple) | Ships |

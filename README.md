@@ -18,6 +18,14 @@ Hyperlegible as a legibility choice.
 - **Manual reading:** SKILL.md is the playbook; JOURNAL.md is the
   append-only log of hard-won lessons (each with evidence + the rule it became).
 
+## Starter
+
+`starter/` is a minimal, buildable Compose app that boots into the gallery.
+Copy it to scaffold a new app: it compiles every component in `components/`
+(as a source dir - one copy, no duplication), carries the theme/models/
+drawables they need, and its debug APK is the proof the whole set builds
+together.
+
 ## Components
 
 `components/` holds vendor-copy Compose sources for everything the skill

@@ -1,4 +1,4 @@
-package com.example.app.ui.input
+package com.lordreset.fnb58.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

@@ -1,7 +1,9 @@
 # Shared components
 
-Vendor-copy these into your app (change the `package` line + the marked
-constants). They are the exact files shipping in FNB Studio, generalized.
+Vendor-copy these into your app. They are the exact files shipping in FNB Studio
+(all packages are `com.lordreset.fnb58.*` - rename the namespace to your app id,
+or keep it and only change the `applicationId`). The `starter/` project next to
+this folder compiles them all.
 This table is a highlights index, not exhaustive — see SKILL.md sections
 3/6/9/10 for the full component notes (cascade, sliders, toasts, dialogs,
 diagnostics, frame governor, floating bar assembly).

@@ -1,4 +1,4 @@
-package com.example.app
+package com.lordreset.fnb58
 
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).

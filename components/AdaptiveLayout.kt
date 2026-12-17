@@ -1,4 +1,4 @@
-package com.example.app.ui.adaptive
+package com.lordreset.fnb58.ui.components
 
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.Posture

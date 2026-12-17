@@ -1,4 +1,4 @@
-package com.example.app.ui.components
+package com.lordreset.fnb58.ui.components
 
 import android.content.Context
 import android.hardware.Sensor
