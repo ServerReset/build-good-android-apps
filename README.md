@@ -18,6 +18,15 @@ Hyperlegible as a legibility choice.
 - **Manual reading:** SKILL.md is the playbook; JOURNAL.md is the
   append-only log of hard-won lessons (each with evidence + the rule it became).
 
+## Components
+
+`components/` holds vendor-copy Compose sources for everything the skill
+teaches: the full first-party set from FNB Studio 2.1.113 (34 files) plus
+`ComponentsGalleryScreen.kt` - a live gallery of 61 sections covering the
+stock Material 3 Expressive components and the first-party ones - so a new
+app can be scaffolded by copying the folder and adjusting package lines.
+See `components/README.md` for the index.
+
 ## Provenance
 
 Distilled 2026-12-14 from building **FNB Studio** end-to-end: a
