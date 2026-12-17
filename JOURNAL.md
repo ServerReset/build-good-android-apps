@@ -749,3 +749,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Adaptive gallery root: `Box(contentAlignment = TopCenter)` + `Column(fillMaxHeight, widthIn(max = adaptive.contentMaxWidth), fillMaxWidth)` is the pattern that makes a whole screen fill phones and cap on tablets. Never `fillMaxSize().widthIn(max)` (fillMaxSize pins min=max to the parent).
 - Emulator verification: at 420dpi (411dp compact) all sections render; at 240dpi (720dp medium) the horizontal bar shows 4 destinations and the wide rail expands. `wm density` changes reflow in place because the manifest handles density/screenSize config changes.
 - 181 tests pass; v2.1.111 published (sha256 89a215cb...), installed on Pixel.
+
+## 2026-12-17 (continued) — Gallery tranche 11: Tilt + Toasts pile (FNB Studio 2.1.112)
+
+- Added to the gallery: a Tilt section (`rememberTilt(active = true)` + `CompositionLocalProvider(LocalTilt provides tilt)`, live x/y/hold readout, sheen/glint helpers, a pebble in `graphicsLayer { rotationX/rotationY }`) and a Toasts pile demo (`repeat(3) { onToast(...) }` through the app's real ToastHost: tap fans, hold pauses, long-press copies).
+- `rememberTilt(active = false)` returns a zeroed state and stands the sensor listener down - gate it with the same power-tier/reduced-motion flags the root uses.
+- Emulator reality check on the Bloo17/FnbCheck AVDs: `pm disable-user` does NOT stop an already-running process - always `am force-stop` the package right after disabling, otherwise its activity keeps stealing the foreground. And when `pm list packages` says "Can't find service: package", system_server has crashed: nothing else you do will stick until it restarts.
+- uiautomator dumps can be STALE: a failed dump leaves the previous /sdcard/ui.xml in place, and pulling it silently matches old content forever. `rm -f /sdcard/ui.xml` before every dump and only trust files produced by a successful dump.
