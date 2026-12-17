@@ -777,3 +777,13 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - `GalleryRenderTest` now walks ALL 61 gallery section titles at all four size qualifiers (244 PNGs) and, after scrolling each section into view, walks the unmerged semantics tree asserting every node's `boundsInRoot` stays within the viewport width (tolerance 1px). That turns "reflows on every size" into a precise automated check instead of eyeballed contact sheets - all sections pass at 411/720/1080/1706dp.
 - Interactive checks remain best-effort in Robolectric: the DeviceSheet's permission launcher restarts the composition (pre-grant with `Shadows.shadowOf(app).grantPermissions(...)`), dialog windows report as not displayed and cannot be captured to bitmaps. Hosting DeviceSheet directly and asserting its header text works.
+
+## 2026-12-18 (continued) — Starter project: the component set proven to build outside FNB Studio
+
+- Added `starter/`: a minimal Compose app (AGP 9.4.1 + built-in Kotlin, compose plugin only, no version catalog needed) that boots into the gallery. Its app module adds `../../components` as a `kotlin.srcDir` - one copy of every component in the repo, always the latest.
+- Support code vendored from FNB Studio: `ui/theme/Theme.kt`, `data/Models.kt`, the `protocol/` package, `FnbDeviceCatalog.kt`, a split-out `MeterUiState.kt` (+ `hasBlePermissions`), all drawables and the Atkinson font.
+- Package lesson: mixed package conventions across components/ (com.example.app vs com.lordreset.fnb58) break cross-file references when the whole set compiles together (185 errors). Restored the shipping layout (com.lordreset.fnb58.*) for every file - one coherent library. LiveUpdates (skill-only) normalized to the app root package so MainActivity/R resolve.
+- Keep `namespace = com.lordreset.fnb58` (R + BuildConfig belong to it) but give the starter its own `applicationId = com.lordreset.starter`, otherwise it collides with the real app on install ("version downgrade"): relative manifest names resolve against the namespace, not the applicationId.
+- `buildFeatures.buildConfig = true` is needed because DeviceSheet gates a demo card on `BuildConfig.DEBUG`.
+- Included DeviceSheet's real dependencies rather than stubbing: it needs `MeterUiState`, `FnbModel`, `BuildConfig`, `R`.
+- Verified: `:app:assembleDebug` BUILD SUCCESSFUL, `:app:testDebugUnitTest` 4/4, APK installs on the Pixel and the activity starts (process alive, no crash; visible screen blocked by the keyguard).
