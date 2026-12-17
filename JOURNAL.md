@@ -772,3 +772,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `@RunWith(RobolectricTestRunner) @GraphicsMode(NATIVE) @Config(sdk=[35], qualifiers="w411dp-h891dp-mdpi")`; change size per test with `@Config(qualifiers="w1080dp-h900dp-mdpi")`. Robolectric only runs SDKs whose android-all jar it supports - SDK 36 failed with UnsupportedOperationException, 35 worked.
 - The gallery never settles (indeterminate animations), so `mainClock.autoAdvance = false` and advance manually. Consequence: `performScrollTo()` refuses to run ("cannot scroll because mainClock.autoAdvance is false"), so scroll with `onRoot().performTouchInput { swipeUp() }` + `mainClock.advanceTimeBy(500)` until the target node's bounds are inside the viewport.
 - `captureToImage().asAndroidBitmap()` gives real pixels in NATIVE mode; write them to `build/render/<size>/*.png`.
+
+## 2026-12-18 (continued) — Render tests extended to every section + overflow assertion
+
+- `GalleryRenderTest` now walks ALL 61 gallery section titles at all four size qualifiers (244 PNGs) and, after scrolling each section into view, walks the unmerged semantics tree asserting every node's `boundsInRoot` stays within the viewport width (tolerance 1px). That turns "reflows on every size" into a precise automated check instead of eyeballed contact sheets - all sections pass at 411/720/1080/1706dp.
+- Interactive checks remain best-effort in Robolectric: the DeviceSheet's permission launcher restarts the composition (pre-grant with `Shadows.shadowOf(app).grantPermissions(...)`), dialog windows report as not displayed and cannot be captured to bitmaps. Hosting DeviceSheet directly and asserting its header text works.
