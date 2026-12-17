@@ -756,3 +756,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `rememberTilt(active = false)` returns a zeroed state and stands the sensor listener down - gate it with the same power-tier/reduced-motion flags the root uses.
 - Emulator reality check on the Bloo17/FnbCheck AVDs: `pm disable-user` does NOT stop an already-running process - always `am force-stop` the package right after disabling, otherwise its activity keeps stealing the foreground. And when `pm list packages` says "Can't find service: package", system_server has crashed: nothing else you do will stick until it restarts.
 - uiautomator dumps can be STALE: a failed dump leaves the previous /sdcard/ui.xml in place, and pulling it silently matches old content forever. `rm -f /sdcard/ui.xml` before every dump and only trust files produced by a successful dump.
+
+## 2026-12-18 (continued) — Gallery tranche 12: DeviceSheet + LiquidGlassSurface (FNB Studio 2.1.113)
+
+- Added to the gallery: the real `DeviceSheet` opened from a section button with a fake `MeterUiState(scan = ScanState(devices = ...))` (FNB58, FNB48P, Headphones), and a standalone `LiquidGlassSurface` demo (a gradient Box with one `liquid = true` chip and one `liquid = false` flat-fallback chip).
+- `DeviceSheet` needs a `MeterUiState` + six callbacks; on open it launches the BLE permission request when not granted, so pre-grant BLUETOOTH_SCAN/CONNECT (`adb shell pm grant`) if you want a clean screenshot.
+- `LiquidGlassSurface` is public and self-contained: without a `hazeState` it still draws the veil + BLOO rim, so it makes a fine standalone demo over any colorful backdrop.
+- Emulator war story (Bloo17/FnbCheck on VM 117): do NOT trust `uiautomator dump` output for scroll targeting - a failed dump leaves the old XML and you silently match stale content. Even with `rm -f /sdcard/ui.xml` before each dump and verified focus, section-position matching can land on the wrong screen; a plain swipe sweep + contact sheet is more reliable.
+- `pm disable-user` does not stop a running app and can lose its effect when system_server restarts; if `pm list packages` answers "Can't find service: package", the guest system has crashed and every subsequent command is unreliable until it recovers.
