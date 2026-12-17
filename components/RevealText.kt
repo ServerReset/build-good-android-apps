@@ -1,18 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line; depends on
- * LiquidGlass.kt (LocalPowerTier/LocalReduceMotion) from the same folder.
- * Ported condensed from BLOO (ServerReset/Bloo RevealText): multi-line text
- * reveals line by line top-to-bottom as a draw-phase clip over laid-out
- * text (110ms/line clamped 160-900, single-line done at first layout,
- * >320 chars settled), changed values fade in 180ms. Gate on reduced
- * motion + lean tier only - NOT on any transition freeze that is true
- * while entering text composes. Number-only changes fade here; use a
- * RollingNumber component where rolling digits are wanted.
- */
-
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween

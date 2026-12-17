@@ -1,20 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line; depends on
- * LiquidGlass.kt (LiquidGlassSurface/LocalGlassHazeState/liquidGlassCapable)
- * from the same components folder. Ported from BLOO GlassAlertDialog/
- * DsDialogCard + DialogMotion (ServerReset/Bloo): dialogs register as
- * entries on an app-root DialogHost and DialogLayer draws them in the
- * app's own window with BLOO's pop enter/exit (rise from below screen,
- * lift-and-retreat), stepped scrim, back handling, and keyboard focus;
- * reduced motion snaps. While a ModalBottomSheet window is open the host
- * count is non-zero and dialogs fall back to a platform Dialog so they
- * stack above the sheet. GlassSheetShell applies the same shell pattern
- * to ModalBottomSheet content (transparent container + glass surface).
- */
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -123,23 +108,13 @@ fun GlassAlertDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        val glassState = LocalGlassHazeState.current
         val shellModifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 640.dp).fillMaxWidth()
-        if (glassState != null && liquidGlassCapable()) {
-            LiquidGlassSurface(
-                shape = MaterialTheme.shapes.extraLarge,
-                modifier = shellModifier,
-                hazeState = glassState,
-                tint = colors.surfaceContainerHigh.copy(alpha = 0.97f),
-                contentColor = colors.onSurface,
-            ) { card() }
-        } else {
-            androidx.compose.material3.Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = colors.surfaceContainerHigh,
-                modifier = shellModifier,
-            ) { card() }
-        }
+        // Material always (owner direction): liquid glass touches only the FAB.
+        androidx.compose.material3.Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colors.surfaceContainerHigh,
+            modifier = shellModifier,
+        ) { card() }
     }
 }
 
@@ -218,7 +193,7 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
  */
 @Composable
 fun GlassSheetShell(
-    hazeState: dev.chrisbanes.haze.HazeState?,
+    hazeState: dev.chrisbanes.haze.HazeState? = null,
     fallbackColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -227,18 +202,10 @@ fun GlassSheetShell(
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(
         topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp,
     )
-    if (hazeState != null && liquidGlassCapable()) {
-        LiquidGlassSurface(
-            shape = shape,
-            modifier = modifier,
-            hazeState = hazeState,
-            tint = fallbackColor.copy(alpha = 0.97f),
-            contentColor = colors.onSurface,
-        ) { content() }
-    } else {
-        androidx.compose.material3.Surface(shape = shape, color = fallbackColor, modifier = modifier) {
-            content()
-        }
+    // Material always (owner direction): liquid glass touches only the FAB.
+    // hazeState parameter retained for call-site compatibility; unused.
+    androidx.compose.material3.Surface(shape = shape, color = fallbackColor, modifier = modifier) {
+        content()
     }
 }
 
@@ -333,23 +300,11 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                 .popGraphics(progress = { progress.value }, fromY = { screenHeightPx })
                 // Swallows taps on the card so they do not fall through to the scrim.
                 .pointerInput(Unit) { detectTapGestures { } }
-            val glassState = LocalGlassHazeState.current
-            if (glassState != null && liquidGlassCapable()) {
-                LiquidGlassSurface(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    modifier = shellModifier,
-                    hazeState = host.hazeState,
-                    // BLOO DialogVeil where blur is available; frosted either way so text reads.
-                    tint = scheme.surfaceContainerHigh.copy(alpha = 0.86f),
-                    contentColor = scheme.onSurface,
-                ) { entry.content() }
-            } else {
-                androidx.compose.material3.Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = scheme.surfaceContainerHigh,
-                    modifier = shellModifier,
-                ) { entry.content() }
-            }
+            androidx.compose.material3.Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = scheme.surfaceContainerHigh,
+                modifier = shellModifier,
+            ) { entry.content() }
         }
     }
 }

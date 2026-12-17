@@ -1,18 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo Cascade + StaggeredRevealColumn): components claim an
- * index in composition order and pop in as the surface-open progress
- * reaches them (smoothstep alpha + 0.82->1 overshoot scale, left-center
- * origin, ModulateAlpha), and pop out bottom-first on close (closing
- * window start=(1-reached)*0.5+0.08, inverse scale, no overshoot).
- * Progress read in the draw phase - zero recomposition. Drive per-surface
- * cascades from the surface's own open/exit progress (per-tab Animatable
- * map for page transitions); provide null under reduced motion/flat tier.
- */
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue

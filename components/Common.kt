@@ -116,8 +116,6 @@ fun StatusPill(
         else -> colors.onPrimaryContainer
     }
     val busy = phase == ConnectionPhase.CONNECTING || phase == ConnectionPhase.INITIALIZING || phase == ConnectionPhase.SCANNING
-    val glassState = LocalGlassHazeState.current
-    val glassPill = glassState != null && liquidGlassCapable()
     val pillContent: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -143,34 +141,17 @@ fun StatusPill(
             }
         }
     }
-    if (glassPill) {
-        // BLOO MetaChip pattern: small glass chips get the full liquid
-        // refraction (not cheap blur) — the bend at the rim is the point.
-        LiquidGlassSurface(
-            shape = CircleShape,
-            modifier = modifier
-                .defaultMinSize(minHeight = 48.dp)
-                .pointerHoverIcon(PointerIcon.Hand),
-            hazeState = glassState,
-            tint = container.copy(alpha = 0.45f),
-            contentColor = content,
-            onClick = onClick,
-            contentDescription = label,
-        ) {
-            pillContent()
-        }
-    } else {
-        Surface(
-            onClick = onClick,
-            shape = CircleShape,
-            color = container,
-            contentColor = content,
-            modifier = modifier
-                .defaultMinSize(minHeight = 48.dp)
-                .pointerHoverIcon(PointerIcon.Hand),
-        ) {
-            pillContent()
-        }
+    // Material always (owner direction): liquid glass touches only the FAB.
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = container,
+        contentColor = content,
+        modifier = modifier
+            .defaultMinSize(minHeight = 48.dp)
+            .pointerHoverIcon(PointerIcon.Hand),
+    ) {
+        pillContent()
     }
 }
 

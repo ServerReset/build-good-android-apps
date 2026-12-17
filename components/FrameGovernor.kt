@@ -1,16 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo FrameBudgetJudge + AdaptiveFrameRate + GpuWorkHints):
- * step 1 votes preferredRefreshRate down to the highest intermediate rate
- * (>=90Hz) when frames keep missing the full rate; step 2 sets costly
- * drawing aside (struggling -> flat) and latches on a second trip; GPU
- * hint sessions report real GPU frame time to PerformanceHintManager on
- * API 35+ so the platform governor can raise clocks before frames miss.
- */
-
 import android.app.Activity
 import android.content.Context
 import android.os.Build

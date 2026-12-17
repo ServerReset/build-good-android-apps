@@ -1,17 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo Tilt.kt + GlassChrome.liquidRim): one accelerometer
- * listener (NORMAL rate, while started) feeds a pure TiltFilter (seeded
- * fast/slow averages; high-passed lean clamped to TiltMax, held-angle
- * clamped to +-1); state is READ in the draw phase so samples redraw the
- * rim sheen without recomposing. Gate at the root: provide only on the
- * full-motion tier with reduced motion off. Pure sheen math
- * (sheenCentre/sheenStrength/glintStrength) is unit-tested.
- */
-
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent

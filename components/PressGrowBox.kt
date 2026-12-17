@@ -1,14 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line; depends on
- * expressivePressFraction + ExpressivePressGrowth from PressGrowthGroup.kt
- * (same package). Ported from BLOO SafeExpansiveButton's standalone path:
- * a lone button re-measures wider while pressed and springs back, pushing
- * neighbours along instead of distorting via scale.
- */
-
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.layout.Layout

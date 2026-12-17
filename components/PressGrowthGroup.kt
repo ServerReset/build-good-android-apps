@@ -1,25 +1,11 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line. Ported from BLOO
- * (ServerReset/Bloo ExpressiveButtonGroup + ExpressiveButtonGroupMath +
- * expressivePressFraction + MorphButtonLabel), simplified to balanced
- * wrapping + per-line redistribution: pressed member grows (up to
- * ExpressivePressGrowth of basis per seam, capped by neighbours' slack
- * above RestingPressReserve), neighbours yield exactly that width, and
- * the group footprint never changes. Symbol-only collapse: the glyph/
- * label layout reports glyph-only min intrinsic and drops the label
- * when measured too narrow; the group decides drops on resting passes.
- * Under LocalReduceMotion or the FLAT power tier the press springs
- * become plain tweens.
- */
-
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.layout.Layout
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -161,12 +147,14 @@ class PressGrowthGroupScope {
     ) {
         val interaction = remember { MutableInteractionSource() }
         val press by expressivePressFraction(interaction, enabled)
+        val focused by interaction.collectIsFocusedAsState()
         ToggleButton(
             checked = checked,
             onCheckedChange = { if (it) onSelect() },
             enabled = enabled,
             interactionSource = interaction,
-            modifier = Modifier.then(PressGrowthData(pressFraction = { press }, weight = weight)),
+            modifier = Modifier.then(PressGrowthData(pressFraction = { press }, weight = weight))
+                .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(50), enabled),
         ) {
             if (icon != null) {
                 MorphLabel(icon = icon, label = label)

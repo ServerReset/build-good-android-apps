@@ -1,21 +1,5 @@
 package com.example.app.ui.components
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line; depends on
- * LiquidGlass.kt (LiquidGlassSurface/LocalGlassHazeState/liquidGlassCapable/
- * LocalReduceMotion) + IconBadge from the same components folder, and a
- * ToastKind/ToastMessage message type in your data layer. Ported from BLOO
- * (ServerReset/Bloo ToastModel/ToastViews/Toasts + ToastClearance): glass pill
- * toasts in a folded pile behind the newest (tap/vertical-swipe fan-out, 7s
- * auto-fold), kind icon/accent, copy button with check swap, swipe/dismiss,
- * clocks that pause while backgrounded, held, or fanned out, and placement
- * clearance around a measured floating-bar rect (beside when docked to a
- * side with >=220dp left, lifted above when centred; only the newest toast
- * keeps the beside inset, older slots widen as the pile fans out). Slots are
- * laid out in one bottom box and moved purely by graphicsLayer transforms.
- */
-
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.SystemClock
@@ -576,18 +560,8 @@ private fun ToastCard(
     }
     val liveRegion = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val cardModifier = Modifier.widthIn(max = ToastMaxWidth).fillMaxWidth().heightIn(min = 56.dp).then(liveRegion)
-    if (hazeState != null && liquidGlassCapable()) {
-        LiquidGlassSurface(
-            shape = CircleShape,
-            modifier = cardModifier,
-            hazeState = hazeState,
-            // Mostly clear glass with just enough tint to read (BLOO toast tint).
-            tint = scheme.surface.copy(alpha = 0.16f),
-            contentColor = scheme.onSurface,
-            onClick = onTap,
-            contentDescription = entry.message,
-        ) { row() }
-    } else if (onTap != null) {
+    // Material always (owner direction): liquid glass touches only the FAB.
+    if (onTap != null) {
         Surface(
             onClick = onTap,
             shape = CircleShape,

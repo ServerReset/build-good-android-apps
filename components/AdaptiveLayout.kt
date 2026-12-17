@@ -1,11 +1,5 @@
 package com.example.app.ui.adaptive
 
-/**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line and any marked APP-SPECIFIC constants.
- * Learned from BLOO (ServerReset/Bloo) + FNB Studio. See SKILL.md §§6–10.
- */
-
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.allHorizontalHingeBounds

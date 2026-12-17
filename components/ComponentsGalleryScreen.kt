@@ -1,6 +1,46 @@
 package com.lordreset.fnb58.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.lordreset.fnb58.ui.components.LiquidGlassSurface
+import com.lordreset.fnb58.ui.components.DeviceSheet
+import com.lordreset.fnb58.data.ScanState
+import com.lordreset.fnb58.data.MeterUiState
+import com.lordreset.fnb58.data.DiscoveredDevice
+import com.lordreset.fnb58.ui.components.sheenStrength
+import com.lordreset.fnb58.ui.components.sheenCentre
+import com.lordreset.fnb58.ui.components.rememberTilt
+import com.lordreset.fnb58.ui.components.glintStrength
+import com.lordreset.fnb58.ui.components.LocalTilt
+import com.lordreset.fnb58.ui.components.rememberTouchExplorationEnabled
+import com.lordreset.fnb58.ui.components.newCascade
+import com.lordreset.fnb58.ui.components.fadeSlideEntrance
+import com.lordreset.fnb58.ui.components.cascadeItem
+import com.lordreset.fnb58.ui.components.StudioVerticalFloatingBar
+import com.lordreset.fnb58.ui.components.StudioTopBar
+import com.lordreset.fnb58.ui.components.StudioHorizontalFloatingBar
+import com.lordreset.fnb58.ui.components.ShortcutsDialog
+import com.lordreset.fnb58.ui.components.LocalCascade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import kotlin.math.sin
+import com.lordreset.fnb58.ui.components.rememberTempColor
+import com.lordreset.fnb58.ui.components.rememberPressGrowInteraction
+import com.lordreset.fnb58.ui.components.rememberAdaptiveState
+import com.lordreset.fnb58.ui.components.relativeLabel
+import com.lordreset.fnb58.ui.components.legible
+import com.lordreset.fnb58.ui.components.bandOf
+import com.lordreset.fnb58.ui.components.UpdateBadged
+import com.lordreset.fnb58.ui.components.PressGrowBox
+import com.lordreset.fnb58.ui.components.MetricTile
+import com.lordreset.fnb58.ui.components.MeterChartCard
+import com.lordreset.fnb58.ui.components.LocalBackdropBand
+import com.lordreset.fnb58.ui.components.LayoutMode
+import com.lordreset.fnb58.data.Sample
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,13 +51,76 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.rememberWideNavigationRailState
+import androidx.compose.material3.WideNavigationRailValue
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Card
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.MultiChoiceSegmentedButtonRow
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.RichTooltip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.toShape
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.rememberSearchBarState
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExpandedFullScreenSearchBar
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -29,7 +132,13 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -54,18 +163,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.lordreset.fnb58.R
 import com.lordreset.fnb58.ui.components.AnimatedSlider
 import com.lordreset.fnb58.ui.components.ExtendedFab
 import com.lordreset.fnb58.ui.components.GlassAlertDialog
+import com.lordreset.fnb58.ui.components.GlassCardShell
 import com.lordreset.fnb58.ui.components.PressGrowthGroup
+import com.lordreset.fnb58.ui.components.RevealText
+import com.lordreset.fnb58.ui.components.RollingNumber
+import com.lordreset.fnb58.ui.components.rememberDisplayedItems
 import com.lordreset.fnb58.ui.components.SkeletonBox
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
@@ -77,6 +193,7 @@ import com.lordreset.fnb58.ui.components.SettingSwitchRow
 import com.lordreset.fnb58.ui.components.SliderEnds
 import com.lordreset.fnb58.ui.components.StudioTextField
 import com.lordreset.fnb58.ui.theme.TileShape
+import kotlinx.coroutines.launch
 
 /**
  * Component gallery (owner directive 2026-12-15): every standard component
@@ -84,7 +201,7 @@ import com.lordreset.fnb58.ui.theme.TileShape
  * Settings version line 7 times. Everything here is the real component —
  * no mocks — so overnight polish happens against shipping code.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ComponentsGalleryScreen(
     onBack: () -> Unit,
@@ -117,14 +234,38 @@ fun ComponentsGalleryScreen(
     var showDrawer by remember { mutableStateOf(false) }
     var fabMenuOpen by remember { mutableStateOf(false) }
     var standaloneMenu by remember { mutableStateOf(false) }
+    var listRows by remember { mutableStateOf(listOf("Charger A", "Charger B", "Charger C", "Charger D")) }
+    var rollCount by remember { mutableIntStateOf(7) }
+    var toggleA by remember { mutableStateOf(true) }
+    var toggleB by remember { mutableStateOf(false) }
+    var dropdownOpen by remember { mutableStateOf(false) }
+    var dropdownValue by remember { mutableStateOf("FNB58") }
+    var showStockDialog by remember { mutableStateOf(false) }
+    var showBasicDialog by remember { mutableStateOf(false) }
+    var navBarIndex by remember { mutableIntStateOf(0) }
+    var wideRailIndex by remember { mutableIntStateOf(0) }
+    val wideRailState = rememberWideNavigationRailState()
+    var segSingle by remember { mutableIntStateOf(0) }
+    var segMulti by remember { mutableStateOf(setOf(0)) }
+    var inputSelected by remember { mutableStateOf(false) }
+    var railIndex by remember { mutableIntStateOf(0) }
+    val adaptive = rememberAdaptiveState()
+    var showShortcuts by remember { mutableStateOf(false) }
+    var barTab by remember { mutableIntStateOf(0) }
+    var entranceCycle by remember { mutableIntStateOf(0) }
+    val cascadeProgress = remember { Animatable(0f) }
+    val cascadeScope = rememberCoroutineScope()
+    var showDeviceSheet by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
         modifier
-            .fillMaxSize()
+            .fillMaxHeight()
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
+            .widthIn(max = adaptive.contentMaxWidth)
+            .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -418,6 +559,296 @@ fun ComponentsGalleryScreen(
             MorphButton(onClick = { showDrawer = true }) { Text("Open drawer") }
         }
 
+
+        GallerySection("Tooltip (stock)") {
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                tooltip = { PlainTooltip { Text("Tooltips say more") } },
+                state = rememberTooltipState(),
+            ) {
+                MorphButton(onClick = {}) { Text("Long-press me") }
+            }
+        }
+
+        GallerySection("List items + animated delete") {
+            val items = listRows
+            val displayed = rememberDisplayedItems(items)
+            displayed.forEach { row ->
+                key(row) {
+                    val leaving = row !in items
+                    val alpha by animateFloatAsState(if (leaving) 0f else 1f, label = "rowAlpha")
+                    ListItem(
+                        headlineContent = { Text(row) },
+                        leadingContent = { Icon(painterResource(R.drawable.ic_usb), null) },
+                        trailingContent = {
+                            MorphIconButton(
+                                onClick = { listRows = listRows - row },
+                                description = "Remove $row",
+                                enabled = !leaving,
+                            ) { Icon(painterResource(R.drawable.ic_close), null) }
+                        },
+                        modifier = Modifier.fillMaxWidth().graphicsLayer { this.alpha = alpha },
+                    )
+                }
+            }
+            if (items.size < 4) {
+                MorphButton(
+                    onClick = { listRows = listRows + "Charger ${('A'.code + listRows.size).toChar()}" },
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Add row") }
+            }
+        }
+
+        GallerySection("Rolling number + reveal text") {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                RollingNumber(
+                    value = rollCount.toString(),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.onSurface,
+                )
+                MorphButton(onClick = { rollCount += 37 }) { Text("+37") }
+            }
+            RevealText("Reveal text enters line by line, once per claim.")
+        }
+
+        GallerySection("Glass card shell") {
+            GlassCardShell(
+                shape = TileShape,
+                containerColor = colors.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Glass card shell", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Settings and Lab cards share this shell. Material always - liquid glass stays on the bar and FAB.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+
+        GallerySection("Loading indicators (expressive)") {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                LoadingIndicator()
+                ContainedLoadingIndicator()
+                Text("Scanning…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
+        }
+
+        GallerySection("Expressive shapes (MaterialShapes)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(
+                    MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf,
+                    MaterialShapes.Burst, MaterialShapes.Gem, MaterialShapes.Pill,
+                ).forEach { polygon ->
+                    Box(Modifier.size(48.dp).background(colors.primaryContainer, polygon.toShape()))
+                }
+            }
+        }
+
+        GallerySection("App bars (stock)") {
+            var appBarMenu by remember { mutableStateOf(false) }
+            TopAppBar(
+                title = { Text("FNB Studio") },
+                navigationIcon = {
+                    IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_arrow_back), "Back") }
+                },
+                actions = {
+                    IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_search), "Search") }
+                    Box {
+                        IconButton(onClick = { appBarMenu = true }) { Icon(painterResource(R.drawable.ic_more_vert), "More") }
+                        DropdownMenu(expanded = appBarMenu, onDismissRequest = { appBarMenu = false }) {
+                            DropdownMenuItem(text = { Text("Export logs") }, onClick = { appBarMenu = false })
+                            DropdownMenuItem(text = { Text("Settings") }, onClick = { appBarMenu = false })
+                        }
+                    }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0),
+            )
+            CenterAlignedTopAppBar(
+                title = { Text("Center aligned") },
+                windowInsets = WindowInsets(0, 0, 0, 0),
+            )
+            BottomAppBar(
+                actions = {
+                    IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), "Flag") }
+                },
+                floatingActionButton = {
+                    FloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), "Add") }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0),
+            )
+        }
+
+        GallerySection("Snackbar (stock)") {
+            val snackbarHostState = remember { SnackbarHostState() }
+            val scope = rememberCoroutineScope()
+            SnackbarHost(hostState = snackbarHostState)
+            MorphButton(onClick = {
+                scope.launch { snackbarHostState.showSnackbar("Log cleared", actionLabel = "Undo") }
+            }) { Text("Show snackbar") }
+        }
+
+        GallerySection("Swipe to dismiss (stock)") {
+            var dismissed by remember { mutableIntStateOf(0) }
+            key(dismissed) {
+                val dismissState = rememberSwipeToDismissBoxState(
+                    confirmValueChange = { value ->
+                        if (value == SwipeToDismissBoxValue.EndToStart) { dismissed++; true } else false
+                    },
+                )
+                SwipeToDismissBox(
+                    state = dismissState,
+                    backgroundContent = {
+                        Box(
+                            Modifier.fillMaxSize().background(colors.errorContainer, TileShape).padding(horizontal = 20.dp),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) { Icon(painterResource(R.drawable.ic_delete), null, tint = colors.onErrorContainer) }
+                    },
+                    enableDismissFromStartToEnd = false,
+                ) {
+                    ListItem(
+                        headlineContent = { Text("Swipe this row left") },
+                        supportingContent = { Text("dismissed $dismissed times") },
+                    )
+                }
+            }
+        }
+
+        GallerySection("Search bar (stock)") {
+            val searchState = rememberSearchBarState()
+            val searchText = rememberTextFieldState()
+            val scope = rememberCoroutineScope()
+            SearchBar(
+                state = searchState,
+                inputField = {
+                    SearchBarDefaults.InputField(
+                        textFieldState = searchText,
+                        searchBarState = searchState,
+                        onSearch = { scope.launch { searchState.animateToCollapsed() } },
+                        placeholder = { Text("Search components") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                    )
+                },
+            )
+            if (searchState.currentValue != SearchBarValue.Collapsed) {
+                ExpandedFullScreenSearchBar(
+                    state = searchState,
+                    inputField = {
+                        SearchBarDefaults.InputField(
+                            textFieldState = searchText,
+                            searchBarState = searchState,
+                            onSearch = { scope.launch { searchState.animateToCollapsed() } },
+                            placeholder = { Text("Search components") },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                        )
+                    },
+                ) {
+                    val q = searchText.text.toString()
+                    listOf("Buttons", "Progress", "Tabs", "Snackbar", "Tooltip")
+                        .filter { it.contains(q, ignoreCase = true) }
+                        .forEach { name ->
+                            ListItem(
+                                headlineContent = { Text(name) },
+                                modifier = Modifier.clickable { scope.launch { searchState.animateToCollapsed() } },
+                            )
+                        }
+                }
+            }
+        }
+
+
+        GallerySection("Toggle button group (expressive)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToggleButton(
+                    checked = toggleA,
+                    onCheckedChange = { toggleA = it },
+                    icon = { Icon(painterResource(R.drawable.ic_bluetooth), null) },
+                ) { Text("Pair") }
+                ToggleButton(
+                    checked = toggleB,
+                    onCheckedChange = { toggleB = it },
+                    icon = { Icon(painterResource(R.drawable.ic_fiber_manual_record), null) },
+                ) { Text("Record") }
+            }
+        }
+
+        GallerySection("Icon buttons (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), "Add") }
+                FilledIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_bolt), "Bolt") }
+                FilledTonalIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), "Flag") }
+                OutlinedIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_more_vert), "More") }
+            }
+        }
+
+        GallerySection("Badges (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                BadgedBox(badge = { Badge { Text("3") } }) {
+                    Icon(painterResource(R.drawable.ic_bluetooth), "Bluetooth")
+                }
+                BadgedBox(badge = { Badge() }) {
+                    Icon(painterResource(R.drawable.ic_battery_full), "Battery")
+                }
+                BadgedBox(badge = { Badge { Text("NEW") } }) {
+                    Icon(painterResource(R.drawable.ic_bolt), "Bolt")
+                }
+            }
+        }
+
+        GallerySection("Exposed dropdown (stock)") {
+            ExposedDropdownMenuBox(
+                expanded = dropdownOpen,
+                onExpandedChange = { dropdownOpen = it },
+            ) {
+                OutlinedTextField(
+                    value = dropdownValue,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tester model") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownOpen) },
+                    modifier = Modifier
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .fillMaxWidth(),
+                )
+                ExposedDropdownMenu(
+                    expanded = dropdownOpen,
+                    onDismissRequest = { dropdownOpen = false },
+                ) {
+                    listOf("FNB58", "FNB48", "FNB48S", "FNB38").forEach { model ->
+                        DropdownMenuItem(
+                            text = { Text(model) },
+                            onClick = { dropdownValue = model; dropdownOpen = false },
+                        )
+                    }
+                }
+            }
+        }
+
+        GallerySection("Dialog variants (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MorphButton(onClick = { showStockDialog = true }) { Text("Stock AlertDialog") }
+                MorphButton(onClick = { showSheet = true }) { Text("Modal sheet") }
+            }
+        }
+
+        GallerySection("Rich tooltip (stock)") {
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(),
+                tooltip = {
+                    RichTooltip(title = { Text("Rich tooltip") }) {
+                        Text("Rich tooltips carry a title and body text, shown on long-press.")
+                    }
+                },
+                state = rememberTooltipState(),
+            ) {
+                MorphButton(onClick = {}) { Text("Long-press me") }
+            }
+        }
+
         Spacer(Modifier.height(24.dp))
 
         if (showDialog) {
@@ -438,6 +869,640 @@ fun ComponentsGalleryScreen(
                     ) { Text("Cancel") }
                 },
             )
+        }
+
+
+        GallerySection("Segmented buttons (stock)") {
+            SingleChoiceSegmentedButtonRow {
+                listOf("Day", "Week", "Month").forEachIndexed { i, label ->
+                    SegmentedButton(
+                        selected = segSingle == i,
+                        onClick = { segSingle = i },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = 3),
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            MultiChoiceSegmentedButtonRow {
+                listOf("Bold", "Italic").forEachIndexed { i, label ->
+                    SegmentedButton(
+                        checked = i in segMulti,
+                        onCheckedChange = { on -> segMulti = if (on) segMulti + i else segMulti - i },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = 2),
+                        label = { Text(label) },
+                    )
+                }
+            }
+        }
+
+        GallerySection("Chips (stock, more)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SuggestionChip(onClick = {}, label = { Text("Suggestion") })
+                InputChip(
+                    selected = inputSelected,
+                    onClick = { inputSelected = !inputSelected },
+                    label = { Text("Input chip") },
+                    avatar = {
+                        Icon(
+                            painterResource(R.drawable.ic_bluetooth), null,
+                            modifier = Modifier.size(InputChipDefaults.AvatarSize),
+                        )
+                    },
+                    trailingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_more_vert), null,
+                            modifier = Modifier.size(InputChipDefaults.IconSize),
+                        )
+                    },
+                )
+            }
+        }
+
+        GallerySection("Progress (stock)") {
+            LinearProgressIndicator(progress = 0.6f, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(progress = 0.6f)
+                CircularProgressIndicator()
+            }
+        }
+
+        GallerySection("Navigation rail (stock)") {
+            NavigationRail(modifier = Modifier.height(200.dp)) {
+                NavigationRailItem(
+                    selected = railIndex == 0,
+                    onClick = { railIndex = 0 },
+                    icon = { Icon(painterResource(R.drawable.ic_bolt), null) },
+                    label = { Text("Meter") },
+                )
+                NavigationRailItem(
+                    selected = railIndex == 1,
+                    onClick = { railIndex = 1 },
+                    icon = { Icon(painterResource(R.drawable.ic_flag), null) },
+                    label = { Text("Logs") },
+                )
+                NavigationRailItem(
+                    selected = railIndex == 2,
+                    onClick = { railIndex = 2 },
+                    icon = { Icon(painterResource(R.drawable.ic_more_vert), null) },
+                    label = { Text("More") },
+                )
+            }
+        }
+
+        GallerySection("Buttons (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {}) { Text("Button") }
+                FilledTonalButton(onClick = {}) { Text("Tonal") }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ElevatedButton(onClick = {}) { Text("Elevated") }
+                OutlinedButton(onClick = {}) { Text("Outlined") }
+                TextButton(onClick = {}) { Text("Text") }
+            }
+        }
+
+
+        GallerySection("Cards (stock)") {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Card", style = MaterialTheme.typography.titleMedium)
+                    Text("Base filled surface", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
+            }
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("ElevatedCard", style = MaterialTheme.typography.titleMedium)
+                    Text("Shadowed surface", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
+            }
+            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("OutlinedCard", style = MaterialTheme.typography.titleMedium)
+                    Text("Bordered surface", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+
+        GallerySection("Short navigation bar (stock)") {
+            ShortNavigationBar {
+                listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
+                    .forEachIndexed { i, (label, icon) ->
+                        ShortNavigationBarItem(
+                            selected = navBarIndex == i,
+                            onClick = { navBarIndex = i },
+                            icon = { Icon(painterResource(icon), null) },
+                            label = { Text(label) },
+                        )
+                    }
+            }
+        }
+
+        GallerySection("Wide navigation rail (stock)") {
+            WideNavigationRail(
+                state = wideRailState,
+                modifier = Modifier.height(300.dp),
+                header = {
+                    Text(
+                        "Menu",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                },
+            ) {
+                val railExpanded = wideRailState.targetValue == WideNavigationRailValue.Expanded
+                listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
+                    .forEachIndexed { i, (label, icon) ->
+                        WideNavigationRailItem(
+                            selected = wideRailIndex == i,
+                            onClick = { wideRailIndex = i },
+                            icon = { Icon(painterResource(icon), null) },
+                            label = { Text(label) },
+                            railExpanded = railExpanded,
+                        )
+                    }
+            }
+        }
+
+        GallerySection("Dividers (stock)") {
+            Text("Above the divider", style = MaterialTheme.typography.bodyMedium)
+            HorizontalDivider()
+            Text("Between the dividers", style = MaterialTheme.typography.bodyMedium)
+            HorizontalDivider(thickness = 2.dp)
+            Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Left")
+                VerticalDivider(Modifier.padding(horizontal = 12.dp))
+                Text("Right")
+            }
+        }
+
+        GallerySection("Extended FAB (stock)") {
+            ExtendedFloatingActionButton(onClick = {}) {
+                Icon(painterResource(R.drawable.ic_bluetooth_searching), null)
+                Spacer(Modifier.width(8.dp))
+                Text("Scan")
+            }
+        }
+
+        GallerySection("Basic alert dialog (stock)") {
+            MorphButton(onClick = { showBasicDialog = true }) { Text("BasicAlertDialog") }
+        }
+
+
+        GallerySection("Adaptive layout (BLOO)") {
+            Text(
+                "${adaptive.mode.label} · ${adaptive.widthDp.toInt()} × ${adaptive.heightDp.toInt()} dp",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                "Content max ${adaptive.contentMaxWidth.value.toInt()} dp · rail expanded ${adaptive.railExpanded} · two-pane logs ${adaptive.useTwoPaneLogs}",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            adaptive.hinge.label?.let {
+                Text("Hinge: $it", style = MaterialTheme.typography.bodySmall, color = colors.primary)
+            }
+            val columns = when (adaptive.mode) {
+                LayoutMode.COMPACT -> 1
+                LayoutMode.MEDIUM -> 2
+                LayoutMode.EXPANDED -> 3
+            }
+            Text(
+                "This block reflows: $columns column(s)",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                repeat(columns) { i ->
+                    Surface(
+                        shape = TileShape,
+                        color = colors.secondaryContainer,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            "Pane ${i + 1}",
+                            Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+        }
+
+        GallerySection("Metric tiles (BLOO)") {
+            val tempColor = rememberTempColor(36.5)
+            val metrics: List<@Composable (Modifier) -> Unit> = listOf(
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_bolt, label = "Voltage", value = "20.02", unit = "V",
+                        footnote = "avg 19.87 · max 20.31", container = colors.surfaceContainerHigh, modifier = m,
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_flash_on, label = "Power", value = "40.1", unit = "W",
+                        footnote = "peak 41.8 W", container = colors.surfaceContainerHigh, modifier = m,
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_thermostat, label = "Temperature", value = "36.5", unit = "°C",
+                        footnote = "warm", container = colors.surfaceContainerHigh, modifier = m,
+                        valueColor = tempColor,
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_battery_full, label = "Capacity", value = "1.24", unit = "Ah",
+                        footnote = "over limit", container = colors.errorContainer, modifier = m, alert = true,
+                    )
+                },
+            )
+            val metricColumns = if (adaptive.mode == LayoutMode.COMPACT) 1 else 2
+            metrics.chunked(metricColumns).forEach { rowItems ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    rowItems.forEach { tile -> Box(Modifier.weight(1f)) { tile(Modifier.fillMaxWidth()) } }
+                    repeat(metricColumns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+
+        GallerySection("Press-grow box (BLOO)") {
+            val growSource = rememberPressGrowInteraction()
+            PressGrowBox(interactionSource = growSource) {
+                MorphButton(onClick = {}, interactionSource = growSource) { Text("Hold to grow") }
+            }
+            Text(
+                "The box grows toward the row while pressed, capped at BLOO's single-button ceiling.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Relative time + update badge (BLOO)") {
+            val now = System.currentTimeMillis()
+            listOf(30_000L, 5 * 60_000L, 3 * 3_600_000L, 2 * 86_400_000L).forEach { ago ->
+                Text(
+                    "${ago / 60_000.coerceAtLeast(1)} min old → ${relativeLabel(now, now - ago)}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            var badgeOn by remember { mutableStateOf(true) }
+            UpdateBadged(visible = badgeOn) {
+                MorphButton(onClick = { badgeOn = !badgeOn }) {
+                    Text(if (badgeOn) "Hide update dot" else "Show update dot")
+                }
+            }
+        }
+
+        GallerySection("Legible text on glass (BLOO)") {
+            Text(
+                "The contrast guard retunes text tone for the backdrop band. Same source color, raw vs guarded:",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+            val backdrop = colors.primaryContainer
+            CompositionLocalProvider(LocalBackdropBand provides bandOf(backdrop)) {
+                Surface(shape = TileShape, color = backdrop, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("raw 55% alpha", color = colors.onPrimaryContainer.copy(alpha = 0.55f))
+                        Text("guarded 55% alpha", color = colors.onPrimaryContainer.copy(alpha = 0.55f).legible())
+                    }
+                }
+            }
+        }
+
+        GallerySection("Meter chart (BLOO)") {
+            val demoSamples = remember {
+                val base = System.currentTimeMillis()
+                List(240) { i ->
+                    val v = 20.0 + 0.4 * sin(i / 9.0)
+                    val a = 2.0 + 0.6 * sin(i / 13.0 + 1)
+                    Sample(
+                        t = base - (240 - i) * 500L,
+                        voltage = v, current = a, power = v * a,
+                        dPlus = 0.6, dMinus = 0.6,
+                        tempC = 31.0 + i * 0.01, wh = i * 0.003, ah = i * 0.0001,
+                        protocol = 1, group = 1,
+                    )
+                }
+            }
+            MeterChartCard(samples = demoSamples)
+        }
+
+
+        GallerySection("Top bar (BLOO)") {
+            StudioTopBar(
+                title = "Meter",
+                subtitle = "Live readout",
+                actions = {
+                    MorphIconButton(onClick = {}, description = "Keyboard shortcuts") {
+                        Icon(painterResource(R.drawable.ic_keyboard), null)
+                    }
+                },
+            )
+        }
+
+        GallerySection("Floating bar (BLOO)") {
+            val destinations = if (adaptive.mode == LayoutMode.COMPACT) {
+                listOf(
+                    "Meter" to R.drawable.ic_bolt,
+                    "Logs" to R.drawable.ic_flag,
+                    "Settings" to R.drawable.ic_more_vert,
+                )
+            } else {
+                listOf(
+                    "Meter" to R.drawable.ic_bolt,
+                    "Lab" to R.drawable.ic_flash_on,
+                    "Logs" to R.drawable.ic_flag,
+                    "Settings" to R.drawable.ic_more_vert,
+                )
+            }
+            Text(
+                if (adaptive.mode == LayoutMode.COMPACT) {
+                    "Horizontal bar · 3 destinations on compact"
+                } else {
+                    "Horizontal bar · 4 destinations + vertical bar from medium up"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            StudioHorizontalFloatingBar(
+                tabs = destinations,
+                selectedTab = barTab.coerceAtMost(destinations.lastIndex),
+                onSelectTab = { barTab = it },
+                primary = PrimaryAction(
+                    icon = R.drawable.ic_bluetooth_searching,
+                    label = "Scan",
+                    onClick = {},
+                ),
+                showPair = adaptive.isWide,
+                onPair = {},
+            )
+            if (adaptive.isWide) {
+                Row(Modifier.height(320.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    StudioVerticalFloatingBar(
+                        primary = PrimaryAction(
+                            icon = R.drawable.ic_fiber_manual_record,
+                            label = "Record",
+                            onClick = {},
+                        ),
+                        showPair = true,
+                        onPair = {},
+                        onShowShortcuts = { showShortcuts = true },
+                    )
+                    Text(
+                        "Vertical bar for medium/expanded windows",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                }
+            }
+        }
+
+        GallerySection("Keyboard shortcuts (BLOO)") {
+            Text(
+                "Alt+1..4 switch tabs · Ctrl+P pair · Ctrl+L log · Ctrl+/ help · Esc back",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            MorphButton(onClick = { showShortcuts = true }) { Text("Open shortcuts dialog") }
+        }
+
+        GallerySection("Motion entrance (BLOO)") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(4) { i ->
+                    Surface(
+                        shape = TileShape,
+                        color = colors.secondaryContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fadeSlideEntrance(
+                                delayMillis = i * 70L,
+                                entranceKey = "gallery-entrance-$i-$entranceCycle",
+                            ),
+                    ) {
+                        Text(
+                            "Entrance ${i + 1}",
+                            Modifier.padding(12.dp),
+                            color = colors.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+            MorphButton(onClick = { entranceCycle++ }) { Text("Replay entrance") }
+        }
+
+        GallerySection("Cascade (BLOO)") {
+            val cascade = remember { newCascade { cascadeProgress.value } }
+            CompositionLocalProvider(LocalCascade provides cascade) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(4) { i ->
+                        Surface(
+                            shape = TileShape,
+                            color = colors.tertiaryContainer,
+                            modifier = Modifier.fillMaxWidth().cascadeItem(),
+                        ) {
+                            Text(
+                                "Cascade ${i + 1}",
+                                Modifier.padding(12.dp),
+                                color = colors.onTertiaryContainer,
+                            )
+                        }
+                    }
+                }
+            }
+            MorphButton(
+                onClick = {
+                    cascadeScope.launch {
+                        cascadeProgress.snapTo(0f)
+                        cascadeProgress.animateTo(1f, tween(900))
+                    }
+                },
+            ) { Text("Replay cascade") }
+        }
+
+        GallerySection("Accessibility (BLOO)") {
+            val touchExploration = rememberTouchExplorationEnabled()
+            Text(
+                "Touch exploration / screen reader: ${if (touchExploration) "on" else "off"}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                "Live from the accessibility manager - toggling TalkBack updates the app without restarting.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+
+        GallerySection("Tilt (BLOO)") {
+            val tilt = rememberTilt(active = true)
+            fun fmt(v: Float) = "%.2f".format(v)
+            CompositionLocalProvider(LocalTilt provides tilt) {
+                Surface(shape = TileShape, color = colors.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(64.dp)
+                                .graphicsLayer {
+                                    rotationX = -tilt.y * 12f
+                                    rotationY = tilt.x * 12f
+                                    cameraDistance = 12f * density
+                                }
+                                .background(colors.primary, TileShape),
+                        )
+                        Column {
+                            Text("Tilt the device", style = MaterialTheme.typography.titleSmall)
+                            Text("tilt  x ${fmt(tilt.x)}  y ${fmt(tilt.y)}", style = MaterialTheme.typography.bodySmall)
+                            Text("hold  x ${fmt(tilt.holdX)}  y ${fmt(tilt.holdY)}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "sheen ${fmt(sheenCentre(tilt.holdX, tilt.holdY))} · strength ${fmt(sheenStrength(glintStrength(tilt.x, tilt.y)))}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                "Reads the accelerometer while the app is on screen; on the emulator rotate the virtual device.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Toasts pile (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MorphButton(onClick = { repeat(3) { onToast("Pile toast ${it + 1}") } }) { Text("Fire 3 toasts") }
+                MorphButton(
+                    onClick = { onToast("Tap the pile to fan · hold to pause · long-press to copy") },
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Tip toast") }
+            }
+            Text(
+                "The real ToastHost pile: tap fans it out, holding pauses expiry, long-press copies.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+
+        GallerySection("Device sheet (BLOO)") {
+            val fakeDevices = remember {
+                MeterUiState(
+                    scan = ScanState(
+                        scanning = false,
+                        devices = listOf(
+                            DiscoveredDevice("AA:BB:CC:DD:EE:01", "FNB58", -52, isFnb = true),
+                            DiscoveredDevice("AA:BB:CC:DD:EE:02", "FNB48P", -67, isFnb = true),
+                            DiscoveredDevice("11:22:33:44:55:66", "Headphones", -81, isFnb = false),
+                        ),
+                    ),
+                )
+            }
+            MorphButton(onClick = { showDeviceSheet = true }) { Text("Open device sheet") }
+            Text(
+                "The real pairing sheet with a fake scan list - it asks for Nearby devices permission first, exactly like the app.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Liquid glass surface (BLOO)") {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
+                    .clip(TileShape)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(colors.primary, colors.tertiary, colors.secondary),
+                        ),
+                    ),
+            ) {
+                LiquidGlassSurface(
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.padding(18.dp).fillMaxWidth().height(52.dp),
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Liquid glass · liquid = true", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                LiquidGlassSurface(
+                    shape = RoundedCornerShape(24.dp),
+                    liquid = false,
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 84.dp).fillMaxWidth().height(48.dp),
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Liquid glass · flat fallback", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+            Text(
+                "The same surface the bar pill and FAB use: refraction when the device can, flat tint with the BLOO rim otherwise.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        if (showStockDialog) {
+            AlertDialog(
+                onDismissRequest = { showStockDialog = false },
+                icon = { Icon(painterResource(R.drawable.ic_delete), null) },
+                title = { Text("Delete this log?") },
+                text = { Text("Stock M3 AlertDialog with icon, title, body and confirm/dismiss actions.") },
+                confirmButton = {
+                    TextButton(onClick = { showStockDialog = false }) { Text("Delete") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showStockDialog = false }) { Text("Cancel") }
+                },
+            )
+        }
+
+        if (showShortcuts) {
+            ShortcutsDialog(onDismiss = { showShortcuts = false })
+        }
+
+        if (showDeviceSheet) {
+            DeviceSheet(
+                ui = MeterUiState(
+                    scan = ScanState(
+                        scanning = false,
+                        devices = listOf(
+                            DiscoveredDevice("AA:BB:CC:DD:EE:01", "FNB58", -52, isFnb = true),
+                            DiscoveredDevice("AA:BB:CC:DD:EE:02", "FNB48P", -67, isFnb = true),
+                            DiscoveredDevice("11:22:33:44:55:66", "Headphones", -81, isFnb = false),
+                        ),
+                    ),
+                ),
+                onDismiss = { showDeviceSheet = false },
+                onStartScan = {},
+                onStopScan = {},
+                onConnect = { _, _ -> showDeviceSheet = false },
+                onConnectDemo = { showDeviceSheet = false },
+                onDisconnect = {},
+            )
+        }
+
+        if (showBasicDialog) {
+            BasicAlertDialog(onDismissRequest = { showBasicDialog = false }) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    tonalElevation = 6.dp,
+                    color = colors.surfaceContainerHigh,
+                ) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("BasicAlertDialog", style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            "A bare dialog slot - you supply the surface and content.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                        TextButton(onClick = { showBasicDialog = false }) { Text("Got it") }
+                    }
+                }
+            }
         }
         if (showSheet) {
             ModalBottomSheet(

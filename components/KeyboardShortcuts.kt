@@ -1,12 +1,28 @@
 package com.example.app.ui.input
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -16,14 +32,25 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.lordreset.fnb58.R
 
 /**
- * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
- * Vendor-copy into your app: change the package line and any marked APP-SPECIFIC constants.
- * Learned from BLOO (ServerReset/Bloo) + FNB Studio. See SKILL.md §§6–10.
+ * Global, mouse/keyboard-friendly shortcuts. Attach to the root so Tab focus
+ * navigation still works; only the combinations below are consumed.
+ *
+ *  Alt+1 / 1  Meter      Alt+2 / 2  Lab        Alt+3 / 3  Logs      Alt+4 / 4  Settings
+ *  Ctrl/Cmd+P Pair / switch meter
+ *  Ctrl/Cmd+L Start or stop logging
+ *  Ctrl/Cmd+E Export newest log (when one exists)
+ *  Ctrl/Cmd+Shift+D Disconnect
+ *  Ctrl/Cmd+/ or ? (Shift+/)  This help dialog
+ *  Esc        Close sheet/dialog, otherwise back to Meter
  */
 @Composable
-fun Modifier.keyboardShortcuts(
+fun Modifier.studioKeyboardShortcuts(
     onSelectTab: (Int) -> Unit,
     onPair: () -> Unit,
     onToggleLogging: () -> Unit,
@@ -86,3 +113,67 @@ fun Modifier.keyboardShortcuts(
     }
 }
 
+private data class ShortcutRow(val keys: String, val action: String)
+
+private val shortcutRows = listOf(
+    ShortcutRow("1  ·  2  ·  3  ·  4   (or Alt+1…4)", "Meter · Lab · Logs · Settings"),
+    ShortcutRow("Ctrl/⌘ + P", "Pair or switch meter"),
+    ShortcutRow("Ctrl/⌘ + L", "Start or stop logging"),
+    ShortcutRow("Ctrl/⌘ + E", "Export newest log as CSV"),
+    ShortcutRow("Ctrl/⌘ + Shift + D", "Disconnect meter"),
+    ShortcutRow("Ctrl/⌘ + /  or  ?", "This shortcuts dialog"),
+    ShortcutRow("Esc", "Close sheet / dialog, else go to Meter"),
+    ShortcutRow("Tab / Shift+Tab", "Move focus (mouse & keyboard)"),
+    ShortcutRow("Enter / Space", "Activate focused control"),
+    ShortcutRow("Mouse wheel / drag", "Scroll pages, lists and chart ranges"),
+)
+
+@Composable
+fun ShortcutsDialog(onDismiss: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    GlassAlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Box(
+                Modifier.size(56.dp).clip(CircleShape).background(colors.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_keyboard), contentDescription = null, Modifier.size(28.dp), tint = colors.onPrimaryContainer)
+            }
+        },
+        title = "Keyboard & mouse",
+        text = {
+            Column {
+                Text(
+                    "Works with a Bluetooth/USB keyboard or mouse attached to your phone or tablet — handy on foldables and DeX-style desktops.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(14.dp))
+                shortcutRows.forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = colors.surfaceContainerHighest,
+                            contentColor = colors.onSurfaceVariant,
+                        ) {
+                            Text(
+                                row.keys,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(row.action, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        },
+        buttons = {
+            MorphButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+        },
+    )
+}
