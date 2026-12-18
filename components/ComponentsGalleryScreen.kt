@@ -1,6 +1,21 @@
 package com.lordreset.fnb58.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import kotlinx.coroutines.delay
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.ScrollState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -168,6 +183,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import com.lordreset.fnb58.ui.components.LocalReduceMotion
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -260,18 +278,20 @@ fun ComponentsGalleryScreen(
     val cascadeScope = rememberCoroutineScope()
     var showDeviceSheet by remember { mutableStateOf(false) }
 
+    val galleryScroll = rememberScrollState()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
         modifier
             .fillMaxHeight()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(galleryScroll)
             .widthIn(max = adaptive.contentMaxWidth)
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        CompositionLocalProvider(LocalGalleryScroll provides galleryScroll) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MorphButton(
                 onClick = onBack,
@@ -661,6 +681,47 @@ fun ComponentsGalleryScreen(
                 "PuffyDiamond" to MaterialShapes.PuffyDiamond, "PixelCircle" to MaterialShapes.PixelCircle,
                 "PixelTriangle" to MaterialShapes.PixelTriangle, "Bun" to MaterialShapes.Bun,
                 "Heart" to MaterialShapes.Heart,
+            )
+            // Live hero: one shape at a time, swapping with a pop while it
+            // slowly turns - so the shape set reads as motion, not a table.
+            var heroIndex by remember { mutableIntStateOf(0) }
+            val heroReduce = LocalReduceMotion.current
+            if (!heroReduce) {
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(1400)
+                        heroIndex = (heroIndex + 1) % allShapes.size
+                    }
+                }
+            }
+            val spin = if (heroReduce) null else rememberInfiniteTransition(label = "shapeSpin").animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)),
+                label = "shapeSpinAngle",
+            )
+            // Motion scheme specs are @Composable: read them outside transitionSpec.
+            val heroEnter = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+            val heroExit = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+            AnimatedContent(
+                targetState = heroIndex,
+                transitionSpec = {
+                    (scaleIn(initialScale = 0.6f, animationSpec = heroEnter) + fadeIn()) togetherWith
+                        (scaleOut(targetScale = 1.3f, animationSpec = heroExit) + fadeOut())
+                },
+                label = "shapeHero",
+            ) { index ->
+                Box(
+                    Modifier
+                        .size(88.dp)
+                        .graphicsLayer { rotationZ = spin?.value ?: 0f }
+                        .background(colors.primary, allShapes[index].second.toShape()),
+                )
+            }
+            Text(
+                allShapes[heroIndex].first,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.primary,
             )
             Text(
                 "All ${allShapes.size} expressive shapes",
@@ -1634,6 +1695,7 @@ fun ComponentsGalleryScreen(
             }
         }
     }
+
         if (showDrawer) {
             val drawerState = rememberDrawerState(DrawerValue.Closed)
             androidx.compose.runtime.LaunchedEffect(Unit) { drawerState.open() }
@@ -1667,17 +1729,52 @@ fun ComponentsGalleryScreen(
                 }
             }
         }
+        }
     }
 }
+
+/** The gallery's scroll state, so every section can animate itself in on first view. */
+private val LocalGalleryScroll = compositionLocalOf<ScrollState?> { null }
 
 @Composable
 private fun GallerySection(title: String, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
-    androidx.compose.material3.Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-        Column(
-            Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) { content() }
+    val scroll = LocalGalleryScroll.current
+    val reduce = LocalReduceMotion.current
+    var appeared by remember { mutableStateOf(reduce || scroll == null) }
+    var topPx by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    if (scroll != null) {
+        val onScreen by remember {
+            derivedStateOf { scroll.value + scroll.viewportSize >= topPx }
+        }
+        LaunchedEffect(onScreen) { if (onScreen) appeared = true }
+    }
+    // Expressive entrance: each section fades and rises as it first scrolls
+    // into view (reduced motion shows everything settled).
+    val progress by animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>(),
+        label = "sectionEntrance",
+    )
+    Column(
+        Modifier
+            .onGloballyPositioned { coords ->
+                // Content-space y: measured once, before any scrolling.
+                if (topPx == Int.MAX_VALUE) {
+                    topPx = (coords.positionInWindow().y + (scroll?.value ?: 0)).toInt()
+                }
+            }
+            .graphicsLayer {
+                alpha = progress
+                translationY = (1f - progress) * 36.dp.toPx()
+            },
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
+        androidx.compose.material3.Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { content() }
+        }
     }
 }

@@ -810,3 +810,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - GalleryRenderTest now runs 9 configurations: compact (411dp), medium (720dp), expanded (1080dp), tablet (1706dp), landscape phone (891x411), landscape tablet (1024x768), small phone (320dp), desktop (1920dp), plus the interactive device-sheet check - 61 sections each, every node asserted against the horizontal viewport, all green (190 tests total).
 - Robolectric qualifiers set the window size per test: `@Config(qualifiers = "w320dp-h640dp-mdpi")` etc. `wm size`/`wm density` tricks are unnecessary in JVM tests - one config annotation per orientation/size.
 - A `NoSuchFileException: .../binary/in-progress-results-generic.bin` from a test task is a stale-result artifact, not a test failure: `rm -rf <module>/build/test-results <module>/build/reports` and rerun.
+
+## 2026-12-18 (continued) — Animate everything: scroll-triggered section entrances (FNB Studio 2.1.116)
+
+- Pattern: `val LocalGalleryScroll = compositionLocalOf<ScrollState?> { null }`, provided around the scrollable content; each section does `derivedStateOf { scroll.value + scroll.viewportSize >= topPx }` and flips a one-way `appeared` flag, then `animateFloatAsState(..., motionScheme.defaultSpatialSpec())` drives alpha + translationY. Content y is measured ONCE at scroll 0 (`positionInWindow().y + scroll.value`) - measuring later would fold the scroll offset in.
+- Compose APIs that are EXTENSION imports (easy to miss): `androidx.compose.ui.layout.positionInWindow`, `androidx.compose.animation.core.animateFloat` (on InfiniteTransition). A substring-based import guard (`if "animateFloat" not in s`) skips `animateFloat` when `animateFloatAsState` is already imported - check imports as a line list, not substrings.
+- Brace counting to close an inserted block can eat the NEXT sibling's brace if the block was never closed in the first place: the first depth-0 close you meet may be the enclosing container's. Verify nesting (or count from the enclosing function and insert before its close).
+- `motionScheme` specs stay unusable inside `transitionSpec`/`LaunchedEffect` - hoist them, always.
+- Under the held test clock an entrance spring needs ~1.2s of advanceTimeBy before a capture is fully opaque; 600ms can capture a mid-fade frame.
