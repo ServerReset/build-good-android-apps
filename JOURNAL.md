@@ -862,3 +862,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - These DO work under Robolectric: Switch and Checkbox via performClick (assert the callback's state), Slider via `performSemanticsAction(SemanticsActions.SetProgress) { it(0.8f) }`, StudioTextField via `performTextInput("hello")` (SetText semantics). Gallery suite is now 20 tests (9 size sweeps + 11 interactions), 201 tests overall.
 - `isToggleable()` matches EVERY toggle in the tree - hosting two (switch + checkbox) fails with "found 2 nodes". Tag ambiguous nodes with `Modifier.testTag(...)` and use `onNodeWithTag`.
 - `isSlider()` and `hasSetProgressAction()` do not exist in this compose-test version; tag the slider and drive SetProgress directly.
+
+## 2026-12-18 (continued) — The two un-automatable interactions verified by hand on the Pixel
+
+- With adb input working again, FloatingActionButtonMenu expand (Action one/two appear) and collapse (tap an item), plus ToggleFloatingActionButton checked state (record -> stop icon, square -> circle morph, dim -> bright container) were verified on the Pixel. The JVM harness cannot drive these; a real screen closes them.
+- Reaching a target in a long gallery without uiautomator (it gets SIGKILLed on the device): scroll until the screenshot stops changing, then locate the control by COLOR BLOB DETECTION in the screenshot (filter pixels by the container color, group contiguous y-bands, tap the band's center). Eyeballed dp->px scaling was off by ~90px; pixel detection was exact.
