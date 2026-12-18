@@ -875,3 +875,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Concentric nesting (BLOO): card Large(24) > panel Standard(16) > tile Small(12), so an inner corner never bulges against its parent.
 - Test the scale like BlooShapesTest: each token is a whole eighth of the base, tokens are strictly ordered, and the theme slots are monotonic - note the expressive order is large < largeIncreased < extraLarge < extraLargeIncreased < extraExtraLarge (largeIncreased is NOT above extraLarge).
 - `RoundedCornerShape.topStart` is a CornerSize, not a Dp: resolve with `toPx(Size(1000f, 1000f), Density(1f))` in tests.
+
+## 2026-12-18 (continued) — Content behind frosted top/bottom chrome
+
+- Gallery restructured: the scrolling content is the HAZE SOURCE (`Modifier.hazeSource(haze)`) and the top bar (Back + title) and bottom bar (size-class readout + scroll-to-top TextButton) are `LiquidGlassSurface(shape = RectangleShape, hazeState = haze, tint = surface @ 0.72)` overlays aligned in the Box. Content keeps `statusBarsPadding`/`navigationBarsPadding` OFF itself (they move onto the bars) so it truly scrolls behind them, with top/bottom padding reserving the bar heights.
+- This is the pattern for edge-to-edge chrome anywhere: source = content, chrome = glass surface over it; the bars' own insets belong to the bars.
+- All 88 sections x 9 configurations still pass the overflow assertions with the chrome overlaid.

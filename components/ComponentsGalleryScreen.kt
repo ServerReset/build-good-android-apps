@@ -261,6 +261,7 @@ import com.lordreset.fnb58.ui.components.RevealText
 import com.lordreset.fnb58.ui.components.RollingNumber
 import com.lordreset.fnb58.ui.components.rememberDisplayedItems
 import com.lordreset.fnb58.ui.components.SkeletonBox
+import com.lordreset.fnb58.ui.components.IconBadge
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -273,6 +274,10 @@ import com.lordreset.fnb58.ui.components.StudioTextField
 import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.TileShape
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.RectangleShape
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.HazeState
 
 /**
  * Component gallery (owner directive 2026-12-15): every standard component
@@ -280,7 +285,7 @@ import kotlinx.coroutines.launch
  * Settings version line 7 times. Everything here is the real component —
  * no mocks — so overnight polish happens against shipping code.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class, ExperimentalHazeApi::class)
 @Composable
 fun ComponentsGalleryScreen(
     onBack: () -> Unit,
@@ -337,32 +342,23 @@ fun ComponentsGalleryScreen(
     var showDeviceSheet by remember { mutableStateOf(false) }
 
     val galleryScroll = rememberScrollState()
+    // Frosted chrome: the content scrolls BEHIND the top and bottom bars and is
+    // the haze source they blur.
+    val haze = remember { HazeState() }
+    val scrollScope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
         modifier
-            .fillMaxHeight()
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .fillMaxSize()
+            .hazeSource(haze)
             .verticalScroll(galleryScroll)
             .widthIn(max = adaptive.contentMaxWidth)
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp)
+            .padding(top = 104.dp, bottom = 128.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CompositionLocalProvider(LocalGalleryScroll provides galleryScroll) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            MorphButton(
-                onClick = onBack,
-                containerColor = colors.secondaryContainer,
-                contentColor = colors.onSecondaryContainer,
-            ) { Text("Back") }
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text("Components", style = MaterialTheme.typography.headlineSmall)
-                Text("Live gallery — tap everything", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
-        }
-
         GallerySection("Buttons") {
             MorphButton(onClick = {}) { Text("Filled") }
             MorphButton(
@@ -629,9 +625,22 @@ fun ComponentsGalleryScreen(
                     contentColor = colors.onSecondaryContainer,
                 ) { Text("Open menu") }
                 DropdownMenu(expanded = standaloneMenu, onDismissRequest = { standaloneMenu = false }) {
-                    DropdownMenuItem(text = { Text("Export CSV") }, onClick = { onToast("Export CSV"); standaloneMenu = false })
-                    DropdownMenuItem(text = { Text("Share…") }, onClick = { onToast("Share"); standaloneMenu = false })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = { onToast("Delete"); standaloneMenu = false })
+                    DropdownMenuItem(
+                        text = { Text("Export CSV") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_download), null) },
+                        onClick = { onToast("Export CSV"); standaloneMenu = false },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Share…") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_arrow_forward), null) },
+                        onClick = { onToast("Share"); standaloneMenu = false },
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text("Delete", color = colors.error) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), null, tint = colors.error) },
+                        onClick = { onToast("Delete"); standaloneMenu = false },
+                    )
                 }
             }
         }
@@ -1059,19 +1068,18 @@ fun ComponentsGalleryScreen(
         if (showDialog) {
             GlassAlertDialog(
                 onDismissRequest = { showDialog = false },
+                icon = {
+                    IconBadge(icon = R.drawable.ic_delete, container = colors.errorContainer, content = colors.onErrorContainer, size = 52.dp)
+                },
                 title = "Delete this log?",
-                text = { Text("Demo dialog through the app DialogLayer host, with the pop motion and scrim.") },
+                text = { Text("The session and its samples are removed from this device. This cannot be undone.") },
                 buttons = {
                     MorphButton(
                         onClick = { showDialog = false },
                         containerColor = colors.errorContainer,
                         contentColor = colors.onErrorContainer,
                     ) { Text("Delete") }
-                    MorphButton(
-                        onClick = { showDialog = false },
-                        containerColor = colors.secondaryContainer,
-                        contentColor = colors.onSecondaryContainer,
-                    ) { Text("Cancel") }
+                    TextButton(onClick = { showDialog = false }) { Text("Cancel") }
                 },
             )
         }
@@ -2119,13 +2127,43 @@ fun ComponentsGalleryScreen(
                 onDismissRequest = { showSheet = false },
                 sheetState = sheetState,
             ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text("Sheet content", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Stock ModalBottomSheet demo — drag down or tap Close.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Column(Modifier.padding(horizontal = 20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(icon = R.drawable.ic_bluetooth, size = 40.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Meter options", style = MaterialTheme.typography.titleLarge)
+                            Text("Connected over Bluetooth LE", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        }
+                        MorphIconButton(onClick = { showSheet = false }, description = "Close") {
+                            Icon(painterResource(R.drawable.ic_close), null)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    listOf(
+                        Triple(R.drawable.ic_bolt, "Live readings", "Voltage, current and power"),
+                        Triple(R.drawable.ic_flag, "Logging", "Recording to a session"),
+                        Triple(R.drawable.ic_battery_full, "Energy", "1.24 Ah this session"),
+                    ).forEach { (icon, title, subtitle) ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { showSheet = false }.padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(painterResource(icon), null, Modifier.size(22.dp), tint = colors.primary)
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(title, style = MaterialTheme.typography.titleSmall)
+                                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
+                            Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                        }
+                        HorizontalDivider()
+                    }
                     Spacer(Modifier.height(16.dp))
-                    MorphButton(onClick = { showSheet = false }) { Text("Close") }
-                    Spacer(Modifier.height(24.dp))
+                    MorphButton(onClick = { showSheet = false }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Done")
+                    }
+                    Spacer(Modifier.height(28.dp))
                 }
             }
         }
@@ -2192,6 +2230,49 @@ fun ComponentsGalleryScreen(
                 }
             }
         }
+        }
+
+        LiquidGlassSurface(
+            shape = RectangleShape,
+            hazeState = haze,
+            tint = colors.surface.copy(alpha = 0.72f),
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        ) {
+            Row(
+                Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MorphButton(
+                    onClick = onBack,
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Back") }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("Components", style = MaterialTheme.typography.titleLarge)
+                    Text("Live gallery — tap everything", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+
+        LiquidGlassSurface(
+            shape = RectangleShape,
+            hazeState = haze,
+            tint = colors.surface.copy(alpha = 0.72f),
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+        ) {
+            Row(
+                Modifier.navigationBarsPadding().fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    adaptive.mode.label + " · " + adaptive.widthDp.toInt() + "dp",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceVariant,
+                )
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { scrollScope.launch { galleryScroll.animateScrollTo(0) } }) { Text("Top") }
+            }
         }
     }
 }
