@@ -941,3 +941,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - StudioMap markers now carry a `contentDescription` (their label) and a `clickable(onClickLabel = ...)`: accessible AND testable by name. The popup itself is covered by `mapPopupOpensAndCloses` (tap marker -> card appears -> close -> gone), run with the normal advancing clock.
 - A custom Canvas surface gets no semantics for free - every interactive child drawn over it must declare its own role/label.
+
+## 2026-12-18 (continued) — Gallery jank fix: LazyColumn, measured on device
+
+- A gallery of 107 sections in a plain Column(verticalScroll) composes and lays out ALL of it up front: on a Pixel 9 that was 42.09% janky frames with a 30ms median frame. Converting to LazyColumn (sections as keyed items, dialogs/sheets hosted outside the lazy scope) gave 3.25% janky and 7ms median with the same scroll pattern - measure with `adb shell dumpsys gfxinfo <pkg> reset` then read the percentiles after driving the scroll.
+- In a LazyColumn body only item {}/items() calls are allowed - plain composables (a header Row, a Spacer, an if(showDialog){...}) do not compile there. Move overlays next to the list (inside the Box) and wrap inline UI in item {}.
+- Offscreen lazy items do not exist in the semantics tree, so an ordered section-list scroll test still works (scroll until the title appears), but any "read bounds of offscreen node" trick does not.
