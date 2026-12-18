@@ -978,3 +978,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - A blur masked only along the gradient axis still ends on a hard outline at the shape's sides (visible as a clipped pane around a pill). Add a second DstIn pass with a horizontal gradient (transparent at the ends) when the shape is not full-width - now the blur melts into sharp content on every side.
 - Peak radius matters: 24-28dp at the edge is what makes the edge read as fuzzy; 8-16dp reads as "slightly soft".
+
+## 2026-12-18 (continued) — A short blur area cannot show a ramp
+
+- A progressive blur needs room: a 36dp strip squeezed four layers into a few pixels and read as a sharp edge. Give it ~50-60dp (`navInset + 32dp`) and it becomes a soft feathered oval.
+- Also feather the cross axis (horizontal gradient) on non-full-width shapes, or the blur visibly stops on the shape's outline.
