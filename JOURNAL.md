@@ -851,3 +851,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Compose-test gotchas: overlay menu text can sit under `ClearAndSetSemantics` in the merged tree - query with `useUnmergedTree = true`. `assertIsOn/Off` reads the semantics ToggleableState, which lags the animation; assert the hoisted state variable the component drives instead.
 - Two interactions resist the JVM harness: FloatingActionButtonMenu expand/collapse and ToggleFloatingActionButton checked state - semantics clicks and injected taps both fail to reach their handlers under Robolectric, so those stay manual-on-device checks. Honest split: 18 gallery tests automate what the harness can actually drive.
 - Full-capture inspection at compact and tablet: all 88 sections render in sequence with content capped/centered on wide windows.
+
+## 2026-12-18 (continued) — FAB-menu interactions confirmed un-automatable; all 9 size sheets inspected
+
+- FloatingActionButtonMenu items wrap their content in ClearAndSetSemantics (no click action anywhere in the subtree) and injected taps never reach their pointer handlers under Robolectric; ToggleFloatingActionButton's onCheckedChange also never fires, even with a realistic down/advance/up press and a stepped clock. Both are manual-on-device checks; removed from the suite (18 gallery tests stay green).
+- Inspected the full 88-section capture set at ALL nine configurations (compact, medium, expanded, tablet, landscape phone, landscape tablet, small phone 320dp, desktop 1920dp): every section renders in every size/orientation - one column on narrow windows, width-capped and centered on wide ones, no clipped or broken frames.
