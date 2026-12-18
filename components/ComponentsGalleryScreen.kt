@@ -79,6 +79,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AppBarColumn
+import androidx.compose.material3.AppBarRow
 import androidx.compose.material3.MenuGroupShapes
 import androidx.compose.material3.MenuItemShapes
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -2014,6 +2016,40 @@ fun ComponentsGalleryScreen(
                     state = rememberSearchBarState(),
                     inputField = searchInput,
                     content = { },
+                )
+            }
+        }
+
+
+        GallerySection("App bar row + column (expressive)") {
+            var pinned by remember { mutableStateOf(true) }
+            AppBarRow {
+                clickableItem(
+                    onClick = {},
+                    icon = { Icon(painterResource(R.drawable.ic_search), null) },
+                    label = "Search",
+                )
+                toggleableItem(
+                    checked = pinned,
+                    onCheckedChange = { pinned = it },
+                    icon = { Icon(painterResource(R.drawable.ic_flag), null) },
+                    label = "Pin",
+                )
+                customItem(
+                    appbarContent = { Text("Custom") },
+                    menuContent = { Text("Custom item in the overflow") },
+                )
+            }
+            AppBarColumn {
+                clickableItem(
+                    onClick = {},
+                    icon = { Icon(painterResource(R.drawable.ic_bolt), null) },
+                    label = "Measure",
+                )
+                clickableItem(
+                    onClick = {},
+                    icon = { Icon(painterResource(R.drawable.ic_flag), null) },
+                    label = "Log",
                 )
             }
         }

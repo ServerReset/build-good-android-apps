@@ -838,3 +838,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Added: FloatingActionButtonMenu with FloatingActionButtonMenuItem (scope extension), ToggleFloatingActionButton, SegmentedListItem (trailing content lambda, NOT headlineContent - it follows ListItem's shape), Scrim bounded in a Box, ExpandedFullScreenSearchBar behind a button.
 - Interaction tests now cover six overlays automatically: AlertDialog, ModalBottomSheet, DropdownMenu, ModalDrawerSheet, TooltipBox (long click via performTouchInput { longClick() }) and SnackbarHost (showSnackbar from a LaunchedEffect; clicking the action label flips the returned SnackbarResult). Dialogs cannot be bitmap-captured in Robolectric but their content is in the semantics tree.
 - Section count is now 87; always regenerate the test's section list from the source (`re.findall(r'GallerySection\("([^"]+)"')`) instead of editing it by hand.
+
+## 2026-12-18 (continued) — AppBarRow/AppBarColumn: the last undemoed API (88 sections)
+
+- The AppBar DSL (`AppBarDsl.kt`): inside `AppBarRow { }` / `AppBarColumn { }` you declare items with `clickableItem(onClick, icon, label)`, `toggleableItem(checked, onCheckedChange, icon, label)` or `customItem(appbarContent, menuContent)`; overflow beyond `maxItemCount` goes into an automatic menu built from the labels.
+- With that demoed, every public composable in the material3 1.5 sources is now represented in the gallery (88 sections), except internals and components with no public entry point.
+- 9 configurations x 88 sections + 6 overlay interaction tests: all green.
