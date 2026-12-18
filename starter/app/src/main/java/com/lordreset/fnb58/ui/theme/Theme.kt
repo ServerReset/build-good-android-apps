@@ -30,23 +30,23 @@ import androidx.compose.ui.unit.sp
 import com.lordreset.fnb58.data.AppSettings
 import com.lordreset.fnb58.data.ThemeMode
 
-val HeroShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomStart = 36.dp, bottomEnd = 12.dp)
+val HeroShape = RoundedCornerShape(topStart = StudioShape.Hero, topEnd = StudioShape.Hero, bottomStart = StudioShape.Hero, bottomEnd = StudioShape.Small)
 // Concentric corner tokens (BLOO BlooShape): outer cards 24dp, inner tiles
 // one padding step down at 16dp; accent scoop keeps the 10dp bottom-end.
-val TileShape = RoundedCornerShape(24.dp)
-val TileAccentShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 24.dp, bottomEnd = 10.dp)
-val SmallTileShape = RoundedCornerShape(16.dp)
-val ChipShape = RoundedCornerShape(50)
+val TileShape = RoundedCornerShape(StudioShape.Large)
+val TileAccentShape = RoundedCornerShape(topStart = StudioShape.Large, topEnd = StudioShape.Large, bottomStart = StudioShape.Large, bottomEnd = StudioShape.Scoop)
+val SmallTileShape = RoundedCornerShape(StudioShape.Standard)
+val ChipShape = RoundedCornerShape(StudioShape.Pill)
 
 val StudioShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
-    largeIncreased = RoundedCornerShape(32.dp),
-    extraLargeIncreased = RoundedCornerShape(44.dp),
-    extraExtraLarge = RoundedCornerShape(56.dp),
+    extraSmall = RoundedCornerShape(StudioShape.Tiny),
+    small = RoundedCornerShape(StudioShape.SmallPlus),
+    medium = RoundedCornerShape(StudioShape.Medium),
+    large = RoundedCornerShape(StudioShape.Dialog),
+    extraLarge = RoundedCornerShape(StudioShape.Hero),
+    largeIncreased = RoundedCornerShape(StudioShape.Big),
+    extraLargeIncreased = RoundedCornerShape(StudioShape.Huge),
+    extraExtraLarge = RoundedCornerShape(StudioShape.Max),
 )
 
 private val StudioLightColors: ColorScheme = lightColorScheme(

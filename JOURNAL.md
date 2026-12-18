@@ -867,3 +867,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - With adb input working again, FloatingActionButtonMenu expand (Action one/two appear) and collapse (tap an item), plus ToggleFloatingActionButton checked state (record -> stop icon, square -> circle morph, dim -> bright container) were verified on the Pixel. The JVM harness cannot drive these; a real screen closes them.
 - Reaching a target in a long gallery without uiautomator (it gets SIGKILLed on the device): scroll until the screenshot stops changing, then locate the control by COLOR BLOB DETECTION in the screenshot (filter pixels by the container color, group contiguous y-bands, tap the band's center). Eyeballed dp->px scaling was off by ~90px; pixel detection was exact.
+
+## 2026-12-18 (continued) — One shared corner scale, BLOO-style (FNB Studio 2.1.117)
+
+- Adopted Bloo's strongest pattern: ONE file owns every look-and-feel value (BlooValues.kt: BlooShape for corners, BlooSize for the corner steps, one spacing unit, one alpha scale, one motion list). The FNB equivalent is `StudioShape` in ui/theme/ShapeTokens.kt: a single `Base = 16.dp` and every corner is a named step derived from it (Hairline = Base/8 ... Max = Base*7/2, Pill = 50 percent).
+- Replacing literals: map every `RoundedCornerShape(N.dp)` (and named corner params) to the token with the SAME value, so the refactor is visually identical while making the base the only knob. After the swap, `grep -rhoE "RoundedCornerShape\([0-9]"` should return nothing outside the token file.
+- Concentric nesting (BLOO): card Large(24) > panel Standard(16) > tile Small(12), so an inner corner never bulges against its parent.
+- Test the scale like BlooShapesTest: each token is a whole eighth of the base, tokens are strictly ordered, and the theme slots are monotonic - note the expressive order is large < largeIncreased < extraLarge < extraLargeIncreased < extraExtraLarge (largeIncreased is NOT above extraLarge).
+- `RoundedCornerShape.topStart` is a CornerSize, not a Dp: resolve with `toPx(Size(1000f, 1000f), Density(1f))` in tests.

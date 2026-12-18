@@ -62,6 +62,7 @@ import com.lordreset.fnb58.data.DiscoveredDevice
 import com.lordreset.fnb58.data.MeterUiState
 import com.lordreset.fnb58.data.Source
 import com.lordreset.fnb58.data.hasBlePermissions
+import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.HeroShape
 import com.lordreset.fnb58.ui.theme.SmallTileShape
 import com.lordreset.fnb58.ui.theme.TileShape
@@ -479,7 +480,7 @@ private fun SignalBars(rssi: Int) {
                 Modifier
                     .width(3.dp)
                     .height((5 + i * 3).dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(StudioShape.Hairline))
                     .background(if (i <= bars) colors.primary else colors.outlineVariant),
             )
         }

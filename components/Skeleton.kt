@@ -1,5 +1,6 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -22,7 +23,7 @@ import androidx.compose.ui.unit.dp
  * (height/fill); static under reduced motion.
  */
 @Composable
-fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(16.dp)) {
+fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(StudioShape.Standard)) {
     val colors = MaterialTheme.colorScheme
     if (LocalReduceMotion.current) {
         Box(modifier.clip(shape).background(colors.surfaceContainerHighest.copy(alpha = 0.5f)))

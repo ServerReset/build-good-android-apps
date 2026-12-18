@@ -270,6 +270,7 @@ import com.lordreset.fnb58.ui.components.PrimaryFab
 import com.lordreset.fnb58.ui.components.SettingSwitchRow
 import com.lordreset.fnb58.ui.components.SliderEnds
 import com.lordreset.fnb58.ui.components.StudioTextField
+import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.TileShape
 import kotlinx.coroutines.launch
 
@@ -1626,7 +1627,7 @@ fun ComponentsGalleryScreen(
                     ),
             ) {
                 LiquidGlassSurface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(StudioShape.Large),
                     modifier = Modifier.padding(18.dp).fillMaxWidth().height(52.dp),
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1634,7 +1635,7 @@ fun ComponentsGalleryScreen(
                     }
                 }
                 LiquidGlassSurface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(StudioShape.Large),
                     liquid = false,
                     modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 84.dp).fillMaxWidth().height(48.dp),
                 ) {

@@ -57,6 +57,7 @@ import com.lordreset.fnb58.data.AlertKind
 import com.lordreset.fnb58.data.ConnectionPhase
 import com.lordreset.fnb58.data.MeterUiState
 import com.lordreset.fnb58.data.Source
+import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.TileShape
 
 @Composable
@@ -397,7 +398,7 @@ fun SettingSwitchRow(
         modifier = modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand)
             .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, interactionSource = interaction, onValueChange = onCheckedChange)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(12.dp), enabled),
+            .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small), enabled),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (enabled) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.4f))
