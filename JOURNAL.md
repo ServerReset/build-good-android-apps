@@ -832,3 +832,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Nested scrollables in the gallery's scroll column crash at measure time ("infinity maximum height"): any lazy grid (DateRangePicker) must be bounded in a fixed-height Box.
 - Overlay interaction tests: host the overlay directly (`var open by remember`, `if (open) overlay { open = false }`), click the opener, advance the held clock ~1.5s, then check the expected text exists in the semantics tree. Dialog, ModalBottomSheet, DropdownMenu and ModalDrawerSheet all verified this way (dialogs cannot be bitmap-captured in Robolectric, but their content IS in the tree).
 - Exact-parameter API drift: TopSearchBar takes NO content; DockedSearchBar DOES (trailing lambda); DropdownMenuGroup requires shapes. Check each signature in the sources before writing the demo.
+
+## 2026-12-18 (continued) — Last stock APIs + tooltip/snackbar interaction tests (87 sections, 196 tests)
+
+- Added: FloatingActionButtonMenu with FloatingActionButtonMenuItem (scope extension), ToggleFloatingActionButton, SegmentedListItem (trailing content lambda, NOT headlineContent - it follows ListItem's shape), Scrim bounded in a Box, ExpandedFullScreenSearchBar behind a button.
+- Interaction tests now cover six overlays automatically: AlertDialog, ModalBottomSheet, DropdownMenu, ModalDrawerSheet, TooltipBox (long click via performTouchInput { longClick() }) and SnackbarHost (showSnackbar from a LaunchedEffect; clicking the action label flips the returned SnackbarResult). Dialogs cannot be bitmap-captured in Robolectric but their content is in the semantics tree.
+- Section count is now 87; always regenerate the test's section list from the source (`re.findall(r'GallerySection\("([^"]+)"')`) instead of editing it by hand.

@@ -193,6 +193,12 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scrim
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.ToggleFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.rememberDateRangePickerState
@@ -1931,6 +1937,84 @@ fun ComponentsGalleryScreen(
                 listOf("One", "Two", "Three", "Four", "Five").forEachIndexed { i, label ->
                     Tab(selected = t2 == i, onClick = { t2 = i }, text = { Text(label) })
                 }
+            }
+        }
+
+
+        GallerySection("FAB menu + toggle (stock expressive)") {
+            var fabMenuOpen by remember { mutableStateOf(false) }
+            FloatingActionButtonMenu(
+                expanded = fabMenuOpen,
+                button = {
+                    FloatingActionButton(onClick = { fabMenuOpen = !fabMenuOpen }) {
+                        Icon(painterResource(R.drawable.ic_add), null)
+                    }
+                },
+            ) {
+                FloatingActionButtonMenuItem(
+                    onClick = { fabMenuOpen = false },
+                    text = { Text("Action one") },
+                    icon = { Icon(painterResource(R.drawable.ic_flag), null) },
+                )
+                FloatingActionButtonMenuItem(
+                    onClick = { fabMenuOpen = false },
+                    text = { Text("Action two") },
+                    icon = { Icon(painterResource(R.drawable.ic_bolt), null) },
+                )
+            }
+            var fabToggle by remember { mutableStateOf(false) }
+            ToggleFloatingActionButton(checked = fabToggle, onCheckedChange = { fabToggle = it }) {
+                Icon(
+                    painterResource(if (fabToggle) R.drawable.ic_stop else R.drawable.ic_fiber_manual_record),
+                    null,
+                )
+            }
+        }
+
+        GallerySection("Segmented list items (stock)") {
+            val shapes = ListItemDefaults.shapes()
+            SegmentedListItem(
+                onClick = {},
+                shapes = shapes,
+                supportingContent = { Text("Morphing list item shapes") },
+            ) { Text("Segmented item") }
+        }
+
+        GallerySection("Scrim (stock)") {
+            Box(Modifier.height(120.dp).fillMaxWidth()) {
+                Scrim(
+                    contentDescription = "Dismiss",
+                    modifier = Modifier.fillMaxSize(),
+                    onClick = {},
+                )
+            }
+        }
+
+        GallerySection("Expanded search bar (stock)") {
+            var fullSearch by remember { mutableStateOf(false) }
+            MorphButton(onClick = { fullSearch = true }) { Text("Open full-screen search") }
+            if (fullSearch) {
+                val searchInput = @Composable {
+                    SearchBarDefaults.InputField(
+                        query = "",
+                        onQueryChange = {},
+                        onSearch = {},
+                        expanded = true,
+                        onExpandedChange = {},
+                        placeholder = { Text("Search…") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                        trailingIcon = {
+                            MorphIconButton(onClick = { fullSearch = false }, description = "Close search") {
+                                Icon(painterResource(R.drawable.ic_close), null)
+                            }
+                        },
+                    )
+                }
+                ExpandedFullScreenSearchBar(
+                    state = rememberSearchBarState(),
+                    inputField = searchInput,
+                    content = { },
+                )
             }
         }
 
