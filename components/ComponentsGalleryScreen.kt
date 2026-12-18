@@ -387,6 +387,8 @@ fun ComponentsGalleryScreen(
     // haze source for the glass FAB that floats over it.
     val haze = remember { HazeState() }
     val scrollScope = rememberCoroutineScope()
+    val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     // Lazy, not a Column: 107 sections of heavy real components must compose
     // only as they come into view, or the first frame builds the whole gallery.
@@ -396,13 +398,17 @@ fun ComponentsGalleryScreen(
             .fillMaxSize()
             .hazeSource(haze)
             // Edge-to-edge (requirement): the list spans the whole screen so
-            // content draws UNDER the status and navigation bars; the insets are
-            // content padding, so rows stay readable while scrolling through.
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            // content scrolls BEHIND the transparent system bars (and behind the
+            // blur strips that sit over them); the insets are part of the list's
+            // content padding, so the first and last rows stay readable.
             .widthIn(max = adaptive.contentMaxWidth)
             .fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = statusInset + 16.dp,
+            bottom = navInset + 16.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -2501,8 +2507,6 @@ fun ComponentsGalleryScreen(
         // Completely transparent behind the system bars: a mild blur only -
         // no tint, no rim - bounded exactly to the bar heights, reserving no
         // extra space (the bars' own insets are the whole bound).
-        val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         Box(
             Modifier
                 .align(Alignment.TopCenter)

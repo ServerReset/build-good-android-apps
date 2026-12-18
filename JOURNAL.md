@@ -958,3 +958,7 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - A haze blur bounded to the system-bar height ends in a visible hard line where the blur stops (half a glyph sharp, half smeared). Mask the strip: `graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }` then `drawWithContent { drawContent(); drawRect(Brush.verticalGradient(0f to Black, .6f to Black, 1f to Transparent), blendMode = BlendMode.DstIn) }` - opaque over the bar, fading to nothing at the inner edge. The Offscreen strategy is required or DstIn blends against the whole window, not the strip.
 - Bottom strip uses the reversed gradient (transparent at the top edge, opaque at the bottom).
+
+## 2026-12-18 (continued) — Content must scroll BEHIND the blur strips
+
+- `statusBarsPadding()`/`navigationBarsPadding()` as MODIFIERS on the scroll container inset the whole viewport, so nothing ever passes under the system bars and a blur strip over them blurs empty background. For content-behind-bars: no modifier insets - put the bar heights into the list's `contentPadding` (top = status + gutter, bottom = nav + gutter) instead. Scrolled content then flows under the bars while the first/last rows stay readable.
