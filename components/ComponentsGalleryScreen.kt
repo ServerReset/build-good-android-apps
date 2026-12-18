@@ -79,6 +79,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MenuGroupShapes
+import androidx.compose.material3.MenuItemShapes
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.VerticalFloatingToolbar
 import androidx.compose.material3.SmallFloatingActionButton
@@ -191,6 +193,22 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.FlexibleBottomAppBar
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.CheckableDropdownMenuItem
+import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.ModalWideNavigationRail
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.material3.VerticalSlider
+import androidx.compose.material3.SecureTextField
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TopSearchBar
+import androidx.compose.material3.DockedSearchBar
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
@@ -1791,6 +1809,128 @@ fun ComponentsGalleryScreen(
                 TriStateCheckbox(state = ToggleableState.Off, onClick = {})
                 TriStateCheckbox(state = ToggleableState.Indeterminate, onClick = {})
                 VerticalDragHandle()
+            }
+        }
+
+
+        GallerySection("Search bar family (stock)") {
+            var query by remember { mutableStateOf("") }
+            val inputField = @Composable {
+                SearchBarDefaults.InputField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onSearch = {},
+                    expanded = false,
+                    onExpandedChange = {},
+                    placeholder = { Text("Search anything") },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                )
+            }
+            DockedSearchBar(inputField = inputField, expanded = false, onExpandedChange = {}) { }
+            TopSearchBar(state = rememberSearchBarState(), inputField = inputField)
+        }
+
+        GallerySection("Loading indicators (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                LoadingIndicator()
+                LoadingIndicator(progress = { 0.65f })
+                ContainedLoadingIndicator(progress = { 0.4f })
+            }
+        }
+
+        GallerySection("Secure text field (stock)") {
+            val pinState = rememberTextFieldState("1234")
+            SecureTextField(state = pinState, label = { Text("PIN") })
+        }
+
+        GallerySection("Vertical slider (stock)") {
+            val vState = remember { androidx.compose.material3.SliderState(value = 0.45f) }
+            Box(Modifier.height(160.dp)) {
+                VerticalSlider(state = vState, onValueChange = {})
+            }
+        }
+
+        GallerySection("Modal wide navigation rail (stock)") {
+            Box(Modifier.height(320.dp)) {
+                ModalWideNavigationRail {
+                    listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
+                        .forEachIndexed { i, (label, icon) ->
+                            WideNavigationRailItem(
+                                selected = i == 0,
+                                onClick = {},
+                                icon = { Icon(painterResource(icon), null) },
+                                label = { Text(label) },
+                                railExpanded = true,
+                            )
+                        }
+                }
+            }
+        }
+
+        GallerySection("Menu item variants (stock)") {
+            Box {
+                var menuOpen by remember { mutableStateOf(false) }
+                MorphButton(onClick = { menuOpen = true }) { Text("Open grouped menu") }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    val itemShapes = MenuItemShapes(MaterialTheme.shapes.extraSmall, MaterialTheme.shapes.small)
+                    DropdownMenuGroup(shapes = MenuGroupShapes(MaterialTheme.shapes.medium, MaterialTheme.shapes.small)) {
+                        SelectableDropdownMenuItem(text = { Text("Selectable") }, onClick = { menuOpen = false }, selected = true, shapes = itemShapes)
+                        CheckableDropdownMenuItem(text = { Text("Checkable") }, onCheckedChange = { menuOpen = false }, checked = true, shapes = itemShapes)
+                    }
+                    DropdownMenuItem(text = { Text("Plain item") }, onClick = { menuOpen = false })
+                }
+            }
+        }
+
+        GallerySection("Bottom sheet scaffold (stock)") {
+            Box(Modifier.height(300.dp)) {
+                BottomSheetScaffold(
+                    sheetContent = {
+                        Text("Peekable sheet content", style = MaterialTheme.typography.titleSmall)
+                        Text("Drag the sheet up", style = MaterialTheme.typography.bodySmall)
+                    },
+                ) { padding ->
+                    Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                        Text("Content behind the sheet", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+
+        GallerySection("Flexible bottom app bar (stock)") {
+            FlexibleBottomAppBar {
+                MorphIconButton(onClick = {}, description = "Search") {
+                    Icon(painterResource(R.drawable.ic_search), null)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text("Flexible")
+                Spacer(Modifier.weight(1f))
+                MorphIconButton(onClick = {}, description = "Add") {
+                    Icon(painterResource(R.drawable.ic_add), null)
+                }
+            }
+        }
+
+        GallerySection("Date range picker (stock)") {
+            // Bounded: the picker embeds a lazy grid, which cannot measure
+            // inside an unbounded scroll column.
+            Box(Modifier.height(520.dp)) {
+                DateRangePicker(state = rememberDateRangePickerState())
+            }
+        }
+
+        GallerySection("Scrollable tab rows (stock)") {
+            var t1 by remember { mutableIntStateOf(0) }
+            PrimaryScrollableTabRow(selectedTabIndex = t1) {
+                listOf("Alpha", "Beta", "Gamma", "Delta", "Epsilon").forEachIndexed { i, label ->
+                    Tab(selected = t1 == i, onClick = { t1 = i }, text = { Text(label) })
+                }
+            }
+            var t2 by remember { mutableIntStateOf(0) }
+            SecondaryScrollableTabRow(selectedTabIndex = t2) {
+                listOf("One", "Two", "Three", "Four", "Five").forEachIndexed { i, label ->
+                    Tab(selected = t2 == i, onClick = { t2 = i }, text = { Text(label) })
+                }
             }
         }
 

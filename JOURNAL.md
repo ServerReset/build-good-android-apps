@@ -825,3 +825,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Render-test list order MUST match the on-screen section order: the scroll helper only steps in one direction once bounds go empty (an offscreen node reports an EMPTY rect, which carries no direction). Extract the titles in file order from the gallery source and paste them into the test.
 - Acceptance window: requiring the title in the upper part of the viewport fails for the LAST section at max scroll (it can never move higher). Accept any fully visible title (`top in [0, height - 40]`).
 - 73 sections x 9 configurations with the per-node overflow assertion: all green, 190 tests overall.
+
+## 2026-12-18 (continued) — Remaining stock APIs + overlay interaction tests (83 sections)
+
+- Added the last undemoed stock APIs: DockedSearchBar/TopSearchBar, loading indicators (LoadingIndicator/ContainedLoadingIndicator), SecureTextField (new TextFieldState API: `rememberTextFieldState`), VerticalSlider (construct `SliderState(value=...)` directly), ModalWideNavigationRail, grouped menu items (Selectable/CheckableDropdownMenuItem need `shapes`, DropdownMenuGroup needs `MenuGroupShapes`), BottomSheetScaffold, FlexibleBottomAppBar, DateRangePicker, Primary/SecondaryScrollableTabRow.
+- Nested scrollables in the gallery's scroll column crash at measure time ("infinity maximum height"): any lazy grid (DateRangePicker) must be bounded in a fixed-height Box.
+- Overlay interaction tests: host the overlay directly (`var open by remember`, `if (open) overlay { open = false }`), click the opener, advance the held clock ~1.5s, then check the expected text exists in the semantics tree. Dialog, ModalBottomSheet, DropdownMenu and ModalDrawerSheet all verified this way (dialogs cannot be bitmap-captured in Robolectric, but their content IS in the tree).
+- Exact-parameter API drift: TopSearchBar takes NO content; DockedSearchBar DOES (trailing lambda); DropdownMenuGroup requires shapes. Check each signature in the sources before writing the demo.
