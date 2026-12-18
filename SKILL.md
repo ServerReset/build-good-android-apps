@@ -794,6 +794,49 @@ for plain signed-APK apps (semver tags instead of BLOO's CI run numbers):
   install the same version, open Settings, confirm "up to date" — that
   proves fetch+parse+compare live. Full download-install of a *newer*
   build needs a second release to prove; say so honestly until done.
+- **CI is the standard publisher (GlassWidgets, 2026-12-17):** all work is
+  pushed to GitHub and the release APK is built by GitHub Actions, never by
+  hand from a workstation:
+  - `version.properties` (`versionCode=`, `versionName=`) is the single
+    source of version truth; `app/build.gradle.kts` reads it (env vars
+    `GLASSWIDGETS_VERSION_CODE/NAME` still override for one-off local builds).
+  - `.github/workflows/release.yml` on push to main: read the version, skip
+    if the `v<versionName>` release already exists, decode the keystore from
+    repository secrets, run
+    `:app:testDebugUnitTest :app:lintDebug :app:assembleRelease`, then
+    `gh release create v<versionName> GlassWidgets-<versionName>.apk
+    --generate-notes`. The SAME signing key as local builds is held only as
+    repository secrets (`GLASSWIDGETS_KEYSTORE_BASE64`,
+    `GLASSWIDGETS_STORE_PASSWORD`, `GLASSWIDGETS_KEY_ALIAS`,
+    `GLASSWIDGETS_KEY_PASSWORD`) - never commit a keystore.
+  - The in-app updater pulls from that same releases pool: UpdateChecker
+    hits `releases/latest` and matches any ready `.apk` asset, so a CI
+    release is exactly what users get offered.
+  - **The releases pool must be publicly readable.** The updater fetches
+    without credentials, and GitHub answers 404 for a private repo - the app
+    then shows "Check failed". Either make the repo public or publish
+    releases to a public releases-only repo (never embed a token in the
+    APK). Symptom to recognise: `HTTP rc=404` in the updater log while
+    `curl` with a token works fine.
+  - **Do not use `android-actions/setup-android@v3`** - it runs
+    `sdkmanager tools`, which no longer exists ("Warning: Failed to find
+    package 'tools'") and fails the job. The ubuntu runner image already
+    ships a licensed Android SDK; just let Gradle download what's missing.
+  - **CI signing failures are secret problems:** `KeytoolException ... Tag
+    number over 30 is not supported` or `Failed to read key  from store`
+    (note the empty alias) means the keystore/password/alias secrets are
+    empty or corrupt. Re-set them from the known-good keystore via the API
+    (sealed box, e.g. pynacl) and confirm the local keystore opens with
+    `keytool -list`.
+  - **Verify the whole loop ON DEVICE before claiming it works:** install a
+    previous release-signed build, open Settings → Updates, confirm
+    "vX.Y.Z available", tap Download & install, accept the system installer,
+    then confirm `dumpsys package <app> | grep versionName` shows the new
+    version. A debug-signed build cannot update over a release-signed one
+    (INSTALL_FAILED_UPDATE_INCOMPATIBLE) - test with a release-signed build
+    of the older version.
+  - To ship: bump `version.properties`, commit, push. Never upload an APK
+    by hand.
 
 ## 12. Journal discipline (keep the skill alive)
 
@@ -855,9 +898,11 @@ the whole component set.
 | Display | Live stat tiles / hero readouts | `MetricTile.kt` (pure color resolution), `RollingNumber.kt` | Ships |
 | Display | Charts | App-specific (`MeterChart.kt` pattern: canvas, tiered heights) — extract per app | Pattern |
 | Motion | Page cascade, reveal text, entrances | `Cascade.kt`, `RevealText.kt`, `MotionEntrance.kt` | Ships |
+| Motion | Page transitions, animated dialogs | `Motion.kt` (`AnimatedAlertDialog`, M3 Expressive curves) | Ships (GlassWidgets) |
 | Motion | Tilt rim sheen, press growth/scale | `Tilt.kt`, `PressGrowBox.kt` | Ships |
 | Motion | Live readout calm (cadence/smoothing/deadband) | `LiveUpdates.kt` + §9 patterns | Ships |
 | Data | Persistent rotating log + diagnostics export | `RotatingLog.kt`, `DiagnosticsReport.kt` | Ships |
+| Data | Ring log + in-app log viewer | `AppLog.kt`, `LogDialog.kt` | Ships (GlassWidgets) |
 | Data | Session CSV export (pure formatter) | Tested pattern: header + summary + per-sample rows, US-locale fixed decimals | Ships (FNB) |
 | Data | Cold-start frame telemetry | `StartupFrameMonitor.kt` | Ships |
 | Data | Self-updates | `UpdateChecker.kt` (§11) | Ships |
@@ -871,6 +916,50 @@ control before building screens on top. Unit-test the pure halves
 (color resolution, gates, formatters, claim counters) exactly as the
 FNB tests do — every row above marked Ships has a passing JVM test for
 its pure logic in FNB Studio.
+
+## 15. Motion & in-app logging defaults (learned from GlassWidgets)
+
+### Motion is part of "done", not polish
+Every state change the user can see should be animated; a snapping swap
+reads as a bug. Use the M3 Expressive curves, not defaults:
+- `EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)` for
+  entrances, `EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)`
+  for exits; 300ms in, 150ms out (`MotionMedium`/`MotionShort` in `Motion.kt`).
+- Page switches: `AnimatedContent` with a fade plus a small horizontal slide
+  (width/10), direction from the target index (`targetState > initialState`).
+- Pop-ups: `AnimatedAlertDialog` in `Motion.kt` - `BasicAlertDialog` around an
+  `AnimatedVisibility` surface (scale 0.9→1 + fade in, fade + scale out). It
+  keeps the dialog composed until the exit finishes, so call it with
+  `visible = show` instead of wrapping the call in `if (show)` - otherwise
+  the exit animation can never play.
+- Content that changes in place: `Modifier.animateContentSize()` on the card
+  or column, and `animateItem()` on lazy-list items.
+- Colors of stateful chrome (nav pills, status pills): `animateColorAsState`;
+  text that changes: `AnimatedContent`/`Crossfade`.
+- Zoom/scale gestures: animate the applied scale (`animateFloatAsState` with a
+  spring), never the gesture itself; keep panning 1:1.
+
+### Segmentation
+- Three options with short labels: `SingleChoiceSegmentedButtonRow`.
+- Long labels (product names) do NOT fit three segments on a phone - they
+  wrap and clip. Use `FilterChip`s in a `FlowRow` (check icon on the selected
+  one), or a dropdown when options grow.
+- Group settings into titled sections (`SettingsSectionTitle` +
+  `SettingsGroup`) so a screen reads as segments, not one long list.
+
+### Logging: instrument like you mean it
+- One `AppLog` front door (`AppLog.kt`): logcat + an in-memory ring buffer +
+  a capped file restored at startup. Never log secrets or tokens.
+- Log every boundary the app crosses: start/version, service and connection
+  updates, each projected/long API call with its result or exception (stack
+  traces via `AppLog.e(category, message, throwable)`), HTTP status codes,
+  download milestones, installer handoffs, settings diffs, permission
+  results, navigation, lifecycle, voice listen/speak events.
+- Log durations for repeated paths (`refresh done in 592ms`) and a one-line
+  digest of complex state (`availability=... battery=... media=4/0`).
+- Ship an in-app viewer (`LogDialog.kt`): level filters, monospace entries,
+  copy/share/clear, reachable from Diagnostics - the user can paste a report
+  without adb.
 
 ## Provenance
 

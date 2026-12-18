@@ -2,6 +2,23 @@
 
 Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
+## 2026-12-17 — GlassWidgets: motion pass + intense logging
+
+### Snapping UI reads as broken
+- **Broke:** tab switches swapped instantly, nav pills snapped, `AlertDialog`s appeared with no transition, and the three-option eyewear picker clipped its labels ("Gentle Monster" / "Warby Parker" wrapped and overflowed their segments).
+- **Evidence:** emulator UI dumps; the segmented row at phone width with long labels.
+- **Fix:** `AnimatedContent` page transitions with M3 Expressive curves, `AnimatedAlertDialog` (BasicAlertDialog + AnimatedVisibility; the exit plays before the window closes), `animateContentSize` on changing cards, `animateColorAsState` for pills, spring zoom; long-label pickers became `FilterChip`s in a `FlowRow`.
+- **Rule:** motion is part of done - animate every visible state change; never put three long labels in a segmented row.
+
+### "Check failed" while the same URL worked with a token
+- **Broke:** the in-app updater could not see GitHub releases.
+- **Evidence:** `HTTP rc=404` in the app log; the repo API reported `private: true`; unauthenticated `releases/latest` returned 404 vs 200 with a token.
+- **Fix:** made the releases repo public (owner approved). The updater must fetch without credentials; never embed a token in the APK.
+- **Rule:** an auto-updater needs a publicly readable releases pool.
+
+### Logging that answers questions
+- **Rule:** one `AppLog` front door (logcat + ring buffer + capped persistent file restored at startup); log every boundary crossed with durations and a one-line state digest; ship an in-app viewer with filters and copy/share so a report needs no adb.
+
 ## 2026-12-14 — FNB Studio 2.1.x (the founding project)
 
 ### Window-sized hero digits clip in two-pane layouts
