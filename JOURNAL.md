@@ -903,3 +903,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - SUPERSEDES the frosted top/bottom chrome entry above: fixed bars are banned ("fixed in place... gross, only FABS"). The gallery keeps its header inside the scroll and adds a floating glass FAB (scroll-to-top) that only exists once scrolled (`AnimatedVisibility(galleryScroll.value > 0)`), aligned BottomEnd with navigationBarsPadding. Content stays the haze source so the FAB is real glass over it.
 - Rule for future apps: chrome floats (FAB/glass pill), it never docks to an edge.
+
+## 2026-12-18 (continued) — Edge-to-edge is a requirement
+
+- The scroll container must span the WHOLE screen (`.fillMaxSize().verticalScroll(state)` first) and the system-bar insets become CONTENT PADDING INSIDE the scroll (`.statusBarsPadding().navigationBarsPadding()` AFTER verticalScroll). Putting them before verticalScroll insets the viewport instead, which is not edge-to-edge.
+- `enableEdgeToEdge()` in the activity is necessary but not sufficient - the first composable must actually draw under the bars.
+- Floating elements (the glass FAB) still carry `navigationBarsPadding()` themselves so they stay clear of the gesture bar.
+- Verified on the Pixel: content visibly passes under the status bar icons while scrolling.

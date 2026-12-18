@@ -350,11 +350,15 @@ fun ComponentsGalleryScreen(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
         modifier
-            .fillMaxHeight()
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .fillMaxSize()
             .hazeSource(haze)
             .verticalScroll(galleryScroll)
+            // Edge-to-edge (requirement): the scrollable spans the whole screen so
+            // content draws UNDER the status and navigation bars; the insets are
+            // content padding inside the scroll, so the first and last rows stay
+            // readable while everything scrolls through the bars.
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .widthIn(max = adaptive.contentMaxWidth)
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 16.dp),
