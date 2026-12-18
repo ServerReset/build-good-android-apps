@@ -56,8 +56,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.lordreset.fnb58.BuildConfig
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.BuildConfig
+import com.lordreset.fnb58.core.R
 import com.lordreset.fnb58.data.DiscoveredDevice
 import com.lordreset.fnb58.data.MeterUiState
 import com.lordreset.fnb58.data.Source

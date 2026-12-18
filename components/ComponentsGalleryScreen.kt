@@ -176,7 +176,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import com.lordreset.fnb58.ui.components.AnimatedSlider
 import com.lordreset.fnb58.ui.components.ExtendedFab
 import com.lordreset.fnb58.ui.components.GlassAlertDialog

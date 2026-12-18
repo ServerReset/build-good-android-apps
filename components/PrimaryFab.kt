@@ -60,7 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -155,7 +155,7 @@ private fun Modifier.fabEntrance(): Modifier {
  * halo over the surface, under the icon, in both materials.
  */
 @Composable
-internal fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
+fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
     if (glassFab) GlassFab(primary, hazeState) else VibrantFab(primary)
 }
 

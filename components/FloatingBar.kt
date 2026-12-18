@@ -59,7 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import dev.chrisbanes.haze.HazeState
 
 /** The single primary action used by both floating bars. */

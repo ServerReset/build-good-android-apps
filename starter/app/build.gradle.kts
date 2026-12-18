@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.lordreset.fnb58"
+    namespace = "com.lordreset.fnb58.core"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

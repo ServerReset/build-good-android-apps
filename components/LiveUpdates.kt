@@ -1,5 +1,7 @@
 package com.lordreset.fnb58
 
+import com.lordreset.fnb58.core.R
+
 /**
  * Shared component from the build-android-material3 skill (ServerReset/build-good-android-apps).
  * Vendor-copy into your app: change the package line and manifest (service +

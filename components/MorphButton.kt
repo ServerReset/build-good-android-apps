@@ -188,7 +188,7 @@ fun ArmedDeleteButton(
         danger = confirm.armed,
     ) {
         androidx.compose.material3.Icon(
-            painterResource(com.lordreset.fnb58.R.drawable.ic_delete),
+            painterResource(com.lordreset.fnb58.core.R.drawable.ic_delete),
             contentDescription = null,
             modifier = Modifier.size(glyphSize),
             tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current,

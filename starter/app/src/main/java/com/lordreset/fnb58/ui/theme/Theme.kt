@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lordreset.fnb58.data.AppSettings

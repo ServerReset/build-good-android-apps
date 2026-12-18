@@ -795,3 +795,12 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `animateContentSize` animates `IntSize`, not `Float`: use `defaultSpatialSpec<IntSize>()`.
 - Gallery now demos ALL 35 `MaterialShapes` (named, FlowRow) and ALL 48 color roles of the live scheme as swatches; section cards use `MaterialTheme.shapes.largeIncreased`.
 - Render-test lesson (big one): `performTouchInput { swipeUp() }` silently does NOT scroll the list under Robolectric with a held clock, and offscreen semantics nodes report an EMPTY rect (0,0,0,0) - a naive `top >= 0` visibility check passes instantly, so every "section" screenshot was really the gallery top. Fix: check `!bounds.isEmpty`, and scroll with the ScrollBy semantics action on the largest-area scrollable (`onAllNodes(hasScrollAction())[index].performSemanticsAction(SemanticsActions.ScrollBy)`). Accept the title anywhere in the upper viewport instead of requiring the whole section to fit, or the loop oscillates on tall sections.
+
+## 2026-12-18 (continued) — Real module split: :core, :app, :gallery (FNB Studio 2.1.115)
+
+- Split: `:core` (android library - all first-party components, theme, data models, protocol, drawables/fonts), `:app` (the real app; gallery removed), `:gallery` (the M3 test app: the 61-section gallery + its render tests, applicationId com.lordreset.fnb58.gallery).
+- R classes: each module has its own R under its namespace. Set `android.nonTransitiveRClass=false` so the app keeps seeing library resources without touching hundreds of references; moved component files import the library's R explicitly (`import com.lordreset.fnb58.core.R`). Same for BuildConfig (`buildFeatures.buildConfig = true` in the library).
+- Kotlin `internal` is module-private: any component API the app uses must be public once it lives in a library (same for tests - component tests move INTO the library module or the app test can no longer reach internals).
+- Cross-module smart casts stop working ("public API property declared in different module"): assign to a local first (`val source = st.source ?: return`).
+- A property with a private setter and an explicit `fun setClosing` clash at JVM level once public (`setClosing(Z)V` twice): rename the function (`updateClosing`).
+- The skill's starter now uses namespace `com.lordreset.fnb58.core` so the vendored components' R imports resolve unchanged.

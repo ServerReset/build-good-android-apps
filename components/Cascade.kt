@@ -27,7 +27,7 @@ class Cascade internal constructor(
     internal var closing by androidx.compose.runtime.mutableStateOf(false)
         private set
 
-    internal fun setClosing(value: Boolean) {
+    fun updateClosing(value: Boolean) {
         closing = value
     }
 
@@ -36,7 +36,7 @@ class Cascade internal constructor(
     internal fun claim(): Int = claimed++
 
     /** Restarts claiming for the next surface open (page revisit). */
-    internal fun reset() {
+    fun reset() {
         claimed = 0
     }
 

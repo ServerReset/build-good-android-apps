@@ -147,7 +147,7 @@ fun systemReduceMotion(context: android.content.Context): Boolean = runCatching 
  * refraction to a cheap blur; low-tier hardware or emergency thermals draw
  * glass flat (veil + rim only, no backdrop passes at all).
  */
-internal fun tierFor(
+fun tierFor(
     batterySaver: Boolean,
     thermalStatus: Int,
     lowTier: Boolean,
@@ -502,11 +502,11 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
 
 
 /** Corner target in dp: the card corner (24) while expanded OR while the header is held; the collapsed pill corner otherwise. Pure, tested. */
-internal fun cardCornerTargetDp(collapsed: Boolean, headerPressed: Boolean, collapsedCornerDp: Float): Float =
+fun cardCornerTargetDp(collapsed: Boolean, headerPressed: Boolean, collapsedCornerDp: Float): Float =
     if (!collapsed || headerPressed) 24f else collapsedCornerDp
 
 /** Collapsed corner radius in dp: half the header row's height (true pill), or the 28dp pre-measure fallback. Pure, tested. */
-internal fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =
+fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =
     if (headerHeightPx > 0 && pxPerDp > 0f) (headerHeightPx / 2f) / pxPerDp else 28f
 
 /**
@@ -515,7 +515,7 @@ internal fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =
  * the card that wears it (BLOO AnimatedCornerShape). One-entry outline cache:
  * several consumers ask for the same outline in the same frame.
  */
-internal class AnimatedCornerShape(private val corner: androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>) :
+class AnimatedCornerShape(private val corner: androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>) :
     androidx.compose.ui.graphics.Shape {
     private var atSize: androidx.compose.ui.geometry.Size? = null
     private var atCorner: androidx.compose.ui.unit.Dp? = null

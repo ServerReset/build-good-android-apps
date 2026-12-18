@@ -68,7 +68,7 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import com.lordreset.fnb58.data.ToastKind
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay

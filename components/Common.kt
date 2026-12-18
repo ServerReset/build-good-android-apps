@@ -52,7 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import com.lordreset.fnb58.data.AlertKind
 import com.lordreset.fnb58.data.ConnectionPhase
 import com.lordreset.fnb58.data.MeterUiState

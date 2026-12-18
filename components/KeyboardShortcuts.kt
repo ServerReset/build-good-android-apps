@@ -35,7 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 
 /**
  * Global, mouse/keyboard-friendly shortcuts. Attach to the root so Tab focus

@@ -48,7 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lordreset.fnb58.R
+import com.lordreset.fnb58.core.R
 import com.lordreset.fnb58.data.Sample
 import com.lordreset.fnb58.ui.theme.TileShape
 import java.util.Locale
