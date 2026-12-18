@@ -936,3 +936,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - Performance claim turned into a test (`mapInteractionsDoNotRecompose`): a counter incremented inside a composable scope proves the method (a control state read in that scope recomposes it), then driving StudioMap's zoom buttons leaves the counter unchanged - pan/zoom really live in draw/layout-phase reads.
 - Two traps learned the hard way: (1) a state read inside a nested lambda (Column content, button content) only recomposes that lambda - put both the counter and the read in the SAME scope; (2) under `mainClock.autoAdvance = false`, callbacks fire but RECOMPOSITION FRAMES NEVER RUN - interaction tests with a held clock only ever assert callback state, never the UI. Use the normal advancing clock (plus waitForIdle) whenever the content has no endless animation.
+
+## 2026-12-18 (continued) — Map popup interaction test
+
+- StudioMap markers now carry a `contentDescription` (their label) and a `clickable(onClickLabel = ...)`: accessible AND testable by name. The popup itself is covered by `mapPopupOpensAndCloses` (tap marker -> card appears -> close -> gone), run with the normal advancing clock.
+- A custom Canvas surface gets no semantics for free - every interactive child drawn over it must declare its own role/label.

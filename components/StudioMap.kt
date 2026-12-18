@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lordreset.fnb58.core.R
@@ -159,7 +161,11 @@ fun StudioMap(
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.secondaryContainer)
-                    .clickable { onMarkerClick(marker) },
+                    .semantics { contentDescription = marker.label }
+                    .clickable(
+                        onClickLabel = "Show ${marker.label}",
+                        onClick = { onMarkerClick(marker) },
+                    ),
             )
         }
 
