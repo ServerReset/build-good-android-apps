@@ -1001,3 +1001,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Owner spec: a THIN piece at the top (exactly the status bar), the bottom just behind the gesture bar, hard blur at the screen edge easing to soft inward, progressive.
 - Implementation: N overlapping slices, slice i at radius maxBlur*(1-i/N), each drawn FULLY blurred and opaque across its slice, feathering ONLY at the seams (one gradient stop pair per slice). Opaque slices avoid the mud of alpha-faded stacked blurs.
 - Keep the strips thin when asked - a taller blur area is only for cases where the ramp needs room; the owner prefers bar-height strips.
+
+## 2026-12-18 (continued) — The blur converged: one moderate pass
+
+- Final form after many iterations: a single 8dp blur over exactly the bar's own height, held across it and released only in the last quarter at the inner boundary. No bands, no tints, no taller area.
+- Inside a bar-height strip a multi-band progressive ramp cannot read as a gradient - it compresses into a halo or a smear. Progressive layering belongs on areas tall enough to show a ramp; behind a system bar, restraint wins.

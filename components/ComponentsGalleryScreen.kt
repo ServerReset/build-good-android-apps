@@ -2514,7 +2514,7 @@ fun ComponentsGalleryScreen(
             edge = BlurEdge.TOP,
             // thin: exactly the status bar, nothing more
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
-            maxBlur = 16.dp,
+            blur = 8.dp,
         )
         ProgressiveBlur(
             hazeState = haze,
@@ -2522,7 +2522,7 @@ fun ComponentsGalleryScreen(
             shape = CircleShape,
             // just behind the gesture bar, around it only
             modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset),
-            maxBlur = 12.dp,
+            blur = 8.dp,
             fuzzSides = true,
         )
 
