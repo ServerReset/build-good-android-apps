@@ -953,3 +953,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - The acrylic strips are NOT a glass surface: `LiquidGlassSurface` draws a veil + rim + sheen, which reads as a tinted band. For a completely transparent bar, use the no-veil blur path directly: `Modifier.hazeBlur(input = HazeInput.Backdrop(haze), style = HazeBlurStyle { blurRadius(6.dp); noiseFactor(0f) }, performanceMode = HazePerformanceMode.Performance)`.
 - Bound it exactly to the bars: `height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding())` (and navigationBars for the gesture bar), aligned TopCenter/BottomCenter inside the root Box - an overlay reserves no space, so nothing else moves.
 - 6dp blur is "mild" (the floating glass uses 8dp): enough to soften text passing under, not enough to read as a panel.
+
+## 2026-12-18 (continued) — Blur strips need a soft edge, not a hard cut
+
+- A haze blur bounded to the system-bar height ends in a visible hard line where the blur stops (half a glyph sharp, half smeared). Mask the strip: `graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }` then `drawWithContent { drawContent(); drawRect(Brush.verticalGradient(0f to Black, .6f to Black, 1f to Transparent), blendMode = BlendMode.DstIn) }` - opaque over the bar, fading to nothing at the inner edge. The Offscreen strategy is required or DstIn blends against the whole window, not the strip.
+- Bottom strip uses the reversed gradient (transparent at the top edge, opaque at the bottom).

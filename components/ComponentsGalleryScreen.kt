@@ -14,6 +14,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -2514,7 +2515,21 @@ fun ComponentsGalleryScreen(
                         noiseFactor(0f)
                     },
                     performanceMode = HazePerformanceMode.Performance,
-                ),
+                )
+                // The blur fades out toward its inner edge: a hard line where
+                // the strip ends would read as a cut, not as acrylic.
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to androidx.compose.ui.graphics.Color.Black,
+                            0.6f to androidx.compose.ui.graphics.Color.Black,
+                            1f to androidx.compose.ui.graphics.Color.Transparent,
+                        ),
+                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                    )
+                },
         )
         Box(
             Modifier
@@ -2528,7 +2543,19 @@ fun ComponentsGalleryScreen(
                         noiseFactor(0f)
                     },
                     performanceMode = HazePerformanceMode.Performance,
-                ),
+                )
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to androidx.compose.ui.graphics.Color.Transparent,
+                            0.4f to androidx.compose.ui.graphics.Color.Black,
+                            1f to androidx.compose.ui.graphics.Color.Black,
+                        ),
+                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                    )
+                },
         )
 
         // A floating glass FAB, never a bar: it only exists once you scroll.
