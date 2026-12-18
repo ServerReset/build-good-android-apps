@@ -120,6 +120,7 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBar
@@ -262,6 +263,17 @@ import com.lordreset.fnb58.ui.components.RollingNumber
 import com.lordreset.fnb58.ui.components.rememberDisplayedItems
 import com.lordreset.fnb58.ui.components.SkeletonBox
 import com.lordreset.fnb58.ui.components.IconBadge
+import com.lordreset.fnb58.ui.components.EmptyState
+import com.lordreset.fnb58.ui.components.ErrorState
+import com.lordreset.fnb58.ui.components.SettingsGroup
+import com.lordreset.fnb58.ui.components.SettingRow
+import com.lordreset.fnb58.ui.components.MessageBubble
+import com.lordreset.fnb58.ui.components.StudioTable
+import com.lordreset.fnb58.ui.components.TableColumn
+import com.lordreset.fnb58.ui.components.StepIndicator
+import com.lordreset.fnb58.ui.components.TagEditor
+import com.lordreset.fnb58.ui.components.Gauge
+import com.lordreset.fnb58.ui.components.Sparkline
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -341,6 +353,7 @@ fun ComponentsGalleryScreen(
     val cascadeProgress = remember { Animatable(0f) }
     val cascadeScope = rememberCoroutineScope()
     var showDeviceSheet by remember { mutableStateOf(false) }
+    var tagList by remember { mutableStateOf(listOf("usb", "ble")) }
 
     val galleryScroll = rememberScrollState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2084,6 +2097,74 @@ fun ComponentsGalleryScreen(
                     label = "Log",
                 )
             }
+        }
+
+
+        GallerySection("Empty & error states (BLOO)") {
+            EmptyState(
+                icon = R.drawable.ic_flag,
+                title = "No logs yet",
+                message = "Sessions you save appear here. Pair a meter to record one.",
+                actionLabel = "Pair a meter",
+                onAction = { onToast("Pair tapped") },
+            )
+            ErrorState(
+                title = "Meter disconnected",
+                message = "The last reading could not be fetched.",
+                onRetry = { onToast("Retry tapped") },
+            )
+        }
+
+        GallerySection("Settings group (BLOO)") {
+            SettingsGroup(title = "Preferences") {
+                SettingRow(icon = R.drawable.ic_bluetooth, title = "Auto-connect", subtitle = "Reconnect to the last meter", trailing = {
+                    Switch(checked = switchA, onCheckedChange = { switchA = it })
+                })
+                HorizontalDivider()
+                SettingRow(icon = R.drawable.ic_bolt, title = "High-rate sampling", subtitle = "10 Hz while logging")
+                HorizontalDivider()
+                SettingRow(icon = R.drawable.ic_dark_mode, title = "Theme", subtitle = "Follow the system", onClick = { onToast("Theme tapped") }, trailing = {
+                    Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                })
+            }
+        }
+
+        GallerySection("Chat bubbles (BLOO)") {
+            MessageBubble(text = "Paired with FNB58 over Bluetooth LE.", mine = false, time = "09:41")
+            MessageBubble(text = "Logging the 65 W charger now.", mine = true, time = "09:42")
+            MessageBubble(text = "It held 20.02 V at 2.0 A for ten minutes.", mine = false, time = "09:44")
+        }
+
+        GallerySection("Data table (BLOO)") {
+            StudioTable(
+                columns = listOf(TableColumn("Samples"), TableColumn("Avg V", numeric = true), TableColumn("Peak W", numeric = true)),
+                rows = listOf(
+                    listOf("120", "19.87", "40.1"),
+                    listOf("240", "20.02", "41.8"),
+                    listOf("360", "20.11", "42.3"),
+                    listOf("480", "20.05", "41.9"),
+                ),
+            )
+        }
+
+        GallerySection("Wizard stepper (BLOO)") {
+            StepIndicator(steps = listOf("Pair", "Calibrate", "Log"), current = 1)
+            Spacer(Modifier.height(8.dp))
+            StepIndicator(steps = listOf("Pair", "Calibrate", "Log"), current = 2)
+        }
+
+        GallerySection("Tag editor (BLOO)") {
+            TagEditor(tags = tagList, onTagsChange = { tagList = it })
+            Text(
+                tagList.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Gauge + sparkline (BLOO)") {
+            Gauge(value = 0.65f, label = "Capacity")
+            Sparkline(values = listOf(0.4f, 0.7f, 0.5f, 0.9f, 0.6f, 1.0f, 0.8f))
         }
 
         if (showStockDialog) {

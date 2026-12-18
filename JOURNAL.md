@@ -910,3 +910,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `enableEdgeToEdge()` in the activity is necessary but not sufficient - the first composable must actually draw under the bars.
 - Floating elements (the glass FAB) still carry `navigationBarsPadding()` themselves so they stay clear of the gesture bar.
 - Verified on the Pixel: content visibly passes under the status bar icons while scrolling.
+
+## 2026-12-18 (continued) — Use-case component batch (FNB Studio 2.1.118)
+
+- Seven new components covering the non-primitive needs of a real app: `EmptyState`/`ErrorState` (expressive-shape icon holder + action), `SettingsGroup`/`SettingRow`, `MessageBubble` (tail corner points at the sender), `StudioTable`/`TableColumn` (numeric columns right-aligned with tabular figures, one-line ellipsized cells), `StepIndicator` (labels never squeeze the row - the label lives under the discs), `TagEditor` (comma/enter commit, case-insensitive dedupe that keeps the typed case) and `Gauge`/`Sparkline` (arc fraction read from a State INSIDE the draw scope, so animation frames invalidate draw, not composition).
+- Write the pure logic as top-level functions (`normalizedTags`, `gaugeSweep`, `sparklinePoints`, `stepPhase`) so it is unit-tested without Compose - a component's math should never need a renderer.
+- Gallery is now 95 sections; the render suite regenerates its section list from the source order each time, so new sections are covered automatically.
