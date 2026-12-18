@@ -931,3 +931,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `Modifier.offset { }` has no access to the parent's size: track it with `onSizeChanged` into state and read that in the lambda.
 - Acrylic behind the system bars: since content is edge-to-edge, overlay thin `LiquidGlassSurface` strips whose height is the status/navigation inset and whose haze source is the scrolling content - transparent bars, real blur beneath. This is explicitly wanted (unlike docked UI bars, which stay banned).
 - CalendarHeatmap intensity buckets (`heatLevel`) and avatar initials (`avatarInitials`) are pure and tested.
+
+## 2026-12-18 (continued) — Measured performance evidence: recomposition counting
+
+- Performance claim turned into a test (`mapInteractionsDoNotRecompose`): a counter incremented inside a composable scope proves the method (a control state read in that scope recomposes it), then driving StudioMap's zoom buttons leaves the counter unchanged - pan/zoom really live in draw/layout-phase reads.
+- Two traps learned the hard way: (1) a state read inside a nested lambda (Column content, button content) only recomposes that lambda - put both the counter and the read in the SAME scope; (2) under `mainClock.autoAdvance = false`, callbacks fire but RECOMPOSITION FRAMES NEVER RUN - interaction tests with a held clock only ever assert callback state, never the UI. Use the normal advancing clock (plus waitForIdle) whenever the content has no endless animation.
