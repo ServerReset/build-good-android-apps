@@ -2512,17 +2512,16 @@ fun ComponentsGalleryScreen(
         ProgressiveBlur(
             hazeState = haze,
             edge = BlurEdge.TOP,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
-            maxBlur = 28.dp,
+            // taller than the bar: the ramp needs room or it reads as a smear
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset + 44.dp),
+            blur = 12.dp,
         )
         ProgressiveBlur(
             hazeState = haze,
             edge = BlurEdge.BOTTOM,
             shape = CircleShape,
-            // Tall enough for the ramp to breathe: a 36dp pill squeezes all four
-            // layers into a few pixels, which reads as a sharp edge.
-            modifier = Modifier.align(Alignment.BottomCenter).width(240.dp).height(navInset + 32.dp),
-            maxBlur = 18.dp,
+            modifier = Modifier.align(Alignment.BottomCenter).width(260.dp).height(navInset + 48.dp),
+            blur = 10.dp,
             fuzzSides = true,
         )
 

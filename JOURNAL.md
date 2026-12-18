@@ -989,3 +989,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New algorithm: N layers that each blur at a DIFFERENT radius (full at the edge, stepping down inward), drawn weakest-and-tallest first so the strongest sits on top at the edge, each fading at its inner boundary. Fading one uniform blur with alpha only lets sharp content through - strength must vary per layer for a real depth gradient.
 - Edge hold matters: an early fade reads as "slightly soft"; keep the layer opaque for ~half its reach before easing out.
 - Stripes at the screen edge were blurred CONTENT (rows under the bar), not rendering artifacts - crop and look before "fixing" an artifact that is not one.
+
+## 2026-12-18 (continued) — Acrylic blur, final: single pass beats stacking
+
+- Stacking several masked haze blurs looks muddy: each layer's alpha lets sharp content through and the layers wash each other out. ONE full-quality blur pass with a long eased gradient mask (opaque across the bar, falling off over ~40dp more) is the acrylic that reads right.
+- Give the blur area more height than the bar itself; a strip exactly as tall as the bar has no room for a ramp and reads as a hard smear no matter the mask.
+- Drop `performanceMode = Performance` when you care how it looks - it trades blur quality for speed.

@@ -1,6 +1,5 @@
 package com.lordreset.fnb58.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,7 +19,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -29,18 +27,15 @@ import dev.chrisbanes.haze.blur.hazeBlur
 enum class BlurEdge { TOP, BOTTOM }
 
 /**
- * A true progressive blur hugging an edge, rebuilt from scratch.
+ * Acrylic behind an edge: ONE full-quality blur pass, masked with a long
+ * smooth gradient so the blur is strongest at the edge and eases to nothing
+ * inward.
  *
- * The area is cut into [bands] layers growing from the edge, each blurred at a
- * DIFFERENT radius: the layer hugging the edge gets the full [maxBlur], every
- * layer further in a weaker one. They are drawn weakest-and-tallest first,
- * strongest-and-shortest last, each fading out toward its inner boundary - so
- * at the edge the strongest blur wins and the strength steps down smoothly
- * with distance. That is a depth gradient, unlike fading one uniform blur with
- * alpha (which only lets sharp content show through).
- *
- * The backdrop is whatever [hazeState]'s source marked, so it only blurs what
- * is actually behind it.
+ * Keep the area TALLER than the system bar ([depth]): a short strip has no room
+ * to show a ramp and reads as a hard smear. Stacking several masked blurs on
+ * top of each other was tried and looks muddy - each layer's alpha lets sharp
+ * content through, and the layers wash each other out - so this is a single
+ * pass by design.
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
@@ -49,66 +44,59 @@ fun ProgressiveBlur(
     edge: BlurEdge,
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
-    maxBlur: Dp = 24.dp,
-    bands: Int = 6,
+    blur: Dp = 12.dp,
     fuzzSides: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier.clip(shape),
         contentAlignment = if (edge == BlurEdge.TOP) Alignment.TopCenter else Alignment.BottomCenter,
     ) {
-        val total = maxHeight
-        // weakest + tallest first; strongest + shortest last (on top at the edge)
-        for (index in bands - 1 downTo 0) {
-            val reach = (index + 1f) / bands
-            val blur = maxBlur * (1f - index.toFloat() / bands)
-            Box(
-                Modifier
-                    .align(if (edge == BlurEdge.TOP) Alignment.TopCenter else Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(total * reach)
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurRadius(blur.coerceAtLeast(0.5.dp))
-                            noiseFactor(0f)
-                        },
-                        performanceMode = HazePerformanceMode.Performance,
-                    )
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        // Opaque at the edge, easing to nothing at this layer's reach:
-                        // the next (weaker) layer takes over underneath.
-                        val stops = if (edge == BlurEdge.TOP) {
-                            arrayOf(
-                                0f to Color.Black,
-                                reach * 0.55f to Color.Black.copy(alpha = 0.85f),
-                                reach * 0.82f to Color.Black.copy(alpha = 0.35f),
-                                1f to Color.Transparent,
-                            )
-                        } else {
-                            arrayOf(
-                                0f to Color.Transparent,
-                                1f - reach * 0.82f to Color.Black.copy(alpha = 0.35f),
-                                1f - reach * 0.55f to Color.Black.copy(alpha = 0.85f),
-                                1f to Color.Black,
-                            )
-                        }
-                        drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
-                        if (fuzzSides) {
-                            drawRect(
-                                Brush.horizontalGradient(
-                                    0f to Color.Transparent,
-                                    0.18f to Color.Black,
-                                    0.82f to Color.Black,
-                                    1f to Color.Transparent,
-                                ),
-                                blendMode = BlendMode.DstIn,
-                            )
-                        }
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .fillMaxWidth()
+                .height(maxHeight)
+                .hazeBlur(
+                    input = HazeInput.Backdrop(hazeState),
+                    style = HazeBlurStyle {
+                        blurRadius(blur)
+                        noiseFactor(0f)
                     },
-            )
-        }
+                )
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    // A long, eased ramp: full strength across the bar, then
+                    // a gentle falloff over the rest of the depth.
+                    val stops = if (edge == BlurEdge.TOP) {
+                        arrayOf(
+                            0f to Color.Black,
+                            0.35f to Color.Black.copy(alpha = 0.85f),
+                            0.60f to Color.Black.copy(alpha = 0.45f),
+                            0.82f to Color.Black.copy(alpha = 0.15f),
+                            1f to Color.Transparent,
+                        )
+                    } else {
+                        arrayOf(
+                            0f to Color.Transparent,
+                            0.18f to Color.Black.copy(alpha = 0.15f),
+                            0.40f to Color.Black.copy(alpha = 0.45f),
+                            0.65f to Color.Black.copy(alpha = 0.85f),
+                            1f to Color.Black,
+                        )
+                    }
+                    drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
+                    if (fuzzSides) {
+                        drawRect(
+                            Brush.horizontalGradient(
+                                0f to Color.Transparent,
+                                0.20f to Color.Black,
+                                0.80f to Color.Black,
+                                1f to Color.Transparent,
+                            ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                },
+        )
     }
 }
