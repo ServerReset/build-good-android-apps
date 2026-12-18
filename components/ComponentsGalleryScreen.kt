@@ -47,6 +47,8 @@ import com.lordreset.fnb58.ui.components.relativeLabel
 import com.lordreset.fnb58.ui.components.legible
 import com.lordreset.fnb58.ui.components.bandOf
 import com.lordreset.fnb58.ui.components.UpdateBadged
+import com.lordreset.fnb58.ui.components.ProgressiveBlur
+import com.lordreset.fnb58.ui.components.BlurEdge
 import com.lordreset.fnb58.ui.components.PressGrowBox
 import com.lordreset.fnb58.ui.components.MetricTile
 import com.lordreset.fnb58.ui.components.MeterChartCard
@@ -2504,62 +2506,21 @@ fun ComponentsGalleryScreen(
                 TimePicker(state = timeState)
             }
         }
-        // Completely transparent behind the system bars: a mild blur only -
-        // no tint, no rim - bounded exactly to the bar heights, reserving no
-        // extra space (the bars' own insets are the whole bound).
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(statusInset)
-                .hazeBlur(
-                    input = HazeInput.Backdrop(haze),
-                    style = HazeBlurStyle {
-                        blurRadius(6.dp)
-                        noiseFactor(0f)
-                    },
-                    performanceMode = HazePerformanceMode.Performance,
-                )
-                // The blur fades out toward its inner edge: a hard line where
-                // the strip ends would read as a cut, not as acrylic.
-                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to androidx.compose.ui.graphics.Color.Black,
-                            0.6f to androidx.compose.ui.graphics.Color.Black,
-                            1f to androidx.compose.ui.graphics.Color.Transparent,
-                        ),
-                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                    )
-                },
+        // Transparent system bars, progressive acrylic behind them: strongest at
+        // the edge, faint inward. The top spans the status bar; the bottom is a
+        // pill hugging the gesture bar, not the whole width.
+        ProgressiveBlur(
+            hazeState = haze,
+            edge = BlurEdge.TOP,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
+            maxBlur = 16.dp,
         )
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(navInset)
-                .hazeBlur(
-                    input = HazeInput.Backdrop(haze),
-                    style = HazeBlurStyle {
-                        blurRadius(6.dp)
-                        noiseFactor(0f)
-                    },
-                    performanceMode = HazePerformanceMode.Performance,
-                )
-                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to androidx.compose.ui.graphics.Color.Transparent,
-                            0.4f to androidx.compose.ui.graphics.Color.Black,
-                            1f to androidx.compose.ui.graphics.Color.Black,
-                        ),
-                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                    )
-                },
+        ProgressiveBlur(
+            hazeState = haze,
+            edge = BlurEdge.BOTTOM,
+            shape = CircleShape,
+            modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset + 12.dp),
+            maxBlur = 14.dp,
         )
 
         // A floating glass FAB, never a bar: it only exists once you scroll.

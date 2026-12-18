@@ -962,3 +962,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 ## 2026-12-18 (continued) — Content must scroll BEHIND the blur strips
 
 - `statusBarsPadding()`/`navigationBarsPadding()` as MODIFIERS on the scroll container inset the whole viewport, so nothing ever passes under the system bars and a blur strip over them blurs empty background. For content-behind-bars: no modifier insets - put the bar heights into the list's `contentPadding` (top = status + gutter, bottom = nav + gutter) instead. Scrolled content then flows under the bars while the first/last rows stay readable.
+
+## 2026-12-18 (continued) — ProgressiveBlur: depth, not a pane
+
+- `ProgressiveBlur` (core/ui/components) stacks haze layers: each layer i has a LARGER radius but a SHORTER reach, drawn weakest-first so the strongest blur ends up on top at the edge. Each layer is masked with a vertical gradient (DstIn over an Offscreen-composited layer), so the blur strength itself ramps down inward - a real progressive blur, unlike a single uniform blur with an alpha fade.
+- The bottom blur is a pill (`CircleShape`, ~220dp wide, navInset tall) aligned BottomCenter: acrylic around the gesture bar only, not the whole width.
+- `matchParentSize` is a BoxScope member (no import); `RectangleShape` lives in androidx.compose.ui.graphics, not foundation.shape.

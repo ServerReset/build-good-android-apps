@@ -1,0 +1,80 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
+
+/** Which screen edge a [ProgressiveBlur] hugs. */
+enum class BlurEdge { TOP, BOTTOM }
+
+/**
+ * A progressive blur hugging an edge (or any bounded area): several stacked
+ * haze layers, each with a LARGER radius but a SHORTER reach, drawn weakest
+ * first and strongest last - so the blur is strongest at the edge and fades
+ * to nothing inward. That is the depth-of-field look of real acrylic, not a
+ * flat pane with a hard edge.
+ *
+ * The backdrop is whatever [hazeState]'s source marked (the scrolling
+ * content), so this only blurs what is actually behind it.
+ */
+@OptIn(ExperimentalHazeApi::class)
+@Composable
+fun ProgressiveBlur(
+    hazeState: HazeState,
+    edge: BlurEdge,
+    modifier: Modifier = Modifier,
+    shape: Shape = RectangleShape,
+    maxBlur: Dp = 16.dp,
+    layers: Int = 3,
+) {
+    Box(modifier.clip(shape)) {
+        repeat(layers) { index ->
+            // weakest (smallest radius, longest reach) first ...
+            val blur = maxBlur * (index + 1) / layers
+            // ... strongest (largest radius, shortest reach) last
+            val reach = (layers - index).toFloat() / layers
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .hazeBlur(
+                        input = HazeInput.Backdrop(hazeState),
+                        style = HazeBlurStyle {
+                            blurRadius(blur)
+                            noiseFactor(0f)
+                        },
+                        performanceMode = HazePerformanceMode.Performance,
+                    )
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        val fade = Color.Black.copy(alpha = 0.5f)
+                        val stops = if (edge == BlurEdge.TOP) {
+                            arrayOf(0f to Color.Black, reach * 0.5f to fade, reach to Color.Transparent, 1f to Color.Transparent)
+                        } else {
+                            arrayOf(0f to Color.Transparent, 1f - reach to Color.Transparent, 1f - reach * 0.5f to fade, 1f to Color.Black)
+                        }
+                        drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
+                    },
+            )
+        }
+    }
+}
