@@ -947,3 +947,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - A gallery of 107 sections in a plain Column(verticalScroll) composes and lays out ALL of it up front: on a Pixel 9 that was 42.09% janky frames with a 30ms median frame. Converting to LazyColumn (sections as keyed items, dialogs/sheets hosted outside the lazy scope) gave 3.25% janky and 7ms median with the same scroll pattern - measure with `adb shell dumpsys gfxinfo <pkg> reset` then read the percentiles after driving the scroll.
 - In a LazyColumn body only item {}/items() calls are allowed - plain composables (a header Row, a Spacer, an if(showDialog){...}) do not compile there. Move overlays next to the list (inside the Box) and wrap inline UI in item {}.
 - Offscreen lazy items do not exist in the semantics tree, so an ordered section-list scroll test still works (scroll until the title appears), but any "read bounds of offscreen node" trick does not.
+
+## 2026-12-18 (continued) — Transparent system bars with pure mild blur
+
+- The acrylic strips are NOT a glass surface: `LiquidGlassSurface` draws a veil + rim + sheen, which reads as a tinted band. For a completely transparent bar, use the no-veil blur path directly: `Modifier.hazeBlur(input = HazeInput.Backdrop(haze), style = HazeBlurStyle { blurRadius(6.dp); noiseFactor(0f) }, performanceMode = HazePerformanceMode.Performance)`.
+- Bound it exactly to the bars: `height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding())` (and navigationBars for the gesture bar), aligned TopCenter/BottomCenter inside the root Box - an overlay reserves no space, so nothing else moves.
+- 6dp blur is "mild" (the floating glass uses 8dp): enough to soften text passing under, not enough to read as a panel.

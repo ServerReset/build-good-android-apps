@@ -308,6 +308,10 @@ import androidx.compose.ui.graphics.RectangleShape
 import kotlinx.coroutines.launch
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -2493,22 +2497,39 @@ fun ComponentsGalleryScreen(
                 TimePicker(state = timeState)
             }
         }
-        // Acrylic behind the transparent system bars: thin frosted strips at
-        // the very edges, blurring whatever content scrolls beneath them.
+        // Completely transparent behind the system bars: a mild blur only -
+        // no tint, no rim - bounded exactly to the bar heights, reserving no
+        // extra space (the bars' own insets are the whole bound).
         val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        LiquidGlassSurface(
-            shape = RectangleShape,
-            hazeState = haze,
-            tint = colors.surface.copy(alpha = 0.38f),
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
-        ) { Box(Modifier.fillMaxSize()) }
-        LiquidGlassSurface(
-            shape = RectangleShape,
-            hazeState = haze,
-            tint = colors.surface.copy(alpha = 0.38f),
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navInset),
-        ) { Box(Modifier.fillMaxSize()) }
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(statusInset)
+                .hazeBlur(
+                    input = HazeInput.Backdrop(haze),
+                    style = HazeBlurStyle {
+                        blurRadius(6.dp)
+                        noiseFactor(0f)
+                    },
+                    performanceMode = HazePerformanceMode.Performance,
+                ),
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(navInset)
+                .hazeBlur(
+                    input = HazeInput.Backdrop(haze),
+                    style = HazeBlurStyle {
+                        blurRadius(6.dp)
+                        noiseFactor(0f)
+                    },
+                    performanceMode = HazePerformanceMode.Performance,
+                ),
+        )
 
         // A floating glass FAB, never a bar: it only exists once you scroll.
         AnimatedVisibility(
