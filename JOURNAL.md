@@ -804,3 +804,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Cross-module smart casts stop working ("public API property declared in different module"): assign to a local first (`val source = st.source ?: return`).
 - A property with a private setter and an explicit `fun setClosing` clash at JVM level once public (`setClosing(Z)V` twice): rename the function (`updateClosing`).
 - The skill's starter now uses namespace `com.lordreset.fnb58.core` so the vendored components' R imports resolve unchanged.
+
+## 2026-12-18 (continued) — Render coverage: orientations and extremes
+
+- GalleryRenderTest now runs 9 configurations: compact (411dp), medium (720dp), expanded (1080dp), tablet (1706dp), landscape phone (891x411), landscape tablet (1024x768), small phone (320dp), desktop (1920dp), plus the interactive device-sheet check - 61 sections each, every node asserted against the horizontal viewport, all green (190 tests total).
+- Robolectric qualifiers set the window size per test: `@Config(qualifiers = "w320dp-h640dp-mdpi")` etc. `wm size`/`wm density` tricks are unnecessary in JVM tests - one config annotation per orientation/size.
+- A `NoSuchFileException: .../binary/in-progress-results-generic.bin` from a test task is a stale-result artifact, not a test failure: `rm -rf <module>/build/test-results <module>/build/reports` and rerun.
