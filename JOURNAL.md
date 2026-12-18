@@ -968,3 +968,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `ProgressiveBlur` (core/ui/components) stacks haze layers: each layer i has a LARGER radius but a SHORTER reach, drawn weakest-first so the strongest blur ends up on top at the edge. Each layer is masked with a vertical gradient (DstIn over an Offscreen-composited layer), so the blur strength itself ramps down inward - a real progressive blur, unlike a single uniform blur with an alpha fade.
 - The bottom blur is a pill (`CircleShape`, ~220dp wide, navInset tall) aligned BottomCenter: acrylic around the gesture bar only, not the whole width.
 - `matchParentSize` is a BoxScope member (no import); `RectangleShape` lives in androidx.compose.ui.graphics, not foundation.shape.
+
+## 2026-12-18 (continued) — ProgressiveBlur: make the ramp actually read
+
+- Four layers at 24dp peak (radii 6/12/18/24dp) with a smoothstep-style mask (full strength for the first ~30% of each layer's reach, then eased out) reads as one continuous depth gradient. Too few layers / too small a peak / linear masks look like a flat pane with a fade, which is not progressive blur.
+- In a dark theme over dark content the effect is inherently subtle - judge it by the sharp-to-smeared transition on a crossing card, not by the bar area alone.

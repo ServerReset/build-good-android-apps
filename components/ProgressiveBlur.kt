@@ -43,8 +43,8 @@ fun ProgressiveBlur(
     edge: BlurEdge,
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
-    maxBlur: Dp = 16.dp,
-    layers: Int = 3,
+    maxBlur: Dp = 24.dp,
+    layers: Int = 4,
 ) {
     Box(modifier.clip(shape)) {
         repeat(layers) { index ->
@@ -66,11 +66,27 @@ fun ProgressiveBlur(
                     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithContent {
                         drawContent()
-                        val fade = Color.Black.copy(alpha = 0.5f)
+                        // smoothstep-ish ramp: each layer keeps its full strength for the
+                        // first third of its reach, then eases out - so the stacked layers
+                        // read as one continuous depth gradient, strongest at the edge.
                         val stops = if (edge == BlurEdge.TOP) {
-                            arrayOf(0f to Color.Black, reach * 0.5f to fade, reach to Color.Transparent, 1f to Color.Transparent)
+                            arrayOf(
+                                0f to Color.Black,
+                                reach * 0.30f to Color.Black.copy(alpha = 0.92f),
+                                reach * 0.55f to Color.Black.copy(alpha = 0.62f),
+                                reach * 0.78f to Color.Black.copy(alpha = 0.26f),
+                                reach to Color.Transparent,
+                                1f to Color.Transparent,
+                            )
                         } else {
-                            arrayOf(0f to Color.Transparent, 1f - reach to Color.Transparent, 1f - reach * 0.5f to fade, 1f to Color.Black)
+                            arrayOf(
+                                0f to Color.Transparent,
+                                1f - reach to Color.Transparent,
+                                1f - reach * 0.78f to Color.Black.copy(alpha = 0.26f),
+                                1f - reach * 0.55f to Color.Black.copy(alpha = 0.62f),
+                                1f - reach * 0.30f to Color.Black.copy(alpha = 0.92f),
+                                1f to Color.Black,
+                            )
                         }
                         drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
                     },
