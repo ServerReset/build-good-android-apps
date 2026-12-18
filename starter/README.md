@@ -42,5 +42,5 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 - `:app:assembleDebug` - BUILD SUCCESSFUL
 - `:app:testDebugUnitTest` - 4 tests, 0 failures (AdaptiveLayoutTest)
-- Installed and launched on a Pixel 9 (`com.lordreset.starter`, activity
-  started, process alive, no crash in logcat)
+- Installed and launched on a Pixel 9 (`com.lordreset.starter`): the gallery
+  is on screen (dark theme, dynamic color), no crash in logcat
