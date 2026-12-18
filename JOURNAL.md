@@ -924,3 +924,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `RowScope.weight` is a scope member, not an import: `import androidx.compose.foundation.layout.weight` fails with "internal in file". Use it inside Row/Column scope only.
 - A pager advance from a button needs `rememberCoroutineScope()`, not `MainScope()`.
 - Gallery 103 sections, 211 tests (pure logic: quantity clamp, PIN sanitization, rating fraction).
+
+## 2026-12-18 (continued) — Map + popup experience and acrylic system bars (FNB Studio 2.1.120)
+
+- StudioMap: procedural map (street grid from pan/zoom modulo spacing, deterministic blocks, river bezier) with `rememberTransformableState` for pan/pinch, markers positioned via `Modifier.offset { }` (layout-phase reads only), glass zoom/recenter controls, and an `AnimatedVisibility` popup card aligned BottomCenter that slides in when a marker is picked. Projection math is a pure function (`mapScreenPosition`) and unit-tested.
+- `Modifier.offset { }` has no access to the parent's size: track it with `onSizeChanged` into state and read that in the lambda.
+- Acrylic behind the system bars: since content is edge-to-edge, overlay thin `LiquidGlassSurface` strips whose height is the status/navigation inset and whose haze source is the scrolling content - transparent bars, real blur beneath. This is explicitly wanted (unlike docked UI bars, which stay banned).
+- CalendarHeatmap intensity buckets (`heatLevel`) and avatar initials (`avatarInitials`) are pure and tested.

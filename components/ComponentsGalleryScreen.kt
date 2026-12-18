@@ -284,6 +284,12 @@ import com.lordreset.fnb58.ui.components.MediaPlayerBar
 import com.lordreset.fnb58.ui.components.OnboardingPage
 import com.lordreset.fnb58.ui.components.OnboardingPager
 import com.lordreset.fnb58.ui.components.CodeBlock
+import com.lordreset.fnb58.ui.components.StudioMap
+import com.lordreset.fnb58.ui.components.MapMarker
+import com.lordreset.fnb58.ui.components.Timeline
+import com.lordreset.fnb58.ui.components.TimelineEntry
+import com.lordreset.fnb58.ui.components.CalendarHeatmap
+import com.lordreset.fnb58.ui.components.AvatarHeader
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -297,6 +303,10 @@ import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.TileShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.graphics.RectangleShape
 import kotlinx.coroutines.launch
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.hazeSource
@@ -367,6 +377,7 @@ fun ComponentsGalleryScreen(
     var quantity by remember { mutableIntStateOf(2) }
     var rating by remember { mutableIntStateOf(3) }
     var playing by remember { mutableStateOf(false) }
+    var mapSelected by remember { mutableStateOf<String?>(null) }
 
     val galleryScroll = rememberScrollState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2241,6 +2252,74 @@ fun ComponentsGalleryScreen(
             )
         }
 
+
+        GallerySection("Map + popup (BLOO)") {
+            val places = remember {
+                listOf(
+                    MapMarker("home", "Home", -120f, -80f),
+                    MapMarker("work", "Work", 160f, 40f),
+                    MapMarker("park", "Park", 40f, -180f),
+                )
+            }
+            StudioMap(
+                markers = places,
+                selectedId = mapSelected,
+                onMarkerClick = { mapSelected = if (mapSelected == it.id) null else it.id },
+                popup = { marker ->
+                    androidx.compose.material3.Surface(
+                        shape = MaterialTheme.shapes.largeIncreased,
+                        color = colors.surfaceContainerHigh,
+                        tonalElevation = 6.dp,
+                    ) {
+                        Row(
+                            Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(marker.label, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "%.0f, %.0f".format(marker.x, marker.y),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            }
+                            MorphIconButton(onClick = { mapSelected = null }, description = "Close") {
+                                Icon(painterResource(R.drawable.ic_close), null)
+                            }
+                        }
+                    }
+                },
+            )
+            Text(
+                "Drag to pan, pinch or use the glass controls to zoom, tap a marker for the popup. Drawn procedurally - no map SDK.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Timeline (BLOO)") {
+            Timeline(
+                listOf(
+                    TimelineEntry("Session started", "09:41", detail = "FNB58 paired over Bluetooth LE", icon = R.drawable.ic_bluetooth),
+                    TimelineEntry("Logging", "09:42", detail = "65 W charger · 20.02 V at 2.0 A", icon = R.drawable.ic_bolt),
+                    TimelineEntry("Export ready", "10:05", detail = "CSV saved to Downloads", icon = R.drawable.ic_download),
+                    TimelineEntry("Update available", "10:12", detail = "Waiting for you", icon = R.drawable.ic_auto_awesome, done = false),
+                ),
+            )
+        }
+
+        GallerySection("Calendar heatmap (BLOO)") {
+            CalendarHeatmap(counts = remember { List(70) { (it * 7) % 11 } })
+            Text("Cells shade by activity: from empty to the busiest day.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Avatar header (BLOO)") {
+            AvatarHeader(name = "Adi Perets", subtitle = "Pixel 9 · 2 devices paired") {
+                MorphIconButton(onClick = { onToast("Profile") }, description = "Profile") {
+                    Icon(painterResource(R.drawable.ic_settings), null)
+                }
+            }
+        }
+
         if (showStockDialog) {
             AlertDialog(
                 onDismissRequest = { showStockDialog = false },
@@ -2409,6 +2488,23 @@ fun ComponentsGalleryScreen(
             }
         }
         }
+
+        // Acrylic behind the transparent system bars: thin frosted strips at
+        // the very edges, blurring whatever content scrolls beneath them.
+        val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        LiquidGlassSurface(
+            shape = RectangleShape,
+            hazeState = haze,
+            tint = colors.surface.copy(alpha = 0.38f),
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
+        ) { Box(Modifier.fillMaxSize()) }
+        LiquidGlassSurface(
+            shape = RectangleShape,
+            hazeState = haze,
+            tint = colors.surface.copy(alpha = 0.38f),
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navInset),
+        ) { Box(Modifier.fillMaxSize()) }
 
         // A floating glass FAB, never a bar: it only exists once you scroll.
         AnimatedVisibility(
