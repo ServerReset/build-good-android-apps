@@ -818,3 +818,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Brace counting to close an inserted block can eat the NEXT sibling's brace if the block was never closed in the first place: the first depth-0 close you meet may be the enclosing container's. Verify nesting (or count from the enclosing function and insert before its close).
 - `motionScheme` specs stay unusable inside `transitionSpec`/`LaunchedEffect` - hoist them, always.
 - Under the held test clock an entrance spring needs ~1.2s of advanceTimeBy before a capture is fully opaque; 600ms can capture a mid-fade frame.
+
+## 2026-12-18 (continued) — Full stock-API coverage: 73 gallery sections (M3 test app)
+
+- Inventory every public composable in the material3 AAR sources (`grep "^public fun" commonMain/.../*.kt`) and compare against the gallery section titles - that is how you find what is undemoed (bottom app bar, floating toolbars, FAB sizes, icon-toggle matrix, chip matrix, toggle-button variants, top app bar variants, tab variants, drawer variants, stock text fields, tri-state checkbox, drag handle).
+- Render-test list order MUST match the on-screen section order: the scroll helper only steps in one direction once bounds go empty (an offscreen node reports an EMPTY rect, which carries no direction). Extract the titles in file order from the gallery source and paste them into the test.
+- Acceptance window: requiring the title in the upper part of the viewport fails for the LAST section at max scroll (it can never move higher). Accept any fully visible title (`top in [0, height - 40]`).
+- 73 sections x 9 configurations with the per-node overflow assertion: all green, 190 tests overall.

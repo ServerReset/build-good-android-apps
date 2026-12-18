@@ -79,6 +79,37 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.VerticalFloatingToolbar
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.MediumFloatingActionButton
+import androidx.compose.material3.LargeFloatingActionButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.OutlinedIconToggleButton
+import androidx.compose.material3.ElevatedAssistChip
+import androidx.compose.material3.ElevatedSuggestionChip
+import androidx.compose.material3.ElevatedFilterChip
+import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.ElevatedToggleButton
+import androidx.compose.material3.OutlinedToggleButton
+import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.LeadingIconTab
+import androidx.compose.material3.PermanentNavigationDrawer
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.DismissibleNavigationDrawer
+import androidx.compose.material3.DismissibleDrawerSheet
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TriStateCheckbox
+import androidx.compose.material3.VerticalDragHandle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.WideNavigationRailValue
@@ -1590,6 +1621,177 @@ fun ComponentsGalleryScreen(
                 "The same surface the bar pill and FAB use: refraction when the device can, flat tint with the BLOO rim otherwise.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
             )
+        }
+
+
+        GallerySection("Bottom app bar (stock)") {
+            BottomAppBar(
+                actions = {
+                    MorphIconButton(onClick = {}, description = "Search") {
+                        Icon(painterResource(R.drawable.ic_search), null)
+                    }
+                    MorphIconButton(onClick = {}, description = "More") {
+                        Icon(painterResource(R.drawable.ic_more_vert), null)
+                    }
+                },
+                floatingActionButton = {
+                    FloatingActionButton(onClick = {}) {
+                        Icon(painterResource(R.drawable.ic_add), null)
+                    }
+                },
+            )
+        }
+
+        GallerySection("Floating toolbar (stock)") {
+            HorizontalFloatingToolbar(expanded = true) {
+                MorphIconButton(onClick = {}, description = "Bold") { Text("B", fontWeight = FontWeight.Bold) }
+                MorphIconButton(onClick = {}, description = "Italic") { Text("I", fontWeight = FontWeight.Bold) }
+                MorphIconButton(onClick = {}, description = "Underline") { Text("U", fontWeight = FontWeight.Bold) }
+            }
+            Box(Modifier.height(180.dp)) {
+                VerticalFloatingToolbar(expanded = true) {
+                    MorphIconButton(onClick = {}, description = "Add") {
+                        Icon(painterResource(R.drawable.ic_add), null)
+                    }
+                    MorphIconButton(onClick = {}, description = "Delete") {
+                        Icon(painterResource(R.drawable.ic_delete), null)
+                    }
+                }
+            }
+        }
+
+        GallerySection("FAB sizes (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                SmallFloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
+                FloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
+                MediumFloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
+                LargeFloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
+            }
+        }
+
+        GallerySection("Icon button matrix (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
+                FilledIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
+                FilledTonalIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
+                OutlinedIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                var t1 by remember { mutableStateOf(true) }
+                var t2 by remember { mutableStateOf(false) }
+                var t3 by remember { mutableStateOf(true) }
+                IconToggleButton(checked = t1, onCheckedChange = { t1 = it }) { Icon(painterResource(R.drawable.ic_flag), null) }
+                FilledIconToggleButton(checked = t2, onCheckedChange = { t2 = it }) { Icon(painterResource(R.drawable.ic_flag), null) }
+                FilledTonalIconToggleButton(checked = t3, onCheckedChange = { t3 = it }) { Icon(painterResource(R.drawable.ic_flag), null) }
+                OutlinedIconToggleButton(checked = t2, onCheckedChange = { t2 = it }) { Icon(painterResource(R.drawable.ic_flag), null) }
+            }
+        }
+
+        GallerySection("Chip matrix (stock)") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = {}, label = { Text("Assist") })
+                ElevatedAssistChip(onClick = {}, label = { Text("Elevated assist") })
+                SuggestionChip(onClick = {}, label = { Text("Suggestion") })
+                ElevatedSuggestionChip(onClick = {}, label = { Text("Elevated suggestion") })
+                FilterChip(selected = true, onClick = {}, label = { Text("Filter") })
+                ElevatedFilterChip(selected = false, onClick = {}, label = { Text("Elevated filter") })
+                InputChip(selected = true, onClick = {}, label = { Text("Input") }, trailingIcon = {
+                    Icon(painterResource(R.drawable.ic_close), null, Modifier.size(18.dp))
+                })
+            }
+        }
+
+        GallerySection("Toggle buttons (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                var c1 by remember { mutableStateOf(true) }
+                var c2 by remember { mutableStateOf(false) }
+                var c3 by remember { mutableStateOf(true) }
+                FilledTonalToggleButton(checked = c1, onCheckedChange = { c1 = it }) { Text("Tonal") }
+                ElevatedToggleButton(checked = c2, onCheckedChange = { c2 = it }) { Text("Elevated") }
+                OutlinedToggleButton(checked = c3, onCheckedChange = { c3 = it }) { Text("Outlined") }
+            }
+        }
+
+        GallerySection("Top app bars (stock variants)") {
+            CenterAlignedTopAppBar(title = { Text("CenterAligned") })
+            MediumTopAppBar(title = { Text("Medium") })
+            LargeTopAppBar(title = { Text("Large") })
+            LargeFlexibleTopAppBar(title = { Text("Large flexible") })
+        }
+
+        GallerySection("Tabs (stock variants)") {
+            var tabA by remember { mutableIntStateOf(0) }
+            PrimaryTabRow(selectedTabIndex = tabA) {
+                listOf("Overview", "Readings", "Events").forEachIndexed { i, label ->
+                    Tab(selected = tabA == i, onClick = { tabA = i }, text = { Text(label) })
+                }
+            }
+            var tabB by remember { mutableIntStateOf(0) }
+            SecondaryTabRow(selectedTabIndex = tabB) {
+                listOf("Day", "Week", "Month").forEachIndexed { i, label ->
+                    Tab(selected = tabB == i, onClick = { tabB = i }, text = { Text(label) })
+                }
+            }
+            var tabC by remember { mutableIntStateOf(0) }
+            ScrollableTabRow(selectedTabIndex = tabC, edgePadding = 8.dp) {
+                listOf("One", "Two", "Three", "Four", "Five", "Six").forEachIndexed { i, label ->
+                    LeadingIconTab(
+                        selected = tabC == i,
+                        onClick = { tabC = i },
+                        text = { Text(label) },
+                        icon = { Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(18.dp)) },
+                    )
+                }
+            }
+        }
+
+        GallerySection("Drawer variants (stock)") {
+            Box(Modifier.height(240.dp)) {
+                PermanentNavigationDrawer(
+                    drawerContent = {
+                        PermanentDrawerSheet {
+                            Text("Permanent", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+                            NavigationDrawerItem(label = { Text("Meter") }, selected = true, onClick = {})
+                        }
+                    },
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Content beside a permanent drawer", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            Box(Modifier.height(240.dp)) {
+                var dismissibleOpen by remember { mutableStateOf(false) }
+                DismissibleNavigationDrawer(
+                    drawerState = rememberDrawerState(DrawerValue.Open),
+                    drawerContent = {
+                        DismissibleDrawerSheet {
+                            Text("Dismissible", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+                            NavigationDrawerItem(label = { Text("Logs") }, selected = false, onClick = {})
+                        }
+                    },
+                ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Swipe the drawer away", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+
+        GallerySection("Text fields (stock)") {
+            var tf1 by remember { mutableStateOf("Filled") }
+            var tf2 by remember { mutableStateOf("Outlined") }
+            TextField(value = tf1, onValueChange = { tf1 = it }, label = { Text("Filled text field") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = tf2, onValueChange = { tf2 = it }, label = { Text("Outlined text field") }, modifier = Modifier.fillMaxWidth())
+        }
+
+        GallerySection("Tri-state + drag handle (stock)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TriStateCheckbox(state = ToggleableState.On, onClick = {})
+                TriStateCheckbox(state = ToggleableState.Off, onClick = {})
+                TriStateCheckbox(state = ToggleableState.Indeterminate, onClick = {})
+                VerticalDragHandle()
+            }
         }
 
         if (showStockDialog) {
