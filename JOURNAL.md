@@ -973,3 +973,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - Four layers at 24dp peak (radii 6/12/18/24dp) with a smoothstep-style mask (full strength for the first ~30% of each layer's reach, then eased out) reads as one continuous depth gradient. Too few layers / too small a peak / linear masks look like a flat pane with a fade, which is not progressive blur.
 - In a dark theme over dark content the effect is inherently subtle - judge it by the sharp-to-smeared transition on a crossing card, not by the bar area alone.
+
+## 2026-12-18 (continued) — Fuzzy edges: feather both axes
+
+- A blur masked only along the gradient axis still ends on a hard outline at the shape's sides (visible as a clipped pane around a pill). Add a second DstIn pass with a horizontal gradient (transparent at the ends) when the shape is not full-width - now the blur melts into sharp content on every side.
+- Peak radius matters: 24-28dp at the edge is what makes the edge read as fuzzy; 8-16dp reads as "slightly soft".

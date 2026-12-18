@@ -45,6 +45,7 @@ fun ProgressiveBlur(
     shape: Shape = RectangleShape,
     maxBlur: Dp = 24.dp,
     layers: Int = 4,
+    fuzzSides: Boolean = false,
 ) {
     Box(modifier.clip(shape)) {
         repeat(layers) { index ->
@@ -89,6 +90,19 @@ fun ProgressiveBlur(
                             )
                         }
                         drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
+                        if (fuzzSides) {
+                            // Feather the ends too: without it the blur stops on the
+                            // pill's outline and reads as a clipped pane.
+                            drawRect(
+                                Brush.horizontalGradient(
+                                    0f to Color.Transparent,
+                                    0.18f to Color.Black,
+                                    0.82f to Color.Black,
+                                    1f to Color.Transparent,
+                                ),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
                     },
             )
         }

@@ -2513,7 +2513,7 @@ fun ComponentsGalleryScreen(
             hazeState = haze,
             edge = BlurEdge.TOP,
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
-            maxBlur = 16.dp,
+            maxBlur = 28.dp,
         )
         ProgressiveBlur(
             hazeState = haze,
@@ -2521,6 +2521,7 @@ fun ComponentsGalleryScreen(
             shape = CircleShape,
             modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset + 12.dp),
             maxBlur = 14.dp,
+            fuzzSides = true,
         )
 
         // A floating glass FAB, never a bar: it only exists once you scroll.
