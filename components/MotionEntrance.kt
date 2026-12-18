@@ -3,6 +3,7 @@ package com.lordreset.fnb58.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,7 +48,8 @@ fun Modifier.fadeSlideEntrance(delayMillis: Long = 0, entranceKey: String? = nul
     }
     val progress by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+        // M3 Expressive motion scheme: the framework's own entering spring
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>(),
         label = "entrance",
     )
     val risePx = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }

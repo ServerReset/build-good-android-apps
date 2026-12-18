@@ -2,6 +2,7 @@ package com.lordreset.fnb58.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.lordreset.fnb58.ui.components.LiquidGlassSurface
 import com.lordreset.fnb58.ui.components.DeviceSheet
@@ -41,6 +42,7 @@ import com.lordreset.fnb58.data.Sample
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +59,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -639,12 +642,95 @@ fun ComponentsGalleryScreen(
         }
 
         GallerySection("Expressive shapes (MaterialShapes)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                listOf(
-                    MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf,
-                    MaterialShapes.Burst, MaterialShapes.Gem, MaterialShapes.Pill,
-                ).forEach { polygon ->
-                    Box(Modifier.size(48.dp).background(colors.primaryContainer, polygon.toShape()))
+            val allShapes = listOf(
+                "Circle" to MaterialShapes.Circle, "Square" to MaterialShapes.Square,
+                "Slanted" to MaterialShapes.Slanted, "Arch" to MaterialShapes.Arch,
+                "Fan" to MaterialShapes.Fan, "Arrow" to MaterialShapes.Arrow,
+                "SemiCircle" to MaterialShapes.SemiCircle, "Oval" to MaterialShapes.Oval,
+                "Pill" to MaterialShapes.Pill, "Triangle" to MaterialShapes.Triangle,
+                "Diamond" to MaterialShapes.Diamond, "ClamShell" to MaterialShapes.ClamShell,
+                "Pentagon" to MaterialShapes.Pentagon, "Gem" to MaterialShapes.Gem,
+                "Sunny" to MaterialShapes.Sunny, "VerySunny" to MaterialShapes.VerySunny,
+                "Cookie4Sided" to MaterialShapes.Cookie4Sided, "Cookie6Sided" to MaterialShapes.Cookie6Sided,
+                "Cookie7Sided" to MaterialShapes.Cookie7Sided, "Cookie9Sided" to MaterialShapes.Cookie9Sided,
+                "Cookie12Sided" to MaterialShapes.Cookie12Sided, "Ghostish" to MaterialShapes.Ghostish,
+                "Clover4Leaf" to MaterialShapes.Clover4Leaf, "Clover8Leaf" to MaterialShapes.Clover8Leaf,
+                "Burst" to MaterialShapes.Burst, "SoftBurst" to MaterialShapes.SoftBurst,
+                "Boom" to MaterialShapes.Boom, "SoftBoom" to MaterialShapes.SoftBoom,
+                "Flower" to MaterialShapes.Flower, "Puffy" to MaterialShapes.Puffy,
+                "PuffyDiamond" to MaterialShapes.PuffyDiamond, "PixelCircle" to MaterialShapes.PixelCircle,
+                "PixelTriangle" to MaterialShapes.PixelTriangle, "Bun" to MaterialShapes.Bun,
+                "Heart" to MaterialShapes.Heart,
+            )
+            Text(
+                "All ${allShapes.size} expressive shapes",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                allShapes.forEachIndexed { i, (name, polygon) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier
+                                .size(44.dp)
+                                .background(
+                                    when (i % 3) {
+                                        0 -> colors.primaryContainer
+                                        1 -> colors.secondaryContainer
+                                        else -> colors.tertiaryContainer
+                                    },
+                                    polygon.toShape(),
+                                ),
+                        )
+                        Text(name, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+
+        GallerySection("Color roles (Material You)") {
+            val roles = listOf(
+                "primary" to colors.primary, "onPrimary" to colors.onPrimary,
+                "primaryContainer" to colors.primaryContainer, "onPrimaryContainer" to colors.onPrimaryContainer,
+                "inversePrimary" to colors.inversePrimary,
+                "secondary" to colors.secondary, "onSecondary" to colors.onSecondary,
+                "secondaryContainer" to colors.secondaryContainer, "onSecondaryContainer" to colors.onSecondaryContainer,
+                "tertiary" to colors.tertiary, "onTertiary" to colors.onTertiary,
+                "tertiaryContainer" to colors.tertiaryContainer, "onTertiaryContainer" to colors.onTertiaryContainer,
+                "background" to colors.background, "onBackground" to colors.onBackground,
+                "surface" to colors.surface, "onSurface" to colors.onSurface,
+                "surfaceVariant" to colors.surfaceVariant, "onSurfaceVariant" to colors.onSurfaceVariant,
+                "surfaceTint" to colors.surfaceTint,
+                "inverseSurface" to colors.inverseSurface, "inverseOnSurface" to colors.inverseOnSurface,
+                "error" to colors.error, "onError" to colors.onError,
+                "errorContainer" to colors.errorContainer, "onErrorContainer" to colors.onErrorContainer,
+                "outline" to colors.outline, "outlineVariant" to colors.outlineVariant,
+                "scrim" to colors.scrim,
+                "surfaceBright" to colors.surfaceBright, "surfaceDim" to colors.surfaceDim,
+                "surfaceContainerLowest" to colors.surfaceContainerLowest,
+                "surfaceContainerLow" to colors.surfaceContainerLow,
+                "surfaceContainer" to colors.surfaceContainer,
+                "surfaceContainerHigh" to colors.surfaceContainerHigh,
+                "surfaceContainerHighest" to colors.surfaceContainerHighest,
+                "primaryFixed" to colors.primaryFixed, "primaryFixedDim" to colors.primaryFixedDim,
+                "onPrimaryFixed" to colors.onPrimaryFixed, "onPrimaryFixedVariant" to colors.onPrimaryFixedVariant,
+                "secondaryFixed" to colors.secondaryFixed, "secondaryFixedDim" to colors.secondaryFixedDim,
+                "onSecondaryFixed" to colors.onSecondaryFixed, "onSecondaryFixedVariant" to colors.onSecondaryFixedVariant,
+                "tertiaryFixed" to colors.tertiaryFixed, "tertiaryFixedDim" to colors.tertiaryFixedDim,
+                "onTertiaryFixed" to colors.onTertiaryFixed, "onTertiaryFixedVariant" to colors.onTertiaryFixedVariant,
+            )
+            Text(
+                "${roles.size} roles from the live scheme (Material You on the device)",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                roles.forEach { (name, color) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(22.dp).clip(CircleShape).background(color).border(1.dp, colors.outlineVariant, CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(name, style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         }
@@ -1588,7 +1674,7 @@ fun ComponentsGalleryScreen(
 private fun GallerySection(title: String, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
-    androidx.compose.material3.Surface(shape = TileShape, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+    androidx.compose.material3.Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
         Column(
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

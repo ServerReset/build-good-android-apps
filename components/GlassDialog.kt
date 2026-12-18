@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -132,7 +133,7 @@ private fun DialogCardContent(
         Modifier
             .animateContentSize(
                 if (LocalReduceMotion.current) androidx.compose.animation.core.tween(1)
-                else spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+                else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>(),
             )
             .heightIn(max = screenHDp * 0.9f)
             .padding(24.dp),

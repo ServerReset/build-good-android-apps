@@ -13,6 +13,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -70,15 +71,16 @@ fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boole
     val isSettling = remember { mutableStateOf(false) }
     val tierNow = androidx.compose.runtime.rememberUpdatedState(LocalPowerTier.current)
     val reduceNow = androidx.compose.runtime.rememberUpdatedState(LocalReduceMotion.current)
+    // Motion scheme specs are @Composable: hoist them out of the effect.
+    val pressSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val finishMotionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(interactionSource) {
         // Under the flat tier or reduced motion springs become plain tweens (BLOO gates).
         val calm = tierNow.value == PowerTier.FLAT || reduceNow.value
         val spec: androidx.compose.animation.core.AnimationSpec<Float> =
-            if (calm) androidx.compose.animation.core.tween(120)
-            else spring(dampingRatio = PressDamping, stiffness = Spring.StiffnessMedium)
+            if (calm) androidx.compose.animation.core.tween(120) else pressSpec
         val finishSpec: androidx.compose.animation.core.AnimationSpec<Float> =
-            if (calm) androidx.compose.animation.core.tween(120)
-            else spring(dampingRatio = PressDamping, stiffness = Spring.StiffnessHigh)
+            if (calm) androidx.compose.animation.core.tween(120) else finishMotionSpec
         val held = mutableSetOf<PressInteraction.Press>()
         var leg: Job? = null
         fun runTo(target: Float, finishPushFirst: Boolean) {

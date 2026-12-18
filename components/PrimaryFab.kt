@@ -71,12 +71,17 @@ import dev.chrisbanes.haze.HazeState
  */
 @Composable
 private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: Modifier = Modifier) {
+    // Motion scheme specs are @Composable: hoist them out of transitionSpec.
+    val enterSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val enterEffects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val exitEffects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val exitSpatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     AnimatedContent(
         targetState = primary.icon,
         transitionSpec = {
-            (fadeIn(animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)) +
-                scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))) togetherWith
-                (fadeOut(animationSpec = tween(120)) + scaleOut(targetScale = 0.6f, animationSpec = tween(120)))
+            (fadeIn(animationSpec = enterEffects) +
+                scaleIn(initialScale = 0.6f, animationSpec = enterSpatial)) togetherWith
+                (fadeOut(animationSpec = exitEffects) + scaleOut(targetScale = 0.6f, animationSpec = exitSpatial))
         },
         label = "primaryIcon",
         // Fixed intrinsic box: AnimatedContent otherwise measures to the loosest

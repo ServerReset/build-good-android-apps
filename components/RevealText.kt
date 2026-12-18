@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -112,13 +113,14 @@ fun RevealText(
     // not a recomposition.
     val changeFade = remember { Animatable(1f) }
     var seenOnce by remember { mutableStateOf(false) }
+    val changeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     LaunchedEffect(text) {
         if (!seenOnce) {
             seenOnce = true
             return@LaunchedEffect
         }
         changeFade.snapTo(0f)
-        changeFade.animateTo(1f, tween(TextChangeMs))
+        changeFade.animateTo(1f, changeSpec)
     }
     val motion = Modifier.graphicsLayer { alpha = changeFade.value }
     val settled by remember { derivedStateOf { progress.value >= 1f } }

@@ -3,6 +3,7 @@ package com.lordreset.fnb58.ui.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +72,7 @@ fun Modifier.leavingFade(leaving: Boolean): Modifier {
     }
     val progress by animateFloatAsState(
         targetValue = if (gone) 0f else 1f,
-        animationSpec = tween(480),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
         label = "leavingFade",
     )
     if (progress >= 1f) return this

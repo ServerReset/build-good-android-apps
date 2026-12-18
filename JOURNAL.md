@@ -787,3 +787,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - `buildFeatures.buildConfig = true` is needed because DeviceSheet gates a demo card on `BuildConfig.DEBUG`.
 - Included DeviceSheet's real dependencies rather than stubbing: it needs `MeterUiState`, `FnbModel`, `BuildConfig`, `R`.
 - Verified: `:app:assembleDebug` BUILD SUCCESSFUL, `:app:testDebugUnitTest` 4/4, APK installs on the Pixel and the activity starts (process alive, no crash; visible screen blocked by the keyguard).
+
+## 2026-12-18 (continued) — Expressive polish: motion scheme everywhere, all shapes + colors (FNB Studio 2.1.114)
+
+- Motion: hand-rolled `spring(...)`/`tween(...)` specs in components are now `MaterialTheme.motionScheme.defaultSpatialSpec<T>()` / `fastSpatialSpec<T>()` / `fastEffectsSpec<T>()` / `defaultEffectsSpec<T>()` - the M3 Expressive motion scheme the theme already configures (`MotionScheme.expressive()`). Spatial for movement/shape, effects for color/alpha.
+- `motionScheme` is `@Composable`: it CANNOT be called inside `transitionSpec`, `LaunchedEffect` or other non-composable lambdas. Hoist the specs into vals above the lambda.
+- `animateContentSize` animates `IntSize`, not `Float`: use `defaultSpatialSpec<IntSize>()`.
+- Gallery now demos ALL 35 `MaterialShapes` (named, FlowRow) and ALL 48 color roles of the live scheme as swatches; section cards use `MaterialTheme.shapes.largeIncreased`.
+- Render-test lesson (big one): `performTouchInput { swipeUp() }` silently does NOT scroll the list under Robolectric with a held clock, and offscreen semantics nodes report an EMPTY rect (0,0,0,0) - a naive `top >= 0` visibility check passes instantly, so every "section" screenshot was really the gallery top. Fix: check `!bounds.isEmpty`, and scroll with the ScrollBy semantics action on the largest-area scrollable (`onAllNodes(hasScrollAction())[index].performSemanticsAction(SemanticsActions.ScrollBy)`). Accept the title anywhere in the upper viewport instead of requiring the whole section to fit, or the loop oscillates on tall sections.
