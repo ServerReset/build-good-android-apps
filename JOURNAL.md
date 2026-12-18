@@ -881,3 +881,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Gallery restructured: the scrolling content is the HAZE SOURCE (`Modifier.hazeSource(haze)`) and the top bar (Back + title) and bottom bar (size-class readout + scroll-to-top TextButton) are `LiquidGlassSurface(shape = RectangleShape, hazeState = haze, tint = surface @ 0.72)` overlays aligned in the Box. Content keeps `statusBarsPadding`/`navigationBarsPadding` OFF itself (they move onto the bars) so it truly scrolls behind them, with top/bottom padding reserving the bar heights.
 - This is the pattern for edge-to-edge chrome anywhere: source = content, chrome = glass surface over it; the bars' own insets belong to the bars.
 - All 88 sections x 9 configurations still pass the overflow assertions with the chrome overlaid.
+
+## 2026-12-18 (continued) — Owner direction: no fixed bars, floating FABs only
+
+- SUPERSEDES the frosted top/bottom chrome entry above: fixed bars are banned ("fixed in place... gross, only FABS"). The gallery keeps its header inside the scroll and adds a floating glass FAB (scroll-to-top) that only exists once scrolled (`AnimatedVisibility(galleryScroll.value > 0)`), aligned BottomEnd with navigationBarsPadding. Content stays the haze source so the FAB is real glass over it.
+- Rule for future apps: chrome floats (FAB/glass pill), it never docks to an edge.

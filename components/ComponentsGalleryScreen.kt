@@ -273,8 +273,9 @@ import com.lordreset.fnb58.ui.components.SliderEnds
 import com.lordreset.fnb58.ui.components.StudioTextField
 import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.TileShape
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.draw.rotate
 import kotlinx.coroutines.launch
-import androidx.compose.ui.graphics.RectangleShape
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.HazeState
@@ -342,23 +343,41 @@ fun ComponentsGalleryScreen(
     var showDeviceSheet by remember { mutableStateOf(false) }
 
     val galleryScroll = rememberScrollState()
-    // Frosted chrome: the content scrolls BEHIND the top and bottom bars and is
-    // the haze source they blur.
+    // Floating chrome only (owner direction: no fixed bars). The content is the
+    // haze source for the glass FAB that floats over it.
     val haze = remember { HazeState() }
     val scrollScope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
         modifier
-            .fillMaxSize()
+            .fillMaxHeight()
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .hazeSource(haze)
             .verticalScroll(galleryScroll)
             .widthIn(max = adaptive.contentMaxWidth)
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .padding(top = 104.dp, bottom = 128.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CompositionLocalProvider(LocalGalleryScroll provides galleryScroll) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MorphButton(
+                onClick = onBack,
+                containerColor = colors.secondaryContainer,
+                contentColor = colors.onSecondaryContainer,
+            ) { Text("Back") }
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("Components", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Live gallery · " + adaptive.mode.label + " " + adaptive.widthDp.toInt() + "dp",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+
         GallerySection("Buttons") {
             MorphButton(onClick = {}) { Text("Filled") }
             MorphButton(
@@ -2232,46 +2251,27 @@ fun ComponentsGalleryScreen(
         }
         }
 
-        LiquidGlassSurface(
-            shape = RectangleShape,
-            hazeState = haze,
-            tint = colors.surface.copy(alpha = 0.72f),
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        // A floating glass FAB, never a bar: it only exists once you scroll.
+        AnimatedVisibility(
+            visible = galleryScroll.value > 0,
+            modifier = Modifier.align(Alignment.BottomEnd),
         ) {
-            Row(
-                Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            LiquidGlassSurface(
+                shape = CircleShape,
+                hazeState = haze,
+                modifier = Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = 20.dp),
             ) {
-                MorphButton(
-                    onClick = onBack,
-                    containerColor = colors.secondaryContainer,
-                    contentColor = colors.onSecondaryContainer,
-                ) { Text("Back") }
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text("Components", style = MaterialTheme.typography.titleLarge)
-                    Text("Live gallery — tap everything", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                MorphIconButton(
+                    onClick = { scrollScope.launch { galleryScroll.animateScrollTo(0) } },
+                    description = "Scroll to top",
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_expand_more),
+                        null,
+                        Modifier.rotate(180f),
+                        tint = colors.primary,
+                    )
                 }
-            }
-        }
-
-        LiquidGlassSurface(
-            shape = RectangleShape,
-            hazeState = haze,
-            tint = colors.surface.copy(alpha = 0.72f),
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-        ) {
-            Row(
-                Modifier.navigationBarsPadding().fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    adaptive.mode.label + " · " + adaptive.widthDp.toInt() + "dp",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant,
-                )
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = { scrollScope.launch { galleryScroll.animateScrollTo(0) } }) { Text("Top") }
             }
         }
     }
