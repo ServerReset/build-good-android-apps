@@ -983,3 +983,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - A progressive blur needs room: a 36dp strip squeezed four layers into a few pixels and read as a sharp edge. Give it ~50-60dp (`navInset + 32dp`) and it becomes a soft feathered oval.
 - Also feather the cross axis (horizontal gradient) on non-full-width shapes, or the blur visibly stops on the shape's outline.
+
+## 2026-12-18 (continued) — ProgressiveBlur rebuilt from scratch
+
+- New algorithm: N layers that each blur at a DIFFERENT radius (full at the edge, stepping down inward), drawn weakest-and-tallest first so the strongest sits on top at the edge, each fading at its inner boundary. Fading one uniform blur with alpha only lets sharp content through - strength must vary per layer for a real depth gradient.
+- Edge hold matters: an early fade reads as "slightly soft"; keep the layer opaque for ~half its reach before easing out.
+- Stripes at the screen edge were blurred CONTENT (rows under the bar), not rendering artifacts - crop and look before "fixing" an artifact that is not one.
