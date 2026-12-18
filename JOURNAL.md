@@ -995,3 +995,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Stacking several masked haze blurs looks muddy: each layer's alpha lets sharp content through and the layers wash each other out. ONE full-quality blur pass with a long eased gradient mask (opaque across the bar, falling off over ~40dp more) is the acrylic that reads right.
 - Give the blur area more height than the bar itself; a strip exactly as tall as the bar has no room for a ramp and reads as a hard smear no matter the mask.
 - Drop `performanceMode = Performance` when you care how it looks - it trades blur quality for speed.
+
+## 2026-12-18 (continued) — ProgressiveBlur: opaque slices, hard outside soft inside
+
+- Owner spec: a THIN piece at the top (exactly the status bar), the bottom just behind the gesture bar, hard blur at the screen edge easing to soft inward, progressive.
+- Implementation: N overlapping slices, slice i at radius maxBlur*(1-i/N), each drawn FULLY blurred and opaque across its slice, feathering ONLY at the seams (one gradient stop pair per slice). Opaque slices avoid the mud of alpha-faded stacked blurs.
+- Keep the strips thin when asked - a taller blur area is only for cases where the ramp needs room; the owner prefers bar-height strips.

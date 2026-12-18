@@ -1,8 +1,10 @@
 package com.lordreset.fnb58.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,15 +29,14 @@ import dev.chrisbanes.haze.blur.hazeBlur
 enum class BlurEdge { TOP, BOTTOM }
 
 /**
- * Acrylic behind an edge: ONE full-quality blur pass, masked with a long
- * smooth gradient so the blur is strongest at the edge and eases to nothing
- * inward.
+ * Progressive acrylic behind an edge: the strip is cut into [bands] slices,
+ * the slice at the screen edge blurred hardest, each further slice weaker -
+ * hard blur outside, soft blur inside.
  *
- * Keep the area TALLER than the system bar ([depth]): a short strip has no room
- * to show a ramp and reads as a hard smear. Stacking several masked blurs on
- * top of each other was tried and looks muddy - each layer's alpha lets sharp
- * content through, and the layers wash each other out - so this is a single
- * pass by design.
+ * Each slice is drawn FULLY blurred (opaque) at its own radius and is only
+ * feathered where it meets its neighbour, so the strength ramps by slices
+ * instead of one blur being faded out with alpha (which lets sharp content
+ * through and turns muddy when layers overlap).
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
@@ -44,59 +45,72 @@ fun ProgressiveBlur(
     edge: BlurEdge,
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
-    blur: Dp = 12.dp,
+    maxBlur: Dp = 16.dp,
+    bands: Int = 4,
     fuzzSides: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier.clip(shape),
         contentAlignment = if (edge == BlurEdge.TOP) Alignment.TopCenter else Alignment.BottomCenter,
     ) {
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .fillMaxWidth()
-                .height(maxHeight)
-                .hazeBlur(
-                    input = HazeInput.Backdrop(hazeState),
-                    style = HazeBlurStyle {
-                        blurRadius(blur)
-                        noiseFactor(0f)
-                    },
-                )
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    // A long, eased ramp: full strength across the bar, then
-                    // a gentle falloff over the rest of the depth.
-                    val stops = if (edge == BlurEdge.TOP) {
-                        arrayOf(
-                            0f to Color.Black,
-                            0.35f to Color.Black.copy(alpha = 0.85f),
-                            0.60f to Color.Black.copy(alpha = 0.45f),
-                            0.82f to Color.Black.copy(alpha = 0.15f),
-                            1f to Color.Transparent,
-                        )
-                    } else {
-                        arrayOf(
-                            0f to Color.Transparent,
-                            0.18f to Color.Black.copy(alpha = 0.15f),
-                            0.40f to Color.Black.copy(alpha = 0.45f),
-                            0.65f to Color.Black.copy(alpha = 0.85f),
-                            1f to Color.Black,
-                        )
-                    }
-                    drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
-                    if (fuzzSides) {
-                        drawRect(
-                            Brush.horizontalGradient(
+        val total = maxHeight
+        val slice = total / bands
+        for (index in 0 until bands) {
+            // hard at the edge, soft inside
+            val blur = maxBlur * (1f - index.toFloat() / bands)
+            // each slice overlaps its neighbour by half a slice so the seams can feather
+            val bandHeight = slice * 1.5f
+            val offsetFromEdge = slice * index - slice * 0.25f
+            Box(
+                Modifier
+                    .align(if (edge == BlurEdge.TOP) Alignment.TopCenter else Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(bandHeight.coerceAtMost(total))
+                    .offset(y = if (edge == BlurEdge.TOP) offsetFromEdge else -offsetFromEdge)
+                    .hazeBlur(
+                        input = HazeInput.Backdrop(hazeState),
+                        style = HazeBlurStyle {
+                            blurRadius(blur.coerceAtLeast(0.5.dp))
+                            noiseFactor(0f)
+                        },
+                    )
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        // Opaque through the slice, feathered only at the seams:
+                        // the outermost slice holds the screen edge, the innermost
+                        // fades to nothing.
+                        val first = index == 0
+                        val last = index == bands - 1
+                        val stops = if (edge == BlurEdge.TOP) {
+                            arrayOf(
+                                0f to if (first) Color.Black else Color.Transparent,
+                                0.25f to Color.Black,
+                                0.75f to Color.Black,
+                                1f to if (last) Color.Transparent else Color.Transparent,
+                            )
+                        } else {
+                            arrayOf(
                                 0f to Color.Transparent,
-                                0.20f to Color.Black,
-                                0.80f to Color.Black,
-                                1f to Color.Transparent,
-                            ),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    }
-                },
-        )
+                                0.25f to Color.Black,
+                                0.75f to Color.Black,
+                                1f to if (first) Color.Black else Color.Transparent,
+                            )
+                        }
+                        drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
+                        if (fuzzSides) {
+                            drawRect(
+                                Brush.horizontalGradient(
+                                    0f to Color.Transparent,
+                                    0.20f to Color.Black,
+                                    0.80f to Color.Black,
+                                    1f to Color.Transparent,
+                                ),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
+                    },
+            )
+        }
     }
 }

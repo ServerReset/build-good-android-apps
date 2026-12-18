@@ -2512,16 +2512,17 @@ fun ComponentsGalleryScreen(
         ProgressiveBlur(
             hazeState = haze,
             edge = BlurEdge.TOP,
-            // taller than the bar: the ramp needs room or it reads as a smear
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset + 44.dp),
-            blur = 12.dp,
+            // thin: exactly the status bar, nothing more
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
+            maxBlur = 16.dp,
         )
         ProgressiveBlur(
             hazeState = haze,
             edge = BlurEdge.BOTTOM,
             shape = CircleShape,
-            modifier = Modifier.align(Alignment.BottomCenter).width(260.dp).height(navInset + 48.dp),
-            blur = 10.dp,
+            // just behind the gesture bar, around it only
+            modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset),
+            maxBlur = 12.dp,
             fuzzSides = true,
         )
 
