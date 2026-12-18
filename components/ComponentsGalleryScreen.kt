@@ -274,6 +274,16 @@ import com.lordreset.fnb58.ui.components.StepIndicator
 import com.lordreset.fnb58.ui.components.TagEditor
 import com.lordreset.fnb58.ui.components.Gauge
 import com.lordreset.fnb58.ui.components.Sparkline
+import com.lordreset.fnb58.ui.components.InlineNotice
+import com.lordreset.fnb58.ui.components.NoticeTone
+import com.lordreset.fnb58.ui.components.StatCard
+import com.lordreset.fnb58.ui.components.QuantityStepper
+import com.lordreset.fnb58.ui.components.PinInput
+import com.lordreset.fnb58.ui.components.RatingStars
+import com.lordreset.fnb58.ui.components.MediaPlayerBar
+import com.lordreset.fnb58.ui.components.OnboardingPage
+import com.lordreset.fnb58.ui.components.OnboardingPager
+import com.lordreset.fnb58.ui.components.CodeBlock
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -354,6 +364,9 @@ fun ComponentsGalleryScreen(
     val cascadeScope = rememberCoroutineScope()
     var showDeviceSheet by remember { mutableStateOf(false) }
     var tagList by remember { mutableStateOf(listOf("usb", "ble")) }
+    var quantity by remember { mutableIntStateOf(2) }
+    var rating by remember { mutableIntStateOf(3) }
+    var playing by remember { mutableStateOf(false) }
 
     val galleryScroll = rememberScrollState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2165,6 +2178,67 @@ fun ComponentsGalleryScreen(
         GallerySection("Gauge + sparkline (BLOO)") {
             Gauge(value = 0.65f, label = "Capacity")
             Sparkline(values = listOf(0.4f, 0.7f, 0.5f, 0.9f, 0.6f, 1.0f, 0.8f))
+        }
+
+
+        GallerySection("Notices (BLOO)") {
+            InlineNotice(text = "Bluetooth permissions are granted.", tone = NoticeTone.INFO)
+            InlineNotice(title = "Saved", text = "Your session was exported.", tone = NoticeTone.SUCCESS)
+            InlineNotice(title = "Low signal", text = "Move closer to the meter.", tone = NoticeTone.WARNING, actionLabel = "Retry", onAction = { onToast("Retry") })
+            InlineNotice(text = "The meter disconnected.", tone = NoticeTone.ERROR)
+        }
+
+        GallerySection("Stat cards (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                StatCard("Power", "40.1", unit = "W", delta = 0.12f, footnote = "vs last hour", modifier = Modifier.weight(1f))
+                StatCard("Temp", "36.5", unit = "°C", delta = -0.04f, deltaGood = false, footnote = "cooling", modifier = Modifier.weight(1f))
+            }
+        }
+
+        GallerySection("Quantity stepper (BLOO)") {
+            QuantityStepper(value = quantity, onValueChange = { quantity = it }, min = 1, max = 10)
+            Text("Groups to log: $quantity", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("PIN input (BLOO)") {
+            PinInput(length = 6, onComplete = { onToast("PIN entered") })
+        }
+
+        GallerySection("Rating (BLOO)") {
+            RatingStars(rating = rating, onRatingChange = { rating = it })
+            Text("$rating of 5", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Media player (BLOO)") {
+            MediaPlayerBar(
+                title = "Charging session",
+                artist = "FNB58 · 65 W charger",
+                playing = playing,
+                onPlayPause = { playing = !playing },
+                progress = 0.42f,
+            )
+        }
+
+        GallerySection("Onboarding pager (BLOO)") {
+            OnboardingPager(
+                pages = listOf(
+                    OnboardingPage("Pair your meter", "Wake the FNB tester and pick it from the scan."),
+                    OnboardingPage("Watch the numbers", "Voltage, current and power update live."),
+                    OnboardingPage("Keep the session", "Logs are saved on your phone and export as CSV."),
+                ),
+                onDone = { onToast("Onboarding done") },
+            )
+        }
+
+        GallerySection("Code block (BLOO)") {
+            CodeBlock(
+                code = """
+                    fun greet(name: String) =
+                        "hello, " + name
+                """,
+                caption = "Kotlin",
+                onCopy = { onToast("Copied") },
+            )
         }
 
         if (showStockDialog) {

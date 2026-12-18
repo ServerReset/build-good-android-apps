@@ -916,3 +916,11 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Seven new components covering the non-primitive needs of a real app: `EmptyState`/`ErrorState` (expressive-shape icon holder + action), `SettingsGroup`/`SettingRow`, `MessageBubble` (tail corner points at the sender), `StudioTable`/`TableColumn` (numeric columns right-aligned with tabular figures, one-line ellipsized cells), `StepIndicator` (labels never squeeze the row - the label lives under the discs), `TagEditor` (comma/enter commit, case-insensitive dedupe that keeps the typed case) and `Gauge`/`Sparkline` (arc fraction read from a State INSIDE the draw scope, so animation frames invalidate draw, not composition).
 - Write the pure logic as top-level functions (`normalizedTags`, `gaugeSweep`, `sparklinePoints`, `stepPhase`) so it is unit-tested without Compose - a component's math should never need a renderer.
 - Gallery is now 95 sections; the render suite regenerates its section list from the source order each time, so new sections are covered automatically.
+
+## 2026-12-18 (continued) — Second use-case batch (FNB Studio 2.1.119)
+
+- Added InlineNotice (tone enum -> container/content/icon triple), StatCard (delta arrow rotated for direction, tabular value), QuantityStepper, PinInput (hidden BasicTextField drives the boxes so paste/autofill work), RatingStars, MediaPlayerBar, OnboardingPager (foundation HorizontalPager + widening dots) and CodeBlock (horizontalScroll so code never wraps).
+- Missing glyphs are vector drawables in :core (ic_play, ic_pause, ic_star) - do not fake icons with unicode text.
+- `RowScope.weight` is a scope member, not an import: `import androidx.compose.foundation.layout.weight` fails with "internal in file". Use it inside Row/Column scope only.
+- A pager advance from a button needs `rememberCoroutineScope()`, not `MainScope()`.
+- Gallery 103 sections, 211 tests (pure logic: quantity clamp, PIN sanitization, rating fraction).
