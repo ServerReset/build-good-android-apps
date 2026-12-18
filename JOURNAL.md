@@ -844,3 +844,10 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - The AppBar DSL (`AppBarDsl.kt`): inside `AppBarRow { }` / `AppBarColumn { }` you declare items with `clickableItem(onClick, icon, label)`, `toggleableItem(checked, onCheckedChange, icon, label)` or `customItem(appbarContent, menuContent)`; overflow beyond `maxItemCount` goes into an automatic menu built from the labels.
 - With that demoed, every public composable in the material3 1.5 sources is now represented in the gallery (88 sections), except internals and components with no public entry point.
 - 9 configurations x 88 sections + 6 overlay interaction tests: all green.
+
+## 2026-12-18 (continued) — Interaction tests for the remaining interactive components
+
+- Added automated open/verify tests for: expanded full-screen search (must start `SearchBarValue.Expanded` - it renders nothing collapsed), segmented list item click, app bar `clickableItem`.
+- Compose-test gotchas: overlay menu text can sit under `ClearAndSetSemantics` in the merged tree - query with `useUnmergedTree = true`. `assertIsOn/Off` reads the semantics ToggleableState, which lags the animation; assert the hoisted state variable the component drives instead.
+- Two interactions resist the JVM harness: FloatingActionButtonMenu expand/collapse and ToggleFloatingActionButton checked state - semantics clicks and injected taps both fail to reach their handlers under Robolectric, so those stay manual-on-device checks. Honest split: 18 gallery tests automate what the harness can actually drive.
+- Full-capture inspection at compact and tablet: all 88 sections render in sequence with content capped/centered on wide windows.
