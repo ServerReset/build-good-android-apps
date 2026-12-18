@@ -856,3 +856,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - FloatingActionButtonMenu items wrap their content in ClearAndSetSemantics (no click action anywhere in the subtree) and injected taps never reach their pointer handlers under Robolectric; ToggleFloatingActionButton's onCheckedChange also never fires, even with a realistic down/advance/up press and a stepped clock. Both are manual-on-device checks; removed from the suite (18 gallery tests stay green).
 - Inspected the full 88-section capture set at ALL nine configurations (compact, medium, expanded, tablet, landscape phone, landscape tablet, small phone 320dp, desktop 1920dp): every section renders in every size/orientation - one column on narrow windows, width-capped and centered on wide ones, no clipped or broken frames.
+
+## 2026-12-18 (continued) — More automatable interactions: switch, checkbox, slider, text field
+
+- These DO work under Robolectric: Switch and Checkbox via performClick (assert the callback's state), Slider via `performSemanticsAction(SemanticsActions.SetProgress) { it(0.8f) }`, StudioTextField via `performTextInput("hello")` (SetText semantics). Gallery suite is now 20 tests (9 size sweeps + 11 interactions), 201 tests overall.
+- `isToggleable()` matches EVERY toggle in the tree - hosting two (switch + checkbox) fails with "found 2 nodes". Tag ambiguous nodes with `Modifier.testTag(...)` and use `onNodeWithTag`.
+- `isSlider()` and `hasSetProgressAction()` do not exist in this compose-test version; tag the slider and drive SetProgress directly.
