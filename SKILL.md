@@ -846,14 +846,22 @@ a deleted release or a publish that failed after tagging would otherwise
 reissue (and collide with) an old number:
 
 ```bash
-# Naming: major.minor.testing-update. Minor is the current release line
-# (bump LINE_MINOR for a new minor line); testing increments every push
-# from the max tag in the line, first build on a line is testing 9.
-LINE_MINOR=2
-REL=$(gh release list --limit 200 | grep -oE "drive-v0\.${LINE_MINOR}\.[0-9]+" | sort -V | tail -1)
-TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/drive-v0.${LINE_MINOR}." --jq '.[].ref' | grep -oE "drive-v0\.${LINE_MINOR}\.[0-9]+" | sort -V | tail -1)
-LATEST=$(printf '%s\n%s\n' "$REL" "$TAGS" | sort -V | tail -1)
-PATCH=${LATEST##*.}; PATCH=${PATCH:-8}
+# Naming: major.minor.testing-update. Testing is a single digit: it
+# increments per push from the max tag in the current minor line
+# (releases AND git tags), and at 9 it rolls over to the next minor
+# line instead of going two-digit (skipping any ancient tags there).
+line_max_patch() {
+  minor=$1
+  rel=$(gh release list --limit 200 | grep -oE "drive-v0\.${minor}\.[0-9]+" | sort -t. -k3 -n | tail -1)
+  tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/drive-v0.${minor}." --jq '.[].ref' | grep -oE "drive-v0\.${minor}\.[0-9]+" | sort -t. -k3 -n | tail -1)
+  latest=$(printf '%s\n%s\n' "$rel" "$tags" | sort -V | tail -1)
+  if [ -z "$latest" ]; then echo -1; else echo "${latest##*.}"; fi
+}
+LINE_MINOR=2   # starting line; rollover past 9 is automatic
+PATCH=$(line_max_patch $LINE_MINOR)
+if [ "$PATCH" -ge 9 ]; then
+  LINE_MINOR=$((LINE_MINOR + 1)); PATCH=$(line_max_patch $LINE_MINOR)
+fi
 echo "OC_VERSION_NAME=0.${LINE_MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
 echo "RELEASE_TAG=drive-v0.${LINE_MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
 ```
