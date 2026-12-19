@@ -846,14 +846,16 @@ a deleted release or a publish that failed after tagging would otherwise
 reissue (and collide with) an old number:
 
 ```bash
-# Naming: major.minor.testing-update — the patch (testing) number bumps per push.
-REL=$(gh release list --limit 200 | grep -oE 'drive-v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
-TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/drive-v" --jq '.[].ref' | grep -oE 'drive-v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+# Naming: major.minor.testing-update. Minor is the current release line
+# (bump LINE_MINOR for a new minor line); testing increments every push
+# from the max tag in the line, first build on a line is testing 9.
+LINE_MINOR=2
+REL=$(gh release list --limit 200 | grep -oE "drive-v0\.${LINE_MINOR}\.[0-9]+" | sort -V | tail -1)
+TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/drive-v0.${LINE_MINOR}." --jq '.[].ref' | grep -oE "drive-v0\.${LINE_MINOR}\.[0-9]+" | sort -V | tail -1)
 LATEST=$(printf '%s\n%s\n' "$REL" "$TAGS" | sort -V | tail -1)
-BASE=${LATEST#drive-v}; MAJOR=${BASE%%.*}; REST=${BASE#*.}; MINOR=${REST%%.*}; PATCH=${REST##*.}
-MAJOR=${MAJOR:-0}; MINOR=${MINOR:-29}; PATCH=${PATCH:-0}
-echo "OC_VERSION_NAME=${MAJOR}.${MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
-echo "RELEASE_TAG=drive-v${MAJOR}.${MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
+PATCH=${LATEST##*.}; PATCH=${PATCH:-8}
+echo "OC_VERSION_NAME=0.${LINE_MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
+echo "RELEASE_TAG=drive-v0.${LINE_MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
 ```
 
 - Gate the publish step on signing secrets existing (`if: env.SIGNED == '1'`
