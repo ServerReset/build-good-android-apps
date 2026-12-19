@@ -961,6 +961,67 @@ reads as a bug. Use the M3 Expressive curves, not defaults:
   copy/share/clear, reachable from Diagnostics - the user can paste a report
   without adb.
 
+## 12. Remaking custom components into standard M3E (OpenCode Android, Dec 2026)
+
+When a screen still hand-rolls chrome, convert it to the stock component
+and delete the custom branch in the same commit; verify with the owning
+module's suite (`./gradlew :<module>:testDebugUnitTest`) before committing.
+Proven remakes (canonical shapes — vendor-copy and adapt):
+
+| Custom thing | Standard replacement |
+|---|---|
+| FAB-menu popup over the composer | `HorizontalFloatingToolbar` docked bottom-center: destinations as `IconButton`s, New as the vibrant FAB in the docked slot; reserve the toolbar height as bottom padding on the content so nothing hides under it |
+| Canvas seek bar (track/thumb/gestures) | Material `Slider` (below) |
+| Camera shutter Box+clickable | `Surface(onClick, shape = CircleShape, color = Transparent, border = BorderStroke(3.dp, White))` with the white disc inside; alias-import `Surface as MaterialSurface` when `android.view.Surface` is already imported |
+| Search field container (fill+hairline+shadow lift) | Scheme roles only: fill `surfaceContainerHighest`, ring `outlineVariant` → `primary` on focus → `error`, no shadow |
+| Chat bubble (no M3 component) | Keep the custom draw (reveal glow, run corners) but fill from `secondaryContainer` and stroke `outlineVariant`/`onSurfaceVariant` |
+| Morphing send/stop/call face | Keep the morph geometry; colors from roles: Send primary/onPrimary, Stop errorContainer/onErrorContainer, Call secondaryContainer/onSecondaryContainer, Mic onSurfaceVariant |
+| Glance widgets with a curated-theme branch | Always `GlanceTheme.colors` (delete the curated branch; danger = `error`) |
+| Dual-skin `if (skin == Material)` branches | Keep the Material branch, delete the else, drop the skin imports module by module; delete the enum + persisted key last, when a repo-wide grep finds zero references |
+| Inline filter field row (icon + BasicTextField + clear button) | Pinned-collapsed `SearchBar` with the `SearchBarDefaults.InputField` string-query form (query/onQueryChange/onSearch/expanded=false/placeholder/leadingIcon/trailingIcon); keep focus/semantics/testTag on the InputField modifier. The direct-params overload does not resolve on BOM 2026.x, and `InputField` takes no keyboardOptions there (its default IME search action submits) |
+| Markdown/custom text styles from a desktop type scale | Derive from Material typography roles (`bodyLarge`, `labelMedium`, `headlineLarge/Medium/Small`, `titleMedium` by level) via `base.copy(...)`, applying tuned size/leading/weight on top and passing `MaterialTheme.typography` in from the composable factory; keep pure-logic constructors on a default `Typography()` |
+
+Canonical copies in `components/` (vendor-copy into the app, change the
+package and marked constants): `FloatingToolbarShell.kt`,
+`SeekSlider.kt`, `CameraShutter.kt`, `InlineSearchField.kt`,
+`SchemeFieldContainer.kt`, `BubbleAndFaceRoles.kt`, `GlanceWidgetTheme.kt`.
+
+Seek-bar Slider pattern (scrub hooks preserved — pause + ExoPlayer
+scrubbing mode on first change, resume on finish, held time bubble kept):
+
+```kotlin
+Slider(
+    value = fraction,
+    onValueChange = { value ->
+        if (scrub == null) begin()          // pause + isScrubbingModeEnabled = true
+        scrub = value
+        player.seekTo((value * duration).toLong())
+    },
+    onValueChangeFinished = { end() },      // seek, scrubbing off, resume if was playing
+    enabled = duration > 0,
+    valueRange = 0f..1f,
+    modifier = Modifier.fillMaxWidth().testTag("…position")
+        .semantics { contentDescription = …; stateDescription = "$position / $duration" },
+)
+```
+
+Deliberately custom (no M3E component; keep, but draw from scheme roles
+and the expressive motion scheme): the drawer pan container (sidebar +
+Catch Up preview + pin-drag in one gesture system — `ModalNavigationDrawer`
+cannot express it), the model-picker sheet drag, the media-viewer flight
+(spring with velocity handoff; components already move on
+`MotionScheme.expressive()` via the app motion scheme), Markdown rendering
+(content machinery on Material typography roles), the morphing
+send/stop face geometry and bubble reveal glow (interaction/shape, with
+scheme-role colors), and Glance widget layout (Glance API; colors from
+`GlanceTheme`).
+
+Gotchas from the migration: scripted branch deletions can mis-cut a
+brace when an else-block's lambda close shares the `if` indent — always
+re-read the edited region and let the module suite be the judge. When
+syncing to a build VM, rsync with `--delete` or deleted files linger and
+shadow their replacements (duplicate-definition compile errors).
+
 ## Provenance
 
 Distilled 2026-12-14 from FNB Studio (initially "FNB58 Studio") v1.0→2.1.5:
