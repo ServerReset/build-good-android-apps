@@ -1006,3 +1006,25 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - Final form after many iterations: a single 8dp blur over exactly the bar's own height, held across it and released only in the last quarter at the inner boundary. No bands, no tints, no taller area.
 - Inside a bar-height strip a multi-band progressive ramp cannot read as a gradient - it compresses into a halo or a smear. Progressive layering belongs on areas tall enough to show a ramp; behind a system bar, restraint wins.
+
+## 2026-12-19 — OpenCode Android: custom-to-standard remakes + per-server channels
+
+- Scripted branch deletions (dual-skin cleanup) mis-cut braces twice when an
+  else-block's lambda close shared the `if` indent: always re-read the edited
+  region and let the module suite judge. Generic transforms must classify
+  return-pattern vs if/else per site.
+- Syncing to a build VM without `--delete` leaves deleted files behind to
+  shadow their replacements (duplicate-definition compile errors in files
+  that no longer exist locally). Always rsync with `--delete` (excludes for
+  build dirs/local.properties are protected from deletion).
+- Reading `MaterialTheme.motionScheme` inside `remember {}` fails to compile
+  (not a composable context) — capture specs in the composable body and pass
+  them into controllers.
+- Per-server notification channels: id `<kind>:<sanitized persistenceID>`
+  (persistence IDs contain URLs — sanitize to `[A-Za-z0-9_-]`), name
+  `"<server> • <kind>"`, importance from the kind's base channel, base channel
+  kept as fallback. `createNotificationChannel` on an existing id updates the
+  name but not importance — set importance right the first time.
+- Version-per-push: derive from max(release tags, git tags) + 1, or a deleted
+  release / failed publish reissues a colliding number. Publish signed
+  releases only; never upload the debug APK as a release.

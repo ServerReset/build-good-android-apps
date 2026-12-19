@@ -838,6 +838,32 @@ for plain signed-APK apps (semver tags instead of BLOO's CI run numbers):
   - To ship: bump `version.properties`, commit, push. Never upload an APK
     by hand.
 
+### Release versioning: every push gets a fresh number, signed only
+
+Per-push releases (Drive CI pattern): derive the next version from the
+**max of existing release tags and git tags**, never from releases alone —
+a deleted release or a publish that failed after tagging would otherwise
+reissue (and collide with) an old number:
+
+```bash
+REL=$(gh release list --limit 200 | grep -oE 'drive-v0\.[0-9]+' | sort -V | tail -1)
+TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/drive-v" --jq '.[].ref' | grep -oE 'drive-v0\.[0-9]+' | sort -V | tail -1)
+LATEST=$(printf '%s\n%s\n' "$REL" "$TAGS" | sort -V | tail -1)
+MINOR=${LATEST##*.}; MINOR=${MINOR:-23}; NEXT=$((MINOR + 1))
+```
+
+- Gate the publish step on signing secrets existing (`if: env.SIGNED == '1'`
+  after a prepare-key step that sets `SIGNED=0/1`); without them, warn and
+  skip. **Never upload the debug/dev APK as a release** — debug builds are
+  workflow artifacts only.
+- Manual fallback when CI secrets are absent: build the signed release
+  locally from the upload keystore kept outside the tree (passwords via env
+  vars from the secrets store, never printed), verify with `apksigner
+  verify --print-certs`, and upload via the API as the next tag. GitHub's
+  releases list sorts by tag *created* date, so a draft published later can
+  sort below older releases — `/releases/latest` (newest full release) is
+  the reliable pointer.
+
 ## 12. Journal discipline (keep the skill alive)
 
 Append dated entries to `JOURNAL.md` *in this repo* whenever a lesson is
@@ -961,7 +987,7 @@ reads as a bug. Use the M3 Expressive curves, not defaults:
   copy/share/clear, reachable from Diagnostics - the user can paste a report
   without adb.
 
-## 12. Remaking custom components into standard M3E (OpenCode Android, Dec 2026)
+## 13. Remaking custom components into standard M3E (OpenCode Android, Dec 2026)
 
 When a screen still hand-rolls chrome, convert it to the stock component
 and delete the custom branch in the same commit; verify with the owning
@@ -977,14 +1003,17 @@ Proven remakes (canonical shapes — vendor-copy and adapt):
 | Chat bubble (no M3 component) | Keep the custom draw (reveal glow, run corners) but fill from `secondaryContainer` and stroke `outlineVariant`/`onSurfaceVariant` |
 | Morphing send/stop/call face | Keep the morph geometry; colors from roles: Send primary/onPrimary, Stop errorContainer/onErrorContainer, Call secondaryContainer/onSecondaryContainer, Mic onSurfaceVariant |
 | Glance widgets with a curated-theme branch | Always `GlanceTheme.colors` (delete the curated branch; danger = `error`) |
+| One global channel for all servers' notifications | Per-server channels: id `<kind>:<sanitized persistenceID>`, name `"<server> • <kind>"`, created idempotently; base kind channel stays as fallback (see `components/Notifications.kt`) |
 | Dual-skin `if (skin == Material)` branches | Keep the Material branch, delete the else, drop the skin imports module by module; delete the enum + persisted key last, when a repo-wide grep finds zero references |
 | Inline filter field row (icon + BasicTextField + clear button) | Pinned-collapsed `SearchBar` with the `SearchBarDefaults.InputField` string-query form (query/onQueryChange/onSearch/expanded=false/placeholder/leadingIcon/trailingIcon); keep focus/semantics/testTag on the InputField modifier. The direct-params overload does not resolve on BOM 2026.x, and `InputField` takes no keyboardOptions there (its default IME search action submits) |
 | Markdown/custom text styles from a desktop type scale | Derive from Material typography roles (`bodyLarge`, `labelMedium`, `headlineLarge/Medium/Small`, `titleMedium` by level) via `base.copy(...)`, applying tuned size/leading/weight on top and passing `MaterialTheme.typography` in from the composable factory; keep pure-logic constructors on a default `Typography()` |
+| Viewer flight on hand-tuned springs | Capture `MaterialTheme.motionScheme` spatial/effects specs (`defaultSpatialSpec<Float>()`, `defaultEffectsSpec<Float>()`) at the composable host and pass them into the controller; keep the velocity handoff. Reduce Motion already flows through the app motion scheme |
 
 Canonical copies in `components/` (vendor-copy into the app, change the
 package and marked constants): `FloatingToolbarShell.kt`,
 `SeekSlider.kt`, `CameraShutter.kt`, `InlineSearchField.kt`,
-`SchemeFieldContainer.kt`, `BubbleAndFaceRoles.kt`, `GlanceWidgetTheme.kt`.
+`SchemeFieldContainer.kt`, `BubbleAndFaceRoles.kt`, `GlanceWidgetTheme.kt`,
+`Notifications.kt`, `MarkdownTypography.kt`.
 
 Seek-bar Slider pattern (scrub hooks preserved — pause + ExoPlayer
 scrubbing mode on first change, resume on finish, held time bubble kept):
@@ -1009,8 +1038,8 @@ Deliberately custom (no M3E component; keep, but draw from scheme roles
 and the expressive motion scheme): the drawer pan container (sidebar +
 Catch Up preview + pin-drag in one gesture system — `ModalNavigationDrawer`
 cannot express it), the model-picker sheet drag, the media-viewer flight
-(spring with velocity handoff; components already move on
-`MotionScheme.expressive()` via the app motion scheme), Markdown rendering
+geometry (its specs now come from the motion scheme; the spring/velocity
+handoff stays custom), Markdown rendering
 (content machinery on Material typography roles), the morphing
 send/stop face geometry and bubble reveal glow (interaction/shape, with
 scheme-role colors), and Glance widget layout (Glance API; colors from
@@ -1029,5 +1058,7 @@ reverse-engineered FNIRSI protocol app rebuilt generic for the whole FNB
 family (BLE + USB HID), Material 3 Expressive adaptive/foldable shell with
 floating toolbars, full keyboard/mouse support, Atkinson/system font
 choice, Material You theming, phone-side energy + cost features, 27 unit
-tests, signed releases installed on a Pixel 9. Per-lesson detail lives in
-`JOURNAL.md`.
+tests, signed releases installed on a Pixel 9. OpenCode Android (Dec 2026)
+added §§11–13's CI versioning, per-server notification channels, and
+custom-to-standard component remakes (3971 tests green at the rebuild
+HEAD). Per-lesson detail lives in `JOURNAL.md`.
