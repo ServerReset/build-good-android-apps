@@ -2,6 +2,11 @@
 
 Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
+## 2026-12-19 — Shared-element transitions vs interactive flights
+
+- Evaluated replacing OpenCode's media viewer flight (1624-line `MediaPresentation.kt`) with `SharedTransitionLayout` sharedBounds. Incompatible features with no shared-element equivalent: scrubbable drag-to-dismiss and predictive-back progress (shared bounds animate on their own clock), a pager whose page changes mid-flight, corner badges drawn riding home, and a hand-off where the landing thumbnail may not be composed yet (the flight waits frames for it to appear and re-reads its frame per frame).
+- Rule: shared-element transitions fit non-interactive open/close pairs composed in one AnimatedVisibility. A viewer that is dragged, paged, zoomed and drawn into a composer slot keeps its hand-rolled flight — but take its specs from `MaterialTheme.motionScheme`, which this one already does.
+
 ## 2026-12-19 — When NOT to replace a custom recognizer with anchoredDraggable
 
 - Evaluated replacing OpenCode's drawer `DirectionalPan` (Initial-pass watcher + `DrawerSpring` settle) with Foundation `anchoredDraggable`. Blockers with no stock equivalent: touch-point region arbitration (registered layout regions for drawer/list/card, exclusion zones for controls that own sideways drags, text-selection handle claims, horizontal-scroller ownership at the touch point, leading-edge width), hold-yield (a long-press drag that already began keeps the touch), a second gesture on the same surface (rightward drag on the open list reveals row times instead of moving the card), and settle semantics pinned by tests (arrival event within 1 dp for haptics, hard stop at the edge on flicks, velocity-preserved retarget).
