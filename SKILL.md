@@ -857,11 +857,12 @@ line_max_patch() {
   latest=$(printf '%s\n%s\n' "$rel" "$tags" | sort -V | tail -1)
   if [ -z "$latest" ]; then echo -1; else echo "${latest##*.}"; fi
 }
-LINE_MINOR=2   # starting line; rollover past 9 is automatic
+LINE_MINOR=0   # starting line (first build is 0.0.1); rollover past 9 is automatic
 PATCH=$(line_max_patch $LINE_MINOR)
 if [ "$PATCH" -ge 9 ]; then
   LINE_MINOR=$((LINE_MINOR + 1)); PATCH=$(line_max_patch $LINE_MINOR)
 fi
+if [ "$LINE_MINOR" = "0" ] && [ "$PATCH" -lt 0 ]; then PATCH=0; fi
 echo "OC_VERSION_NAME=0.${LINE_MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
 echo "RELEASE_TAG=drive-v0.${LINE_MINOR}.$((PATCH + 1))" >> "$GITHUB_ENV"
 ```
@@ -1022,12 +1023,13 @@ Proven remakes (canonical shapes — vendor-copy and adapt):
 | Inline filter field row (icon + BasicTextField + clear button) | Pinned-collapsed `SearchBar` with the `SearchBarDefaults.InputField` string-query form (query/onQueryChange/onSearch/expanded=false/placeholder/leadingIcon/trailingIcon); keep focus/semantics/testTag on the InputField modifier. The direct-params overload does not resolve on BOM 2026.x, and `InputField` takes no keyboardOptions there (its default IME search action submits) |
 | Markdown/custom text styles from a desktop type scale | Derive from Material typography roles (`bodyLarge`, `labelMedium`, `headlineLarge/Medium/Small`, `titleMedium` by level) via `base.copy(...)`, applying tuned size/leading/weight on top and passing `MaterialTheme.typography` in from the composable factory; keep pure-logic constructors on a default `Typography()` |
 | Viewer flight on hand-tuned springs | Capture `MaterialTheme.motionScheme` spatial/effects specs (`defaultSpatialSpec<Float>()`, `defaultEffectsSpec<Float>()`) at the composable host and pass them into the controller; keep the velocity handoff. Reduce Motion already flows through the app motion scheme |
+| Plain-object spring simulation on hand-tuned `(duration, bounce)` curves (docked sheet drag) | Derive the curves from the expressive tiers once via a core bridge (`MotionSpring.fromComposeSpring`: `duration = 2π/√stiffness`, `bounce = 1 − dampingRatio`): open = slow-spatial, fold-back/detents/keyboard-ride/drag-release = default-spatial. The fast tier (ζ 0.6) overshoots landing rects and steps 33–44 pt in one 120 Hz frame — reserve it for free-flight exits. Simulation API unchanged, so its settling tests keep pinning positions, not constants (see `components/ExpressiveSpringBridge.kt`) |
 
 Canonical copies in `components/` (vendor-copy into the app, change the
 package and marked constants): `FloatingToolbarShell.kt`,
 `SeekSlider.kt`, `CameraShutter.kt`, `InlineSearchField.kt`,
 `SchemeFieldContainer.kt`, `BubbleAndFaceRoles.kt`, `GlanceWidgetTheme.kt`,
-`Notifications.kt`, `MarkdownTypography.kt`.
+`Notifications.kt`, `MarkdownTypography.kt`, `ExpressiveSpringBridge.kt`.
 
 Seek-bar Slider pattern (scrub hooks preserved — pause + ExoPlayer
 scrubbing mode on first change, resume on finish, held time bubble kept):
@@ -1051,7 +1053,8 @@ Slider(
 Deliberately custom (no M3E component; keep, but draw from scheme roles
 and the expressive motion scheme): the drawer pan container (sidebar +
 Catch Up preview + pin-drag in one gesture system — `ModalNavigationDrawer`
-cannot express it), the model-picker sheet drag, the media-viewer flight
+cannot express it), the model-picker sheet drag (its springs now come from
+the expressive tiers; the detent/dock simulation stays custom), the media-viewer flight
 geometry (its specs now come from the motion scheme; the spring/velocity
 handoff stays custom), Markdown rendering
 (content machinery on Material typography roles), the morphing
