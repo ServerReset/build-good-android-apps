@@ -2,6 +2,11 @@
 
 Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
+## 2026-12-19 — anchoredDraggable is one axis; coupled multi-axis sims stay custom
+
+- Evaluated replacing OpenCode's OnePicker detent simulation (five coupled closed-form springs: top, bottom, side progress, reveal, reduce-fade; `step(dt)` driven synchronously by tests) with `AnchoredDraggableState`. Blockers: anchored state animates on the frame clock and exposes no manual `step(dt)`, so the deterministic physics tests (pose-at-time assertions, keyboard-riding retargets, pin-closing-to-composer) cannot drive it; it models one axis, leaving four custom solvers anyway; and bottom-edge keyboard sync needs per-frame retargets with preserved velocity that the anchored fling doesn't express.
+- Rule: when a simulation's tests step physics manually with exact dt, that determinism is the product. Convert its spring *parameters* to the expressive tiers (done here), keep the integrator.
+
 ## 2026-12-19 — Shared-element transitions vs interactive flights
 
 - Evaluated replacing OpenCode's media viewer flight (1624-line `MediaPresentation.kt`) with `SharedTransitionLayout` sharedBounds. Incompatible features with no shared-element equivalent: scrubbable drag-to-dismiss and predictive-back progress (shared bounds animate on their own clock), a pager whose page changes mid-flight, corner badges drawn riding home, and a hand-off where the landing thumbnail may not be composed yet (the flight waits frames for it to appear and re-reads its frame per frame).
