@@ -2,6 +2,12 @@
 
 Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
+## 2026-12-19 — When NOT to replace a custom recognizer with anchoredDraggable
+
+- Evaluated replacing OpenCode's drawer `DirectionalPan` (Initial-pass watcher + `DrawerSpring` settle) with Foundation `anchoredDraggable`. Blockers with no stock equivalent: touch-point region arbitration (registered layout regions for drawer/list/card, exclusion zones for controls that own sideways drags, text-selection handle claims, horizontal-scroller ownership at the touch point, leading-edge width), hold-yield (a long-press drag that already began keeps the touch), a second gesture on the same surface (rightward drag on the open list reveals row times instead of moving the card), and settle semantics pinned by tests (arrival event within 1 dp for haptics, hard stop at the edge on flicks, velocity-preserved retarget).
+- `AnchoredDraggableState` also needs a Compose frame clock to animate, which JVM unit tests driving the physics directly do not have; the swap would delete ~1200 lines of pinned gesture coverage for a behavior regression risk on the app's primary navigation gesture.
+- Rule: convert springs/colors/geometry to the motion scheme freely (done), but keep recognizers whose decision table is the product. Document the decision table as pure functions so it stays testable.
+
 ## 2026-12-17 — GlassWidgets: motion pass + intense logging
 
 ### Snapping UI reads as broken
