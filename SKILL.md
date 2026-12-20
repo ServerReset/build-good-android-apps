@@ -1051,9 +1051,7 @@ Slider(
 ```
 
 Deliberately custom (no M3E component; keep, but draw from scheme roles
-and the expressive motion scheme): the drawer pan container (sidebar +
-Catch Up preview + pin-drag in one gesture system — `ModalNavigationDrawer`
-cannot express it), the model-picker sheet drag (its springs now come from
+and the expressive motion scheme): the model-picker sheet drag (its springs now come from
 the expressive tiers; the detent/dock simulation stays custom), the media-viewer flight
 geometry (its specs now come from the motion scheme; the spring/velocity
 handoff stays custom), Markdown rendering
