@@ -360,6 +360,14 @@ import com.lordreset.fnb58.ui.components.StoryRow
 import com.lordreset.fnb58.ui.components.PillTabs
 import com.lordreset.fnb58.ui.components.CollapsingHeroHeader
 import com.lordreset.fnb58.ui.components.CountdownChip
+import com.lordreset.fnb58.ui.components.LanguageRow
+import com.lordreset.fnb58.ui.components.InlineEditRow
+import com.lordreset.fnb58.ui.components.PullQuote
+import com.lordreset.fnb58.ui.components.CameraViewfinder
+import com.lordreset.fnb58.ui.components.AudioMessageBubble
+import com.lordreset.fnb58.ui.components.VideoCard
+import com.lordreset.fnb58.ui.components.EmojiPicker
+import com.lordreset.fnb58.ui.components.Pagination
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -473,6 +481,10 @@ fun ComponentsGalleryScreen(
     var myReaction by remember { mutableStateOf<String?>(null) }
     var pillTab by remember { mutableIntStateOf(0) }
     var heroCollapse by remember { mutableFloatStateOf(0f) }
+    var languageIndex by remember { mutableIntStateOf(0) }
+    var editedName by remember { mutableStateOf("FNB58") }
+    var emojiSel by remember { mutableStateOf<String?>(null) }
+    var page by remember { mutableIntStateOf(3) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2825,6 +2837,44 @@ fun ComponentsGalleryScreen(
             Slider(value = heroCollapse, onValueChange = { heroCollapse = it })
             Spacer(Modifier.height(6.dp))
             CountdownChip(startSec = 90)
+        }
+
+
+        GallerySection("Language rows (BLOO)") {
+            listOf("English" to "English", "עברית" to "Hebrew", "Español" to "Spanish").forEachIndexed { index, (label, native) ->
+                LanguageRow(language = label, nativeName = native, selected = languageIndex == index, onSelect = { languageIndex = index })
+            }
+        }
+
+        GallerySection("Inline edit (BLOO)") {
+            InlineEditRow(label = "Meter name", value = editedName, onValueChange = { editedName = it })
+        }
+
+        GallerySection("Camera viewfinder (BLOO)") {
+            CameraViewfinder(onCapture = { onToast("Captured") })
+        }
+
+        GallerySection("Media: audio + video (BLOO)") {
+            AudioMessageBubble(durationSec = 14, playing = false, onPlay = { onToast("Playing") })
+            Spacer(Modifier.height(8.dp))
+            VideoCard(title = "Charging curve explained", durationSec = 96, onPlay = { onToast("Play video") })
+        }
+
+        GallerySection("Pull quote (BLOO)") {
+            PullQuote(quote = "The meter never dropped a sample in twelve hours.", author = "Adi Perets")
+        }
+
+        GallerySection("Emoji picker (BLOO)") {
+            EmojiPicker(
+                emojis = listOf("😀", "😂", "🥹", "😍", "🤔", "😎", "🥳", "😴", "🔥", "⚡", "💡", "✅"),
+                selected = emojiSel,
+                onSelect = { emojiSel = it },
+            )
+        }
+
+        GallerySection("Pagination (BLOO)") {
+            Pagination(current = page, total = 12, onSelect = { page = it })
+            Text("Page $page of 12", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
 
         if (showStockDialog) {

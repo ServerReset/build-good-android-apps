@@ -1122,3 +1122,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Replaced the hand-rolled segment stack (AnimatedVisibility + one LiquidGlassSurface per segment) with the stock expressive `FloatingActionButtonMenu` + `FloatingActionButtonMenuItem`: a real component, correct expand/collapse animation, and ONE glass surface (the button) instead of several overlapping haze consumers - the overlap is what reads as "glitchy glass".
 - JVM interaction tests now pin the app FAB: opens (segments appear), closes, and nothing (palette/dialog/sheet/menu) exists on screen without a user action - 25 gallery tests.
 - Emulator loop blocked this session: both AVDs sit on a keyguard that `locksettings set-disabled`, keyevent 82, dismiss-keyguard and swipes did not clear; the Pixel's wireless connection was absent from the VM. Live visual checking needs an unlocked device.
+
+## 2026-12-23 (continued) — Media/UI/pager batch (FNB Studio 2.1.129)
+
+- New: LanguageRow, InlineEditRow, CameraViewfinder (corner brackets via drawBehind), AudioMessageBubble (reuses Waveform + formatElapsed), VideoCard, PullQuote, EmojiPicker, Pagination.
+- paginationWindow is the classic page-window algorithm (first and last always shown, -1 for a gap, window centred on the current page, clamped) and is fully unit-tested - pagination bugs are always off-by-one bugs in that function.
+- Loop variables shadow outer state: `forEachIndexed { index, (language, native) -> ... language == index }` compared a String to an Int and `this.language` pointed at the BoxScope, not the remembered state. Rename the state (`languageIndex`) instead of qualifying.
