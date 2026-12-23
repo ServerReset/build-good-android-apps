@@ -1083,3 +1083,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New: PlanCard, OrderSummary (orderTotal/formatCents tested), SignInForm + PermissionCard (isPlausibleEmail tested: exactly one @, a dot in the domain, nothing empty), NumberPad (appendDigit/backspace tested - digits only, capped), ColorSwatchPicker, TimerDisplay (formatElapsed tested incl. hours and negatives), CardCarousel (foundation pager with contentPadding peek).
 - A local @Composable fun inside another composable (the dial-pad key) is fine; keep it small and non-restartable-heavy.
 - Validation in the field itself (isError + supportingText) reads better than a banner under a form - the SignInForm pattern.
+
+## 2026-12-23 (continued) — Interaction batch (FNB Studio 2.1.125)
+
+- New: HoldToConfirmButton (a hold, not a tap, for destructive actions; fill fraction read in graphicsLayer so frames never recompose; holdFraction tested), SuccessCheck (draw-phase check), SegmentedProgress (segmentShares tested), SelectionActionBar, PhotoGrid, CallControls, TicketCard (dashed tear line via PathEffect).
+- `matchParentSize` is a BoxScope member - importing it is an error ("Unresolved reference").
+- Missing glyphs are new vector drawables in :core (ic_mic, ic_videocam) - never reuse a semantically wrong icon just because it exists.

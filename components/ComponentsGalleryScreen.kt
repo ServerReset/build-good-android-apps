@@ -326,6 +326,13 @@ import com.lordreset.fnb58.ui.components.TimerDisplay
 import com.lordreset.fnb58.ui.components.CardCarousel
 import com.lordreset.fnb58.ui.components.appendDigit
 import com.lordreset.fnb58.ui.components.backspace
+import com.lordreset.fnb58.ui.components.HoldToConfirmButton
+import com.lordreset.fnb58.ui.components.SuccessCheck
+import com.lordreset.fnb58.ui.components.SegmentedProgress
+import com.lordreset.fnb58.ui.components.SelectionActionBar
+import com.lordreset.fnb58.ui.components.PhotoGrid
+import com.lordreset.fnb58.ui.components.CallControls
+import com.lordreset.fnb58.ui.components.TicketCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -430,6 +437,9 @@ fun ComponentsGalleryScreen(
     var padPin by remember { mutableStateOf("") }
     var swatch by remember { mutableIntStateOf(0) }
     var timerRunning by remember { mutableStateOf(false) }
+    var muted by remember { mutableStateOf(false) }
+    var cameraOn by remember { mutableStateOf(true) }
+    var checkedIn by remember { mutableStateOf(false) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2603,6 +2613,47 @@ fun ComponentsGalleryScreen(
                     }
                 }
             }
+        }
+
+
+        GallerySection("Hold to confirm + success (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                HoldToConfirmButton(label = "Deleted", onConfirm = { checkedIn = true; onToast("Confirmed") })
+                SuccessCheck(shown = checkedIn)
+            }
+            Text(
+                "Press and hold - the fill grows and only a full hold fires.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Selection bar + photo grid (BLOO)") {
+            SelectionActionBar(
+                count = 3,
+                actions = listOf(R.drawable.ic_download to "Export", R.drawable.ic_delete to "Delete"),
+                onClose = { onToast("Cleared") },
+                onAction = { onToast("Action") },
+            )
+            Spacer(Modifier.height(8.dp))
+            PhotoGrid(count = 7, onOpen = { onToast("Photo ${it + 1}") })
+        }
+
+        GallerySection("Call controls (BLOO)") {
+            CallControls(
+                muted = muted,
+                cameraOn = cameraOn,
+                onToggleMute = { muted = !muted },
+                onToggleCamera = { cameraOn = !cameraOn },
+                onEnd = { onToast("Call ended") },
+            )
+        }
+
+        GallerySection("Ticket + segmented progress (BLOO)") {
+            TicketCard(title = "Session pass", subtitle = "FNB Studio · 65 W charger", code = "FNB-42-1204")
+            Spacer(Modifier.height(10.dp))
+            SegmentedProgress(values = listOf(3f, 2f, 1f, 1f))
+            Spacer(Modifier.height(4.dp))
+            SegmentedProgress(values = listOf(1f, 1f), height = 14.dp)
         }
 
         if (showStockDialog) {
