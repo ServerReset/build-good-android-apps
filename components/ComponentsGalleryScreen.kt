@@ -428,6 +428,13 @@ import com.lordreset.fnb58.ui.components.SpeedTestCard
 import com.lordreset.fnb58.ui.components.SplashView
 import com.lordreset.fnb58.ui.components.AdBanner
 import com.lordreset.fnb58.ui.components.CreditsChip
+import com.lordreset.fnb58.ui.components.SplitPane
+import com.lordreset.fnb58.ui.components.TrimBar
+import com.lordreset.fnb58.ui.components.TrendCard
+import com.lordreset.fnb58.ui.components.RecorderCard
+import com.lordreset.fnb58.ui.components.FullPlayerControls
+import com.lordreset.fnb58.ui.components.HueSlider
+import com.lordreset.fnb58.ui.components.WeatherHourlyStrip
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -560,6 +567,12 @@ fun ComponentsGalleryScreen(
     var signed by remember { mutableStateOf(false) }
     var nps by remember { mutableStateOf<Int?>(null) }
     var survey by remember { mutableStateOf<Int?>(null) }
+    var trimStart by remember { mutableFloatStateOf(6f) }
+    var trimEnd by remember { mutableFloatStateOf(42f) }
+    var recording by remember { mutableStateOf(false) }
+    var playing2 by remember { mutableStateOf(false) }
+    var playerPos by remember { mutableIntStateOf(34) }
+    var hue by remember { mutableFloatStateOf(210f) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3367,6 +3380,62 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Ad banner (BLOO)") {
             AdBanner()
+        }
+
+
+        GallerySection("Split pane (BLOO)") {
+            SplitPane(
+                left = {
+                    Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, modifier = Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Inspector", style = MaterialTheme.typography.labelMedium) }
+                    }
+                },
+                right = {
+                    Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Content", style = MaterialTheme.typography.labelMedium) }
+                    }
+                },
+            )
+        }
+
+        GallerySection("Trim bar (BLOO)") {
+            TrimBar(start = trimStart, end = trimEnd, duration = 60f, onRangeChange = { a, b -> trimStart = a; trimEnd = b })
+        }
+
+        GallerySection("Trend + recorder (BLOO)") {
+            TrendCard(label = "Session power", value = "40.1", unit = "W", series = listOf(18f, 26f, 22f, 34f, 30f, 41f))
+            Spacer(Modifier.height(8.dp))
+            RecorderCard(
+                recording = recording,
+                onToggle = { recording = !recording },
+                elapsed = "0:%02d".format(if (recording) 7 else 0),
+            )
+        }
+
+        GallerySection("Player (BLOO)") {
+            FullPlayerControls(
+                title = "Charging curve",
+                artist = "FNB sessions",
+                positionSec = playerPos,
+                durationSec = 120,
+                playing = playing2,
+                onPlayPause = { playing2 = !playing2 },
+                onSeek = { playerPos = it },
+            )
+        }
+
+        GallerySection("Hue slider + weather strip (BLOO)") {
+            HueSlider(hue = hue, onHueChange = { hue = it })
+            Spacer(Modifier.height(8.dp))
+            WeatherHourlyStrip(
+                hours = listOf(
+                    Triple("9 AM", R.drawable.ic_bolt, 14),
+                    Triple("10 AM", R.drawable.ic_bolt, 16),
+                    Triple("11 AM", R.drawable.ic_auto_awesome, 18),
+                    Triple("12 PM", R.drawable.ic_auto_awesome, 19),
+                    Triple("1 PM", R.drawable.ic_bolt, 18),
+                ),
+            )
         }
 
         if (showStockDialog) {
