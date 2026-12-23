@@ -413,6 +413,8 @@ import com.lordreset.fnb58.ui.components.ProgressRow
 import com.lordreset.fnb58.ui.components.WizardCard
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import com.lordreset.fnb58.ui.components.ReorderableList
+import com.lordreset.fnb58.ui.components.moveItem
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -541,6 +543,7 @@ fun ComponentsGalleryScreen(
     var batteryLevel by remember { mutableFloatStateOf(0.72f) }
     var wizardStep by remember { mutableIntStateOf(0) }
     var themeSel by remember { mutableIntStateOf(0) }
+    var order by remember { mutableStateOf(listOf("Pair meter", "Calibrate", "Log session", "Export")) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3191,6 +3194,88 @@ fun ComponentsGalleryScreen(
                 )
             }
             Text("Step $wizardStep", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+
+        GallerySection("Reorderable list (BLOO)") {
+            ReorderableList(
+                items = order,
+                onMove = { from, to -> order = moveItem(order, from, to) },
+            )
+            Text(
+                order.joinToString(" → "),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Typography specimen (BLOO)") {
+            val typography = MaterialTheme.typography
+            listOf(
+                "displayLarge" to typography.displayLarge,
+                "displaySmall" to typography.displaySmall,
+                "headlineLarge" to typography.headlineLarge,
+                "headlineMedium" to typography.headlineMedium,
+                "headlineSmall" to typography.headlineSmall,
+                "titleLarge" to typography.titleLarge,
+                "titleMedium" to typography.titleMedium,
+                "titleSmall" to typography.titleSmall,
+                "bodyLarge" to typography.bodyLarge,
+                "bodyMedium" to typography.bodyMedium,
+                "bodySmall" to typography.bodySmall,
+                "labelLarge" to typography.labelLarge,
+                "labelMedium" to typography.labelMedium,
+                "labelSmall" to typography.labelSmall,
+            ).forEach { (name, style) ->
+                Text(name, style = style, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+
+        GallerySection("Surface levels (BLOO)") {
+            listOf(
+                "surfaceContainerLowest" to colors.surfaceContainerLowest,
+                "surfaceContainerLow" to colors.surfaceContainerLow,
+                "surfaceContainer" to colors.surfaceContainer,
+                "surfaceContainerHigh" to colors.surfaceContainerHigh,
+                "surfaceContainerHighest" to colors.surfaceContainerHighest,
+                "surfaceBright" to colors.surfaceBright,
+                "surfaceDim" to colors.surfaceDim,
+            ).forEach { (name, color) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(36.dp, 20.dp).clip(StudioShape.let { androidx.compose.foundation.shape.RoundedCornerShape(it.Tiny) }).background(color)
+                            .border(1.dp, colors.outlineVariant, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Tiny)),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(name, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        GallerySection("Icon grid (BLOO)") {
+            // every drawable in the app, enumerated from R at runtime
+            val icons = remember {
+                // only our own icons: transitive R also lists library drawables,
+                // and some of those are XML shapes painterResource rejects
+                R.drawable::class.java.fields.filter { it.name.startsWith("ic_") }.mapNotNull { field ->
+                    runCatching { field.getInt(null) }.getOrNull()?.let { field.name to it }
+                }.sortedBy { it.first }
+            }
+            Text("${icons.size} icons", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                icons.forEach { (name, res) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+                        Icon(painterResource(res), null, Modifier.size(22.dp), tint = colors.onSurface)
+                        Text(
+                            name.removePrefix("ic_"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
 
         if (showStockDialog) {
