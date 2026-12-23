@@ -1,0 +1,128 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.lordreset.fnb58.core.R
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+/** One task card of a [KanbanColumn]. */
+data class BoardCard(val title: String, val tag: String = "", val count: Int = 0)
+
+/**
+ * A kanban column: a header with the status and its count, then the cards
+ * stacked. Pair several in a horizontally scrollable Row for a board.
+ */
+@Composable
+fun KanbanColumn(
+    title: String,
+    cards: List<BoardCard>,
+    modifier: Modifier = Modifier,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    onCardClick: (BoardCard) -> Unit = {},
+    onAdd: (() -> Unit)? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.width(230.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).background(accent, CircleShape))
+            Spacer(Modifier.width(6.dp))
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text("${cards.size}", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            if (onAdd != null) {
+                MorphIconButton(onClick = onAdd, description = "Add to $title") {
+                    Icon(painterResource(R.drawable.ic_add), null, Modifier.size(16.dp))
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            cards.forEach { card ->
+                Surface(onClick = { onCardClick(card) }, shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text(card.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (card.tag.isNotEmpty() || card.count > 0) {
+                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (card.tag.isNotEmpty()) {
+                                    Surface(shape = CircleShape, color = colors.secondaryContainer) {
+                                        Text(
+                                            card.tag,
+                                            Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.onSecondaryContainer,
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.weight(1f))
+                                if (card.count > 0) {
+                                    Text("${card.count} comments", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The separator a chat uses between days, or the "new messages" line. */
+@Composable
+fun ChatSeparator(label: String, modifier: Modifier = Modifier, unread: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!unread) Spacer(Modifier.weight(1f))
+        if (unread) HorizontalDivider(Modifier.weight(1f), color = colors.primary.copy(alpha = 0.4f))
+        Text(
+            label,
+            Modifier.padding(horizontal = 10.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (unread) colors.primary else colors.onSurfaceVariant,
+        )
+        if (unread) HorizontalDivider(Modifier.weight(1f), color = colors.primary.copy(alpha = 0.4f))
+        if (!unread) Spacer(Modifier.weight(1f))
+    }
+}
+
+/** A calendar event: time column, title/location, and a colour bar for its calendar. */
+@Composable
+fun EventRow(
+    time: String,
+    title: String,
+    location: String,
+    modifier: Modifier = Modifier,
+    accent: Color = MaterialTheme.colorScheme.tertiary,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Column(Modifier.width(56.dp)) {
+            Text(time, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"))
+        }
+        Box(Modifier.width(4.dp).height(40.dp).background(accent, CircleShape))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(location, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}

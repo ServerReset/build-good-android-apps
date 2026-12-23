@@ -392,6 +392,27 @@ import com.lordreset.fnb58.ui.components.HabitRow
 import com.lordreset.fnb58.ui.components.WalletCard
 import com.lordreset.fnb58.ui.components.ImagePager
 import com.lordreset.fnb58.ui.components.Confetti
+import com.lordreset.fnb58.ui.components.Compass
+import com.lordreset.fnb58.ui.components.BatteryChip
+import com.lordreset.fnb58.ui.components.SignalBars
+import com.lordreset.fnb58.ui.components.ConnectionCard
+import com.lordreset.fnb58.ui.components.WeatherCard
+import com.lordreset.fnb58.ui.components.AlbumTile
+import com.lordreset.fnb58.ui.components.AchievementBadge
+import com.lordreset.fnb58.ui.components.QuestCard
+import com.lordreset.fnb58.ui.components.KanbanColumn
+import com.lordreset.fnb58.ui.components.BoardCard
+import com.lordreset.fnb58.ui.components.ChatSeparator
+import com.lordreset.fnb58.ui.components.EventRow
+import com.lordreset.fnb58.ui.components.ProfileCoverHeader
+import com.lordreset.fnb58.ui.components.ThemeSwatch
+import com.lordreset.fnb58.ui.components.ThemeSwitcher
+import com.lordreset.fnb58.ui.components.ActivityRings
+import com.lordreset.fnb58.ui.components.ProgressList
+import com.lordreset.fnb58.ui.components.ProgressRow
+import com.lordreset.fnb58.ui.components.WizardCard
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -516,6 +537,10 @@ fun ComponentsGalleryScreen(
     var weekSel by remember { mutableStateOf("2026-12-23") }
     var calSel by remember { mutableIntStateOf(23) }
     var habitDone by remember { mutableStateOf(setOf(0, 1, 3)) }
+    var heading by remember { mutableFloatStateOf(30f) }
+    var batteryLevel by remember { mutableFloatStateOf(0.72f) }
+    var wizardStep by remember { mutableIntStateOf(0) }
+    var themeSel by remember { mutableIntStateOf(0) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3044,6 +3069,128 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Confetti (BLOO)") {
             Confetti()
+        }
+
+
+        GallerySection("Compass + battery (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Compass(heading = heading)
+                Column {
+                    BatteryChip(level = batteryLevel, charging = true)
+                    Spacer(Modifier.height(8.dp))
+                    SignalBars(rssi = -62)
+                    Spacer(Modifier.height(8.dp))
+                    Slider(value = heading / 360f, onValueChange = { heading = it * 360f })
+                    Slider(value = batteryLevel, onValueChange = { batteryLevel = it })
+                }
+            }
+        }
+
+        GallerySection("Connection card (BLOO)") {
+            ConnectionCard(
+                name = "FNB58",
+                transport = "Bluetooth LE · 20 Hz",
+                rssi = -62,
+                battery = 0.72f,
+                charging = false,
+                onDisconnect = { onToast("Disconnected") },
+            )
+        }
+
+        GallerySection("Weather + album (BLOO)") {
+            WeatherCard(location = "Sunnyvale", temperature = 18, condition = "Clear", high = 21, low = 11)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AlbumTile(title = "Charging", artist = "FNB sessions", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
+                AlbumTile(title = "Field notes", artist = "Adi", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
+            }
+        }
+
+        GallerySection("Achievements + quest (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                AchievementBadge(title = "First log", unlocked = true)
+                AchievementBadge(title = "10k samples", unlocked = true, icon = R.drawable.ic_speed)
+                AchievementBadge(title = "Locked", unlocked = false)
+            }
+            Spacer(Modifier.height(10.dp))
+            QuestCard(level = 7, xp = 320, xpToNext = 500)
+        }
+
+
+        GallerySection("Kanban board (BLOO)") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                KanbanColumn(
+                    title = "To do",
+                    cards = listOf(
+                        BoardCard("Pair the meter", tag = "ble", count = 2),
+                        BoardCard("Export CSV"),
+                    ),
+                    onCardClick = { onToast(it.title) },
+                    onAdd = { onToast("Add a card") },
+                )
+                KanbanColumn(
+                    title = "Doing",
+                    accent = colors.tertiary,
+                    cards = listOf(BoardCard("Calibrate voltage", tag = "test", count = 5)),
+                )
+                KanbanColumn(title = "Done", accent = colors.secondary, cards = listOf(BoardCard("Write the queue")))
+            }
+        }
+
+        GallerySection("Chat separators + events (BLOO)") {
+            ChatSeparator("Today")
+            ChatSeparator("New messages", unread = true)
+            EventRow(time = "09:41", title = "Charger test", location = "Lab bench · 65 W")
+            EventRow(time = "14:00", title = "Team sync", location = "Meet · 30 min", accent = colors.secondary)
+        }
+
+        GallerySection("Profile cover + themes (BLOO)") {
+            ProfileCoverHeader(name = "Adi Perets", subtitle = "Pixel 9 · 4 projects") {
+                MorphIconButton(onClick = { onToast("Edit profile") }, description = "Edit profile") {
+                    Icon(painterResource(R.drawable.ic_settings), null)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            ThemeSwitcher(
+                swatches = listOf(
+                    ThemeSwatch("Blue", colors.primary, colors.secondary, colors.tertiary),
+                    ThemeSwatch("Warm", colors.tertiary, colors.primary, colors.secondary),
+                    ThemeSwatch("Violet", colors.secondary, colors.tertiary, colors.primary),
+                ),
+                selected = themeSel,
+                onSelect = { themeSel = it },
+            )
+        }
+
+        GallerySection("Activity rings + progress (BLOO)") {
+            ActivityRings(values = listOf(0.8f, 0.45f, 0.6f, 0.3f), labels = listOf("Move", "Exercise", "Stand", "Focus"))
+            Spacer(Modifier.height(10.dp))
+            ProgressList(
+                rows = listOf(
+                    ProgressRow("Storage", 0.62f, "62 GB of 100"),
+                    ProgressRow("Battery", 0.72f),
+                    ProgressRow("This week", 0.35f, "3 of 9 sessions"),
+                ),
+            )
+        }
+
+        GallerySection("Wizard card (BLOO)") {
+            WizardCard(
+                steps = listOf("Pair", "Calibrate", "Log"),
+                current = wizardStep,
+                onStepChange = { wizardStep = it },
+                onFinish = { onToast("Wizard finished") },
+            ) { step ->
+                Text(
+                    when (step) {
+                        0 -> "Wake the meter and pair it."
+                        1 -> "Hold the load steady while it calibrates."
+                        else -> "Everything is ready - start logging."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Text("Step $wizardStep", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
 
         if (showStockDialog) {
