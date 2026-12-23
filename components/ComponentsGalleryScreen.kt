@@ -304,6 +304,17 @@ import com.lordreset.fnb58.ui.components.ChecklistRow
 import com.lordreset.fnb58.ui.components.PasswordStrength
 import com.lordreset.fnb58.ui.components.ChatInputBar
 import com.lordreset.fnb58.ui.components.ExpandableCard
+import com.lordreset.fnb58.ui.components.NotificationRow
+import com.lordreset.fnb58.ui.components.ProductRow
+import com.lordreset.fnb58.ui.components.PollOption
+import com.lordreset.fnb58.ui.components.ProfileStats
+import com.lordreset.fnb58.ui.components.pollFractions
+import com.lordreset.fnb58.ui.components.LiveDot
+import com.lordreset.fnb58.ui.components.Waveform
+import com.lordreset.fnb58.ui.components.DateNavigator
+import com.lordreset.fnb58.ui.components.CommandPalette
+import com.lordreset.fnb58.ui.components.PaletteCommand
+import com.lordreset.fnb58.ui.components.KeyCapRow
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -403,6 +414,8 @@ fun ComponentsGalleryScreen(
     var checks by remember { mutableStateOf(setOf(0)) }
     var view by remember { mutableStateOf(GalleryView.ALL) }
     var styleMenuOpen by remember { mutableStateOf(false) }
+    var paletteOpen by remember { mutableStateOf(false) }
+    var navDate by remember { mutableStateOf("2026-12-23") }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2467,6 +2480,47 @@ fun ComponentsGalleryScreen(
             }
         }
 
+
+        GallerySection("Feed rows (BLOO)") {
+            NotificationRow(title = "Meter connected", body = "FNB58 is streaming again.", time = "now", icon = R.drawable.ic_bluetooth)
+            HorizontalDivider()
+            NotificationRow(title = "Update available", body = "2.1.122 is ready to install.", time = "2h", unread = false, icon = R.drawable.ic_auto_awesome, onDismiss = { onToast("Dismissed") })
+            HorizontalDivider()
+            ProductRow(title = "USB-C power meter", subtitle = "FNB58 · in stock", price = "$49", trailing = {
+                QuantityStepper(value = quantity, onValueChange = { quantity = it }, min = 1, max = 10)
+            })
+            Spacer(Modifier.height(8.dp))
+            ProfileStats(listOf("128" to "Sessions", "42 h" to "Logged", "7" to "Devices"))
+        }
+
+        GallerySection("Poll (BLOO)") {
+            val votes = listOf(12, 5, 3)
+            val fractions = pollFractions(votes)
+            listOf("USB-C", "Bluetooth LE", "Both").forEachIndexed { index, label ->
+                PollOption(label = label, fraction = fractions[index], selected = index == 0, onClick = { onToast(label) })
+            }
+        }
+
+        GallerySection("Live indicators (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                LiveDot(label = "Live")
+                LiveDot(label = "Offline", live = false)
+            }
+            Waveform()
+        }
+
+        GallerySection("Date navigator (BLOO)") {
+            DateNavigator(isoDate = navDate, onDateChange = { navDate = it })
+        }
+
+        GallerySection("Command palette (BLOO)") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MorphButton(onClick = { paletteOpen = true }) { Text("Open palette") }
+                Spacer(Modifier.width(10.dp))
+                KeyCapRow(listOf("Ctrl", "K"))
+            }
+        }
+
         if (showStockDialog) {
             AlertDialog(
                 onDismissRequest = { showStockDialog = false },
@@ -2619,6 +2673,21 @@ fun ComponentsGalleryScreen(
             modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset),
             blur = 8.dp,
             fuzzSides = true,
+        )
+
+        CommandPalette(
+            visible = paletteOpen,
+            commands = remember {
+                listOf(
+                    PaletteCommand("pair", "Pair a meter", hint = "Ctrl P", keywords = listOf("bluetooth", "connect")),
+                    PaletteCommand("log", "Start logging", hint = "Ctrl L"),
+                    PaletteCommand("export", "Export newest log", hint = "Ctrl E", keywords = listOf("csv", "share")),
+                    PaletteCommand("gallery", "Open the gallery", keywords = listOf("components", "test")),
+                    PaletteCommand("settings", "Settings", keywords = listOf("theme", "font", "about")),
+                )
+            },
+            onDismiss = { paletteOpen = false },
+            onCommand = { onToast(it.title) },
         )
 
         // The app FAB: its segments pick the component style (stock, custom,

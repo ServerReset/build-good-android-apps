@@ -1071,3 +1071,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Gallery app shell: a segmented FAB (All / Stock / Custom / Settings) plus a real Settings page that drives the theme (AppSettings hoisted in GalleryActivity). Section style is classified by title marker (`(BLOO` = custom) with a pure, tested function. A local function inside the LazyColumn body can call `item {}` - it captures the LazyListScope receiver - which is how 100+ call sites got filtered without touching each one.
 - New core components: DonutChart/BarChart (tested normalization), AvatarStack, FileRow, DetailRows, Breadcrumbs, ChecklistRow, PasswordStrength (tested score), ChatInputBar, ExpandableCard.
 - components/ is shared across projects now (GlassWidgets and wear exports land here too): the starter must scope its srcDir with a fileTree(include/exclude) for widget/wear/orphaned files instead of assuming every file compiles in a phone app. Add real artifacts (material-icons-core) rather than excluding a file whose only need is a dependency.
+
+## 2026-12-23 (continued) — Feed/live/palette batch (FNB Studio 2.1.123)
+
+- New: NotificationRow, ProductRow, PollOption (pollFractions tested), ProfileStats, LiveDot, Waveform (waveLevel pure + tested; phase read in the draw scope), DateNavigator (shiftIsoDate tested across month/leap boundaries), CommandPalette (filterCommands tested: title, hint and keywords, case-insensitive) + KeyCap/KeyCapRow.
+- CommandPalette is deliberately NOT a Dialog window: it lives in the app composition with a scrim, so it can animate with the app and be tested in the semantics tree.
+- Test-list regeneration bug: after renaming call sites (GallerySection -> gallerySection) the regex matched only the old name and the sweep silently shrank to 11 sections while still passing. Always assert the generated list's size against the source and match every call form (`[gG]allerySection\("`).
