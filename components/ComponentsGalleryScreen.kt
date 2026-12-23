@@ -315,6 +315,17 @@ import com.lordreset.fnb58.ui.components.DateNavigator
 import com.lordreset.fnb58.ui.components.CommandPalette
 import com.lordreset.fnb58.ui.components.PaletteCommand
 import com.lordreset.fnb58.ui.components.KeyCapRow
+import com.lordreset.fnb58.ui.components.PlanCard
+import com.lordreset.fnb58.ui.components.OrderSummary
+import com.lordreset.fnb58.ui.components.OrderLine
+import com.lordreset.fnb58.ui.components.SignInForm
+import com.lordreset.fnb58.ui.components.PermissionCard
+import com.lordreset.fnb58.ui.components.NumberPad
+import com.lordreset.fnb58.ui.components.ColorSwatchPicker
+import com.lordreset.fnb58.ui.components.TimerDisplay
+import com.lordreset.fnb58.ui.components.CardCarousel
+import com.lordreset.fnb58.ui.components.appendDigit
+import com.lordreset.fnb58.ui.components.backspace
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -416,6 +427,9 @@ fun ComponentsGalleryScreen(
     var styleMenuOpen by remember { mutableStateOf(false) }
     var paletteOpen by remember { mutableStateOf(false) }
     var navDate by remember { mutableStateOf("2026-12-23") }
+    var padPin by remember { mutableStateOf("") }
+    var swatch by remember { mutableIntStateOf(0) }
+    var timerRunning by remember { mutableStateOf(false) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2518,6 +2532,76 @@ fun ComponentsGalleryScreen(
                 MorphButton(onClick = { paletteOpen = true }) { Text("Open palette") }
                 Spacer(Modifier.width(10.dp))
                 KeyCapRow(listOf("Ctrl", "K"))
+            }
+        }
+
+
+        GallerySection("Plans + order (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                PlanCard(
+                    title = "Basic",
+                    price = "$0",
+                    period = "/ forever",
+                    features = listOf("Live readings", "One meter"),
+                    onChoose = { onToast("Basic") },
+                    modifier = Modifier.weight(1f),
+                )
+                PlanCard(
+                    title = "Pro",
+                    price = "$4",
+                    period = "/ month",
+                    features = listOf("Everything in Basic", "Unlimited logs", "Cloud export"),
+                    onChoose = { onToast("Pro") },
+                    highlighted = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            OrderSummary(
+                lines = listOf(
+                    OrderLine("USB-C power meter", 4_900, quantity = 1),
+                    OrderLine("USB-C cable 2 m", 1_200, quantity = 2),
+                ),
+                taxCents = 731,
+            )
+        }
+
+        GallerySection("Sign-in + permission (BLOO)") {
+            SignInForm(onSubmit = { _, _ -> onToast("Signed in") }, onForgot = { onToast("Forgot") })
+            Spacer(Modifier.height(12.dp))
+            PermissionCard(
+                title = "Nearby devices",
+                message = "Required to find and talk to your FNB meter over Bluetooth LE.",
+                onAllow = { onToast("Allowed") },
+                onDeny = { onToast("Denied") },
+            )
+        }
+
+        GallerySection("Number pad + swatches (BLOO)") {
+            Text(
+                if (padPin.isEmpty()) "Enter a PIN" else "PIN: " + "•".repeat(padPin.length),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            NumberPad(
+                onDigit = { padPin = appendDigit(padPin, it, 6) },
+                onBackspace = { padPin = backspace(padPin) },
+            )
+            Spacer(Modifier.height(8.dp))
+            ColorSwatchPicker(
+                colors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.inversePrimary),
+                selected = swatch,
+                onSelect = { swatch = it },
+            )
+        }
+
+        GallerySection("Timer + carousel (BLOO)") {
+            TimerDisplay(running = timerRunning, onToggle = { timerRunning = !timerRunning })
+            Spacer(Modifier.height(12.dp))
+            CardCarousel(count = 3) { page ->
+                Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Card ${page + 1}", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
             }
         }
 

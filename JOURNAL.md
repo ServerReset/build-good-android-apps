@@ -1077,3 +1077,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New: NotificationRow, ProductRow, PollOption (pollFractions tested), ProfileStats, LiveDot, Waveform (waveLevel pure + tested; phase read in the draw scope), DateNavigator (shiftIsoDate tested across month/leap boundaries), CommandPalette (filterCommands tested: title, hint and keywords, case-insensitive) + KeyCap/KeyCapRow.
 - CommandPalette is deliberately NOT a Dialog window: it lives in the app composition with a scrim, so it can animate with the app and be tested in the semantics tree.
 - Test-list regeneration bug: after renaming call sites (GallerySection -> gallerySection) the regex matched only the old name and the sweep silently shrank to 11 sections while still passing. Always assert the generated list's size against the source and match every call form (`[gG]allerySection\("`).
+
+## 2026-12-23 (continued) — Commerce/auth/input/timer batch (FNB Studio 2.1.124)
+
+- New: PlanCard, OrderSummary (orderTotal/formatCents tested), SignInForm + PermissionCard (isPlausibleEmail tested: exactly one @, a dot in the domain, nothing empty), NumberPad (appendDigit/backspace tested - digits only, capped), ColorSwatchPicker, TimerDisplay (formatElapsed tested incl. hours and negatives), CardCarousel (foundation pager with contentPadding peek).
+- A local @Composable fun inside another composable (the dial-pad key) is fine; keep it small and non-restartable-heavy.
+- Validation in the field itself (isError + supportingText) reads better than a banner under a form - the SignInForm pattern.

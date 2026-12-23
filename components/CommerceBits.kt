@@ -1,0 +1,119 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.lordreset.fnb58.core.R
+
+/** One line of an [OrderSummary]. */
+data class OrderLine(val label: String, val amountCents: Long, val quantity: Int = 1)
+
+/** Sum of quantity × amount over the lines, in cents. Pure, tested. */
+fun orderTotal(lines: List<OrderLine>): Long = lines.sumOf { it.amountCents * it.quantity }
+
+/** Formats cents as "$12.34". Pure, tested. */
+fun formatCents(cents: Long): String = "$%d.%02d".format(cents / 100, kotlin.math.abs(cents % 100))
+
+/**
+ * A pricing tier: plan name, the price with its period, a short feature list
+ * with check marks, and a call to action. [highlighted] promotes it with a
+ * filled surface and a filled CTA.
+ */
+@Composable
+fun PlanCard(
+    title: String,
+    price: String,
+    period: String,
+    features: List<String>,
+    onChoose: () -> Unit,
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = if (highlighted) colors.primaryContainer else colors.surfaceContainerLow,
+        contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurface,
+        modifier = modifier,
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(price, style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.width(4.dp))
+                Text(period, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            features.forEach { feature ->
+                Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painterResource(R.drawable.ic_check),
+                        null,
+                        Modifier.size(16.dp),
+                        tint = if (highlighted) colors.onPrimaryContainer else colors.primary,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(feature, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            MorphButton(
+                onClick = onChoose,
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = if (highlighted) colors.primary else colors.secondaryContainer,
+                contentColor = if (highlighted) colors.onPrimary else colors.onSecondaryContainer,
+            ) { Text(if (highlighted) "Choose Pro" else "Choose Basic") }
+        }
+    }
+}
+
+/** Line items with a divider and the total - the checkout block. */
+@Composable
+fun OrderSummary(lines: List<OrderLine>, modifier: Modifier = Modifier, taxCents: Long = 0) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            lines.forEach { line ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text(
+                        if (line.quantity > 1) "${line.label} × ${line.quantity}" else line.label,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(formatCents(line.amountCents * line.quantity), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (taxCents > 0) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text("Tax", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    Text(formatCents(taxCents), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Total", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    formatCents(orderTotal(lines) + taxCents),
+                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                )
+            }
+        }
+    }
+}
