@@ -1126,7 +1126,9 @@ uses a random port that needs pairing. Work through this in order:
    --label <task> -- <command>` (or `lock` / `unlock` around a manual
    session, `status` to see the line; `px` is the Pixel alias). It is a FIFO
    with heartbeat-based stale-lock recovery, so a crashed task cannot wedge
-   the device. Anything that bypasses the queue is not serialized.
+   the device. Anything that bypasses the queue is not serialized. A HUMAN
+   can jump the queue with `override` (TTY-only, confirmed by typing the
+   device name) - agents cannot.
 
 ## Provenance
 
