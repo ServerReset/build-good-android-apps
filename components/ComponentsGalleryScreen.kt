@@ -421,6 +421,13 @@ import com.lordreset.fnb58.ui.components.DividerWithLabel
 import com.lordreset.fnb58.ui.components.VideoCallGrid
 import com.lordreset.fnb58.ui.components.MusicQueue
 import com.lordreset.fnb58.ui.components.ZoomableImage
+import com.lordreset.fnb58.ui.components.CoachMark
+import com.lordreset.fnb58.ui.components.NpsScale
+import com.lordreset.fnb58.ui.components.SurveyOptions
+import com.lordreset.fnb58.ui.components.SpeedTestCard
+import com.lordreset.fnb58.ui.components.SplashView
+import com.lordreset.fnb58.ui.components.AdBanner
+import com.lordreset.fnb58.ui.components.CreditsChip
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -551,6 +558,8 @@ fun ComponentsGalleryScreen(
     var themeSel by remember { mutableIntStateOf(0) }
     var order by remember { mutableStateOf(listOf("Pair meter", "Calibrate", "Log session", "Export")) }
     var signed by remember { mutableStateOf(false) }
+    var nps by remember { mutableStateOf<Int?>(null) }
+    var survey by remember { mutableStateOf<Int?>(null) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3318,6 +3327,46 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Zoomable image (BLOO)") {
             ZoomableImage()
+        }
+
+
+        GallerySection("Coach mark + NPS (BLOO)") {
+            CoachMark(
+                title = "New: the style FAB",
+                message = "The FAB at the bottom right filters the gallery by component style.",
+                onDismiss = { onToast("Got it") },
+                onSkip = { onToast("Skipped") },
+            )
+            Spacer(Modifier.height(10.dp))
+            NpsScale(selected = nps, onSelect = { nps = it })
+        }
+
+        GallerySection("Survey (BLOO)") {
+            SurveyOptions(
+                question = "How do you use the gallery?",
+                options = listOf("Browsing components", "Copying code", "Testing on a device"),
+                selected = survey,
+                onSelect = { survey = it },
+            )
+        }
+
+        GallerySection("Speed test + credits (BLOO)") {
+            SpeedTestCard(downloadMbps = 92.4f, uploadMbps = 18.7f, pingMs = 14)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CreditsChip(amount = 120)
+                CreditsChip(amount = 42)
+            }
+        }
+
+        GallerySection("Splash view (BLOO)") {
+            Box(Modifier.fillMaxWidth().height(220.dp)) {
+                SplashView(appName = "FNB Studio")
+            }
+        }
+
+        GallerySection("Ad banner (BLOO)") {
+            AdBanner()
         }
 
         if (showStockDialog) {
