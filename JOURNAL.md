@@ -1128,3 +1128,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New: LanguageRow, InlineEditRow, CameraViewfinder (corner brackets via drawBehind), AudioMessageBubble (reuses Waveform + formatElapsed), VideoCard, PullQuote, EmojiPicker, Pagination.
 - paginationWindow is the classic page-window algorithm (first and last always shown, -1 for a gap, window centred on the current page, clamped) and is fully unit-tested - pagination bugs are always off-by-one bugs in that function.
 - Loop variables shadow outer state: `forEachIndexed { index, (language, native) -> ... language == index }` compared a String to an Int and `this.language` pointed at the BoxScope, not the remembered state. Rename the state (`languageIndex`) instead of qualifying.
+
+## 2026-12-23 (continued) — Settings/nav/media batch (FNB Studio 2.1.130)
+
+- New: SearchableSettings (filterSettings tested: title + subtitle, case-insensitive, order kept), ToggleRowGroup, VerticalStepper, TableOfContents, MediaThumbnailStrip, TagCloud, AvatarUpload (+ ic_photo_camera).
+- Keep test assertions simple and honest: a convoluted combined-query expectation is worse than two plain ones - it hides which behavior is actually pinned.

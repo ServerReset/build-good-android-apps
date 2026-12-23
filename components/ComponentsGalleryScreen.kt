@@ -368,6 +368,14 @@ import com.lordreset.fnb58.ui.components.AudioMessageBubble
 import com.lordreset.fnb58.ui.components.VideoCard
 import com.lordreset.fnb58.ui.components.EmojiPicker
 import com.lordreset.fnb58.ui.components.Pagination
+import com.lordreset.fnb58.ui.components.SearchableSettings
+import com.lordreset.fnb58.ui.components.SettingsEntry
+import com.lordreset.fnb58.ui.components.ToggleRowGroup
+import com.lordreset.fnb58.ui.components.VerticalStepper
+import com.lordreset.fnb58.ui.components.TableOfContents
+import com.lordreset.fnb58.ui.components.MediaThumbnailStrip
+import com.lordreset.fnb58.ui.components.TagCloud
+import com.lordreset.fnb58.ui.components.AvatarUpload
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -485,6 +493,9 @@ fun ComponentsGalleryScreen(
     var editedName by remember { mutableStateOf("FNB58") }
     var emojiSel by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableIntStateOf(3) }
+    var toggleItems by remember { mutableStateOf(listOf("Wifi only" to true, "Auto sync" to false, "Haptics" to true)) }
+    var tocActive by remember { mutableIntStateOf(1) }
+    var thumbSel by remember { mutableIntStateOf(0) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2875,6 +2886,53 @@ fun ComponentsGalleryScreen(
         GallerySection("Pagination (BLOO)") {
             Pagination(current = page, total = 12, onSelect = { page = it })
             Text("Page $page of 12", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+
+        GallerySection("Searchable settings (BLOO)") {
+            SearchableSettings(
+                entries = listOf(
+                    SettingsEntry("Appearance", "Theme, font, color", R.drawable.ic_dark_mode),
+                    SettingsEntry("Notifications", "Alerts and sounds", R.drawable.ic_flag),
+                    SettingsEntry("Bluetooth", "Pair and manage meters", R.drawable.ic_bluetooth),
+                    SettingsEntry("About", "Version and licenses", R.drawable.ic_science),
+                ),
+            )
+        }
+
+        GallerySection("Toggle group (BLOO)") {
+            ToggleRowGroup(
+                title = "Preferences",
+                items = toggleItems,
+                onToggle = { index, checked ->
+                    toggleItems = toggleItems.toMutableList().also { it[index] = it[index].first to checked }
+                },
+            )
+        }
+
+        GallerySection("Vertical stepper + contents (BLOO)") {
+            VerticalStepper(
+                steps = listOf("Pair the meter", "Calibrate", "Start logging"),
+                current = 1,
+                details = listOf("Done in 12 s", "Takes a minute", null),
+            )
+            Spacer(Modifier.height(10.dp))
+            TableOfContents(
+                entries = listOf("Overview", "Readings", "Sessions", "Settings"),
+                active = tocActive,
+                onSelect = { tocActive = it },
+            )
+        }
+
+        GallerySection("Thumbnails + tag cloud + avatar (BLOO)") {
+            MediaThumbnailStrip(count = 6, selected = thumbSel, onSelect = { thumbSel = it })
+            Spacer(Modifier.height(8.dp))
+            TagCloud(
+                tags = listOf("usb-c", "bluetooth", "logging", "export", "csv", "alerts", "themes", "foldable", "tablet"),
+                onTagClick = { onToast(it) },
+            )
+            Spacer(Modifier.height(8.dp))
+            AvatarUpload(name = "Adi Perets", onPick = { onToast("Pick a photo") })
         }
 
         if (showStockDialog) {
