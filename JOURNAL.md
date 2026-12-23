@@ -1111,3 +1111,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - Full sweep (ports 1-65535) of the Pixel with the adb CNXN-signature probe found NO listener: wireless debugging is off or unpaired at the device. A sweep can find an open adb port but cannot enable one - the device has to advertise it.
 - SKILL.md gained section 15 "Reconnecting a lost Android device": try the legacy 5555, sweep with the protocol signature (six-uint32 header!), then ask the user for USB or the Wireless-debugging port + pairing code. Never guess pairing codes, never widen the sweep to other hosts.
+
+## 2026-12-23 (continued) — Central adb host is the VM
+
+- The VM's adb server holds the Pixel's wireless-debugging connection (random port, e.g. 192.168.86.36:44815; two emulators also run there). The hub's adb cannot reach the device - install from the VM: `ssh vm`, `adb devices`, `adb -s <ip>:<port> install -r ...`.
+- Verified: app 2.1.128 and the latest gallery installed from the VM onto the Pixel and the gallery ran on screen.

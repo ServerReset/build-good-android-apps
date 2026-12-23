@@ -1072,8 +1072,15 @@ A previously-reachable device can vanish after a reboot: the legacy
 `adb tcpip 5555` port does not survive, and Android 11+ wireless debugging
 uses a random port that needs pairing. Work through this in order:
 
-1. **Try the known address first** - a device still in legacy mode answers:
-   `adb connect <ip>:5555`
+0. **Use the central adb host.** The VM (192.168.86.217) holds the persistent
+   wireless-debugging connection to the Pixel - `ssh vm` then
+   `adb devices` lists it as `<ip>:<port>` (the port is random per session; it
+   has been 44815, 5555, ...). Install/push from THERE:
+   `adb -s <ip>:<port> install -r app.apk`. The hub's own adb usually cannot
+   reach the device - do not fight it, and do not run a second adb server
+   against the same device.
+1. **If the VM has no device either** - try the known address, then sweep
+   (below). A device still in legacy mode answers `adb connect <ip>:5555`.
 2. **Sweep for the adb port, never blind-connect.** Only one host, only the
    ports, and identify adbd by its protocol (it answers AUTH/CNXN to a CNXN
    header) instead of guessing:
