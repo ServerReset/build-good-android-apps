@@ -1,0 +1,117 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.lordreset.fnb58.core.R
+
+/** A payment-card visual: gradient, holder, masked number and expiry. */
+@Composable
+fun WalletCard(
+    holder: String,
+    last4: String,
+    expiry: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(1.6f)
+            .clip(MaterialTheme.shapes.largeIncreased)
+            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary))),
+    ) {
+        Column(Modifier.fillMaxSize().padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("FNB", style = MaterialTheme.typography.titleMedium, color = colors.onPrimary)
+                Spacer(Modifier.weight(1f))
+                Icon(painterResource(R.drawable.ic_bolt), null, Modifier.size(22.dp), tint = colors.onPrimary)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                "••••  ••••  ••••  " + last4,
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.onPrimary,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(holder, style = MaterialTheme.typography.labelMedium, color = colors.onPrimary)
+                Spacer(Modifier.weight(1f))
+                Text(expiry, style = MaterialTheme.typography.labelMedium, color = colors.onPrimary)
+            }
+        }
+    }
+}
+
+/**
+ * A full-bleed image pager: one page at a time, a counter pill on top and
+ * dots below. Stands in for a photo viewer (tonal pages here).
+ */
+@Composable
+fun ImagePager(
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
+    val pager = rememberPagerState { count }
+    Box(modifier.fillMaxWidth()) {
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().height(200.dp)) { page ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(tones[page % tones.size]),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Photo ${page + 1}", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        Surface(
+            shape = CircleShape,
+            color = colors.scrim.copy(alpha = 0.6f),
+            contentColor = colors.onSurface,
+            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
+        ) {
+            Text(
+                "${pager.currentPage + 1} / $count",
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+            )
+        }
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            repeat(count) { index ->
+                val current = pager.currentPage == index
+                val width by animateDpAsState(if (current) 18.dp else 6.dp, label = "dot")
+                Box(Modifier.size(width, 6.dp).background(if (current) colors.primary else colors.outlineVariant, CircleShape))
+            }
+        }
+    }
+}

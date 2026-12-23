@@ -386,6 +386,12 @@ import com.lordreset.fnb58.ui.components.DiffKind
 import com.lordreset.fnb58.ui.components.RatingSummary
 import com.lordreset.fnb58.ui.components.SegmentedRing
 import com.lordreset.fnb58.ui.components.WaveDivider
+import com.lordreset.fnb58.ui.components.WeekStrip
+import com.lordreset.fnb58.ui.components.CalendarMonth
+import com.lordreset.fnb58.ui.components.HabitRow
+import com.lordreset.fnb58.ui.components.WalletCard
+import com.lordreset.fnb58.ui.components.ImagePager
+import com.lordreset.fnb58.ui.components.Confetti
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -507,6 +513,9 @@ fun ComponentsGalleryScreen(
     var tocActive by remember { mutableIntStateOf(1) }
     var thumbSel by remember { mutableIntStateOf(0) }
     var history by remember { mutableStateOf(listOf("charger 65w", "usb meter")) }
+    var weekSel by remember { mutableStateOf("2026-12-23") }
+    var calSel by remember { mutableIntStateOf(23) }
+    var habitDone by remember { mutableStateOf(setOf(0, 1, 3)) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2998,6 +3007,43 @@ fun ComponentsGalleryScreen(
         GallerySection("Wave divider (BLOO)") {
             WaveDivider()
             WaveDivider(color = colors.tertiaryContainer)
+        }
+
+
+        GallerySection("Week strip + habits (BLOO)") {
+            WeekStrip(
+                isoDate = "2026-12-23",
+                selected = weekSel,
+                onSelect = { weekSel = it },
+                dotted = setOf("2026-12-23", "2026-12-25"),
+            )
+            Spacer(Modifier.height(6.dp))
+            HabitRow(name = "Drink water", done = habitDone, onToggle = { d ->
+                habitDone = if (d in habitDone) habitDone - d else habitDone + d
+            })
+            HabitRow(name = "Walk", done = setOf(2, 4), onToggle = {})
+        }
+
+        GallerySection("Month calendar (BLOO)") {
+            CalendarMonth(
+                year = 2026,
+                month = 12,
+                selected = calSel,
+                onSelect = { calSel = it },
+                dotted = setOf(23, 25, 31),
+            )
+        }
+
+        GallerySection("Wallet card (BLOO)") {
+            WalletCard(holder = "ADI PERETS", last4 = "4242", expiry = "09/28")
+        }
+
+        GallerySection("Image pager (BLOO)") {
+            ImagePager(count = 4)
+        }
+
+        GallerySection("Confetti (BLOO)") {
+            Confetti()
         }
 
         if (showStockDialog) {

@@ -1138,3 +1138,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - New: BannerCarousel (auto-advance keyed on settledPage so a manual swipe resets the dwell; skipped under reduced motion), SearchHistory (searchHistoryAdd tested: trim, case-insensitive dedupe, newest-first cap), SuccessScreen, DiffBlock (diffCounts tested), RatingSummary, SegmentedRing, WaveDivider (cubic path in drawBehind).
 - Again the expected values, not the code, were the bugs: searchHistoryAdd([2,1], "3", max=2) is [3,2] - think "insert, then cap", not "cap, then insert".
+
+## 2026-12-23 (continued) — Calendar/wallet/celebration batch (FNB Studio 2.1.132)
+
+- New: WeekStrip + CalendarMonth (monthCells and weekDates tested: Monday-first grid, leap February, week boundaries), HabitRow, WalletCard, ImagePager, Confetti (confettiParticle tested - a stable per-index hash keeps each piece in its lane and the phase is read in the draw scope).
+- Calendar math is java.time on purpose (LocalDate/YearMonth): no hand-rolled day arithmetic, and the pure functions are trivially testable.
