@@ -1089,3 +1089,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New: HoldToConfirmButton (a hold, not a tap, for destructive actions; fill fraction read in graphicsLayer so frames never recompose; holdFraction tested), SuccessCheck (draw-phase check), SegmentedProgress (segmentShares tested), SelectionActionBar, PhotoGrid, CallControls, TicketCard (dashed tear line via PathEffect).
 - `matchParentSize` is a BoxScope member - importing it is an error ("Unresolved reference").
 - Missing glyphs are new vector drawables in :core (ic_mic, ic_videocam) - never reuse a semantically wrong icon just because it exists.
+
+## 2026-12-23 (continued) — List/social/feedback batch (FNB Studio 2.1.126)
+
+- New: StickyHeaderList, CollapsiblePanel (animated rail width + faded content), VoteRow (voteScore/formatCompactCount tested), ShareRow, CopyableValue, TypingIndicator (phase read in draw scope), LoadingButton (Crossfade label <-> spinner).
+- `stickyHeader` in this Compose version is a MEMBER of LazyListScope (no import); the only sticky classes in the AAR are internal placement machinery - if `import androidx.compose.foundation.lazy.stickyHeader` fails, drop the import and call it directly.
+- `Column(...)`'s first positional parameter is `modifier`, not `verticalArrangement` - `Column(Arrangement.spacedBy(6.dp))` is a type error.

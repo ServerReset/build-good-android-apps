@@ -333,6 +333,13 @@ import com.lordreset.fnb58.ui.components.SelectionActionBar
 import com.lordreset.fnb58.ui.components.PhotoGrid
 import com.lordreset.fnb58.ui.components.CallControls
 import com.lordreset.fnb58.ui.components.TicketCard
+import com.lordreset.fnb58.ui.components.StickyHeaderList
+import com.lordreset.fnb58.ui.components.CollapsiblePanel
+import com.lordreset.fnb58.ui.components.VoteRow
+import com.lordreset.fnb58.ui.components.ShareRow
+import com.lordreset.fnb58.ui.components.CopyableValue
+import com.lordreset.fnb58.ui.components.TypingIndicator
+import com.lordreset.fnb58.ui.components.LoadingButton
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -440,6 +447,8 @@ fun ComponentsGalleryScreen(
     var muted by remember { mutableStateOf(false) }
     var cameraOn by remember { mutableStateOf(true) }
     var checkedIn by remember { mutableStateOf(false) }
+    var myVote by remember { mutableIntStateOf(1) }
+    var savingDemo by remember { mutableStateOf(false) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2654,6 +2663,55 @@ fun ComponentsGalleryScreen(
             SegmentedProgress(values = listOf(3f, 2f, 1f, 1f))
             Spacer(Modifier.height(4.dp))
             SegmentedProgress(values = listOf(1f, 1f), height = 14.dp)
+        }
+
+
+        GallerySection("Sticky headers + collapsing panel (BLOO)") {
+            Box(Modifier.height(220.dp)) {
+                StickyHeaderList(
+                    groups = listOf(
+                        "Today" to listOf("Session A", "Session B"),
+                        "Yesterday" to listOf("Session C", "Session D"),
+                        "Last week" to listOf("Session E"),
+                    ),
+                    onItemClick = { onToast(it) },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.height(200.dp)) {
+                CollapsiblePanel(title = "Filters") {
+                    Text("Voltage range", style = MaterialTheme.typography.bodySmall)
+                    Text("Only FNB meters", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        GallerySection("Vote + share (BLOO)") {
+            VoteRow(up = 128, down = 3, myVote = myVote, onVote = { myVote = it })
+            Spacer(Modifier.height(8.dp))
+            ShareRow(
+                targets = listOf(
+                    R.drawable.ic_code to "Copy",
+                    R.drawable.ic_download to "Save",
+                    R.drawable.ic_arrow_forward to "More",
+                ),
+                onShare = { onToast("Shared") },
+            )
+        }
+
+        GallerySection("Copyable + typing + loading (BLOO)") {
+            CopyableValue(label = "Hub address", value = "http://192.168.86.100:8791", onCopy = { onToast("Copied") })
+            Spacer(Modifier.height(8.dp))
+            TypingIndicator()
+            Spacer(Modifier.height(8.dp))
+            LoadingButton(
+                label = "Save session",
+                loading = savingDemo,
+                onClick = {
+                    savingDemo = true
+                    onToast("Saving…")
+                },
+            )
         }
 
         if (showStockDialog) {
