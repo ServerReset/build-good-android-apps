@@ -1121,11 +1121,12 @@ uses a random port that needs pairing. Work through this in order:
      Pairing codes expire in minutes - ask for a fresh one.
    Never guess a pairing code and never widen the sweep to other hosts.
 4. **One device, many projects: queue it.** When several tasks share one
-   phone, serialize them through a cooperative queue instead of racing for
-   adb: `/share/tools/px.py run --label <task> -- <command>` (or `px lock` /
-   `px unlock` around a manual session, `px status` to see the line). It is a
-   FIFO with heartbeat-based stale-lock recovery, so a crashed task cannot
-   wedge the device. Anything that bypasses the queue is not serialized.
+   device, serialize them through a cooperative queue instead of racing for
+   adb: `/share/tools/devshare.py run --device <pixel|fluffy|pve|vm|...>
+   --label <task> -- <command>` (or `lock` / `unlock` around a manual
+   session, `status` to see the line; `px` is the Pixel alias). It is a FIFO
+   with heartbeat-based stale-lock recovery, so a crashed task cannot wedge
+   the device. Anything that bypasses the queue is not serialized.
 
 ## Provenance
 
