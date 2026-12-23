@@ -376,6 +376,16 @@ import com.lordreset.fnb58.ui.components.TableOfContents
 import com.lordreset.fnb58.ui.components.MediaThumbnailStrip
 import com.lordreset.fnb58.ui.components.TagCloud
 import com.lordreset.fnb58.ui.components.AvatarUpload
+import com.lordreset.fnb58.ui.components.BannerCarousel
+import com.lordreset.fnb58.ui.components.BannerItem
+import com.lordreset.fnb58.ui.components.SearchHistory
+import com.lordreset.fnb58.ui.components.SuccessScreen
+import com.lordreset.fnb58.ui.components.DiffBlock
+import com.lordreset.fnb58.ui.components.DiffLine
+import com.lordreset.fnb58.ui.components.DiffKind
+import com.lordreset.fnb58.ui.components.RatingSummary
+import com.lordreset.fnb58.ui.components.SegmentedRing
+import com.lordreset.fnb58.ui.components.WaveDivider
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -496,6 +506,7 @@ fun ComponentsGalleryScreen(
     var toggleItems by remember { mutableStateOf(listOf("Wifi only" to true, "Auto sync" to false, "Haptics" to true)) }
     var tocActive by remember { mutableIntStateOf(1) }
     var thumbSel by remember { mutableIntStateOf(0) }
+    var history by remember { mutableStateOf(listOf("charger 65w", "usb meter")) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2933,6 +2944,60 @@ fun ComponentsGalleryScreen(
             )
             Spacer(Modifier.height(8.dp))
             AvatarUpload(name = "Adi Perets", onPick = { onToast("Pick a photo") })
+        }
+
+
+        GallerySection("Banner carousel (BLOO)") {
+            BannerCarousel(
+                items = listOf(
+                    BannerItem("New: expressive components", "150 live demos in one gallery", R.drawable.ic_auto_awesome),
+                    BannerItem("Adaptive everywhere", "Compact to desktop, all orientations", R.drawable.ic_smartphone),
+                    BannerItem("Pair your meter", "Bluetooth LE or USB", R.drawable.ic_bluetooth),
+                ),
+            )
+        }
+
+        GallerySection("Search history (BLOO)") {
+            SearchHistory(
+                history = history,
+                onPick = { onToast("Search: $it") },
+                onClear = { history = emptyList() },
+            )
+        }
+
+        GallerySection("Success screen (BLOO)") {
+            SuccessScreen(
+                title = "Session saved",
+                message = "1,204 samples exported as CSV.",
+                actionLabel = "Done",
+                onAction = { onToast("Done") },
+            )
+        }
+
+        GallerySection("Diff block (BLOO)") {
+            DiffBlock(
+                lines = listOf(
+                    DiffLine(DiffKind.CONTEXT, "fun voltage(raw: Int) ="),
+                    DiffLine(DiffKind.REMOVED, "    raw / 100.0"),
+                    DiffLine(DiffKind.ADDED, "    raw / 1000.0  // 2.1 V"),
+                ),
+            )
+        }
+
+        GallerySection("Rating summary + ring (BLOO)") {
+            RatingSummary(average = 4.3f, distribution = listOf(3, 1, 2, 4, 10))
+            Spacer(Modifier.height(10.dp))
+            SegmentedRing(values = listOf(5f, 3f, 1f)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("9", style = MaterialTheme.typography.headlineSmall)
+                    Text("sessions", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+
+        GallerySection("Wave divider (BLOO)") {
+            WaveDivider()
+            WaveDivider(color = colors.tertiaryContainer)
         }
 
         if (showStockDialog) {

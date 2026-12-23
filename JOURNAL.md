@@ -1133,3 +1133,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - New: SearchableSettings (filterSettings tested: title + subtitle, case-insensitive, order kept), ToggleRowGroup, VerticalStepper, TableOfContents, MediaThumbnailStrip, TagCloud, AvatarUpload (+ ic_photo_camera).
 - Keep test assertions simple and honest: a convoluted combined-query expectation is worse than two plain ones - it hides which behavior is actually pinned.
+
+## 2026-12-23 (continued) — Patterns/diff/rating batch (FNB Studio 2.1.131)
+
+- New: BannerCarousel (auto-advance keyed on settledPage so a manual swipe resets the dwell; skipped under reduced motion), SearchHistory (searchHistoryAdd tested: trim, case-insensitive dedupe, newest-first cap), SuccessScreen, DiffBlock (diffCounts tested), RatingSummary, SegmentedRing, WaveDivider (cubic path in drawBehind).
+- Again the expected values, not the code, were the bugs: searchHistoryAdd([2,1], "3", max=2) is [3,2] - think "insert, then cap", not "cap, then insert".
