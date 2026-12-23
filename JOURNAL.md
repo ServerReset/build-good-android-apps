@@ -1101,3 +1101,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New: ComparisonTable (boolean feature matrix), SectionHeaderWithAction, ReactionRow (reactionTotal tested), AvatarWithPresence, SwipeTabs (TabRow + HorizontalPager kept in sync - the tab follows the swipe because selectedTabIndex reads pager.currentPage), ProgressDialog, UpdateCard and SearchHighlightText.
 - highlightRanges: case-insensitive, all occurrences, advancing by the query length (non-overlapping). The pure range list and the AnnotatedString builder are tested separately from the composable - text styling is exactly the kind of logic that belongs in unit tests.
 - Writing the expected values is where the bugs were: "abc abc"/"abc" has TWO matches, "aaaa"/"aa" gives [0..2),[2..4) - count them before asserting.
+
+## 2026-12-23 (continued) — Chat/transfer/nav batch (FNB Studio 2.1.128)
+
+- New: ChatListRow (clampUnread tested: capped "99+", never negative), ReplyPreview, DownloadRow, SyncStatusRow (syncStateLabel tested for every state), StoryRow, PillTabs, CollapsingHeroHeader (heroTitleSp tested and clamped), CountdownChip (countdownText tested, reuses formatElapsed).
+- The recurring `NoSuchFileException: .../binary/in-progress-results-generic.bin` from a test task is stale Gradle output, not a failure: `rm -rf <module>/build/test-results <module>/build/reports` and rerun.

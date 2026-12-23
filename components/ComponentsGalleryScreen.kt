@@ -126,6 +126,7 @@ import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBar
@@ -350,6 +351,15 @@ import com.lordreset.fnb58.ui.components.SwipeTabs
 import com.lordreset.fnb58.ui.components.ProgressDialog
 import com.lordreset.fnb58.ui.components.UpdateCard
 import com.lordreset.fnb58.ui.components.SearchHighlightText
+import com.lordreset.fnb58.ui.components.ChatListRow
+import com.lordreset.fnb58.ui.components.ReplyPreview
+import com.lordreset.fnb58.ui.components.DownloadRow
+import com.lordreset.fnb58.ui.components.SyncState
+import com.lordreset.fnb58.ui.components.SyncStatusRow
+import com.lordreset.fnb58.ui.components.StoryRow
+import com.lordreset.fnb58.ui.components.PillTabs
+import com.lordreset.fnb58.ui.components.CollapsingHeroHeader
+import com.lordreset.fnb58.ui.components.CountdownChip
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -461,6 +471,8 @@ fun ComponentsGalleryScreen(
     var savingDemo by remember { mutableStateOf(false) }
     var showProgress by remember { mutableStateOf(false) }
     var myReaction by remember { mutableStateOf<String?>(null) }
+    var pillTab by remember { mutableIntStateOf(0) }
+    var heroCollapse by remember { mutableFloatStateOf(0f) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2780,6 +2792,39 @@ fun ComponentsGalleryScreen(
                 text = "The charger held 20 V for ten minutes.",
                 query = "held 20",
             )
+        }
+
+
+        GallerySection("Chat rows (BLOO)") {
+            ChatListRow(name = "Maya Cohen", snippet = "See you at the lab!", time = "12:04", unread = 3, online = true)
+            ChatListRow(name = "Tom Levi", snippet = "Exported the CSV", time = "11:30", unread = 120, online = false)
+            Spacer(Modifier.height(6.dp))
+            ReplyPreview(author = "Maya Cohen", excerpt = "See you at the lab!")
+        }
+
+        GallerySection("Transfers (BLOO)") {
+            DownloadRow(name = "fnb-session-42.csv", sizeText = "2.1 MB", progress = 0.62f, onCancel = { onToast("Canceled") })
+            Spacer(Modifier.height(8.dp))
+            SyncStatusRow(state = SyncState.DONE, detail = "Last sync 2 min ago")
+            SyncStatusRow(state = SyncState.SYNCING, detail = "Uploading 3 items")
+            SyncStatusRow(state = SyncState.ERROR, detail = "No connection", onRetry = { onToast("Retry") })
+        }
+
+        GallerySection("Stories + pill tabs (BLOO)") {
+            StoryRow(
+                names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz"),
+                unseen = setOf("Maya Cohen", "Ron Katz"),
+                onOpen = { onToast(it) },
+            )
+            Spacer(Modifier.height(8.dp))
+            PillTabs(labels = listOf("All", "Meters", "Logs", "Favorites"), selected = pillTab, onSelect = { pillTab = it })
+        }
+
+        GallerySection("Collapsing hero + countdown (BLOO)") {
+            CollapsingHeroHeader(title = "Session 42", subtitle = "Collapses as the page scrolls", collapse = heroCollapse)
+            Slider(value = heroCollapse, onValueChange = { heroCollapse = it })
+            Spacer(Modifier.height(6.dp))
+            CountdownChip(startSec = 90)
         }
 
         if (showStockDialog) {
