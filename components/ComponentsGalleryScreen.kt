@@ -340,6 +340,16 @@ import com.lordreset.fnb58.ui.components.ShareRow
 import com.lordreset.fnb58.ui.components.CopyableValue
 import com.lordreset.fnb58.ui.components.TypingIndicator
 import com.lordreset.fnb58.ui.components.LoadingButton
+import com.lordreset.fnb58.ui.components.ComparisonTable
+import com.lordreset.fnb58.ui.components.ComparisonRow
+import com.lordreset.fnb58.ui.components.SectionHeaderWithAction
+import com.lordreset.fnb58.ui.components.Reaction
+import com.lordreset.fnb58.ui.components.ReactionRow
+import com.lordreset.fnb58.ui.components.AvatarWithPresence
+import com.lordreset.fnb58.ui.components.SwipeTabs
+import com.lordreset.fnb58.ui.components.ProgressDialog
+import com.lordreset.fnb58.ui.components.UpdateCard
+import com.lordreset.fnb58.ui.components.SearchHighlightText
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -449,6 +459,8 @@ fun ComponentsGalleryScreen(
     var checkedIn by remember { mutableStateOf(false) }
     var myVote by remember { mutableIntStateOf(1) }
     var savingDemo by remember { mutableStateOf(false) }
+    var showProgress by remember { mutableStateOf(false) }
+    var myReaction by remember { mutableStateOf<String?>(null) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -2714,6 +2726,62 @@ fun ComponentsGalleryScreen(
             )
         }
 
+
+        GallerySection("Comparison table (BLOO)") {
+            ComparisonTable(
+                plans = listOf("Basic", "Pro"),
+                rows = listOf(
+                    ComparisonRow("Live readings", listOf(true, true)),
+                    ComparisonRow("Unlimited logs", listOf(false, true)),
+                    ComparisonRow("Cloud export", listOf(false, true)),
+                ),
+            )
+        }
+
+        GallerySection("Section header + reactions (BLOO)") {
+            SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
+            Spacer(Modifier.height(6.dp))
+            ReactionRow(
+                reactions = listOf(Reaction("👍", 12), Reaction("🔥", 4), Reaction("🤯", 1)),
+                myReaction = myReaction,
+                onToggle = { myReaction = if (myReaction == it) null else it },
+            )
+        }
+
+        GallerySection("Presence avatars (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                AvatarWithPresence(name = "Adi Perets", online = true)
+                AvatarWithPresence(name = "Maya Cohen", online = false)
+                AvatarWithPresence(name = "Tom Levi", online = true, size = 56.dp)
+            }
+        }
+
+        GallerySection("Swipe tabs (BLOO)") {
+            SwipeTabs(labels = listOf("Overview", "Readings", "Events"))
+        }
+
+        GallerySection("Progress dialog + update (BLOO)") {
+            MorphButton(onClick = { showProgress = true }) { Text("Show progress") }
+            Spacer(Modifier.height(8.dp))
+            UpdateCard(
+                version = "v2.2.0",
+                notes = "New components and a faster gallery.",
+                onInstall = { onToast("Installing") },
+                onDismiss = { onToast("Later") },
+            )
+        }
+
+        GallerySection("Search highlight (BLOO)") {
+            SearchHighlightText(
+                text = "The charger held 20 V for ten minutes.",
+                query = "charger",
+            )
+            SearchHighlightText(
+                text = "The charger held 20 V for ten minutes.",
+                query = "held 20",
+            )
+        }
+
         if (showStockDialog) {
             AlertDialog(
                 onDismissRequest = { showStockDialog = false },
@@ -2866,6 +2934,13 @@ fun ComponentsGalleryScreen(
             modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset),
             blur = 8.dp,
             fuzzSides = true,
+        )
+
+        ProgressDialog(
+            visible = showProgress,
+            message = "Exporting session…",
+            progress = 0.4f,
+            onCancel = { showProgress = false },
         )
 
         CommandPalette(

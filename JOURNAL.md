@@ -1095,3 +1095,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - New: StickyHeaderList, CollapsiblePanel (animated rail width + faded content), VoteRow (voteScore/formatCompactCount tested), ShareRow, CopyableValue, TypingIndicator (phase read in draw scope), LoadingButton (Crossfade label <-> spinner).
 - `stickyHeader` in this Compose version is a MEMBER of LazyListScope (no import); the only sticky classes in the AAR are internal placement machinery - if `import androidx.compose.foundation.lazy.stickyHeader` fails, drop the import and call it directly.
 - `Column(...)`'s first positional parameter is `modifier`, not `verticalArrangement` - `Column(Arrangement.spacedBy(6.dp))` is a type error.
+
+## 2026-12-23 (continued) — Comparison/nav/overlay batch (FNB Studio 2.1.127)
+
+- New: ComparisonTable (boolean feature matrix), SectionHeaderWithAction, ReactionRow (reactionTotal tested), AvatarWithPresence, SwipeTabs (TabRow + HorizontalPager kept in sync - the tab follows the swipe because selectedTabIndex reads pager.currentPage), ProgressDialog, UpdateCard and SearchHighlightText.
+- highlightRanges: case-insensitive, all occurrences, advancing by the query length (non-overlapping). The pure range list and the AnnotatedString builder are tested separately from the composable - text styling is exactly the kind of logic that belongs in unit tests.
+- Writing the expected values is where the bugs were: "abc abc"/"abc" has TWO matches, "aaaa"/"aa" gives [0..2),[2..4) - count them before asserting.
