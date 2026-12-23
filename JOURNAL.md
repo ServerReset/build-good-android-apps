@@ -1116,3 +1116,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - The VM's adb server holds the Pixel's wireless-debugging connection (random port, e.g. 192.168.86.36:44815; two emulators also run there). The hub's adb cannot reach the device - install from the VM: `ssh vm`, `adb devices`, `adb -s <ip>:<port> install -r ...`.
 - Verified: app 2.1.128 and the latest gallery installed from the VM onto the Pixel and the gallery ran on screen.
+
+## 2026-12-23 (continued) — App FAB: stock FloatingActionButtonMenu, not a custom glass stack
+
+- Replaced the hand-rolled segment stack (AnimatedVisibility + one LiquidGlassSurface per segment) with the stock expressive `FloatingActionButtonMenu` + `FloatingActionButtonMenuItem`: a real component, correct expand/collapse animation, and ONE glass surface (the button) instead of several overlapping haze consumers - the overlap is what reads as "glitchy glass".
+- JVM interaction tests now pin the app FAB: opens (segments appear), closes, and nothing (palette/dialog/sheet/menu) exists on screen without a user action - 25 gallery tests.
+- Emulator loop blocked this session: both AVDs sit on a keyguard that `locksettings set-disabled`, keyevent 82, dismiss-keyguard and swipes did not clear; the Pixel's wireless connection was absent from the VM. Live visual checking needs an unlocked device.

@@ -3003,45 +3003,29 @@ fun ComponentsGalleryScreen(
             onCommand = { onToast(it.title) },
         )
 
-        // The app FAB: its segments pick the component style (stock, custom,
-        // settings) - floating glass, never a bar.
-        Column(
-            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 20.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AnimatedVisibility(visible = styleMenuOpen) {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GalleryView.entries.forEach { entry ->
-                        val active = entry == view
-                        LiquidGlassSurface(shape = CircleShape, hazeState = haze) {
-                            Row(
-                                Modifier
-                                    .clickable {
-                                        view = entry
-                                        styleMenuOpen = false
-                                        scrollScope.launch { galleryList.animateScrollToItem(0) }
-                                    }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    painterResource(entry.icon),
-                                    null,
-                                    Modifier.size(18.dp),
-                                    tint = if (active) colors.primary else colors.onSurfaceVariant,
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(entry.label, style = MaterialTheme.typography.labelLarge)
-                            }
-                        }
+        // The app FAB: the stock expressive FAB menu picks the component style
+        // (stock, custom, settings). One real component, one glass surface.
+        FloatingActionButtonMenu(
+            expanded = styleMenuOpen,
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 20.dp),
+            button = {
+                LiquidGlassSurface(shape = CircleShape, hazeState = haze) {
+                    MorphIconButton(onClick = { styleMenuOpen = !styleMenuOpen }, description = "Component styles menu") {
+                        Icon(painterResource(view.icon), null, tint = colors.primary)
                     }
                 }
-            }
-            LiquidGlassSurface(shape = CircleShape, hazeState = haze) {
-                MorphIconButton(onClick = { styleMenuOpen = !styleMenuOpen }, description = "Component styles menu") {
-                    Icon(painterResource(view.icon), null, tint = colors.primary)
-                }
+            },
+        ) {
+            GalleryView.entries.forEach { entry ->
+                FloatingActionButtonMenuItem(
+                    onClick = {
+                        view = entry
+                        styleMenuOpen = false
+                        scrollScope.launch { galleryList.animateScrollToItem(0) }
+                    },
+                    text = { Text(entry.label) },
+                    icon = { Icon(painterResource(entry.icon), null) },
+                )
             }
         }
     }
