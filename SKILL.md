@@ -1066,6 +1066,54 @@ re-read the edited region and let the module suite be the judge. When
 syncing to a build VM, rsync with `--delete` or deleted files linger and
 shadow their replacements (duplicate-definition compile errors).
 
+## 15. Reconnecting a lost Android device (adb)
+
+A previously-reachable device can vanish after a reboot: the legacy
+`adb tcpip 5555` port does not survive, and Android 11+ wireless debugging
+uses a random port that needs pairing. Work through this in order:
+
+1. **Try the known address first** - a device still in legacy mode answers:
+   `adb connect <ip>:5555`
+2. **Sweep for the adb port, never blind-connect.** Only one host, only the
+   ports, and identify adbd by its protocol (it answers AUTH/CNXN to a CNXN
+   header) instead of guessing:
+   ```python
+   import socket, struct, concurrent.futures
+   HOST = '192.168.86.36'
+   CMD = 0x4e584e43  # CNXN
+   HEADER = struct.pack('<6I', CMD, 0x00100000, 4096, 0, 0, CMD ^ 0xffffffff)
+   def probe(port):
+       try:
+           s = socket.create_connection((HOST, port), timeout=0.2)
+       except OSError:
+           return None
+       try:
+           s.settimeout(0.4)
+           s.sendall(HEADER)
+           data = s.recv(24)
+           if b'AUTH' in data or b'CNXN' in data:
+               return port
+       except OSError:
+           pass
+       finally:
+           s.close()
+       return None
+   with concurrent.futures.ThreadPoolExecutor(max_workers=512) as ex:
+       print([p for p in ex.map(probe, range(1, 65536)) if p])
+   ```
+   The header is SIX uint32s (command, arg0, arg1, data_length, data_check,
+   magic) - a five-field pack raises `struct.error`.
+3. **No listener found = the device is not advertising adb over the
+   network.** Nothing on the host can fix that; stop and ask the user for
+   one of:
+   - USB: plug the device in, then `adb tcpip 5555` makes it wireless again
+     until the next reboot, or
+   - Wireless debugging (Developer options): the **port + pairing code**
+     from "Pair device with pairing code", then
+     `adb pair <ip>:<pair-port> <code>` and `adb connect <ip>:<connect-port>`.
+     Pairing codes expire in minutes - ask for a fresh one.
+   Never guess a pairing code and never widen the sweep to other hosts.
+
 ## Provenance
 
 Distilled 2026-12-14 from FNB Studio (initially "FNB58 Studio") v1.0→2.1.5:

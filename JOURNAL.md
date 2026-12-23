@@ -1106,3 +1106,8 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 
 - New: ChatListRow (clampUnread tested: capped "99+", never negative), ReplyPreview, DownloadRow, SyncStatusRow (syncStateLabel tested for every state), StoryRow, PillTabs, CollapsingHeroHeader (heroTitleSp tested and clamped), CountdownChip (countdownText tested, reuses formatElapsed).
 - The recurring `NoSuchFileException: .../binary/in-progress-results-generic.bin` from a test task is stale Gradle output, not a failure: `rm -rf <module>/build/test-results <module>/build/reports` and rerun.
+
+## 2026-12-23 (continued) — Port sweep result + reconnect docs
+
+- Full sweep (ports 1-65535) of the Pixel with the adb CNXN-signature probe found NO listener: wireless debugging is off or unpaired at the device. A sweep can find an open adb port but cannot enable one - the device has to advertise it.
+- SKILL.md gained section 15 "Reconnecting a lost Android device": try the legacy 5555, sweep with the protocol signature (six-uint32 header!), then ask the user for USB or the Wireless-debugging port + pairing code. Never guess pairing codes, never widen the sweep to other hosts.
