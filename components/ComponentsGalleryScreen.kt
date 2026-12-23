@@ -22,6 +22,9 @@ import com.lordreset.fnb58.ui.components.LiquidGlassSurface
 import com.lordreset.fnb58.ui.components.DeviceSheet
 import com.lordreset.fnb58.data.ScanState
 import com.lordreset.fnb58.data.MeterUiState
+import com.lordreset.fnb58.data.AppSettings
+import com.lordreset.fnb58.data.ThemeMode
+import com.lordreset.fnb58.data.FontChoice
 import com.lordreset.fnb58.data.DiscoveredDevice
 import com.lordreset.fnb58.ui.components.sheenStrength
 import com.lordreset.fnb58.ui.components.sheenCentre
@@ -291,6 +294,16 @@ import com.lordreset.fnb58.ui.components.Timeline
 import com.lordreset.fnb58.ui.components.TimelineEntry
 import com.lordreset.fnb58.ui.components.CalendarHeatmap
 import com.lordreset.fnb58.ui.components.AvatarHeader
+import com.lordreset.fnb58.ui.components.DonutChart
+import com.lordreset.fnb58.ui.components.BarChart
+import com.lordreset.fnb58.ui.components.AvatarStack
+import com.lordreset.fnb58.ui.components.FileRow
+import com.lordreset.fnb58.ui.components.DetailRows
+import com.lordreset.fnb58.ui.components.Breadcrumbs
+import com.lordreset.fnb58.ui.components.ChecklistRow
+import com.lordreset.fnb58.ui.components.PasswordStrength
+import com.lordreset.fnb58.ui.components.ChatInputBar
+import com.lordreset.fnb58.ui.components.ExpandableCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -329,6 +342,8 @@ fun ComponentsGalleryScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onToast: (String) -> Unit = {},
+    settings: AppSettings = AppSettings(),
+    onSettingsChange: (AppSettings) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val hazeState = LocalGlassHazeState.current
@@ -383,6 +398,11 @@ fun ComponentsGalleryScreen(
     var rating by remember { mutableIntStateOf(3) }
     var playing by remember { mutableStateOf(false) }
     var mapSelected by remember { mutableStateOf<String?>(null) }
+    var chatText by remember { mutableStateOf("") }
+    var passwordText by remember { mutableStateOf("") }
+    var checks by remember { mutableStateOf(setOf(0)) }
+    var view by remember { mutableStateOf(GalleryView.ALL) }
+    var styleMenuOpen by remember { mutableStateOf(false) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -413,6 +433,19 @@ fun ComponentsGalleryScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // App-level filter: the FAB's segments pick which component styles
+        // (or the settings page) this list shows. A local function shadows
+        // nothing: it captures the LazyListScope of this column.
+        fun gallerySection(title: String, content: @Composable () -> Unit) {
+            if (view == GalleryView.SETTINGS) return
+            val style = sectionStyle(title)
+            if (view == GalleryView.STOCK && style != SectionStyle.STOCK) return
+            if (view == GalleryView.CUSTOM && style != SectionStyle.CUSTOM) return
+            item(key = title) { GallerySection(title, content) }
+        }
+        if (view == GalleryView.SETTINGS) {
+            item(key = "settings") { GallerySettingsPage(settings, onSettingsChange, adaptive) }
+        }
         item {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2372,6 +2405,68 @@ fun ComponentsGalleryScreen(
             )
         }
 
+
+        GallerySection("Charts (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                DonutChart(values = listOf(3f, 2f, 1f, 1f), centerLabel = "4.2 h")
+                Column(Modifier.weight(1f)) {
+                    BarChart(
+                        values = listOf(12f, 30f, 18f, 42f, 26f, 8f),
+                        labels = listOf("M", "T", "W", "T", "F", "S"),
+                    )
+                }
+            }
+        }
+
+        GallerySection("Avatar stack + file row (BLOO)") {
+            AvatarStack(names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"))
+            FileRow(name = "session-2026-12-18.csv", sizeText = "12.4 KB · CSV", onRemove = { onToast("Removed") })
+        }
+
+        GallerySection("Detail rows + breadcrumbs (BLOO)") {
+            Breadcrumbs(items = listOf("Logs", "December", "Session 42"), onItemClick = { onToast("Crumb $it") })
+            Spacer(Modifier.height(8.dp))
+            DetailRows(
+                listOf(
+                    "Device" to "FNB58",
+                    "Transport" to "Bluetooth LE",
+                    "Samples" to "1,204",
+                    "Duration" to "12m 08s",
+                ),
+            )
+        }
+
+        GallerySection("Checklist (BLOO)") {
+            listOf("Wake the meter", "Unplug the PC cable", "Pair in the app").forEachIndexed { i, label ->
+                ChecklistRow(
+                    text = label,
+                    checked = i in checks,
+                    onCheckedChange = { on ->
+                        checks = if (on) checks + i else checks - i
+                    },
+                )
+            }
+        }
+
+        GallerySection("Password + chat input (BLOO)") {
+            PasswordStrength(password = passwordText, onPasswordChange = { passwordText = it })
+            Spacer(Modifier.height(10.dp))
+            ChatInputBar(
+                value = chatText,
+                onValueChange = { chatText = it },
+                onSend = { onToast("Sent: $chatText"); chatText = "" },
+            )
+        }
+
+        GallerySection("Expandable card (BLOO)") {
+            ExpandableCard(title = "Session details", initiallyExpanded = true) {
+                DetailRows(listOf("Avg V" to "19.87", "Peak W" to "41.8"))
+            }
+            ExpandableCard(title = "Advanced options") {
+                Text("Hidden until you need it.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
         if (showStockDialog) {
             AlertDialog(
                 onDismissRequest = { showStockDialog = false },
@@ -2526,26 +2621,44 @@ fun ComponentsGalleryScreen(
             fuzzSides = true,
         )
 
-        // A floating glass FAB, never a bar: it only exists once you scroll.
-        AnimatedVisibility(
-            visible = galleryList.firstVisibleItemIndex > 0 || galleryList.firstVisibleItemScrollOffset > 0,
-            modifier = Modifier.align(Alignment.BottomEnd),
+        // The app FAB: its segments pick the component style (stock, custom,
+        // settings) - floating glass, never a bar.
+        Column(
+            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 20.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            LiquidGlassSurface(
-                shape = CircleShape,
-                hazeState = haze,
-                modifier = Modifier.navigationBarsPadding().padding(end = 20.dp, bottom = 20.dp),
-            ) {
-                MorphIconButton(
-                    onClick = { scrollScope.launch { galleryList.animateScrollToItem(0) } },
-                    description = "Scroll to top",
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_expand_more),
-                        null,
-                        Modifier.rotate(180f),
-                        tint = colors.primary,
-                    )
+            AnimatedVisibility(visible = styleMenuOpen) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GalleryView.entries.forEach { entry ->
+                        val active = entry == view
+                        LiquidGlassSurface(shape = CircleShape, hazeState = haze) {
+                            Row(
+                                Modifier
+                                    .clickable {
+                                        view = entry
+                                        styleMenuOpen = false
+                                        scrollScope.launch { galleryList.animateScrollToItem(0) }
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    painterResource(entry.icon),
+                                    null,
+                                    Modifier.size(18.dp),
+                                    tint = if (active) colors.primary else colors.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(entry.label, style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
+            }
+            LiquidGlassSurface(shape = CircleShape, hazeState = haze) {
+                MorphIconButton(onClick = { styleMenuOpen = !styleMenuOpen }, description = "Component styles menu") {
+                    Icon(painterResource(view.icon), null, tint = colors.primary)
                 }
             }
         }
@@ -2557,8 +2670,85 @@ fun ComponentsGalleryScreen(
  * keeps its state, and animated in on first composition (which is exactly
  * when it scrolls into view - that is what laziness buys).
  */
-private fun LazyListScope.gallerySection(title: String, content: @Composable () -> Unit) {
-    item(key = title) { GallerySection(title, content) }
+
+/** One segment of the app's FAB: which slice of the component set to show. */
+enum class GalleryView(val label: String, val icon: Int) {
+    ALL("All", R.drawable.ic_auto_awesome),
+    STOCK("Stock", R.drawable.ic_science),
+    CUSTOM("Custom", R.drawable.ic_flash_on),
+    SETTINGS("Settings", R.drawable.ic_settings),
+}
+
+/** What a gallery section demonstrates: a stock material3 component or a first-party one. */
+enum class SectionStyle { STOCK, CUSTOM }
+
+/** The first-party set is marked (BLOO) in its titles; everything else demos stock. Pure, tested. */
+fun sectionStyle(title: String): SectionStyle =
+    if (title.contains("(BLOO")) SectionStyle.CUSTOM else SectionStyle.STOCK
+
+@Composable
+private fun GallerySettingsPage(
+    settings: AppSettings,
+    onChange: (AppSettings) -> Unit,
+    adaptive: com.lordreset.fnb58.ui.components.AdaptiveState,
+) {
+    val colors = MaterialTheme.colorScheme
+    Text("Settings", style = MaterialTheme.typography.headlineSmall)
+    Text(
+        "The gallery's own preferences - they drive the real theme.",
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+    )
+    SettingsGroup(title = "Appearance") {
+        SettingRow(icon = R.drawable.ic_dark_mode, title = "Theme", subtitle = settings.themeMode.label)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            ThemeMode.entries.forEachIndexed { index, mode ->
+                SegmentedButton(
+                    selected = settings.themeMode == mode,
+                    onClick = { onChange(settings.copy(themeMode = mode)) },
+                    shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
+                ) { Text(mode.label) }
+            }
+        }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        SettingRow(icon = R.drawable.ic_auto_awesome, title = "Dynamic color", subtitle = "Material You palette", trailing = {
+            Switch(checked = settings.dynamicColor, onCheckedChange = { onChange(settings.copy(dynamicColor = it)) })
+        })
+        HorizontalDivider()
+        SettingRow(icon = R.drawable.ic_flag, title = "Font", subtitle = settings.font.label)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            FontChoice.entries.forEachIndexed { index, choice ->
+                SegmentedButton(
+                    selected = settings.font == choice,
+                    onClick = { onChange(settings.copy(font = choice)) },
+                    shape = SegmentedButtonDefaults.itemShape(index, FontChoice.entries.size),
+                ) { Text(choice.label) }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+    SettingsGroup(title = "Motion & feel") {
+        SettingRow(icon = R.drawable.ic_speed, title = "Reduce motion", trailing = {
+            Switch(checked = settings.reduceMotion, onCheckedChange = { onChange(settings.copy(reduceMotion = it)) })
+        })
+        HorizontalDivider()
+        SettingRow(icon = R.drawable.ic_bolt, title = "Haptics", trailing = {
+            Switch(checked = settings.haptics, onCheckedChange = { onChange(settings.copy(haptics = it)) })
+        })
+        HorizontalDivider()
+        SettingRow(icon = R.drawable.ic_flash_on, title = "Liquid glass", trailing = {
+            Switch(checked = settings.liquidGlass, onCheckedChange = { onChange(settings.copy(liquidGlass = it)) })
+        })
+    }
+    SettingsGroup(title = "This window") {
+        SettingRow(icon = R.drawable.ic_smartphone, title = adaptive.mode.label + " layout", subtitle = adaptive.widthDp.toInt().toString() + " x " + adaptive.heightDp.toInt().toString() + " dp")
+        HorizontalDivider()
+        SettingRow(icon = R.drawable.ic_refresh, title = "Reset settings", onClick = { onChange(AppSettings()) })
+    }
+    SettingsGroup(title = "About") {
+        SettingRow(icon = R.drawable.ic_science, title = "M3 Gallery", subtitle = "Material 3 test app · built from FNB Studio")
+    }
+    Spacer(Modifier.height(80.dp))
 }
 
 @Composable

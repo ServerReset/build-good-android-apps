@@ -34,7 +34,17 @@ android {
         // used by every scaffolded app. Kotlin does not care that the
         // package names do not match the folder names.
         getByName("main") {
-            kotlin.srcDir("../../components")
+            // One copy of the component library, minus the widget/wear pieces
+            // that need Glance dependencies a phone starter does not carry.
+            kotlin.srcDir(
+                fileTree("../../components") {
+                    include("**/*.kt")
+                    exclude("**/GlanceWidgetTheme.kt")
+                    exclude("**/BubbleAndFaceRoles.kt")
+                    // Orphaned: imports a roundToIntPx helper that lives in another project.
+                    exclude("**/SeekSlider.kt")
+                },
+            )
         }
     }
 
@@ -68,6 +78,7 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material3.adaptive:adaptive:1.3.0")
     implementation("androidx.window:window:1.5.0")
     implementation("dev.chrisbanes.haze:haze:2.0.0")

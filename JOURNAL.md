@@ -1065,3 +1065,9 @@ FloatingBar+PrimaryFab (modular, BarMetrics), ExtendedFab (2.1.102), StudioTextF
 - Rule: convert springs/colors/geometry to the motion scheme freely
   (done), but keep recognizers whose decision table is the product.
   Document the decision table as pure functions so it stays testable.
+
+## 2026-12-23 (continued) — Test app becomes an app; more components; the shared folder grows foreign files
+
+- Gallery app shell: a segmented FAB (All / Stock / Custom / Settings) plus a real Settings page that drives the theme (AppSettings hoisted in GalleryActivity). Section style is classified by title marker (`(BLOO` = custom) with a pure, tested function. A local function inside the LazyColumn body can call `item {}` - it captures the LazyListScope receiver - which is how 100+ call sites got filtered without touching each one.
+- New core components: DonutChart/BarChart (tested normalization), AvatarStack, FileRow, DetailRows, Breadcrumbs, ChecklistRow, PasswordStrength (tested score), ChatInputBar, ExpandableCard.
+- components/ is shared across projects now (GlassWidgets and wear exports land here too): the starter must scope its srcDir with a fileTree(include/exclude) for widget/wear/orphaned files instead of assuming every file compiles in a phone app. Add real artifacts (material-icons-core) rather than excluding a file whose only need is a dependency.
