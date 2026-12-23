@@ -415,6 +415,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.lordreset.fnb58.ui.components.ReorderableList
 import com.lordreset.fnb58.ui.components.moveItem
+import com.lordreset.fnb58.ui.components.SignaturePad
+import com.lordreset.fnb58.ui.components.MarqueeText
+import com.lordreset.fnb58.ui.components.DividerWithLabel
+import com.lordreset.fnb58.ui.components.VideoCallGrid
+import com.lordreset.fnb58.ui.components.MusicQueue
+import com.lordreset.fnb58.ui.components.ZoomableImage
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -544,6 +550,7 @@ fun ComponentsGalleryScreen(
     var wizardStep by remember { mutableIntStateOf(0) }
     var themeSel by remember { mutableIntStateOf(0) }
     var order by remember { mutableStateOf(listOf("Pair meter", "Calibrate", "Log session", "Export")) }
+    var signed by remember { mutableStateOf(false) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3276,6 +3283,41 @@ fun ComponentsGalleryScreen(
                     }
                 }
             }
+        }
+
+
+        GallerySection("Signature pad (BLOO)") {
+            SignaturePad(onChanged = { signed = it })
+            Text(
+                if (signed) "Signed" else "Not signed yet",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        GallerySection("Marquee + divider (BLOO)") {
+            MarqueeText("fnb-session-2026-12-23T12-48-00-0700-bluetooth-le-recording-with-all-groups.csv")
+            Spacer(Modifier.height(10.dp))
+            DividerWithLabel("or continue with")
+        }
+
+        GallerySection("Call grid (BLOO)") {
+            VideoCallGrid(
+                participants = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"),
+                muted = setOf("Maya Cohen", "Dana Bar"),
+            )
+        }
+
+        GallerySection("Music queue (BLOO)") {
+            MusicQueue(
+                nowPlaying = "Charging curve",
+                artist = "FNB sessions",
+                upcoming = listOf("Field notes", "Voltage theme", "Wattage"),
+            )
+        }
+
+        GallerySection("Zoomable image (BLOO)") {
+            ZoomableImage()
         }
 
         if (showStockDialog) {
