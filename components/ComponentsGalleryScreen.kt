@@ -502,6 +502,10 @@ import com.lordreset.fnb58.ui.components.toggleSeat
 import com.lordreset.fnb58.ui.components.KanbanSummary
 import com.lordreset.fnb58.ui.components.AudioLevelMeter
 import com.lordreset.fnb58.ui.components.laneCounts
+import com.lordreset.fnb58.ui.components.BmiCard
+import com.lordreset.fnb58.ui.components.ShippingEtaCard
+import com.lordreset.fnb58.ui.components.PollResults
+import com.lordreset.fnb58.ui.components.FeatureFlags
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -661,6 +665,7 @@ fun ComponentsGalleryScreen(
     var ssn by remember { mutableStateOf("") }
     var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
     var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
+    var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3840,6 +3845,23 @@ fun ComponentsGalleryScreen(
             KanbanSummary(lanes = lanes, counts = laneCounts(cards, lanes))
             Spacer(Modifier.height(10.dp))
             AudioLevelMeter(amplitude = 0.65f, bars = 12)
+        }
+
+
+        GallerySection("BMI + ETA (BLOO)") {
+            BmiCard(weightKg = 72f, heightCm = 178f)
+            Spacer(Modifier.height(8.dp))
+            ShippingEtaCard(status = "Out for delivery", hoursRemaining = 5)
+        }
+
+        GallerySection("Poll results (BLOO)") {
+            PollResults(question = "Favorite port?", options = listOf("USB-C" to 62, "USB-A" to 18, "Lightning" to 10))
+        }
+
+        GallerySection("Heatmap + flags (BLOO)") {
+            CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
+            Spacer(Modifier.height(10.dp))
+            FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
         }
 
         if (showStockDialog) {
