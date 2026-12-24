@@ -1,0 +1,162 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Milestone completion percent. Pure, tested. */
+fun milestonePercent(done: Int, total: Int): Int {
+    if (total <= 0) return 0
+    val d = done.coerceIn(0, total)
+    return ((d * 100f) / total).roundToInt()
+}
+
+/** Severity mapping. Pure, tested. */
+enum class Severity { INFO, WARN, CRITICAL }
+fun severityFromCode(code: Int): Severity = when {
+    code >= 500 -> Severity.CRITICAL
+    code >= 400 -> Severity.WARN
+    else -> Severity.INFO
+}
+
+/** Storage breakdown row. */
+data class StorageSlice(val label: String, val bytes: Long)
+
+/** Percent for a slice. Pure, tested. */
+fun slicePercent(bytes: Long, totalBytes: Long): Int {
+    if (totalBytes <= 0L) return 0
+    val b = max(0L, bytes)
+    return ((b * 100f) / totalBytes).roundToInt().coerceIn(0, 100)
+}
+
+/** Meeting agenda duration label. Pure, tested. */
+fun durationLabel(minutes: Int): String {
+    val m = max(0, minutes)
+    val h = m / 60
+    val rem = m % 60
+    return when {
+        h == 0 -> "${rem}m"
+        rem == 0 -> "${h}h"
+        else -> "${h}h ${rem}m"
+    }
+}
+
+/** Milestone checklist card. */
+@Composable
+fun MilestoneCard(title: String, items: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val done = items.count { it.second }
+    val pct = milestonePercent(done, items.size)
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("$pct%", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+            }
+            Spacer(Modifier.height(8.dp))
+            LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            items.forEachIndexed { i, (label, checked) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = checked, onCheckedChange = { onToggle(i, it) })
+                    Text(label, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+/** Severity banner. */
+@Composable
+fun SeverityBanner(code: Int, message: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val sev = severityFromCode(code)
+    val (bg, fg, label) = when (sev) {
+        Severity.INFO -> Triple(colors.primaryContainer, colors.onPrimaryContainer, "INFO")
+        Severity.WARN -> Triple(colors.tertiaryContainer, colors.onTertiaryContainer, "WARN")
+        Severity.CRITICAL -> Triple(colors.errorContainer, colors.onErrorContainer, "CRITICAL")
+    }
+    Surface(shape = MaterialTheme.shapes.medium, color = bg, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = fg)
+            Spacer(Modifier.width(10.dp))
+            Text(message, style = MaterialTheme.typography.bodySmall, color = fg)
+        }
+    }
+}
+
+/** Storage breakdown card. */
+@Composable
+fun StorageBreakdown(slices: List<StorageSlice>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val total = slices.sumOf { max(0L, it.bytes) }.coerceAtLeast(1L)
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Storage", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            slices.forEach { s ->
+                val pct = slicePercent(s.bytes, total)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(s.label, style = MaterialTheme.typography.bodySmall)
+                    Text("${formatBytes(s.bytes)} ($pct%)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+                LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp))
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+    }
+}
+
+/** Meeting agenda. */
+@Composable
+fun AgendaCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Agenda", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            items.forEach { (title, mins) ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(title, style = MaterialTheme.typography.bodySmall)
+                    Text(durationLabel(mins), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+            Text("Total ${durationLabel(items.sumOf { max(0, it.second) })}", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+        }
+    }
+}
+
+/** Empty/search state card. */
+@Composable
+fun EmptyStateCard(title: String, body: String, action: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(6.dp))
+            Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            Surface(shape = MaterialTheme.shapes.small, color = colors.primaryContainer) {
+                Text(action, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
+            }
+        }
+    }
+}

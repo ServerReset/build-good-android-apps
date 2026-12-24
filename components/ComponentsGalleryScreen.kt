@@ -525,6 +525,12 @@ import com.lordreset.fnb58.ui.components.ConnState
 import com.lordreset.fnb58.ui.components.LoginValidationCard
 import com.lordreset.fnb58.ui.components.VersionBumpRow
 import com.lordreset.fnb58.ui.components.TimeSlotRow
+import com.lordreset.fnb58.ui.components.MilestoneCard
+import com.lordreset.fnb58.ui.components.SeverityBanner
+import com.lordreset.fnb58.ui.components.StorageBreakdown
+import com.lordreset.fnb58.ui.components.StorageSlice
+import com.lordreset.fnb58.ui.components.AgendaCard
+import com.lordreset.fnb58.ui.components.EmptyStateCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -686,6 +692,7 @@ fun ComponentsGalleryScreen(
     var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
     var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
     var slotHour by remember { mutableIntStateOf(12) }
+    var milestones by remember { mutableStateOf(listOf("Design" to true, "Build" to true, "Test" to false, "Ship" to false)) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3945,6 +3952,29 @@ fun ComponentsGalleryScreen(
             TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
             Spacer(Modifier.height(6.dp))
             Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+
+        GallerySection("Milestones (BLOO)") {
+            MilestoneCard(title = "Release plan", items = milestones, onToggle = { i, v -> milestones = milestones.toMutableList().also { it[i] = it[i].copy(second = v) } })
+        }
+
+        GallerySection("Severity banners (BLOO)") {
+            SeverityBanner(code = 200, message = "All systems nominal")
+            Spacer(Modifier.height(8.dp))
+            SeverityBanner(code = 429, message = "Rate limit approaching")
+            Spacer(Modifier.height(8.dp))
+            SeverityBanner(code = 503, message = "Upstream service unavailable")
+        }
+
+        GallerySection("Storage + agenda (BLOO)") {
+            StorageBreakdown(slices = listOf(StorageSlice("Photos", 3_500_000_000L), StorageSlice("Apps", 2_000_000_000L), StorageSlice("System", 1_500_000_000L)))
+            Spacer(Modifier.height(8.dp))
+            AgendaCard(items = listOf("Intro" to 10, "Demo" to 45, "Q&A" to 20))
+        }
+
+        GallerySection("Empty state (BLOO)") {
+            EmptyStateCard(title = "No results", body = "Try a different search or clear filters.", action = "Clear filters")
         }
 
         if (showStockDialog) {
