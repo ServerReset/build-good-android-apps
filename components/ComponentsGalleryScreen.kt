@@ -459,6 +459,12 @@ import com.lordreset.fnb58.ui.components.FaqList
 import com.lordreset.fnb58.ui.components.MetricGrid
 import com.lordreset.fnb58.ui.components.TagRow
 import com.lordreset.fnb58.ui.components.normalizeTags
+import com.lordreset.fnb58.ui.components.CreditCardDisplay
+import com.lordreset.fnb58.ui.components.Pagination
+import com.lordreset.fnb58.ui.components.AvatarGroup
+import com.lordreset.fnb58.ui.components.BreadcrumbBar
+import com.lordreset.fnb58.ui.components.CountdownCard
+import com.lordreset.fnb58.ui.components.SparkBarChart
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -3602,6 +3608,35 @@ fun ComponentsGalleryScreen(
                 TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
                 TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
             }
+        }
+
+
+        GallerySection("Credit card (BLOO)") {
+            CreditCardDisplay(number = "4111111111111111", name = "ADI PERETS", expiry = "12/28")
+        }
+
+        GallerySection("Pagination (BLOO)") {
+            Pagination(current = page, total = 10, onSelect = { page = it })
+            Spacer(Modifier.height(8.dp))
+            Text("Page $page of 10", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Avatars + breadcrumbs (BLOO)") {
+            AvatarGroup(names = listOf("Adi Perets", "Gemini AI", "Claude Code", "Pixel User", "Extra Person"))
+            Spacer(Modifier.height(10.dp))
+            BreadcrumbBar(items = listOf("Home", "Projects", "FNB58", "Core", "Components"))
+        }
+
+        GallerySection("Countdown (BLOO)") {
+            CountdownCard(remainingMs = 90_000, label = "Flash sale ends in")
+            Spacer(Modifier.height(8.dp))
+            CountdownCard(remainingMs = 0, label = "Offer")
+        }
+
+        GallerySection("Spark bars + file row (BLOO)") {
+            SparkBarChart(values = listOf(12f, 18f, 9f, 24f, 16f, 30f, 22f), labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
+            Spacer(Modifier.height(10.dp))
+            FileRow(name = "session-2026-12-23.csv", meta = "Exported 2m ago", size = "48 KB")
         }
 
         if (showStockDialog) {
