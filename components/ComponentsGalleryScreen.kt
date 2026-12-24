@@ -519,6 +519,12 @@ import com.lordreset.fnb58.ui.components.PermissionRationale
 import com.lordreset.fnb58.ui.components.ReleaseNoteCard
 import com.lordreset.fnb58.ui.components.LogList
 import com.lordreset.fnb58.ui.components.filterLogs
+import com.lordreset.fnb58.ui.components.RetryCard
+import com.lordreset.fnb58.ui.components.ConnectivityBanner
+import com.lordreset.fnb58.ui.components.ConnState
+import com.lordreset.fnb58.ui.components.LoginValidationCard
+import com.lordreset.fnb58.ui.components.VersionBumpRow
+import com.lordreset.fnb58.ui.components.TimeSlotRow
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -679,6 +685,7 @@ fun ComponentsGalleryScreen(
     var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
     var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
     var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
+    var slotHour by remember { mutableIntStateOf(12) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3917,6 +3924,27 @@ fun ComponentsGalleryScreen(
             Spacer(Modifier.height(8.dp))
             val logs = listOf("DEBUG" to "scan started", "INFO" to "device found", "WARN" to "slow response", "ERROR" to "timeout")
             LogList(lines = filterLogs(logs, "INFO"))
+        }
+
+
+        GallerySection("Retry + connectivity (BLOO)") {
+            RetryCard(attempt = 2, maxAttempts = 5)
+            Spacer(Modifier.height(8.dp))
+            ConnectivityBanner(state = ConnState.DEGRADED)
+        }
+
+        GallerySection("Validation + version bump (BLOO)") {
+            LoginValidationCard(email = "adi@example.com", password = "short")
+            Spacer(Modifier.height(8.dp))
+            VersionBumpRow(oldCode = 153, newCode = 154)
+            Spacer(Modifier.height(4.dp))
+            VersionBumpRow(oldCode = 140, newCode = 154)
+        }
+
+        GallerySection("Time slots (BLOO)") {
+            TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
+            Spacer(Modifier.height(6.dp))
+            Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
 
         if (showStockDialog) {
