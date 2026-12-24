@@ -585,6 +585,9 @@ import com.lordreset.fnb58.ui.components.OccupancyCard
 import com.lordreset.fnb58.ui.components.BatteryEtaCard
 import com.lordreset.fnb58.ui.components.IsbnCouponCard
 import com.lordreset.fnb58.ui.components.TrackingStepCard
+import com.lordreset.fnb58.ui.components.HrZoneCard
+import com.lordreset.fnb58.ui.components.RoiWpmCard
+import com.lordreset.fnb58.ui.components.MimeCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4211,6 +4214,19 @@ fun ComponentsGalleryScreen(
             IsbnCouponCard(first9 = "030640615", code = "SAVE20")
             Spacer(Modifier.height(8.dp))
             TrackingStepCard(current = 2, total = 4)
+        }
+
+
+        GallerySection("HR zone (BLOO)") {
+            HrZoneCard(bpm = 152, maxHr = 190)
+        }
+
+        GallerySection("ROI + WPM (BLOO)") {
+            RoiWpmCard(gainCents = 15000, costCents = 10000, words = 900, minutes = 4f)
+        }
+
+        GallerySection("MIME guess (BLOO)") {
+            MimeCard(names = listOf("photo.png", "report.pdf", "song.mp3", "data.csv"))
         }
 
         if (showStockDialog) {

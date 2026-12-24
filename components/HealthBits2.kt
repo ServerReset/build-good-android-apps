@@ -1,0 +1,100 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Heart rate zone 1..5 from bpm and max HR. Pure, tested. */
+fun hrZone(bpm: Int, maxHr: Int = 190): Int {
+    val maxH = max(100, maxHr)
+    val pct = (max(0, bpm) * 100f) / maxH
+    return when {
+        pct < 60f -> 1
+        pct < 70f -> 2
+        pct < 80f -> 3
+        pct < 90f -> 4
+        else -> 5
+    }
+}
+
+/** ROI percent. Pure, tested. */
+fun roiPercent(gainCents: Int, costCents: Int): Int {
+    if (costCents == 0) return 0
+    return (((gainCents - costCents) * 100.0) / costCents).roundToInt()
+}
+
+/** WPM. Pure, tested. */
+fun wpm(words: Int, minutes: Float): Int {
+    val m = minutes
+    if (m <= 0f) return 0
+    return (max(0, words) / m).roundToInt()
+}
+
+/** Guess MIME from filename. Pure, tested. */
+fun guessMime(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
+    "jpg", "jpeg" -> "image/jpeg"
+    "png" -> "image/png"
+    "gif" -> "image/gif"
+    "webp" -> "image/webp"
+    "mp4" -> "video/mp4"
+    "mp3" -> "audio/mpeg"
+    "wav" -> "audio/wav"
+    "pdf" -> "application/pdf"
+    "csv" -> "text/csv"
+    "txt" -> "text/plain"
+    "json" -> "application/json"
+    "apk" -> "application/vnd.android.package-archive"
+    else -> "application/octet-stream"
+}
+
+/** Simple average of ints. Pure, tested. */
+fun averageInt(values: List<Int>): Int {
+    if (values.isEmpty()) return 0
+    return (values.sum().toDouble() / values.size).roundToInt()
+}
+
+@Composable
+fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val z = hrZone(bpm, maxHr)
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Heart rate $bpm bpm", style = MaterialTheme.typography.titleSmall)
+            Text("Zone $z", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colors.primary)
+        }
+    }
+}
+
+@Composable
+fun RoiWpmCard(gainCents: Int, costCents: Int, words: Int, minutes: Float, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column { Text("ROI ${roiPercent(gainCents, costCents)}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("gain vs cost", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+            Column { Text("${wpm(words, minutes)} WPM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("reading speed", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+        }
+    }
+}
+
+@Composable
+fun MimeCard(names: List<String>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            names.forEach { n -> Text("$n → ${guessMime(n)}", style = MaterialTheme.typography.labelSmall) }
+        }
+    }
+}
