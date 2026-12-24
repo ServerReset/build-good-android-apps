@@ -444,6 +444,13 @@ import com.lordreset.fnb58.ui.components.PhoneField
 import com.lordreset.fnb58.ui.components.PasswordField
 import com.lordreset.fnb58.ui.components.SelectionList
 import com.lordreset.fnb58.ui.components.BeforeAfterSlider
+import com.lordreset.fnb58.ui.components.SortableTable
+import com.lordreset.fnb58.ui.components.SortDir
+import com.lordreset.fnb58.ui.components.RatingBreakdown
+import com.lordreset.fnb58.ui.components.VerticalTimeline
+import com.lordreset.fnb58.ui.components.OtpCodeDisplay
+import com.lordreset.fnb58.ui.components.InboxItem
+import com.lordreset.fnb58.ui.components.sortRows
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -586,6 +593,9 @@ fun ComponentsGalleryScreen(
     var phoneText by remember { mutableStateOf("") }
     var passwordText2 by remember { mutableStateOf("") }
     var selectedItems by remember { mutableStateOf(setOf(1)) }
+    var sortCol by remember { mutableIntStateOf(0) }
+    var sortDirection by remember { mutableStateOf(SortDir.ASC) }
+    var otpCode by remember { mutableStateOf("42") }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3492,6 +3502,49 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Before/after slider (BLOO)") {
             BeforeAfterSlider()
+        }
+
+
+        GallerySection("Sortable table (BLOO)") {
+            val base = listOf("Pixel" to "USB-C", "Galaxy" to "USB-C", "iPhone" to "Lightning", "Laptop" to "USB-C PD")
+            val sorted = when (sortCol) {
+                0 -> sortRows(base, sortDirection) { it.first }
+                else -> sortRows(base, sortDirection) { it.second }
+            }
+            SortableTable(
+                headers = "Device" to "Port",
+                rows = sorted,
+                sortColumn = sortCol,
+                sortDir = sortDirection,
+                onSort = { col, dir -> sortCol = col; sortDirection = dir },
+            )
+        }
+
+        GallerySection("Rating breakdown (BLOO)") {
+            RatingBreakdown(countsByStar = mapOf(5 to 128, 4 to 42, 3 to 12, 2 to 5, 1 to 3))
+        }
+
+        GallerySection("Vertical timeline (BLOO)") {
+            VerticalTimeline(
+                steps = listOf("Order placed", "Packed", "Shipped", "Out for delivery", "Delivered"),
+                currentIndex = 2,
+            )
+        }
+
+        GallerySection("OTP + inbox (BLOO)") {
+            OtpCodeDisplay(code = otpCode)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = otpCode, onValueChange = { otpCode = it.filter { c -> c.isDigit() }.take(6) }, label = { Text("Code") }, singleLine = true, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(8.dp))
+            Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
+                Column(Modifier.padding(horizontal = 12.dp)) {
+                    InboxItem(title = "Charge complete", body = "Pixel reached 100% at 25W.", time = "2m", unread = true)
+                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
+                    InboxItem(title = "Export ready", body = "Session CSV is ready to share.", time = "1h", unread = false)
+                }
+            }
         }
 
         if (showStockDialog) {
