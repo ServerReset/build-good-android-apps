@@ -534,6 +534,11 @@ import com.lordreset.fnb58.ui.components.EmptyStateCard
 import com.lordreset.fnb58.ui.components.RedactionCard
 import com.lordreset.fnb58.ui.components.ReadingStatsCard
 import com.lordreset.fnb58.ui.components.OpsCard
+import com.lordreset.fnb58.ui.components.CycleEtaCard
+import com.lordreset.fnb58.ui.components.AgendaList
+import com.lordreset.fnb58.ui.components.AgendaEvent
+import com.lordreset.fnb58.ui.components.RecentSearches
+import com.lordreset.fnb58.ui.components.StatusToneRow
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -3989,6 +3994,21 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Ops summary (BLOO)") {
             OpsCard(wipCount = 5, wipLimit = 5, score = 87, totalCents = 1599, qty = 3f)
+        }
+
+
+        GallerySection("Cycle + ETA (BLOO)") {
+            CycleEtaCard(cycles = 180, remainingBytes = 12_000_000, bytesPerSecond = 1_500_000)
+        }
+
+        GallerySection("Agenda (BLOO)") {
+            AgendaList(events = listOf(AgendaEvent("09:00", "Standup", "Meet"), AgendaEvent("11:30", "Design review", "Room 2"), AgendaEvent("14:00", "Ship FNB Studio")))
+        }
+
+        GallerySection("Recent + status tones (BLOO)") {
+            RecentSearches(items = listOf("USB-C cable", "usb-c cable", "PD meter", "FNB58"))
+            Spacer(Modifier.height(8.dp))
+            StatusToneRow(statuses = listOf("Paid", "Pending", "Offline", "Draft"))
         }
 
         if (showStockDialog) {
