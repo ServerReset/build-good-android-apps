@@ -571,6 +571,9 @@ import com.lordreset.fnb58.ui.components.ReadingFilenameCard
 import com.lordreset.fnb58.ui.components.CurveCard
 import com.lordreset.fnb58.ui.components.RenewalDiffCard
 import com.lordreset.fnb58.ui.components.UrlHeadroomCard
+import com.lordreset.fnb58.ui.components.CostPerDayCard
+import com.lordreset.fnb58.ui.components.BulkCard
+import com.lordreset.fnb58.ui.components.ShelfCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4147,6 +4150,17 @@ fun ComponentsGalleryScreen(
 
         GallerySection("URL + headroom (BLOO)") {
             UrlHeadroomCard(url = "https://github.com/ServerReset/FNB-Studio/releases/latest", used = 82, capacity = 100)
+        }
+
+
+        GallerySection("Cost per day + bulk (BLOO)") {
+            CostPerDayCard(totalCents = 12000, days = 30)
+            Spacer(Modifier.height(8.dp))
+            BulkCard(prices = listOf("Small" to 299, "Large" to 199, "Family" to 249))
+        }
+
+        GallerySection("Shelf progress (BLOO)") {
+            ShelfCard(donePages = listOf(100, 50, 0), totalPages = listOf(100, 200, 300), weights = listOf(500, 700, 300))
         }
 
         if (showStockDialog) {
