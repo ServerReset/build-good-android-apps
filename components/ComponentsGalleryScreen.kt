@@ -544,6 +544,11 @@ import com.lordreset.fnb58.ui.components.SplitBillCard
 import com.lordreset.fnb58.ui.components.PromoCompatCard
 import com.lordreset.fnb58.ui.components.WeightedChecklist
 import com.lordreset.fnb58.ui.components.WeightedItem
+import com.lordreset.fnb58.ui.components.TipCard
+import com.lordreset.fnb58.ui.components.PassFailCard
+import com.lordreset.fnb58.ui.components.FileKindCard
+import com.lordreset.fnb58.ui.components.AvailabilityCard
+import com.lordreset.fnb58.ui.components.DistanceCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4029,6 +4034,23 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Weighted checklist (BLOO)") {
             WeightedChecklist(items = listOf(WeightedItem(3, true), WeightedItem(2, false), WeightedItem(1, true)), labels = listOf("Design", "Tests", "Docs"))
+        }
+
+
+        GallerySection("Tip + pass/fail (BLOO)") {
+            TipCard(billCents = 8500, tipPercent = 18, people = 3)
+            Spacer(Modifier.height(8.dp))
+            PassFailCard(score = 82, threshold = 70)
+        }
+
+        GallerySection("Files + availability (BLOO)") {
+            FileKindCard(names = listOf("photo.jpg", "demo.mp4", "spec.pdf", "app.apk"))
+            Spacer(Modifier.height(8.dp))
+            AvailabilityCard(slots = listOf(true, false, true, true, false))
+        }
+
+        GallerySection("Distance (BLOO)") {
+            DistanceCard(km = 10f)
         }
 
         if (showStockDialog) {

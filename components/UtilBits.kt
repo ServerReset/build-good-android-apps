@@ -1,0 +1,118 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Tip and total in cents. Pure, tested. */
+data class TipResult(val tipCents: Int, val totalCents: Int, val perPersonCents: Int)
+fun calcTip(billCents: Int, tipPercent: Int, people: Int = 1): TipResult {
+    val bill = max(0, billCents)
+    val pct = tipPercent.coerceIn(0, 100)
+    val n = max(1, people)
+    val tip = ((bill * pct) / 100f).roundToInt()
+    val total = bill + tip
+    val per = ((total + n - 1) / n) // ceil divide
+    return TipResult(tip, total, per)
+}
+
+/** Pass/fail by threshold. Pure, tested. */
+fun passFail(score: Int, threshold: Int = 60): String = if (score >= threshold) "Pass" else "Fail"
+
+/** File kind from extension. Pure, tested. */
+fun fileKind(name: String): String {
+    val ext = name.substringAfterLast('.', "").lowercase().trim()
+    return when (ext) {
+        "jpg", "jpeg", "png", "gif", "webp" -> "Image"
+        "mp4", "mov", "mkv", "webm" -> "Video"
+        "mp3", "wav", "aac", "flac" -> "Audio"
+        "pdf" -> "PDF"
+        "csv", "tsv" -> "Data"
+        "apk" -> "App"
+        "zip", "tar", "gz" -> "Archive"
+        "" -> "Unknown"
+        else -> "File"
+    }
+}
+
+/** Availability count. Pure, tested. */
+fun availableSlots(slots: List<Boolean>): Int = slots.count { it }
+
+/** km <-> miles. Pure, tested. */
+fun kmToMiles(km: Float): Float = km * 0.621371f
+fun milesToKm(miles: Float): Float = miles * 1.60934f
+
+@Composable
+fun TipCard(billCents: Int, tipPercent: Int, people: Int, modifier: Modifier = Modifier) {
+    val r = calcTip(billCents, tipPercent, people)
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Tip calculator", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(6.dp))
+            Text("Tip ${formatCents(r.tipCents)} · Total ${formatCents(r.totalCents)}", style = MaterialTheme.typography.bodyMedium)
+            Text("${formatCents(r.perPersonCents)} per person ($people)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+fun PassFailCard(score: Int, threshold: Int = 60, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val pass = passFail(score, threshold) == "Pass"
+    Surface(shape = MaterialTheme.shapes.large, color = if (pass) colors.primaryContainer else colors.errorContainer, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text("Score $score / 100", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("Threshold $threshold", style = MaterialTheme.typography.labelSmall)
+            }
+            Text(passFail(score, threshold), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun FileKindCard(names: List<String>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            names.forEach { n -> Text("$n → ${fileKind(n)}", style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
+
+@Composable
+fun AvailabilityCard(slots: List<Boolean>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val open = availableSlots(slots)
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("$open of ${slots.size} slots available", style = MaterialTheme.typography.titleSmall)
+            Text(if (open == 0) "Fully booked" else "Book now", style = MaterialTheme.typography.labelSmall, color = if (open == 0) colors.error else colors.primary)
+        }
+    }
+}
+
+@Composable
+fun DistanceCard(km: Float, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column { Text("%.1f km".format(km), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("kilometers", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+            Column { Text("%.1f mi".format(kmToMiles(km)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("miles", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+        }
+    }
+}
