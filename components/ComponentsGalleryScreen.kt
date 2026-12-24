@@ -568,6 +568,9 @@ import com.lordreset.fnb58.ui.components.NameColorCard
 import com.lordreset.fnb58.ui.components.ShippingWeightCard
 import com.lordreset.fnb58.ui.components.DiscountLadderCard
 import com.lordreset.fnb58.ui.components.ReadingFilenameCard
+import com.lordreset.fnb58.ui.components.CurveCard
+import com.lordreset.fnb58.ui.components.RenewalDiffCard
+import com.lordreset.fnb58.ui.components.UrlHeadroomCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4133,6 +4136,17 @@ fun ComponentsGalleryScreen(
             DiscountLadderCard(originalCents = 10000, discounts = listOf(20, 10))
             Spacer(Modifier.height(8.dp))
             ReadingFilenameCard(currentPage = 120, totalPages = 350, filename = "My Report (final).pdf", offsetMinutes = -480)
+        }
+
+
+        GallerySection("Curve + renewal (BLOO)") {
+            CurveCard(score = 88, curve = 7)
+            Spacer(Modifier.height(8.dp))
+            RenewalDiffCard(nowDay = 100, renewalDay = 114, old = listOf("v1", "v2", "v3"), new = listOf("v2", "v3", "v4"))
+        }
+
+        GallerySection("URL + headroom (BLOO)") {
+            UrlHeadroomCard(url = "https://github.com/ServerReset/FNB-Studio/releases/latest", used = 82, capacity = 100)
         }
 
         if (showStockDialog) {
