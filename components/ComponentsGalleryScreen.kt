@@ -539,6 +539,11 @@ import com.lordreset.fnb58.ui.components.AgendaList
 import com.lordreset.fnb58.ui.components.AgendaEvent
 import com.lordreset.fnb58.ui.components.RecentSearches
 import com.lordreset.fnb58.ui.components.StatusToneRow
+import com.lordreset.fnb58.ui.components.RiskCard
+import com.lordreset.fnb58.ui.components.SplitBillCard
+import com.lordreset.fnb58.ui.components.PromoCompatCard
+import com.lordreset.fnb58.ui.components.WeightedChecklist
+import com.lordreset.fnb58.ui.components.WeightedItem
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4009,6 +4014,21 @@ fun ComponentsGalleryScreen(
             RecentSearches(items = listOf("USB-C cable", "usb-c cable", "PD meter", "FNB58"))
             Spacer(Modifier.height(8.dp))
             StatusToneRow(statuses = listOf("Paid", "Pending", "Offline", "Draft"))
+        }
+
+
+        GallerySection("Risk + split (BLOO)") {
+            RiskCard(value = 62)
+            Spacer(Modifier.height(8.dp))
+            SplitBillCard(totalCents = 1000, people = 3)
+        }
+
+        GallerySection("Promo + compatibility (BLOO)") {
+            PromoCompatCard(promo = "SAVE-SUMMER", required = setOf("USB", "BLE", "NFC"), available = setOf("ble", "usb"))
+        }
+
+        GallerySection("Weighted checklist (BLOO)") {
+            WeightedChecklist(items = listOf(WeightedItem(3, true), WeightedItem(2, false), WeightedItem(1, true)), labels = listOf("Design", "Tests", "Docs"))
         }
 
         if (showStockDialog) {
