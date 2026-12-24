@@ -557,6 +557,10 @@ import com.lordreset.fnb58.ui.components.RomanCard
 import com.lordreset.fnb58.ui.components.TempCard
 import com.lordreset.fnb58.ui.components.EllipsisCard
 import com.lordreset.fnb58.ui.components.RankStreakCard
+import com.lordreset.fnb58.ui.components.IdCard
+import com.lordreset.fnb58.ui.components.PaceCard
+import com.lordreset.fnb58.ui.components.SavingsCard
+import com.lordreset.fnb58.ui.components.HttpStatusCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4085,6 +4089,19 @@ fun ComponentsGalleryScreen(
             EllipsisCard(text = "very-long-filename-with-important-suffix-2026-12-23.apk")
             Spacer(Modifier.height(8.dp))
             RankStreakCard(rank = 3, total = 120, streakDays = 7)
+        }
+
+
+        GallerySection("ID + pace (BLOO)") {
+            IdCard(id = "txn_1234567890abcdef1234567890")
+            Spacer(Modifier.height(8.dp))
+            PaceCard(distanceKm = 5.0f, durationMinutes = 26)
+        }
+
+        GallerySection("Savings + HTTP (BLOO)") {
+            SavingsCard(originalCents = 12999, saleCents = 9999)
+            Spacer(Modifier.height(8.dp))
+            HttpStatusCard(codes = listOf(200, 404, 503))
         }
 
         if (showStockDialog) {
