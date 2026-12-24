@@ -493,6 +493,15 @@ import com.lordreset.fnb58.ui.components.PriceBadge
 import com.lordreset.fnb58.ui.components.MiniWizard
 import com.lordreset.fnb58.ui.components.CommentThread
 import com.lordreset.fnb58.ui.components.CommentNode
+import com.lordreset.fnb58.ui.components.UptimeBars
+import com.lordreset.fnb58.ui.components.MacroSummary
+import com.lordreset.fnb58.ui.components.MacroSplit
+import com.lordreset.fnb58.ui.components.SeatPicker
+import com.lordreset.fnb58.ui.components.SeatState
+import com.lordreset.fnb58.ui.components.toggleSeat
+import com.lordreset.fnb58.ui.components.KanbanSummary
+import com.lordreset.fnb58.ui.components.AudioLevelMeter
+import com.lordreset.fnb58.ui.components.laneCounts
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -651,6 +660,7 @@ fun ComponentsGalleryScreen(
     var pin by remember { mutableStateOf("") }
     var ssn by remember { mutableStateOf("") }
     var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
+    var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3809,6 +3819,27 @@ fun ComponentsGalleryScreen(
                     ),
                 ),
             )
+        }
+
+
+        GallerySection("Uptime bars (BLOO)") {
+            UptimeBars(samples = listOf(true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,true))
+        }
+
+        GallerySection("Macro summary (BLOO)") {
+            MacroSummary(split = MacroSplit(carbs = 45f, protein = 30f, fat = 25f))
+        }
+
+        GallerySection("Seat picker (BLOO)") {
+            SeatPicker(rows = 3, cols = 6, state = seatState, onToggle = { id -> seatState = toggleSeat(seatState, id) })
+        }
+
+        GallerySection("Kanban + audio (BLOO)") {
+            val lanes = listOf("Todo", "Doing", "Done")
+            val cards = listOf("a" to "Todo", "b" to "Doing", "c" to "Todo", "d" to "Done")
+            KanbanSummary(lanes = lanes, counts = laneCounts(cards, lanes))
+            Spacer(Modifier.height(10.dp))
+            AudioLevelMeter(amplitude = 0.65f, bars = 12)
         }
 
         if (showStockDialog) {
