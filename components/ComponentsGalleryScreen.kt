@@ -577,6 +577,10 @@ import com.lordreset.fnb58.ui.components.ShelfCard
 import com.lordreset.fnb58.ui.components.GymCard
 import com.lordreset.fnb58.ui.components.EntropyRsvpCard
 import com.lordreset.fnb58.ui.components.UnitEtaCard
+import com.lordreset.fnb58.ui.components.LeaseCard
+import com.lordreset.fnb58.ui.components.GroceryCard
+import com.lordreset.fnb58.ui.components.WaterScoreCard
+import com.lordreset.fnb58.ui.components.SizeCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4177,6 +4181,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Unit price + ETA (BLOO)") {
             UnitEtaCard(priceCents = 599, grams = 350, done = 40, total = 100, ratePerDay = 8f)
+        }
+
+
+        GallerySection("Lease + grocery (BLOO)") {
+            LeaseCard(allowed = 12000, driven = 12350, centsPerMile = 25)
+            Spacer(Modifier.height(8.dp))
+            GroceryCard(subtotalCents = 8450, taxPercent = 8.75f)
+        }
+
+        GallerySection("Water/score + size (BLOO)") {
+            WaterScoreCard(mlDrunk = 1500, goalMl = 2500, home = 3, away = 2)
+            Spacer(Modifier.height(8.dp))
+            SizeCard(bytes = 1_536_000)
         }
 
         if (showStockDialog) {
