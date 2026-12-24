@@ -480,6 +480,13 @@ import com.lordreset.fnb58.ui.components.AddressForm
 import com.lordreset.fnb58.ui.components.AddressInput
 import com.lordreset.fnb58.ui.components.CheckoutSummary
 import com.lordreset.fnb58.ui.components.timeAgo
+import com.lordreset.fnb58.ui.components.SegmentedGauge
+import com.lordreset.fnb58.ui.components.PromoCarousel
+import com.lordreset.fnb58.ui.components.MaskedInputs
+import com.lordreset.fnb58.ui.components.OrderTracking
+import com.lordreset.fnb58.ui.components.TrackStep
+import com.lordreset.fnb58.ui.components.SettingsMatrix
+import com.lordreset.fnb58.ui.components.buildTrackSteps
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -635,6 +642,9 @@ fun ComponentsGalleryScreen(
     var filters by remember { mutableStateOf(setOf("USB-C")) }
     var stars by remember { mutableIntStateOf(4) }
     var addr by remember { mutableStateOf(AddressInput("", "", "", "")) }
+    var pin by remember { mutableStateOf("") }
+    var ssn by remember { mutableStateOf("") }
+    var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3729,6 +3739,41 @@ fun ComponentsGalleryScreen(
                 items = listOf("Items (2)" to "$72.98", "Shipping" to "Free", "Tax" to "$5.84"),
                 total = "$78.82",
             )
+        }
+
+
+        GallerySection("Segmented gauge (BLOO)") {
+            SegmentedGauge(label = "Battery health", value = 72f, minValue = 0f, maxValue = 100f, segments = 12)
+            Spacer(Modifier.height(8.dp))
+            SegmentedGauge(label = "Thermal", value = 91f, minValue = 0f, maxValue = 100f, segments = 12)
+        }
+
+        GallerySection("Promo carousel (BLOO)") {
+            PromoCarousel(
+                banners = listOf(
+                    "Fast charging" to "Use a PD cable for best results.",
+                    "Export sessions" to "Save CSV logs for later analysis.",
+                    "New themes" to "Material 3 dynamic color adapts to your wallpaper.",
+                ),
+            )
+        }
+
+        GallerySection("Masked inputs (BLOO)") {
+            MaskedInputs(pin = pin, onPinChange = { pin = it }, ssn = ssn, onSsnChange = { ssn = it })
+        }
+
+        GallerySection("Order tracking (BLOO)") {
+            OrderTracking(
+                steps = buildTrackSteps(
+                    listOf("Order placed", "Packed", "Shipped", "Delivered"),
+                    listOf("Dec 20, 9:14 AM", "Dec 20, 4:02 PM", "Dec 21, 8:30 AM", null),
+                    lastDoneIndex = 2,
+                ),
+            )
+        }
+
+        GallerySection("Settings matrix (BLOO)") {
+            SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
         }
 
         if (showStockDialog) {
