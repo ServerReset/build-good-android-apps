@@ -59,6 +59,9 @@ fun SectionHeaderWithAction(
 
 data class Reaction(val emoji: String, val count: Int)
 
+/** Total reaction count. Pure, tested. */
+fun reactionTotal(reactions: List<Reaction>): Int = reactions.sumOf { it.count }
+
 @Composable
 fun ReactionRow(
     reactions: List<Reaction>,
