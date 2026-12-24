@@ -603,6 +603,9 @@ import com.lordreset.fnb58.ui.components.CategorySumCard
 import com.lordreset.fnb58.ui.components.TextStatsCard
 import com.lordreset.fnb58.ui.components.RecipeCarbonCard
 import com.lordreset.fnb58.ui.components.TruncateDoseCard
+import com.lordreset.fnb58.ui.components.LatencyChunksCard
+import com.lordreset.fnb58.ui.components.SolarMilestoneCard
+import com.lordreset.fnb58.ui.components.InitialsCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4309,6 +4312,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Truncate + dose (BLOO)") {
             TruncateDoseCard(text = "Take with food and water after breakfast for best results.", startHour = 8, timesPerDay = 3)
+        }
+
+
+        GallerySection("Latency + chunks (BLOO)") {
+            LatencyChunksCard(ms = 42, totalBytes = 5_000_000, chunkBytes = 1024 * 1024)
+        }
+
+        GallerySection("Solar + milestones (BLOO)") {
+            SolarMilestoneCard(solarKwh = 12f, usedKwh = 9f, done = 7, total = 10)
+        }
+
+        GallerySection("Initials (BLOO)") {
+            InitialsCard(emails = listOf("adi.perets@example.com", "admin@example.com", "x@y.com"))
         }
 
         if (showStockDialog) {
