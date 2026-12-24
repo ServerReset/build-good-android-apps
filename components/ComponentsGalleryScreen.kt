@@ -574,6 +574,9 @@ import com.lordreset.fnb58.ui.components.UrlHeadroomCard
 import com.lordreset.fnb58.ui.components.CostPerDayCard
 import com.lordreset.fnb58.ui.components.BulkCard
 import com.lordreset.fnb58.ui.components.ShelfCard
+import com.lordreset.fnb58.ui.components.GymCard
+import com.lordreset.fnb58.ui.components.EntropyRsvpCard
+import com.lordreset.fnb58.ui.components.UnitEtaCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4161,6 +4164,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Shelf progress (BLOO)") {
             ShelfCard(donePages = listOf(100, 50, 0), totalPages = listOf(100, 200, 300), weights = listOf(500, 700, 300))
+        }
+
+
+        GallerySection("Gym volume (BLOO)") {
+            GymCard(sets = 5, reps = 8, weightKg = 60f)
+        }
+
+        GallerySection("Entropy + RSVP (BLOO)") {
+            EntropyRsvpCard(password = "Abcdefgh1!", responses = listOf("yes", "yes", "no", "maybe"))
+        }
+
+        GallerySection("Unit price + ETA (BLOO)") {
+            UnitEtaCard(priceCents = 599, grams = 350, done = 40, total = 100, ratePerDay = 8f)
         }
 
         if (showStockDialog) {
