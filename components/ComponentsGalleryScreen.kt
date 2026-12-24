@@ -591,6 +591,9 @@ import com.lordreset.fnb58.ui.components.MimeCard
 import com.lordreset.fnb58.ui.components.LtvMajorityCard
 import com.lordreset.fnb58.ui.components.OverlapVolumeCard
 import com.lordreset.fnb58.ui.components.ReadabilityCard
+import com.lordreset.fnb58.ui.components.RateLimitCard
+import com.lordreset.fnb58.ui.components.EmailComfortCard
+import com.lordreset.fnb58.ui.components.BurnSeatCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4243,6 +4246,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Readability + majority (BLOO)") {
             ReadabilityCard(words = 120, sentences = 8, syllables = 160, votes = listOf(12, 45, 30))
+        }
+
+
+        GallerySection("Rate limit (BLOO)") {
+            RateLimitCard(used = 820, limit = 1000)
+        }
+
+        GallerySection("Email + comfort (BLOO)") {
+            EmailComfortCard(email = "adi.perets@example.com", celsius = 22f)
+        }
+
+        GallerySection("Burn rate + seat (BLOO)") {
+            BurnSeatCard(spentCents = 45000, daysElapsed = 15, row = 2, col = 5)
         }
 
         if (showStockDialog) {
