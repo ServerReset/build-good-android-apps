@@ -254,6 +254,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -451,6 +452,13 @@ import com.lordreset.fnb58.ui.components.VerticalTimeline
 import com.lordreset.fnb58.ui.components.OtpCodeDisplay
 import com.lordreset.fnb58.ui.components.InboxItem
 import com.lordreset.fnb58.ui.components.sortRows
+import com.lordreset.fnb58.ui.components.StopwatchCard
+import com.lordreset.fnb58.ui.components.TransferStatsCard
+import com.lordreset.fnb58.ui.components.SwatchRow
+import com.lordreset.fnb58.ui.components.FaqList
+import com.lordreset.fnb58.ui.components.MetricGrid
+import com.lordreset.fnb58.ui.components.TagRow
+import com.lordreset.fnb58.ui.components.normalizeTags
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -596,6 +604,8 @@ fun ComponentsGalleryScreen(
     var sortCol by remember { mutableIntStateOf(0) }
     var sortDirection by remember { mutableStateOf(SortDir.ASC) }
     var otpCode by remember { mutableStateOf("42") }
+    var swatchSel by remember { mutableIntStateOf(0) }
+    var demoTags by remember { mutableStateOf(listOf("USB-C", "PD", "Fast")) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3544,6 +3554,53 @@ fun ComponentsGalleryScreen(
                     HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
                     InboxItem(title = "Export ready", body = "Session CSV is ready to share.", time = "1h", unread = false)
                 }
+            }
+        }
+
+
+        GallerySection("Stopwatch + transfer (BLOO)") {
+            StopwatchCard(elapsedMs = 83_420, laps = listOf(31_200L, 58_900L, 83_420L), running = true)
+            Spacer(Modifier.height(8.dp))
+            TransferStatsCard(bytes = 1_536_000, bitrate = 2_500_000)
+        }
+
+        GallerySection("Swatches + segments (BLOO)") {
+            val swatches = listOf(Color(0xFFE57373), Color(0xFFFFB74D), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8))
+            SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
+            Spacer(Modifier.height(10.dp))
+            SegmentedProgress(
+                segments = listOf(
+                    45f to colors.primary,
+                    30f to colors.secondary,
+                    15f to colors.tertiary,
+                    10f to colors.error,
+                ),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text("Storage split", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("FAQ + metrics (BLOO)") {
+            FaqList(
+                items = listOf(
+                    "What is FNB Studio?" to "A USB meter dashboard for FNIRSI FNB58 with recording and live charts.",
+                    "Does it work offline?" to "Yes. Device data stays local; no account required.",
+                    "How do I export?" to "Use the Record screen to capture a session, then share the CSV.",
+                ),
+            )
+            Spacer(Modifier.height(10.dp))
+            MetricGrid(
+                metrics = listOf("Voltage" to "9.12 V", "Current" to "1.24 A", "Power" to "11.3 W", "Energy" to "2.4 Wh"),
+            )
+        }
+
+        GallerySection("Tags (BLOO)") {
+            TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { demoTags = normalizeTags(demoTags + "USB-C") }) { Text("+ USB-C") }
+                TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
+                TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
             }
         }
 
