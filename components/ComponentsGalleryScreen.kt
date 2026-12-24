@@ -594,6 +594,9 @@ import com.lordreset.fnb58.ui.components.ReadabilityCard
 import com.lordreset.fnb58.ui.components.RateLimitCard
 import com.lordreset.fnb58.ui.components.EmailComfortCard
 import com.lordreset.fnb58.ui.components.BurnSeatCard
+import com.lordreset.fnb58.ui.components.OneRmCard
+import com.lordreset.fnb58.ui.components.SubscriptionTagsCard
+import com.lordreset.fnb58.ui.components.ChargeWaitCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4259,6 +4262,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Burn rate + seat (BLOO)") {
             BurnSeatCard(spentCents = 45000, daysElapsed = 15, row = 2, col = 5)
+        }
+
+
+        GallerySection("1RM (BLOO)") {
+            OneRmCard(weightKg = 80f, reps = 5)
+        }
+
+        GallerySection("Subscription + tags (BLOO)") {
+            SubscriptionTagsCard(monthlyCents = 1299, yearlyCents = 9999, text = "Build more components for the gallery")
+        }
+
+        GallerySection("Charge + waitlist (BLOO)") {
+            ChargeWaitCard(currentPercent = 35, targetPercent = 80, percentPerHour = 25f, signups = 42, capacity = 30)
         }
 
         if (showStockDialog) {
