@@ -597,6 +597,9 @@ import com.lordreset.fnb58.ui.components.BurnSeatCard
 import com.lordreset.fnb58.ui.components.OneRmCard
 import com.lordreset.fnb58.ui.components.SubscriptionTagsCard
 import com.lordreset.fnb58.ui.components.ChargeWaitCard
+import com.lordreset.fnb58.ui.components.GpaInterestCard
+import com.lordreset.fnb58.ui.components.UsernameColorCard
+import com.lordreset.fnb58.ui.components.CategorySumCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4275,6 +4278,21 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Charge + waitlist (BLOO)") {
             ChargeWaitCard(currentPercent = 35, targetPercent = 80, percentPerHour = 25f, signups = 42, capacity = 30)
+        }
+
+
+        GallerySection("GPA + interest (BLOO)") {
+            GpaInterestCard(points = listOf(4f, 3.5f, 3f), credits = listOf(3, 4, 2), principalCents = 100000, rate = 5f, years = 3)
+        }
+
+        GallerySection("Username + color (BLOO)") {
+            UsernameColorCard(name = "Adi_1", hex = "#3366CC")
+            Spacer(Modifier.height(8.dp))
+            UsernameColorCard(name = "1 bad", hex = "#3366CC")
+        }
+
+        GallerySection("Category sums (BLOO)") {
+            CategorySumCard(items = listOf("Gear" to 1200, "Food" to 800, "Gear" to 300))
         }
 
         if (showStockDialog) {
