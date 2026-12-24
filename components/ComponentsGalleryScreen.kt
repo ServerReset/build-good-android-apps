@@ -549,6 +549,10 @@ import com.lordreset.fnb58.ui.components.PassFailCard
 import com.lordreset.fnb58.ui.components.FileKindCard
 import com.lordreset.fnb58.ui.components.AvailabilityCard
 import com.lordreset.fnb58.ui.components.DistanceCard
+import com.lordreset.fnb58.ui.components.LoanCard
+import com.lordreset.fnb58.ui.components.SlugCard
+import com.lordreset.fnb58.ui.components.StockCard
+import com.lordreset.fnb58.ui.components.AgeSpeedCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4051,6 +4055,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Distance (BLOO)") {
             DistanceCard(km = 10f)
+        }
+
+
+        GallerySection("Loan + slug (BLOO)") {
+            LoanCard(principalCents = 1_000_000, annualRatePercent = 6.5f, months = 36)
+            Spacer(Modifier.height(8.dp))
+            SlugCard(input = "FNB Studio: The Ultimate Gallery!")
+        }
+
+        GallerySection("Stock + age/speed (BLOO)") {
+            StockCard(name = "FNB58 USB Tester", onHand = 3, reorderPoint = 5)
+            Spacer(Modifier.height(8.dp))
+            AgeSpeedCard(birthYear = 1996, nowYear = 2026, bytesPerSecond = 12_500_000)
         }
 
         if (showStockDialog) {
