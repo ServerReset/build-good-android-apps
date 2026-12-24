@@ -1,82 +1,108 @@
 package com.lordreset.fnb58.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.roundToInt
 
-/**
- * A "for the minutes of it" marquee: the text scrolls left forever when it is
- * wider than the box (a long filename, a ticker), and sits still when it fits.
- * The offset is applied in the layout phase, so frames never recompose.
- */
-@Composable
-fun MarqueeText(
-    text: String,
-    modifier: Modifier = Modifier,
-    speedDpPerSecond: Float = 30f,
-) {
-    val reduce = LocalReduceMotion.current
-    val phase = if (!reduce) {
-        rememberInfiniteTransition(label = "marquee").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing)),
-            label = "marqueePhase",
-        )
-    } else {
-        null
+/** Redact email: keep first char and domain. Pure, tested. */
+fun redactEmail(email: String): String {
+    val parts = email.trim().split("@")
+    if (parts.size != 2 || parts[0].isEmpty() || parts[1].isEmpty()) return "***"
+    val name = parts[0]
+    val head = name.first()
+    return "$head***@${parts[1]}"
+}
+
+/** Word count. Pure, tested. */
+fun wordCount(text: String): Int = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.size
+
+/** Reading time minutes (min 1 when words>0). Pure, tested. */
+fun readingMinutes(text: String, wpm: Int = 200): Int {
+    val words = wordCount(text)
+    if (words == 0) return 0
+    val rate = max(1, wpm)
+    return max(1, ceil(words.toDouble() / rate.toDouble()).toInt())
+}
+
+/** WIP limit status. Pure, tested. */
+enum class WipStatus { OK, AT_LIMIT, OVER }
+fun wipStatus(count: Int, limit: Int): WipStatus {
+    if (limit <= 0) return WipStatus.OK
+    return when {
+        count > limit -> WipStatus.OVER
+        count == limit -> WipStatus.AT_LIMIT
+        else -> WipStatus.OK
     }
-    Layout(
-        content = { Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 1) },
-        modifier = modifier.fillMaxWidth().clipToBounds(),
-    ) { measurables, constraints ->
-        val placeable = measurables.first().measure(constraints.copy(minWidth = 0, maxWidth = Int.MAX_VALUE))
-        val width = constraints.maxWidth
-        layout(width, placeable.height) {
-            val overflow = (placeable.width - width).coerceAtLeast(0)
-            val shift = if (overflow > 0 && phase != null) {
-                (phase.value * overflow * 2).let { if (it > overflow) 2 * overflow - it else it }
-            } else {
-                0
-            }
-            placeable.placeRelative(-shift.toInt(), 0)
+}
+
+/** Unit price cents per unit. Pure, tested. */
+fun unitPriceCents(totalCents: Int, quantity: Float): Int {
+    if (quantity <= 0f) return 0
+    return ((max(0, totalCents).toFloat() / quantity)).roundToInt()
+}
+
+/** Grade label from score 0..100. Pure, tested. */
+fun gradeLabel(score: Int): String {
+    val s = score.coerceIn(0, 100)
+    return when {
+        s >= 90 -> "A"
+        s >= 80 -> "B"
+        s >= 70 -> "C"
+        s >= 60 -> "D"
+        else -> "F"
+    }
+}
+
+/** Redaction demo card. */
+@Composable
+fun RedactionCard(email: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Contact", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+            Text(redactEmail(email), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
-/** A divider with a word in the middle: "or continue with". */
+/** Reading stats card. */
 @Composable
-fun DividerWithLabel(label: String, modifier: Modifier = Modifier) {
+fun ReadingStatsCard(text: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        HorizontalDivider(Modifier.weight(1f))
-        Text(
-            label,
-            Modifier.padding(horizontal = 10.dp),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        HorizontalDivider(Modifier.weight(1f))
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Column { Text("${wordCount(text)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("words", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+            Column { Text("${readingMinutes(text)} min", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("read time", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+        }
+    }
+}
+
+/** WIP/grade/unit-price card. */
+@Composable
+fun OpsCard(wipCount: Int, wipLimit: Int, score: Int, totalCents: Int, qty: Float, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val wip = wipStatus(wipCount, wipLimit)
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Ops summary", style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(8.dp))
+            Text("WIP: $wipCount/$wipLimit (${wip.name.lowercase().replace('_',' ')})", style = MaterialTheme.typography.bodySmall, color = if (wip == WipStatus.OVER) colors.error else colors.onSurface)
+            Text("Score: $score (${gradeLabel(score)})", style = MaterialTheme.typography.bodySmall)
+            Text("Unit price: ${formatCents(unitPriceCents(totalCents, qty))}", style = MaterialTheme.typography.bodySmall)
+        }
     }
 }

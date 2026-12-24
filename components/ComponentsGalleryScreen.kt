@@ -531,6 +531,9 @@ import com.lordreset.fnb58.ui.components.StorageBreakdown
 import com.lordreset.fnb58.ui.components.StorageSlice
 import com.lordreset.fnb58.ui.components.AgendaCard
 import com.lordreset.fnb58.ui.components.EmptyStateCard
+import com.lordreset.fnb58.ui.components.RedactionCard
+import com.lordreset.fnb58.ui.components.ReadingStatsCard
+import com.lordreset.fnb58.ui.components.OpsCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -3975,6 +3978,17 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Empty state (BLOO)") {
             EmptyStateCard(title = "No results", body = "Try a different search or clear filters.", action = "Clear filters")
+        }
+
+
+        GallerySection("Redaction + reading (BLOO)") {
+            RedactionCard(email = "adi.perets@example.com")
+            Spacer(Modifier.height(8.dp))
+            ReadingStatsCard(text = "FNB Studio is a USB meter dashboard for FNIRSI FNB58 with recording, live charts, and a growing Material 3 component gallery.")
+        }
+
+        GallerySection("Ops summary (BLOO)") {
+            OpsCard(wipCount = 5, wipLimit = 5, score = 87, totalCents = 1599, qty = 3f)
         }
 
         if (showStockDialog) {
