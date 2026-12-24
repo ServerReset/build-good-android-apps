@@ -435,6 +435,15 @@ import com.lordreset.fnb58.ui.components.RecorderCard
 import com.lordreset.fnb58.ui.components.FullPlayerControls
 import com.lordreset.fnb58.ui.components.HueSlider
 import com.lordreset.fnb58.ui.components.WeatherHourlyStrip
+import com.lordreset.fnb58.ui.components.ContrastChecker
+import com.lordreset.fnb58.ui.components.UnitConverter
+import com.lordreset.fnb58.ui.components.UnitGroup
+import com.lordreset.fnb58.ui.components.UnitOption
+import com.lordreset.fnb58.ui.components.CurrencyField
+import com.lordreset.fnb58.ui.components.PhoneField
+import com.lordreset.fnb58.ui.components.PasswordField
+import com.lordreset.fnb58.ui.components.SelectionList
+import com.lordreset.fnb58.ui.components.BeforeAfterSlider
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -573,6 +582,10 @@ fun ComponentsGalleryScreen(
     var playing2 by remember { mutableStateOf(false) }
     var playerPos by remember { mutableIntStateOf(34) }
     var hue by remember { mutableFloatStateOf(210f) }
+    var currencyText by remember { mutableStateOf("") }
+    var phoneText by remember { mutableStateOf("") }
+    var passwordText2 by remember { mutableStateOf("") }
+    var selectedItems by remember { mutableStateOf(setOf(1)) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3436,6 +3449,49 @@ fun ComponentsGalleryScreen(
                     Triple("1 PM", R.drawable.ic_bolt, 18),
                 ),
             )
+        }
+
+
+        GallerySection("Contrast checker (BLOO)") {
+            ContrastChecker(foreground = colors.onSurface, background = colors.surfaceContainerLow)
+            Spacer(Modifier.height(8.dp))
+            ContrastChecker(foreground = colors.onErrorContainer, background = colors.errorContainer)
+        }
+
+        GallerySection("Unit converter (BLOO)") {
+            UnitConverter(
+                groups = listOf(
+                    UnitGroup(
+                        "Length",
+                        listOf(
+                            UnitOption("m", 1f),
+                            UnitOption("km", 1000f),
+                            UnitOption("mi", 1609.344f),
+                            UnitOption("ft", 0.3048f),
+                        ),
+                    ),
+                ),
+            )
+        }
+
+        GallerySection("Fields (BLOO)") {
+            CurrencyField(value = currencyText, onValueChange = { currencyText = it })
+            Spacer(Modifier.height(8.dp))
+            PhoneField(value = phoneText, onValueChange = { phoneText = it })
+            Spacer(Modifier.height(8.dp))
+            PasswordField(value = passwordText2, onValueChange = { passwordText2 = it })
+        }
+
+        GallerySection("Selection list (BLOO)") {
+            SelectionList(
+                items = listOf("Session 42", "Session 41", "Session 40", "Session 39"),
+                selected = selectedItems,
+                onSelectionChange = { selectedItems = it },
+            )
+        }
+
+        GallerySection("Before/after slider (BLOO)") {
+            BeforeAfterSlider()
         }
 
         if (showStockDialog) {
