@@ -581,6 +581,10 @@ import com.lordreset.fnb58.ui.components.LeaseCard
 import com.lordreset.fnb58.ui.components.GroceryCard
 import com.lordreset.fnb58.ui.components.WaterScoreCard
 import com.lordreset.fnb58.ui.components.SizeCard
+import com.lordreset.fnb58.ui.components.OccupancyCard
+import com.lordreset.fnb58.ui.components.BatteryEtaCard
+import com.lordreset.fnb58.ui.components.IsbnCouponCard
+import com.lordreset.fnb58.ui.components.TrackingStepCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4194,6 +4198,19 @@ fun ComponentsGalleryScreen(
             WaterScoreCard(mlDrunk = 1500, goalMl = 2500, home = 3, away = 2)
             Spacer(Modifier.height(8.dp))
             SizeCard(bytes = 1_536_000)
+        }
+
+
+        GallerySection("Occupancy + battery ETA (BLOO)") {
+            OccupancyCard(occupied = 87, capacity = 100)
+            Spacer(Modifier.height(8.dp))
+            BatteryEtaCard(percent = 42, drainPerHour = 12f)
+        }
+
+        GallerySection("ISBN + coupon + tracking (BLOO)") {
+            IsbnCouponCard(first9 = "030640615", code = "SAVE20")
+            Spacer(Modifier.height(8.dp))
+            TrackingStepCard(current = 2, total = 4)
         }
 
         if (showStockDialog) {
