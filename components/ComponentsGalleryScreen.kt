@@ -472,6 +472,14 @@ import com.lordreset.fnb58.ui.components.NumericStepper
 import com.lordreset.fnb58.ui.components.FilterChipGroup
 import com.lordreset.fnb58.ui.components.StackedBar
 import com.lordreset.fnb58.ui.components.SkeletonList
+import com.lordreset.fnb58.ui.components.ReceiptCard
+import com.lordreset.fnb58.ui.components.ReceiptLine
+import com.lordreset.fnb58.ui.components.QuotaBar
+import com.lordreset.fnb58.ui.components.RatingInput
+import com.lordreset.fnb58.ui.components.AddressForm
+import com.lordreset.fnb58.ui.components.AddressInput
+import com.lordreset.fnb58.ui.components.CheckoutSummary
+import com.lordreset.fnb58.ui.components.timeAgo
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -625,6 +633,8 @@ fun ComponentsGalleryScreen(
     var coupon by remember { mutableStateOf("") }
     var qty by remember { mutableIntStateOf(2) }
     var filters by remember { mutableStateOf(setOf("USB-C")) }
+    var stars by remember { mutableIntStateOf(4) }
+    var addr by remember { mutableStateOf(AddressInput("", "", "", "")) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3686,6 +3696,39 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Skeleton list (BLOO)") {
             SkeletonList(rows = 3)
+        }
+
+
+        GallerySection("Receipt (BLOO)") {
+            ReceiptCard(
+                lines = listOf(
+                    ReceiptLine("FNB58 USB Tester", 5999),
+                    ReceiptLine("Cable", 1299),
+                    ReceiptLine("Tax", 584),
+                    ReceiptLine("Total", 7882, isTotal = true),
+                ),
+            )
+        }
+
+        GallerySection("Quota + time ago (BLOO)") {
+            QuotaBar(usedBytes = 7_500L * 1024 * 1024 * 1024, totalBytes = 10L * 1024 * 1024 * 1024)
+            Spacer(Modifier.height(8.dp))
+            Text("Updated ${timeAgo(300)} · Backup ${timeAgo(86400 * 2)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        GallerySection("Rating input (BLOO)") {
+            RatingInput(value = stars, onValueChange = { stars = it })
+        }
+
+        GallerySection("Address form (BLOO)") {
+            AddressForm(address = addr, onAddressChange = { addr = it })
+        }
+
+        GallerySection("Checkout summary (BLOO)") {
+            CheckoutSummary(
+                items = listOf("Items (2)" to "$72.98", "Shipping" to "Free", "Tax" to "$5.84"),
+                total = "$78.82",
+            )
         }
 
         if (showStockDialog) {
