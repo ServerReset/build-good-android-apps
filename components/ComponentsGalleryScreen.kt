@@ -600,6 +600,9 @@ import com.lordreset.fnb58.ui.components.ChargeWaitCard
 import com.lordreset.fnb58.ui.components.GpaInterestCard
 import com.lordreset.fnb58.ui.components.UsernameColorCard
 import com.lordreset.fnb58.ui.components.CategorySumCard
+import com.lordreset.fnb58.ui.components.TextStatsCard
+import com.lordreset.fnb58.ui.components.RecipeCarbonCard
+import com.lordreset.fnb58.ui.components.TruncateDoseCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4293,6 +4296,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Category sums (BLOO)") {
             CategorySumCard(items = listOf("Gear" to 1200, "Food" to 800, "Gear" to 300))
+        }
+
+
+        GallerySection("Text stats (BLOO)") {
+            TextStatsCard(text = "FNB Studio is getting bigger.\nThis is the ultimate gallery.")
+        }
+
+        GallerySection("Recipe + carbon (BLOO)") {
+            RecipeCarbonCard(amount = 200f, from = 2, to = 5, distanceKm = 12f, mode = "car")
+        }
+
+        GallerySection("Truncate + dose (BLOO)") {
+            TruncateDoseCard(text = "Take with food and water after breakfast for best results.", startHour = 8, timesPerDay = 3)
         }
 
         if (showStockDialog) {
