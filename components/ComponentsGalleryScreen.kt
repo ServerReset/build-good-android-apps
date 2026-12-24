@@ -512,6 +512,13 @@ import com.lordreset.fnb58.ui.components.SerialCard
 import com.lordreset.fnb58.ui.components.CsvPreview
 import com.lordreset.fnb58.ui.components.TierComparison
 import com.lordreset.fnb58.ui.components.Tier
+import com.lordreset.fnb58.ui.components.DownloadState
+import com.lordreset.fnb58.ui.components.QueueSummaryCard
+import com.lordreset.fnb58.ui.components.summarizeQueue
+import com.lordreset.fnb58.ui.components.PermissionRationale
+import com.lordreset.fnb58.ui.components.ReleaseNoteCard
+import com.lordreset.fnb58.ui.components.LogList
+import com.lordreset.fnb58.ui.components.filterLogs
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -3888,6 +3895,28 @@ fun ComponentsGalleryScreen(
                 Tier("Free", "$0", listOf("Basic charts", "1 device"), false),
                 Tier("Pro", "$4/mo", listOf("All charts", "Export", "No ads"), true),
             ))
+        }
+
+
+        GallerySection("Downloads (BLOO)") {
+            val states = listOf(DownloadState.DONE, DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.FAILED)
+            QueueSummaryCard(summary = summarizeQueue(states))
+            Spacer(Modifier.height(8.dp))
+            DownloadRow(name = "firmware.bin", downloaded = 2_000_000, total = 4_000_000, state = DownloadState.RUNNING)
+            DownloadRow(name = "notes.txt", downloaded = 1200, total = 1200, state = DownloadState.DONE)
+        }
+
+        GallerySection("Permission + speed test (BLOO)") {
+            PermissionRationale(title = "Allow Bluetooth", reason = "Needed to connect to your FNB58 meter and read live measurements.", onAllow = {}, onDeny = {})
+            Spacer(Modifier.height(8.dp))
+            SpeedTestCard(downloadMbps = 245.6f, uploadMbps = 22.3f, pingMs = 12)
+        }
+
+        GallerySection("Release notes + logs (BLOO)") {
+            ReleaseNoteCard(version = "2.1.150", notes = listOf("More components", "More tests", "Better gallery"))
+            Spacer(Modifier.height(8.dp))
+            val logs = listOf("DEBUG" to "scan started", "INFO" to "device found", "WARN" to "slow response", "ERROR" to "timeout")
+            LogList(lines = filterLogs(logs, "INFO"))
         }
 
         if (showStockDialog) {
