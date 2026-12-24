@@ -588,6 +588,9 @@ import com.lordreset.fnb58.ui.components.TrackingStepCard
 import com.lordreset.fnb58.ui.components.HrZoneCard
 import com.lordreset.fnb58.ui.components.RoiWpmCard
 import com.lordreset.fnb58.ui.components.MimeCard
+import com.lordreset.fnb58.ui.components.LtvMajorityCard
+import com.lordreset.fnb58.ui.components.OverlapVolumeCard
+import com.lordreset.fnb58.ui.components.ReadabilityCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4227,6 +4230,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("MIME guess (BLOO)") {
             MimeCard(names = listOf("photo.png", "report.pdf", "song.mp3", "data.csv"))
+        }
+
+
+        GallerySection("LTV (BLOO)") {
+            LtvMajorityCard(loanCents = 32000000, valueCents = 40000000)
+        }
+
+        GallerySection("Overlap + volume (BLOO)") {
+            OverlapVolumeCard(startA = 9, durA = 3, startB = 10, durB = 4, l = 30f, w = 20f, h = 15f)
+        }
+
+        GallerySection("Readability + majority (BLOO)") {
+            ReadabilityCard(words = 120, sentences = 8, syllables = 160, votes = listOf(12, 45, 30))
         }
 
         if (showStockDialog) {
