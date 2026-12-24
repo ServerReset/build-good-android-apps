@@ -465,6 +465,13 @@ import com.lordreset.fnb58.ui.components.AvatarGroup
 import com.lordreset.fnb58.ui.components.BreadcrumbBar
 import com.lordreset.fnb58.ui.components.CountdownCard
 import com.lordreset.fnb58.ui.components.SparkBarChart
+import com.lordreset.fnb58.ui.components.PasswordStrengthField
+import com.lordreset.fnb58.ui.components.PaymentFields
+import com.lordreset.fnb58.ui.components.CouponField
+import com.lordreset.fnb58.ui.components.NumericStepper
+import com.lordreset.fnb58.ui.components.FilterChipGroup
+import com.lordreset.fnb58.ui.components.StackedBar
+import com.lordreset.fnb58.ui.components.SkeletonList
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -612,6 +619,12 @@ fun ComponentsGalleryScreen(
     var otpCode by remember { mutableStateOf("42") }
     var swatchSel by remember { mutableIntStateOf(0) }
     var demoTags by remember { mutableStateOf(listOf("USB-C", "PD", "Fast")) }
+    var pw by remember { mutableStateOf("") }
+    var expiry by remember { mutableStateOf("") }
+    var iban by remember { mutableStateOf("") }
+    var coupon by remember { mutableStateOf("") }
+    var qty by remember { mutableIntStateOf(2) }
+    var filters by remember { mutableStateOf(setOf("USB-C")) }
 
     val galleryList = rememberLazyListState()
     // Floating chrome only (owner direction: no fixed bars). The content is the
@@ -3637,6 +3650,42 @@ fun ComponentsGalleryScreen(
             SparkBarChart(values = listOf(12f, 18f, 9f, 24f, 16f, 30f, 22f), labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
             Spacer(Modifier.height(10.dp))
             FileRow(name = "session-2026-12-23.csv", meta = "Exported 2m ago", size = "48 KB")
+        }
+
+
+        GallerySection("Password strength (BLOO)") {
+            PasswordStrengthField(value = pw, onValueChange = { pw = it })
+        }
+
+        GallerySection("Payment fields (BLOO)") {
+            PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it })
+        }
+
+        GallerySection("Coupon (BLOO)") {
+            CouponField(value = coupon, onValueChange = { coupon = it }, onApply = {})
+        }
+
+        GallerySection("Numeric stepper (BLOO)") {
+            NumericStepper(value = qty, onValueChange = { qty = it }, minValue = 1, maxValue = 10, label = "Quantity")
+        }
+
+        GallerySection("Filter chips (BLOO)") {
+            FilterChipGroup(options = listOf("USB-C", "PD", "QC", "PPS"), selected = filters, onSelectedChange = { filters = it })
+        }
+
+        GallerySection("Stacked bar (BLOO)") {
+            StackedBar(
+                segments = listOf(
+                    Triple("System", 45f, colors.primary),
+                    Triple("Apps", 30f, colors.secondary),
+                    Triple("Media", 15f, colors.tertiary),
+                    Triple("Free", 10f, colors.outline),
+                ),
+            )
+        }
+
+        GallerySection("Skeleton list (BLOO)") {
+            SkeletonList(rows = 3)
         }
 
         if (showStockDialog) {
