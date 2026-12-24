@@ -606,6 +606,9 @@ import com.lordreset.fnb58.ui.components.TruncateDoseCard
 import com.lordreset.fnb58.ui.components.LatencyChunksCard
 import com.lordreset.fnb58.ui.components.SolarMilestoneCard
 import com.lordreset.fnb58.ui.components.InitialsCard
+import com.lordreset.fnb58.ui.components.SubjectStepsCard
+import com.lordreset.fnb58.ui.components.ParkingSplitCard
+import com.lordreset.fnb58.ui.components.DedupeCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4325,6 +4328,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Initials (BLOO)") {
             InitialsCard(emails = listOf("adi.perets@example.com", "admin@example.com", "x@y.com"))
+        }
+
+
+        GallerySection("Subject + steps (BLOO)") {
+            SubjectStepsCard(subject = "Re: Fwd: RE: Project update", steps = 8432, goal = 10000)
+        }
+
+        GallerySection("Parking + split (BLOO)") {
+            ParkingSplitCard(minutes = 95, centsPerHour = 600, balanceCents = 250000, monthlyRatePercent = 0.4f, paymentCents = 3500)
+        }
+
+        GallerySection("Dedupe name (BLOO)") {
+            DedupeCard(name = "report.pdf", existing = listOf("report.pdf", "report (2).pdf"))
         }
 
         if (showStockDialog) {
