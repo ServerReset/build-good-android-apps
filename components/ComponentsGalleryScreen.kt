@@ -565,6 +565,9 @@ import com.lordreset.fnb58.ui.components.FuelCard
 import com.lordreset.fnb58.ui.components.DataCapCard
 import com.lordreset.fnb58.ui.components.PriorityPresetCard
 import com.lordreset.fnb58.ui.components.NameColorCard
+import com.lordreset.fnb58.ui.components.ShippingWeightCard
+import com.lordreset.fnb58.ui.components.DiscountLadderCard
+import com.lordreset.fnb58.ui.components.ReadingFilenameCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4119,6 +4122,17 @@ fun ComponentsGalleryScreen(
             PriorityPresetCard(priorities = listOf(1,2,3,4), presets = listOf(30, 60, 90))
             Spacer(Modifier.height(8.dp))
             NameColorCard(names = listOf("Adi", "Maya", "Tom", "Dana"))
+        }
+
+
+        GallerySection("Shipping weight (BLOO)") {
+            ShippingWeightCard(actualKg = 1.2f, l = 30f, w = 20f, h = 10f)
+        }
+
+        GallerySection("Discount + reading (BLOO)") {
+            DiscountLadderCard(originalCents = 10000, discounts = listOf(20, 10))
+            Spacer(Modifier.height(8.dp))
+            ReadingFilenameCard(currentPage = 120, totalPages = 350, filename = "My Report (final).pdf", offsetMinutes = -480)
         }
 
         if (showStockDialog) {
