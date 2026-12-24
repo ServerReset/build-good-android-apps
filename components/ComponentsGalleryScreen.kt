@@ -506,6 +506,12 @@ import com.lordreset.fnb58.ui.components.BmiCard
 import com.lordreset.fnb58.ui.components.ShippingEtaCard
 import com.lordreset.fnb58.ui.components.PollResults
 import com.lordreset.fnb58.ui.components.FeatureFlags
+import com.lordreset.fnb58.ui.components.BatteryHealthCard
+import com.lordreset.fnb58.ui.components.WifiSignalCard
+import com.lordreset.fnb58.ui.components.SerialCard
+import com.lordreset.fnb58.ui.components.CsvPreview
+import com.lordreset.fnb58.ui.components.TierComparison
+import com.lordreset.fnb58.ui.components.Tier
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -3862,6 +3868,26 @@ fun ComponentsGalleryScreen(
             CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
             Spacer(Modifier.height(10.dp))
             FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
+        }
+
+
+        GallerySection("Battery + Wi-Fi (BLOO)") {
+            BatteryHealthCard(designMah = 5000, currentMah = 4320)
+            Spacer(Modifier.height(8.dp))
+            WifiSignalCard(ssid = "Home Wi-Fi", dbm = -58)
+        }
+
+        GallerySection("Serial + CSV (BLOO)") {
+            SerialCard(label = "Device serial", raw = "fnb58usbc20261223")
+            Spacer(Modifier.height(8.dp))
+            CsvPreview(csv = "time,voltage,current\n0.1,5.01,1.2\n0.2,5.00,1.3\n0.3,4.99,1.4\n")
+        }
+
+        GallerySection("Tier comparison (BLOO)") {
+            TierComparison(tiers = listOf(
+                Tier("Free", "$0", listOf("Basic charts", "1 device"), false),
+                Tier("Pro", "$4/mo", listOf("All charts", "Export", "No ads"), true),
+            ))
         }
 
         if (showStockDialog) {
