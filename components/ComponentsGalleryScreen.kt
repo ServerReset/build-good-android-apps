@@ -487,6 +487,12 @@ import com.lordreset.fnb58.ui.components.OrderTracking
 import com.lordreset.fnb58.ui.components.TrackStep
 import com.lordreset.fnb58.ui.components.SettingsMatrix
 import com.lordreset.fnb58.ui.components.buildTrackSteps
+import com.lordreset.fnb58.ui.components.InvoiceCard
+import com.lordreset.fnb58.ui.components.BandwidthMeter
+import com.lordreset.fnb58.ui.components.PriceBadge
+import com.lordreset.fnb58.ui.components.MiniWizard
+import com.lordreset.fnb58.ui.components.CommentThread
+import com.lordreset.fnb58.ui.components.CommentNode
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -3774,6 +3780,35 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Settings matrix (BLOO)") {
             SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
+        }
+
+
+        GallerySection("Invoice (BLOO)") {
+            InvoiceCard(subtotalCents = 12999, taxRatePercent = 8.25f, discountCents = 1500)
+        }
+
+        GallerySection("Bandwidth + price badge (BLOO)") {
+            BandwidthMeter(usedMbps = 72.5f, limitMbps = 100f)
+            Spacer(Modifier.height(10.dp))
+            BandwidthMeter(usedMbps = 120f, limitMbps = 100f)
+            Spacer(Modifier.height(10.dp))
+            PriceBadge(priceCents = 7999, compareAtCents = 9999)
+        }
+
+        GallerySection("Mini wizard (BLOO)") {
+            MiniWizard()
+        }
+
+        GallerySection("Comment thread (BLOO)") {
+            CommentThread(
+                node = CommentNode(
+                    "1", "Adi", "This component library is getting huge.",
+                    replies = listOf(
+                        CommentNode("2", "Claude", "Tests are green too."),
+                        CommentNode("3", "Gemini", "Ship it."),
+                    ),
+                ),
+            )
         }
 
         if (showStockDialog) {
