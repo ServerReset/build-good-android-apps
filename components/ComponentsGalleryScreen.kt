@@ -561,6 +561,10 @@ import com.lordreset.fnb58.ui.components.IdCard
 import com.lordreset.fnb58.ui.components.PaceCard
 import com.lordreset.fnb58.ui.components.SavingsCard
 import com.lordreset.fnb58.ui.components.HttpStatusCard
+import com.lordreset.fnb58.ui.components.FuelCard
+import com.lordreset.fnb58.ui.components.DataCapCard
+import com.lordreset.fnb58.ui.components.PriorityPresetCard
+import com.lordreset.fnb58.ui.components.NameColorCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4102,6 +4106,19 @@ fun ComponentsGalleryScreen(
             SavingsCard(originalCents = 12999, saleCents = 9999)
             Spacer(Modifier.height(8.dp))
             HttpStatusCard(codes = listOf(200, 404, 503))
+        }
+
+
+        GallerySection("Fuel + data cap (BLOO)") {
+            FuelCard(distanceKm = 120f, kmPerLiter = 14.5f, priceCentsPerLiter = 459)
+            Spacer(Modifier.height(8.dp))
+            DataCapCard(usedMb = 7200, capMb = 10000)
+        }
+
+        GallerySection("Priority + names (BLOO)") {
+            PriorityPresetCard(priorities = listOf(1,2,3,4), presets = listOf(30, 60, 90))
+            Spacer(Modifier.height(8.dp))
+            NameColorCard(names = listOf("Adi", "Maya", "Tom", "Dana"))
         }
 
         if (showStockDialog) {
