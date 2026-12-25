@@ -41,7 +41,7 @@ internal fun TestTheme(dark: Boolean = false, font: Float = 1f, rtl: Boolean = f
         LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalReduceMotion provides still,
     ) {
-        Fnb58Theme(AppSettings(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false), content)
+        Fnb58Theme(AppSettings(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, palette = com.lordreset.fnb58.ui.components.PaletteSource.STUDIO), content)
     }
 }
 

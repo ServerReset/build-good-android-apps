@@ -148,7 +148,9 @@ data class AppSettings(
     val lastName: String = "",
     val autoConnect: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val palette: com.lordreset.fnb58.ui.components.PaletteSource = com.lordreset.fnb58.ui.components.PaletteSource.PHONE,
+    /** Hue (0-360) for [com.lordreset.fnb58.ui.components.PaletteSource.CUSTOM]. */
+    val customHue: Float = 200f,
     val font: FontChoice = FontChoice.SYSTEM,
     val liquidGlass: Boolean = true,
     // (Glass profile is fixed - BLOO normal; no clarity/ultra/lean settings.)

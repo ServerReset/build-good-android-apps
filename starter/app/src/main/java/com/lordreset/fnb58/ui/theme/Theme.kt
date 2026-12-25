@@ -12,6 +12,10 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
+import com.lordreset.fnb58.ui.components.LakeHour
+import com.lordreset.fnb58.ui.components.PaletteSource
+import com.lordreset.fnb58.ui.components.lakeScheme
+import com.lordreset.fnb58.ui.components.seededScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -227,10 +231,13 @@ fun Fnb58Theme(settings: AppSettings, content: @Composable () -> Unit) {
         ThemeMode.DARK -> true
     }
     val context = LocalContext.current
-    val colors = if (settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        if (dark) StudioDarkColors else StudioLightColors
+    val colors = when (settings.palette) {
+        PaletteSource.PHONE -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else if (dark) StudioDarkColors else StudioLightColors
+        PaletteSource.STUDIO -> if (dark) StudioDarkColors else StudioLightColors
+        PaletteSource.LAKE -> lakeScheme(LakeHour.DUSK, dark)
+        PaletteSource.CUSTOM -> seededScheme(settings.customHue, dark)
     }
     val fontFamily = if (settings.font == com.lordreset.fnb58.data.FontChoice.ATKINSON) AtkinsonHyperlegible else FontFamily.SansSerif
     val baseTypography = remember(fontFamily) { buildStudioTypography(fontFamily) }

@@ -117,8 +117,8 @@ fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Mod
     val c = MaterialTheme.colorScheme
     val dark = isDarkSurface()
     fun ink(h: ServiceHealth) = when (h) {
-        ServiceHealth.UP -> if (dark) Color(0xFF0AAC23) else Color(0xFF008A17)
-        ServiceHealth.SLOW -> if (dark) Color(0xFFD28E05) else Color(0xFFF2A600)
+        ServiceHealth.UP -> Status.good(dark)
+        ServiceHealth.SLOW -> Status.warning(dark)
         ServiceHealth.DOWN -> c.error
     }
     val worst = services.mapNotNull { it.second.lastOrNull() }.maxOrNull() ?: ServiceHealth.UP

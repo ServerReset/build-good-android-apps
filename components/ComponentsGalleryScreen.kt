@@ -137,6 +137,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Card
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.SuggestionChip
+import com.lordreset.fnb58.ui.components.PaletteSource
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedButton
@@ -4790,9 +4791,24 @@ private fun GallerySettingsPage(
             }
         }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        SettingRow(icon = R.drawable.ic_auto_awesome, title = "Dynamic color", subtitle = "Material You palette", trailing = {
-            Switch(checked = settings.dynamicColor, onCheckedChange = { onChange(settings.copy(dynamicColor = it)) })
-        })
+        SettingRow(icon = R.drawable.ic_auto_awesome, title = "Colour", subtitle = settings.palette.label)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            PaletteSource.entries.forEachIndexed { index, source ->
+                SegmentedButton(
+                    selected = settings.palette == source,
+                    onClick = { onChange(settings.copy(palette = source)) },
+                    shape = SegmentedButtonDefaults.itemShape(index, PaletteSource.entries.size),
+                ) { Text(source.label) }
+            }
+        }
+        if (settings.palette == PaletteSource.CUSTOM) {
+            Slider(
+                value = settings.customHue,
+                onValueChange = { onChange(settings.copy(customHue = it)) },
+                valueRange = 0f..360f,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            )
+        }
         HorizontalDivider()
         SettingRow(icon = R.drawable.ic_flag, title = "Font", subtitle = settings.font.label)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {

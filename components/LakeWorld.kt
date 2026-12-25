@@ -115,8 +115,14 @@ fun oklch(l: Float, chroma: Float, hue: Float): Color {
 }
 
 /** A whole Material scheme grown from an hour's three hues. */
-fun lakeScheme(hour: LakeHour, dark: Boolean): ColorScheme {
-    val (p, s, t) = hour.hues
+fun lakeScheme(hour: LakeHour, dark: Boolean): ColorScheme = schemeFromHues(hour.hues, dark)
+
+/** A whole scheme grown from one colour: the secondary and tertiary sit at fixed angles from it. */
+fun seededScheme(hue: Float, dark: Boolean): ColorScheme = schemeFromHues(Triple(hue, (hue + 70f) % 360f, (hue + 200f) % 360f), dark)
+
+/** A whole Material scheme grown from three OKLCH hues: primary, secondary, tertiary. */
+fun schemeFromHues(hues: Triple<Float, Float, Float>, dark: Boolean): ColorScheme {
+    val (p, s, t) = hues
     fun n(l: Float, c: Float = 0.018f) = oklch(l, c, p)
     return if (dark) darkColorScheme(
         primary = oklch(0.81f, 0.15f, p), onPrimary = oklch(0.25f, 0.09f, p), primaryContainer = oklch(0.42f, 0.15f, p), onPrimaryContainer = oklch(0.94f, 0.05f, p),

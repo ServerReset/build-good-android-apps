@@ -70,7 +70,7 @@ fun wireLogSection(entries: List<WireEntry>): String {
 fun settingsSection(settings: AppSettings): String = buildString {
     appendLine()
     appendLine("===== Settings =====")
-    appendLine("theme=${settings.themeMode} font=${settings.font} dynamicColor=${settings.dynamicColor} liquidGlass=${settings.liquidGlass} reduceMotion=${settings.reduceMotion}")
+    appendLine("theme=${settings.themeMode} font=${settings.font} palette=${settings.palette} customHue=${settings.customHue} liquidGlass=${settings.liquidGlass} reduceMotion=${settings.reduceMotion}")
     appendLine("alertsEnabled=${settings.alertsEnabled} lowV=${fmt1(settings.alertLowVoltageV)} highV=${fmt1(settings.alertHighVoltageV)} highA=${fmt1(settings.alertHighCurrentA)} highW=${settings.alertHighPowerW.toInt()} highTempC=${fmt1(settings.alertHighTempC)} tempUnit=${settings.tempUnit}")
     appendLine("haptics=${settings.haptics} alertSound=${settings.alertSound}")
     appendLine("autoRecord=${settings.autoRecord} autoConnect=${settings.autoConnect} liveActivity=${settings.liveActivity} keepScreenOn=${settings.keepScreenOn} electricityRate=${fmt2(settings.electricityRatePerKwh)}")
