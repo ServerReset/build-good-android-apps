@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -136,7 +138,7 @@ fun WeatherCard(
 ) {
     val c = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.surfaceContainerLow).padding(20.dp)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(20.dp)
             .semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -160,8 +162,8 @@ fun AlbumTile(
     artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) },
 ) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.clip(RoundedCornerShape(28.dp)).clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay).padding(bottom = 8.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(28.dp))) {
+    Column(modifier.clip(RoundedCornerShape(StudioShape.Dialog)).clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay).padding(bottom = 8.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Dialog))) {
             artwork()
             ShapeBadge(R.drawable.ic_play_arrow, Modifier.align(Alignment.BottomEnd).padding(10.dp), shape = MaterialShapes.Cookie9Sided, tone = ShapeTone.PRIMARY, size = 48.dp)
         }
@@ -176,7 +178,7 @@ fun QuestCard(level: Int, xp: Int, xpToNext: Int, modifier: Modifier = Modifier)
     val c = MaterialTheme.colorScheme
     val part = if (xpToNext <= 0) 1f else (xp.toFloat() / xpToNext).coerceIn(0f, 1f)
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.primaryContainer).padding(20.dp)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.primaryContainer).padding(20.dp)
             .semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {

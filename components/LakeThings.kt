@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.compose.animation.core.*
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -89,7 +91,7 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
         if (beep.value > 0.02f) Text(
             "Beep beep!",
             Modifier.align(Alignment.TopEnd).padding(end = 6.dp).graphicsLayer { val b = beep.value; scaleX = b; scaleY = b; rotationZ = 8f * b; transformOrigin = TransformOrigin(0.2f, 1f); alpha = b.coerceIn(0f, 1f) }
-                .clip(RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp)).background(c.tertiary).padding(horizontal = 16.dp, vertical = 9.dp).clearAndSetSemantics { },
+                .clip(RoundedCornerShape(StudioShape.Nested, StudioShape.Nested, StudioShape.Nested, StudioShape.Hairline)).background(c.tertiary).padding(horizontal = 16.dp, vertical = 9.dp).clearAndSetSemantics { },
             color = c.onTertiary, style = MaterialTheme.typography.titleMedium,
         )
     }
@@ -179,7 +181,7 @@ fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Mo
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val path = remember { Path() }
-    Canvas(modifier.toggleable(on, source, null, true, Role.Switch, onChange).focusRing(focused, RoundedCornerShape(44.dp)).semantics { contentDescription = label }) {
+    Canvas(modifier.toggleable(on, source, null, true, Role.Switch, onChange).focusRing(focused, RoundedCornerShape(StudioShape.Huge)).semantics { contentDescription = label }) {
         val s = size.minDimension; val g = glow.coerceIn(0f, 1.2f); val m = Offset(size.width / 2, size.height * 0.40f)
         val warm = lerp(color, Color.White, 0.62f)
         drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = 0.95f * g.coerceAtMost(1f)), color.copy(alpha = 0.40f * g.coerceAtMost(1f)), Color.Transparent), m, s * 0.68f), s * 0.68f, m)

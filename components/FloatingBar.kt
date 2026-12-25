@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
@@ -105,14 +107,14 @@ private fun BarPillSurface(
 ) {
     if (glass) {
         LiquidGlassSurface(
-            shape = RoundedCornerShape(50),
+            shape = RoundedCornerShape(StudioShape.Pill),
             modifier = modifier,
             hazeState = hazeState,
             tint = Color.Transparent,
         ) { content() }
     } else {
         androidx.compose.material3.Surface(
-            shape = RoundedCornerShape(50),
+            shape = RoundedCornerShape(StudioShape.Pill),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = 6.dp,
             modifier = modifier,

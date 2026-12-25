@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -177,9 +179,9 @@ fun HabitRow(
                         .size(24.dp)
                         .background(
                             if (checked) colors.primary else colors.surfaceContainerHighest,
-                            RoundedCornerShape(7.dp),
+                            RoundedCornerShape(StudioShape.Compact),
                         )
-                        .then(if (!checked) Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(7.dp)) else Modifier)
+                        .then(if (!checked) Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(StudioShape.Compact)) else Modifier)
                         .clickable { onToggle(index) },
                     contentAlignment = Alignment.Center,
                 ) {

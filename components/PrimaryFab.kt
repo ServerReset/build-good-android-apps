@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
@@ -271,7 +273,7 @@ fun ExtendedFab(
     ) {
         if (glass) {
             LiquidGlassSurface(
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(StudioShape.Pill),
                 modifier = Modifier.matchParentSize(),
                 hazeState = hazeState,
                 tint = Color.Transparent,
@@ -279,7 +281,7 @@ fun ExtendedFab(
             ) {}
         } else {
             androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(StudioShape.Pill),
                 color = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
                 modifier = Modifier.matchParentSize(),
             ) {}
@@ -287,7 +289,7 @@ fun ExtendedFab(
         if (primary.icon == R.drawable.ic_stop) RecordingPulse(colors.primary)
         Box(
             Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(StudioShape.Pill))
                 .clickable(
                     interactionSource = interaction,
                     indication = null,

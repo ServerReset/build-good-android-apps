@@ -57,6 +57,30 @@ object StudioShape {
     /** The expressive extraExtraLarge slot; a rounded-square FAB. */
     val Max = Base * 7 / 2
 
+    /** A text field or input well. */
+    val Field = 30.dp
+
+    /** A sheet or a large panel. */
+    val Sheet = 40.dp
+
+    /** A showcase hero block: the biggest rounded panel in a screen. */
+    val Showcase = 52.dp
+
+    /** A calendar cell or a day chip. */
+    val Compact = 7.dp
+
+    /** A nested card inside a card. */
+    val Nested = 22.dp
+
+    /** A glance panel on a glass sheet. */
+    val Glance = 34.dp
+
+    /** A navigation drawer or a rail. */
+    val Drawer = 38.dp
+
+    /** A ledger row or a tall tile. */
+    val Ledger = 48.dp
+
     /** Stadium: a percentage, so chips and resting buttons stay pills at any size. */
     const val Pill = 50
 }

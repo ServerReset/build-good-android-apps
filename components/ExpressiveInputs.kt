@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -52,7 +54,7 @@ internal fun FieldShell(
     content: @Composable () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(StudioShape.Field)
     val edge by animateColorAsState(if (error != null) c.error else if (focused) c.primary else Color.Transparent, label = "fieldEdge")
     Column(modifier.fillMaxWidth()) {
         Column(
@@ -125,7 +127,7 @@ fun AutocompleteField(value: String, onValueChange: (String) -> Unit, options: L
     Column(modifier) {
         ExpressiveField(value, { open = true; onValueChange(it) }, label)
         AnimatedVisibility(open && hits.isNotEmpty(), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-            Column(Modifier.padding(top = 4.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(c.surfaceContainerHigh)) {
+            Column(Modifier.padding(top = 4.dp).fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHigh)) {
                 hits.forEach { hit ->
                     val at = hit.indexOf(value.trim(), ignoreCase = true)
                     val text = buildAnnotatedString {
@@ -148,7 +150,7 @@ fun MultiSelectField(options: List<String>, selected: Set<String>, onSelectedCha
     val c = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
     val turn by animateFloatAsState(if (open) 180f else 0f, motion(Feel.STANDARD), label = "multiTurn")
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(c.surfaceContainerHighest)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHighest)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.DropdownList, onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(horizontal = 18.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -466,7 +468,7 @@ fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, m
     val px by animateFloatAsState(x.coerceIn(-1f, 1f), motion(Feel.QUICK), label = "padX")
     val py by animateFloatAsState(y.coerceIn(-1f, 1f), motion(Feel.QUICK), label = "padY")
     Canvas(
-        modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(44.dp)).background(c.surfaceContainerHigh)
+        modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerHigh)
             .semantics {
                 contentDescription = label
                 stateDescription = "${(x * 100).roundToInt()} across, ${(y * 100).roundToInt()} up"
@@ -514,7 +516,7 @@ fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, m
 fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifier = Modifier, files: List<String> = emptyList(), onRemove: (String) -> Unit = {}) {
     val c = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.surfaceContainerLow).drawBehind {
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).drawBehind {
             drawRoundRect(c.outline, cornerRadius = CornerRadius(32.dp.toPx()), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 8.dp.toPx()))))
         }.padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -538,7 +540,7 @@ fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifi
 fun SaveBar(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifier: Modifier = Modifier, message: String = "Unsaved changes") {
     AnimatedVisibility(visible, modifier, enter = slideInVertically(motion(Feel.STANDARD)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val large = isLargeType()
-        GlassPanel(Modifier.fillMaxWidth(), if (large) RoundedCornerShape(52.dp) else GlassPill, GlassTone.THICK) {
+        GlassPanel(Modifier.fillMaxWidth(), if (large) RoundedCornerShape(StudioShape.Showcase) else GlassPill, GlassTone.THICK) {
             if (large) Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(message, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleSmall)
                 GlassButton("Save", onSave, Modifier.fillMaxWidth(), tone = GlassTone.PROMINENT)

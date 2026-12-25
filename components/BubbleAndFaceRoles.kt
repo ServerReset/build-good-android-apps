@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +26,7 @@ import androidx.compose.ui.unit.dp
 fun Modifier.m3BubbleFill(pending: Boolean = false, outlined: Boolean = false): Modifier {
     val scheme = MaterialTheme.colorScheme
     val fill = scheme.secondaryContainer.copy(alpha = if (pending) 0.55f else 1f)
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(StudioShape.Medium)
     return drawBehind {
         val corner = CornerRadius(shape.topStart.toPx(), shape.topStart.toPx())
         if (outlined) {

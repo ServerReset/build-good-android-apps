@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -270,7 +272,7 @@ private fun RoadTrip(d: DemoState) = Column {
         )
     }
     DemoCar(d, Modifier.padding(top = 10.dp))
-    GlassPanel(Modifier.fillMaxWidth().padding(top = 10.dp), RoundedCornerShape(34.dp)) {
+    GlassPanel(Modifier.fillMaxWidth().padding(top = 10.dp), RoundedCornerShape(StudioShape.Glance)) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 RollingNumber("64%", MaterialTheme.typography.displaySmall, LocalContentColor.current)
@@ -357,7 +359,7 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(300.dp), "Aurora lamp")
-                GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(40.dp)) {
+                GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Sheet)) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Aurora lamp", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
                         Text(if (d.lamp) "Moths included" else "Tap to wake it up", style = MaterialTheme.typography.titleMedium)
@@ -373,7 +375,7 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
                 listOf("In stock", "Under $100", "Handmade", "Dimmable").forEach { l -> GlassChip(l, l in chips, { chips = if (it) chips + l else chips - l }) }
             }
         }
-        item { Surface(shape = RoundedCornerShape(44.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) { HistogramRange(listOf(2, 5, 9, 14, 18, 15, 11, 7, 4, 2, 1, 1), price, { price = it }, 0f..240f, "Price", Modifier.padding(20.dp)) { "$" + it.roundToInt() } } }
+        item { Surface(shape = RoundedCornerShape(StudioShape.Huge), color = MaterialTheme.colorScheme.surfaceContainerLow) { HistogramRange(listOf(2, 5, 9, 14, 18, 15, 11, 7, 4, 2, 1, 1), price, { price = it }, 0f..240f, "Price", Modifier.padding(20.dp)) { "$" + it.roundToInt() } } }
         item { ShapeRating(d.stars, { d.stars = it }, Modifier.fillMaxWidth(), label = "Rate the lamp") }
         item { PassCard("Harbour Lights", "Sat 14 June, 19:30", "https://example.com/t/8F2K-19", listOf("Seat" to "F 12", "Gate" to "B", "Guest" to "Maya L")) }
     }
@@ -504,7 +506,7 @@ fun glassParts(): List<GlassPart> = listOf(
     GlassPart("Tree") { var o by remember { mutableStateOf(setOf("docs")) }; var s by remember { mutableStateOf<String?>("plan") }; TreeView(listOf(TreeNode("docs", "Documents", children = listOf(TreeNode("plan", "Launch plan"), TreeNode("old", "Archive", children = listOf(TreeNode("n1", "Notes"))))), TreeNode("pics", "Pictures", children = listOf(TreeNode("p1", "Lake", R.drawable.ic_image)))), o, { o = it }, selected = s, onSelect = { s = it.id }) },
     GlassPart("Alphabet list") { AlphabetList(listOf("Ada", "Amir", "Bea", "Cleo", "Dario", "Edda", "Finn", "Gus", "Hana", "Ines", "Jules", "Kai", "Lars", "Maya", "Noor", "Otis", "Priya", "Quinn", "Rosa", "Sam", "Tove", "Uma", "Viggo", "Wren", "Zadie"), Modifier.fillMaxWidth().height(480.dp)) },
     GlassPart("List tails and jump") { Column { Flow { JumpToLatest(true, 4, {}); JumpToLatest(true, 0, {}) }; ListFooter(ListTail.LOADING, {}); ListFooter(ListTail.ERROR, {}); ListFooter(ListTail.END, {}) } },
-    GlassPart("Masonry") { Masonry(Modifier.fillMaxWidth()) { listOf(120, 180, 150, 96, 140, 110).forEachIndexed { i, h -> Box(Modifier.height(h.dp).clip(RoundedCornerShape(40.dp))) { CoverArt("tile $i of six") } } } },
+    GlassPart("Masonry") { Masonry(Modifier.fillMaxWidth()) { listOf(120, 180, 150, 96, 140, 110).forEachIndexed { i, h -> Box(Modifier.height(h.dp).clip(RoundedCornerShape(StudioShape.Sheet))) { CoverArt("tile $i of six") } } } },
     GlassPart("Swipe deck") { var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { CoverArt(it); Text(it, Modifier.align(Alignment.BottomStart).padding(20.dp).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge) } },
     GlassPart("Day schedule") { DaySchedule(listOf(DayEvent("Stand-up", 9 * 60, 9 * 60 + 30), DayEvent("Design review", 10 * 60, 11 * 60 + 30, ShapeTone.TERTIARY, "Room 4"), DayEvent("Call with Sam", 10 * 60 + 30, 11 * 60 + 30, ShapeTone.SECONDARY), DayEvent("Lunch", 12 * 60 + 30, 13 * 60 + 30, ShapeTone.NEUTRAL)), from = 9, to = 14, now = 11 * 60 + 45) },
     GlassPart("Board") { var b by remember { mutableStateOf(mapOf("To do" to listOf(BoardTask("1", "Write the invite", "Copy", "Maya Lindqvist"), BoardTask("2", "Book the boat", null, "Sam Oduya")), "Doing" to listOf(BoardTask("3", "Fix the dock light", "Home")), "Done" to emptyList())) }; BoardView(b, { id, to -> b = moveCard(b, id, to) }) },

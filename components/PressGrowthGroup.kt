@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -156,7 +158,7 @@ class PressGrowthGroupScope {
             enabled = enabled,
             interactionSource = interaction,
             modifier = Modifier.then(PressGrowthData(pressFraction = { press }, weight = weight))
-                .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(50), enabled),
+                .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Pill), enabled),
         ) {
             if (icon != null) {
                 MorphLabel(icon = icon, label = label)

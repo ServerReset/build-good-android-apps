@@ -390,13 +390,14 @@ fun SettingSwitchRow(
     enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
+    val touch = rememberTouch()
     val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Row(
         // BLOO ToggleRow pattern: the row itself is the toggleable (single
         // Role.Switch node for TalkBack); the Switch thumb clears semantics.
         modifier = modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand)
-            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, interactionSource = interaction, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, interactionSource = interaction, onValueChange = { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) })
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small), enabled),
         verticalAlignment = Alignment.CenterVertically,

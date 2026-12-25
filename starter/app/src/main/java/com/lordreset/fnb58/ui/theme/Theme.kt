@@ -244,6 +244,7 @@ fun Fnb58Theme(settings: AppSettings, content: @Composable () -> Unit) {
     val windowWidthDp = LocalWindowInfo.current.containerDpSize.width.value
     val typeScale = typographyScaleForWidth(windowWidthDp)
     val typography = remember(typeScale, baseTypography) { scaledStudioTypography(typeScale, baseTypography) }
+    androidx.compose.runtime.CompositionLocalProvider(com.lordreset.fnb58.ui.components.LocalHaptics provides settings.haptics) {
     MaterialExpressiveTheme(
         colorScheme = colors,
         motionScheme = MotionScheme.expressive(),
@@ -251,6 +252,7 @@ fun Fnb58Theme(settings: AppSettings, content: @Composable () -> Unit) {
         typography = typography,
         content = content,
     )
+    }
 }
 
 val NumberTextStyle: TextStyle

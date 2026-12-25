@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -136,7 +138,7 @@ fun ExpressiveHero(
     val turn = if (calm) null else rememberInfiniteTransition(label = "hero").animateFloat(
         0f, 360f, infiniteRepeatable(tween(Timing.TURN_SLOW, easing = LinearEasing)), label = "heroTurn",
     )
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(52.dp)).background(fill)) {
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(fill)) {
         // matchParentSize: the shape bleeds off the card and never makes it taller.
         Box(Modifier.matchParentSize()) { Box(
             Modifier.align(Alignment.TopEnd).offset(x = 70.dp, y = (-64).dp).requiredSize(220.dp)
@@ -249,7 +251,7 @@ fun ShapeStat(
     // The badge's own shape again, huge, bleeding off the corner.
     val motif = (if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided).toShape()
     Column(
-        modifier.clip(RoundedCornerShape(40.dp)).background(fill).drawWithCache {
+        modifier.clip(RoundedCornerShape(StudioShape.Sheet)).background(fill).drawWithCache {
             val big = 150.dp.toPx(); val outline = motif.createOutline(Size(big, big), layoutDirection, this)
             onDrawBehind { withTransform({ translate(size.width - big * 0.62f, -big * 0.34f); rotate(14f, Offset(big / 2, big / 2)) }) { drawOutline(outline, ink.copy(alpha = 0.10f)) } }
         }.padding(18.dp).semantics(mergeDescendants = true) { },
@@ -366,7 +368,7 @@ fun FlipCard(
     Box(
         modifier.fillMaxWidth().heightIn(min = 180.dp)
             .graphicsLayer { rotationY = turn; cameraDistance = 14f * density; val lift = 1f - 0.1f * sin(turn / 180f * PI.toFloat()); scaleX = lift; scaleY = lift }
-            .clip(RoundedCornerShape(44.dp))
+            .clip(RoundedCornerShape(StudioShape.Huge))
             .background(if (showBack) c.tertiaryContainer else c.primaryContainer)
             .drawBehind {
                 val d = 26.dp.toPx(); val step = 54.dp.toPx(); val o = print.createOutline(Size(d, d), layoutDirection, this)
@@ -441,7 +443,7 @@ internal fun Modifier.wiggle(): Modifier {
 fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(40.dp)).background(c.tertiaryContainer).padding(18.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Sheet)).background(c.tertiaryContainer).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ShapeBadge(R.drawable.ic_local_fire_department, Modifier.wiggle(), shape = MaterialShapes.VerySunny, tone = ShapeTone.VIVID, size = 72.dp)
@@ -506,7 +508,7 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
     var before by remember { mutableStateOf(picked) }
     LaunchedEffect(picked) { if (picked != before && picked == correct) burst.fire(); before = picked }
     Box(modifier) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.surfaceContainer).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainer).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(question, style = MaterialTheme.typography.titleLarge)
         answers.forEachIndexed { i, a ->
             val right = picked != null && i == correct

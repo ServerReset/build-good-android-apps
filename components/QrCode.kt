@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
@@ -171,7 +173,7 @@ fun qrMatrix(text: String): List<BooleanArray>? {
 fun QrCode(text: String, label: String, modifier: Modifier = Modifier) {
     val m = remember(text) { qrMatrix(text) } ?: return
     Canvas(
-        modifier.aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(20.dp)
+        modifier.aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Large)).background(Color.White).padding(20.dp)
             .semantics { contentDescription = label },
     ) {
         val s = size.width / m.size

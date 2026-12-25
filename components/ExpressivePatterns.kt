@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -95,7 +97,7 @@ fun Paywall(
 /** Consent with refusing exactly as easy as accepting. */
 @Composable
 fun ConsentCard(title: String, text: String, onAccept: () -> Unit, onReject: () -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(44.dp), GlassTone.THICK) {
+    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Huge), GlassTone.THICK) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_cookie, size = 44.dp); Text(title, Modifier.padding(start = 14.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
             Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -122,7 +124,7 @@ fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Mod
         ServiceHealth.DOWN -> c.error
     }
     val worst = services.mapNotNull { it.second.lastOrNull() }.maxOrNull() ?: ServiceHealth.UP
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.surfaceContainerLow).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ShapeBadge(if (worst == ServiceHealth.UP) R.drawable.ic_check else R.drawable.ic_warning, tone = if (worst == ServiceHealth.DOWN) ShapeTone.ERROR else ShapeTone.PRIMARY)
             Text(if (worst == ServiceHealth.UP) "All systems operational" else "Some systems need attention", Modifier.padding(start = 14.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
@@ -188,7 +190,7 @@ private val HourSpread = object : Arrangement.Horizontal {
 @Composable
 fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(52.dp)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(24.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(place, style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
@@ -217,7 +219,7 @@ fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: 
 fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<String, String>>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     // Its own layer, so the ticket's notches are real holes and not painted dots.
-    Column(modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(RoundedCornerShape(52.dp)).background(c.primary)) {
+    Column(modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(RoundedCornerShape(StudioShape.Showcase)).background(c.primary)) {
         // Its own poster across the top, like any ticket worth keeping.
         Box(Modifier.fillMaxWidth().height(132.dp)) { CoverArt(title) }
         Column(Modifier.padding(24.dp)) {
@@ -240,7 +242,7 @@ fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<St
 /** Buy box that stays with the reader: price, quantity and the button on one piece of glass. */
 @Composable
 fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: () -> Unit, modifier: Modifier = Modifier, buyLabel: String = "Add to cart") {
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(52.dp), GlassTone.THICK) {
+    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Showcase), GlassTone.THICK) {
         // The price is what must never be cut, so with large type the button takes its own line.
         if (isLargeType()) Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SpreadRow { Text(price, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1); GlassStepper(quantity, onQuantity, "Quantity", range = 1..9) }
@@ -259,7 +261,7 @@ fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> 
     val c = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onAttach != null) GlassIconButton(R.drawable.ic_add, "Attach", onAttach, size = 52.dp)
-        GlassPanel(Modifier.weight(1f).heightIn(min = 52.dp), RoundedCornerShape(34.dp), contentAlignment = Alignment.CenterStart) {
+        GlassPanel(Modifier.weight(1f).heightIn(min = 52.dp), RoundedCornerShape(StudioShape.Glance), contentAlignment = Alignment.CenterStart) {
             Row(verticalAlignment = Alignment.Bottom) {
                 BasicTextField(
                     value, onValueChange, Modifier.weight(1f).padding(horizontal = 18.dp, vertical = 14.dp).semantics { contentDescription = placeholder },

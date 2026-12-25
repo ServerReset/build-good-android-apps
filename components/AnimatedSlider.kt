@@ -115,6 +115,7 @@ fun AnimatedSlider(
     // callback once silently undid a change made since.
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val currentOnStepTick by rememberUpdatedState(onStepTick)
+    val touch = rememberTouch()
     val currentOnSettle by rememberUpdatedState(onSettle)
     val currentReduceMotion by rememberUpdatedState(reduceMotion)
     val dotOnActive = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
@@ -170,6 +171,7 @@ fun AnimatedSlider(
         val clamped = raw.coerceIn(valueRange.start, valueRange.endInclusive)
         val s = snapToStep(clamped, valueRange, steps)
         if (steps > 0 && s != prevStep) {
+            touch(Touch.TICK)
             currentOnStepTick()
             prevStep = s
         }

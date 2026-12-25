@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -111,7 +113,7 @@ fun BigAction(
     val burst = remember { BurstState() }
     Box(modifier.zIndex(1f), contentAlignment = Alignment.Center) {
         GlassPanel(
-            Modifier.fillMaxWidth().heightIn(min = 96.dp), RoundedCornerShape(48.dp), tone,
+            Modifier.fillMaxWidth().heightIn(min = 96.dp), RoundedCornerShape(StudioShape.Ledger), tone,
             onClick = { if (celebrate) burst.fire(); onClick() },
         ) {
             Row(Modifier.padding(horizontal = 32.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -137,7 +139,7 @@ fun SplitAction(
     var open by remember { mutableStateOf(false) }
     val f by animateFloatAsState(if (open) 1f else 0f, motion(Feel.EXPRESSIVE), label = "split")
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassPanel(Modifier.weight(1f, fill = false).heightIn(min = 60.dp), RoundedCornerShape(30.dp, 8.dp, 8.dp, 30.dp), tone, 4.dp, onClick = onClick) {
+        GlassPanel(Modifier.weight(1f, fill = false).heightIn(min = 60.dp), RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone, 4.dp, onClick = onClick) {
             Row(Modifier.padding(start = 24.dp, end = 18.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (icon != null) Icon(painterResource(icon), null, Modifier.size(24.dp))
                 Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -317,7 +319,7 @@ fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
     val blink = if (calm) null else rememberInfiniteTransition(label = "blink").animateFloat(
         1f, 1f, infiniteRepeatable(keyframes { durationMillis = 3600; 1f at 0; 1f at 3200; 0.08f at 3300; 1f at 3420 }), label = "blinkLid",
     )
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.surfaceContainerLow).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Box(
             Modifier.size(168.dp).graphicsLayer { rotationZ = giggle.value; val s = 1f + abs(giggle.value) / 160f; scaleX = s; scaleY = s }
@@ -464,7 +466,7 @@ fun ScratchCard(
     var was by remember { mutableStateOf(revealed) }
     LaunchedEffect(revealed) { if (revealed && !was) burst.fire(); was = revealed }
     val shapes = listOf(MaterialShapes.Cookie7Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny).map { it.toPath() }
-    val shape = RoundedCornerShape(44.dp)
+    val shape = RoundedCornerShape(StudioShape.Huge)
     Box(modifier.zIndex(1f).fillMaxWidth().heightIn(min = 180.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxWidth().heightIn(min = 180.dp).clip(shape).background(c.tertiaryContainer).then(if (revealed) Modifier else Modifier.clearAndSetSemantics { }), contentAlignment = Alignment.Center) {
             CompositionLocalProvider(LocalContentColor provides c.onTertiaryContainer) { prize() }
@@ -519,7 +521,7 @@ fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier,
     val f = if (goal > 0) (points.toFloat() / goal).coerceIn(0f, 1f) else 1f
     val left = (goal - points).coerceAtLeast(0)
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.primaryContainer).padding(20.dp).semantics(mergeDescendants = true) { },
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.primaryContainer).padding(20.dp).semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Box(Modifier.size(88.dp).popIn(level), contentAlignment = Alignment.Center) {
@@ -598,7 +600,7 @@ fun <T> ShapeCarousel(
                         val s = 1f - 0.10f * abs(off)
                         scaleX = s; scaleY = s
                         if (!calm) rotationZ = off * if (rtl) -5f else 5f
-                    }.liquidPress(interaction, RoundedCornerShape(44.dp)).clickable(interaction, null, role = Role.Button) { onClick(item) }.focusRing(focused, RoundedCornerShape(44.dp)).padding(bottom = 8.dp),
+                    }.liquidPress(interaction, RoundedCornerShape(StudioShape.Huge)).clickable(interaction, null, role = Role.Button) { onClick(item) }.focusRing(focused, RoundedCornerShape(StudioShape.Huge)).padding(bottom = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.size(size).padding(4.dp).clip(CarouselShapes[i % CarouselShapes.size].toShape())) { picture(item) }

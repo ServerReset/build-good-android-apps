@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -862,7 +864,7 @@ fun GlassLevel(
     val at by animateFloatAsState(value.coerceIn(0f, 1f), if (held) androidx.compose.animation.core.snap() else motion(Feel.STANDARD), label = "levelAt")
     val lag by animateFloatAsState(value.coerceIn(0f, 1f), motion(Feel.BROAD), label = "levelLag")
     val pool = remember { androidx.compose.ui.graphics.Path() }
-    val shape = RoundedCornerShape(36.dp)
+    val shape = RoundedCornerShape(StudioShape.Hero)
     GlassPanel(
         modifier
             .defaultMinSize(72.dp, 160.dp)

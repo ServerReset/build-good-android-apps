@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -104,7 +106,7 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
         LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(end = 40.dp)) {
             items(sorted.size) { i ->
                 val first = index.values.contains(i)
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Button) { onClick(sorted[i]) }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(StudioShape.Dialog)).clickable(role = Role.Button) { onClick(sorted[i]) }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (first) letters[index.values.indexOf(i)].toString() else "", Modifier.width(28.dp).clearAndSetSemantics { }, style = MaterialTheme.typography.titleMedium, color = c.primary)
                     ShapeAvatar(sorted[i], Modifier.clearAndSetSemantics { }, 42.dp)
                     Text(sorted[i], Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -128,7 +130,7 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
             }
         }
         held?.let {
-            GlassPanel(Modifier.align(Alignment.Center).size(96.dp), RoundedCornerShape(44.dp), GlassTone.THICK) { Text(it.toString(), style = MaterialTheme.typography.displaySmall) }
+            GlassPanel(Modifier.align(Alignment.Center).size(96.dp), RoundedCornerShape(StudioShape.Huge), GlassTone.THICK) { Text(it.toString(), style = MaterialTheme.typography.displaySmall) }
         }
     }
 }
@@ -225,7 +227,7 @@ fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modi
                             translationX = x.value; rotationZ = x.value / width * 14f
                             translationY = back * 12.dp.toPx(); scaleX = 1f - 0.06f * back
                             transformOrigin = TransformOrigin(0.5f, 1f)
-                        }.clip(RoundedCornerShape(52.dp)).background(c.surfaceContainerHigh),
+                        }.clip(RoundedCornerShape(StudioShape.Showcase)).background(c.surfaceContainerHigh),
                     ) {
                         card(item)
                         // Cards behind are a stack's edge, not a second picture.
@@ -299,7 +301,7 @@ fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int
                 if (f <= s) return@forEachIndexed
                 Column(
                     Modifier.offset(w / count * lane, rowHeight * ((s - from * 60) / 60f)).size(w / count, rowHeight * ((f - s) / 60f)).padding(2.dp)
-                        .clip(RoundedCornerShape(22.dp)).background(fill).clickable(role = Role.Button) { onClick(e) }
+                        .clip(RoundedCornerShape(StudioShape.Nested)).background(fill).clickable(role = Role.Button) { onClick(e) }
                         .semantics(mergeDescendants = true) { contentDescription = "${e.title}, ${clock(e.start)} to ${clock(e.end)}" + (e.place?.let { ", $it" } ?: "") }
                         .padding(horizontal = 12.dp, vertical = if (f - s <= 30) 2.dp else 8.dp),
                 ) {
@@ -332,7 +334,7 @@ fun BoardView(board: Map<String, List<BoardTask>>, onMove: (id: String, to: Stri
     val c = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         board.forEach { (name, cards) ->
-            Column(Modifier.width(240.dp).clip(RoundedCornerShape(36.dp)).background(c.surfaceContainerLow).padding(12.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.width(240.dp).clip(RoundedCornerShape(StudioShape.Hero)).background(c.surfaceContainerLow).padding(12.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                     Text(name, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text("${cards.size}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
@@ -340,7 +342,7 @@ fun BoardView(board: Map<String, List<BoardTask>>, onMove: (id: String, to: Stri
                 cards.forEach { card ->
                     key(card.id) {
                         var menu by remember { mutableStateOf(false) }
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainerHighest).padding(start = 14.dp, bottom = 12.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(c.surfaceContainerHighest).padding(start = 14.dp, bottom = 12.dp)) {
                             Row(verticalAlignment = Alignment.Top) {
                                 Text(card.title, Modifier.weight(1f).padding(top = 12.dp), style = MaterialTheme.typography.bodyLarge)
                                 GlassMenu(menu, { menu = false }, board.keys.filter { it != name }.map { GlassMenuItem("Move to $it", R.drawable.ic_arrow_forward) { onMove(card.id, it) } }) {

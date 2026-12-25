@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -418,7 +420,7 @@ fun HeroPebble(
 ) {
     val c = MaterialTheme.colorScheme
     val open by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "heroOpen")
-    val shape = RoundedCornerShape(36.dp)
+    val shape = RoundedCornerShape(StudioShape.Hero)
     val type = MaterialTheme.typography
     val dark = isDarkSurface()
     CompositionLocalProvider(LocalContentColor provides c.inverseOnSurface, LocalInsideGlass provides false) {
@@ -525,7 +527,7 @@ fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modi
     val text = if (value == 0) "Off" else (words.getOrNull(kotlin.math.abs(value) - 1) ?: "${kotlin.math.abs(value)}") + if (value < 0) " cool" else " heat"
     val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Art.Cool else Art.Warm, motion(Feel.FADE), label = "warmCool")
     val surface = MaterialTheme.colorScheme.onSurface
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(surface.copy(alpha = 0.05f)).padding(12.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(surface.copy(alpha = 0.05f)).padding(12.dp)) {
         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (value == 0) tint else readable(tint))

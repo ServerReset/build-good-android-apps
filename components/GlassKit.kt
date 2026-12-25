@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
@@ -168,7 +170,7 @@ object GlassChrome {
     )
 }
 
-val GlassPill = RoundedCornerShape(50)
+val GlassPill = RoundedCornerShape(StudioShape.Pill)
 val GlassPanelShape = RoundedCornerShape(GlassMetrics.PanelRadius)
 
 /** True inside a [GlassPanel]: nested controls draw a fill, not a second lens. */

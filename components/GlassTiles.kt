@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -113,7 +115,7 @@ fun GlassNowPlaying(
     art: @Composable BoxScope.() -> Unit = { CoverArt(track.title) },
 ) {
     val c = MaterialTheme.colorScheme
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(44.dp)) {
+    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Huge)) {
         Column(Modifier.padding(20.dp)) {
             TurningCover(playing, Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 14.dp), art = art)
             Text(track.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -207,7 +209,7 @@ fun GlassCallBar(
     onEnd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassPanel(modifier, RoundedCornerShape(40.dp)) {
+    GlassPanel(modifier, RoundedCornerShape(StudioShape.Sheet)) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CallToggle(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic, "Mute", muted, onMuted)
             CallToggle(if (video) R.drawable.ic_videocam else R.drawable.ic_videocam_off, "Camera", video, onVideo)
@@ -249,12 +251,12 @@ fun GlassMediaCard(
     image: @Composable BoxScope.() -> Unit = { CoverArt(title) },
 ) {
     val c = MaterialTheme.colorScheme
-    Box(modifier.fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(44.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)) {
+    Box(modifier.fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(StudioShape.Huge)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)) {
         // The picture is its own haze source, so the caption bends the picture and not the page.
         val haze = dev.chrisbanes.haze.rememberHazeState()
         Box(Modifier.matchParentSize().hazeSource(haze), content = image)
         CompositionLocalProvider(LocalGlassHazeState provides haze) {
-        GlassPanel(Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(), RoundedCornerShape(28.dp), GlassTone.THICK, 0.dp, contentAlignment = Alignment.CenterStart) {
+        GlassPanel(Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(), RoundedCornerShape(StudioShape.Dialog), GlassTone.THICK, 0.dp, contentAlignment = Alignment.CenterStart) {
             Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

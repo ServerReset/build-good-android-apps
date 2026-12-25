@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -154,7 +156,7 @@ fun GlassTabBar(
             // Glass: a second drop. Material: the bar's own FAB, squarer and in the other accent.
             GlassIconButton(
                 accessory.icon, accessory.label, accessory.onClick, size = GlassMetrics.Bar, enabled = accessory.enabled, badge = accessory.badge,
-                tone = if (glass) GlassTone.REGULAR else GlassTone.ACCENT, shape = if (glass) GlassPill else RoundedCornerShape(24.dp),
+                tone = if (glass) GlassTone.REGULAR else GlassTone.ACCENT, shape = if (glass) GlassPill else RoundedCornerShape(StudioShape.Large),
             )
         }
     }
@@ -251,7 +253,7 @@ fun GlassSideRail(
     val glass = glassOn()
     val width by animateDpAsState(if (expanded) 220.dp else 76.dp, motion(Feel.STANDARD), label = "railWidth")
     val at by animateFloatAsState(selected.toFloat(), motion(Feel.STANDARD), label = "railAt")
-    GlassPanel(modifier.width(width), RoundedCornerShape(38.dp)) {
+    GlassPanel(modifier.width(width), RoundedCornerShape(StudioShape.Drawer)) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (header != null) { header(); Spacer(Modifier.height(12.dp)) }
             Column(

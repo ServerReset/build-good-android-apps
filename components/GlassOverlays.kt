@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.components
 
+import com.lordreset.fnb58.ui.theme.StudioShape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -131,7 +133,7 @@ fun GlassMenu(
     anchor: @Composable () -> Unit,
 ) = GlassAnchored(expanded, onDismiss, modifier, title ?: "Menu", popup = {
     val c = MaterialTheme.colorScheme
-    GlassPanel(Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), RoundedCornerShape(32.dp), GlassTone.THICK, 16.dp) {
+    GlassPanel(Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), RoundedCornerShape(StudioShape.Big), GlassTone.THICK, 16.dp) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
             if (title != null) {
                 Text(title, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
@@ -147,13 +149,13 @@ fun GlassMenu(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(StudioShape.Large))
                         .background(ink.copy(alpha = wash))
                         .clickable(interaction, null, item.enabled, role = if (item.checked != null) Role.Checkbox else Role.Button) {
                             onDismiss(); item.onClick()
                         }
                         .then(if (item.checked != null) Modifier.semantics { stateDescription = if (item.checked) "On" else "Off" } else Modifier)
-                        .focusRing(focused, RoundedCornerShape(24.dp))
+                        .focusRing(focused, RoundedCornerShape(StudioShape.Large))
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -375,7 +377,7 @@ fun GlassAlert(
                     alpha = (p * 2f).coerceIn(0f, 1f); scaleX = 0.72f + 0.28f * p; scaleY = 0.72f + 0.28f * p
                 }
                 .semantics { paneTitle = title; dismiss { onDismiss(); true } },
-            RoundedCornerShape(48.dp), GlassTone.THICK, 20.dp,
+            RoundedCornerShape(StudioShape.Ledger), GlassTone.THICK, 20.dp,
         ) {
             Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (icon != null) ShapeBadge(icon, tone = if (destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 88.dp, shape = MaterialShapes.SoftBurst)
