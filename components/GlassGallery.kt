@@ -78,7 +78,7 @@ fun GlassGalleryScreen(
             glassEnabled = glass,
             backdrop = { LakeScene(hour, cabin = tab != 0, scroll = { scroll.depth }) },
             chrome = {
-                if (!wide || tab in listOf(0, 2, 3)) GlassEdgeFade(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (wide || tab == 1 || tab == 4) 120.dp else 210.dp, strength = 0.85f)
+                if (!wide || tab in listOf(0, 2, 3)) GlassEdgeFade(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (wide || tab == 1 || tab == 4) 120.dp else 210.dp, strength = 0.85f, solid = tab == 0)
                 GlassTopBar(
                     listOf("Good evening", "Listen", "Maya Lindqvist", "Shop", "Parts")[tab],
                     scrim = !scroll.atTop,
