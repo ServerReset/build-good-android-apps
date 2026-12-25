@@ -328,16 +328,41 @@ enum class GlassRole(val shape: RoundedCornerShape, val tone: GlassTone) {
     PILL_ACCENT(GlassPill, GlassTone.ACCENT),
     PILL_DANGER(GlassPill, GlassTone.DANGER),
     PILL_CLEAR(GlassPill, GlassTone.CLEAR),
-    /** A panel: a card-sized glass surface, such as a sheet or a tile. */
+    /** A panel: a card-sized glass surface. */
     PANEL(GlassPanelShape, GlassTone.REGULAR),
     PANEL_THICK(GlassPanelShape, GlassTone.THICK),
     PANEL_PROMINENT(GlassPanelShape, GlassTone.PROMINENT),
+    /** A hero block on a screen. */
+    HERO(RoundedCornerShape(StudioShape.Huge), GlassTone.THICK),
+    /** A showcase block: the biggest panel in a screen. */
+    SHOWCASE(RoundedCornerShape(StudioShape.Showcase), GlassTone.THICK),
+    /** A sheet that rises from an edge. */
+    SHEET(RoundedCornerShape(StudioShape.Sheet), GlassTone.REGULAR),
+    /** A tile in a grid or a row of tiles. */
+    TILE(RoundedCornerShape(StudioShape.Glance), GlassTone.REGULAR),
+    /** A navigation drawer or rail. */
+    DRAWER(RoundedCornerShape(StudioShape.Drawer), GlassTone.REGULAR),
+    /** A dialog. */
+    DIALOG(RoundedCornerShape(StudioShape.Dialog), GlassTone.THICK),
+    /** A popover or a menu. */
+    POPOVER(RoundedCornerShape(StudioShape.Big), GlassTone.THICK),
 }
 
 /** A glass surface for a [GlassRole]. */
 @Composable
-fun GlassPanel(modifier: Modifier, role: GlassRole, content: @Composable BoxScope.() -> Unit) =
-    GlassPanel(modifier = modifier, shape = role.shape, tone = role.tone, content = content)
+fun GlassPanel(
+    style: GlassRole,
+    modifier: Modifier = Modifier,
+    elevation: Dp = 10.dp,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    contentDescription: String? = null,
+    contentAlignment: Alignment = Alignment.Center,
+    content: @Composable BoxScope.() -> Unit,
+) = GlassPanel(
+    modifier = modifier, shape = style.shape, tone = style.tone, elevation = elevation, onClick = onClick,
+    enabled = enabled, contentDescription = contentDescription, contentAlignment = contentAlignment, content = content,
+)
 
 @Composable
 fun GlassPanel(

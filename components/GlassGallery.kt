@@ -272,7 +272,7 @@ private fun RoadTrip(d: DemoState) = Column {
         )
     }
     DemoCar(d, Modifier.padding(top = 10.dp))
-    GlassPanel(Modifier.fillMaxWidth().padding(top = 10.dp), RoundedCornerShape(StudioShape.Glance)) {
+    GlassPanel(style = GlassRole.TILE, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 RollingNumber("64%", MaterialTheme.typography.displaySmall, LocalContentColor.current)
@@ -359,7 +359,7 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(300.dp), "Aurora lamp")
-                GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Sheet)) {
+                GlassPanel(style = GlassRole.SHEET, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Aurora lamp", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
                         Text(if (d.lamp) "Moths included" else "Tap to wake it up", style = MaterialTheme.typography.titleMedium)

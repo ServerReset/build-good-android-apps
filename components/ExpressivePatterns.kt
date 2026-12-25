@@ -97,7 +97,7 @@ fun Paywall(
 /** Consent with refusing exactly as easy as accepting. */
 @Composable
 fun ConsentCard(title: String, text: String, onAccept: () -> Unit, onReject: () -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Huge), GlassTone.THICK) {
+    GlassPanel(style = GlassRole.HERO, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_cookie, size = 44.dp); Text(title, Modifier.padding(start = 14.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
             Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -242,7 +242,7 @@ fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<St
 /** Buy box that stays with the reader: price, quantity and the button on one piece of glass. */
 @Composable
 fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: () -> Unit, modifier: Modifier = Modifier, buyLabel: String = "Add to cart") {
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Showcase), GlassTone.THICK) {
+    GlassPanel(style = GlassRole.SHOWCASE, modifier = modifier.fillMaxWidth()) {
         // The price is what must never be cut, so with large type the button takes its own line.
         if (isLargeType()) Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SpreadRow { Text(price, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1); GlassStepper(quantity, onQuantity, "Quantity", range = 1..9) }
@@ -261,7 +261,7 @@ fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> 
     val c = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onAttach != null) GlassIconButton(R.drawable.ic_add, "Attach", onAttach, size = 52.dp)
-        GlassPanel(Modifier.weight(1f).heightIn(min = 52.dp), RoundedCornerShape(StudioShape.Glance), contentAlignment = Alignment.CenterStart) {
+        GlassPanel(style = GlassRole.TILE, modifier = Modifier.weight(1f).heightIn(min = 52.dp), contentAlignment = Alignment.CenterStart) {
             Row(verticalAlignment = Alignment.Bottom) {
                 BasicTextField(
                     value, onValueChange, Modifier.weight(1f).padding(horizontal = 18.dp, vertical = 14.dp).semantics { contentDescription = placeholder },
@@ -269,7 +269,7 @@ fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> 
                     decorationBox = { f -> if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant); f() },
                 )
                 AnimatedVisibility(value.isNotBlank(), enter = scaleIn(motion(Feel.EXPRESSIVE)) + fadeIn(), exit = scaleOut() + fadeOut()) {
-                    GlassPanel(Modifier.padding(2.dp).size(48.dp), GlassPill, GlassTone.PROMINENT, onClick = onSend, contentDescription = "Send") { Icon(painterResource(R.drawable.ic_send), null, Modifier.size(22.dp)) }
+                    GlassPanel(style = GlassRole.PILL_PROMINENT, modifier = Modifier.padding(2.dp).size(48.dp), onClick = onSend, contentDescription = "Send") { Icon(painterResource(R.drawable.ic_send), null, Modifier.size(22.dp)) }
                 }
             }
         }

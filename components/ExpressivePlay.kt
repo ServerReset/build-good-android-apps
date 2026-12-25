@@ -212,7 +212,7 @@ fun ReactionBar(
     val pick by rememberUpdatedState(onSelect)
     // The tray clips; the emoji stand on top of it so they can rise out.
     Box(modifier.padding(top = 20.dp).width(IntrinsicSize.Min), contentAlignment = Alignment.Center) {
-        GlassPanel(Modifier.matchParentSize(), GlassPill) { }
+        GlassPanel(style = GlassRole.PILL, modifier = Modifier.matchParentSize()) { }
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 6.dp).selectableGroup().pointerInput(reactions.size, rtl) {
                 fun slot(x: Float) = (if (rtl) size.width - x else x) / size.width * reactions.size - 0.5f

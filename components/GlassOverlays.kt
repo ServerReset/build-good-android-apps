@@ -133,7 +133,7 @@ fun GlassMenu(
     anchor: @Composable () -> Unit,
 ) = GlassAnchored(expanded, onDismiss, modifier, title ?: "Menu", popup = {
     val c = MaterialTheme.colorScheme
-    GlassPanel(Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), RoundedCornerShape(StudioShape.Big), GlassTone.THICK, 16.dp) {
+    GlassPanel(style = GlassRole.POPOVER, modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), elevation = 16.dp) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
             if (title != null) {
                 Text(title, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
@@ -187,7 +187,7 @@ fun GlassPopover(
     content: @Composable ColumnScope.() -> Unit,
     anchor: @Composable () -> Unit,
 ) = GlassAnchored(expanded, onDismiss, modifier, title, popup = {
-    GlassPanel(Modifier.widthIn(max = 340.dp), GlassPanelShape, GlassTone.THICK, 16.dp) {
+    GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.widthIn(max = 340.dp), elevation = 16.dp) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
@@ -323,7 +323,7 @@ fun GlassActionSheet(
                 .semantics { paneTitle = title; dismiss { onDismiss(); true } },
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GlassPanel(Modifier.fillMaxWidth(), GlassRole.PANEL_THICK) {
+            GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -343,7 +343,7 @@ fun GlassActionSheet(
                     }
                 }
             }
-            GlassPanel(Modifier.fillMaxWidth().height(56.dp), GlassPill, GlassTone.THICK, onClick = onDismiss) {
+            GlassPanel(style = GlassRole.PILL_THICK, modifier = Modifier.fillMaxWidth().height(56.dp), onClick = onDismiss) {
                 Text("Cancel", style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -422,12 +422,9 @@ fun GlassBanner(
                     rememberDraggableState { pull = (pull + it).coerceAtMost(12f) }, Orientation.Vertical,
                     onDragStopped = { if (pull < -40f || it < -800f) leave() else pull = 0f },
                 ),
-        ) { GlassPanel(
-            Modifier.fillMaxWidth()
+        ) { GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()
                 .graphicsLayer { translationY = pull - (1f - progress.value) * (size.height + 80.dp.toPx()) }
-                .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite; dismiss { leave(); true } },
-            GlassPanelShape, GlassTone.THICK, 14.dp,
-        ) {
+                .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite; dismiss { leave(); true } }, elevation = 14.dp) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ShapeBadge(icon, Modifier.wiggle(), tone = ShapeTone.VIVID, size = 46.dp)
                 Column(Modifier.weight(1f)) {
@@ -463,13 +460,10 @@ fun GlassUndoBar(
     }
     GlassPresence(visible) { progress ->
         val c = MaterialTheme.colorScheme
-        GlassPanel(
-            modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset, start = 16.dp, end = 16.dp).graphicsLayer {
+        GlassPanel(style = GlassRole.PILL_THICK, modifier = modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset, start = 16.dp, end = 16.dp).graphicsLayer {
                 val p = progress.value
                 alpha = p.coerceIn(0f, 1f); translationY = (1f - p) * 60.dp.toPx(); scaleX = 0.9f + 0.1f * p; scaleY = 0.9f + 0.1f * p
-            }.semantics { liveRegion = LiveRegionMode.Polite },
-            GlassRole.PILL_THICK,
-        ) {
+            }.semantics { liveRegion = LiveRegionMode.Polite }) {
             Row(Modifier.padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(20.dp)) {
                     val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)

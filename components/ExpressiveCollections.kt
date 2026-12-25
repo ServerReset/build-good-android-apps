@@ -114,7 +114,7 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
             }
         }
         if (letters.size > 1) {
-            GlassPanel(Modifier.align(Alignment.CenterEnd).padding(vertical = 8.dp).width(32.dp), GlassPill, elevation = 3.dp) {
+            GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.CenterEnd).padding(vertical = 8.dp).width(32.dp), elevation = 3.dp) {
                 Column(
                     Modifier.padding(vertical = 8.dp).clearAndSetSemantics { }.pointerInput(letters) {
                         awaitEachGesture {
@@ -130,7 +130,7 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
             }
         }
         held?.let {
-            GlassPanel(Modifier.align(Alignment.Center).size(96.dp), RoundedCornerShape(StudioShape.Huge), GlassTone.THICK) { Text(it.toString(), style = MaterialTheme.typography.displaySmall) }
+            GlassPanel(style = GlassRole.HERO, modifier = Modifier.align(Alignment.Center).size(96.dp)) { Text(it.toString(), style = MaterialTheme.typography.displaySmall) }
         }
     }
 }

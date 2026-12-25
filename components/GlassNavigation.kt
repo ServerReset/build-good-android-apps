@@ -128,7 +128,7 @@ fun GlassTabBar(
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val full = maxWidth
                 val width = lerp(full, 64.dp, fold.coerceIn(0f, 1.05f)).coerceAtLeast(56.dp)
-                GlassPanel(Modifier.size(width, GlassMetrics.Bar), GlassPill) {
+                GlassPanel(style = GlassRole.PILL, modifier = Modifier.size(width, GlassMetrics.Bar)) {
                     if (fold < 0.5f) {
                         LiquidSelector(
                             destinations.size, selected, onSelect,
@@ -253,7 +253,7 @@ fun GlassSideRail(
     val glass = glassOn()
     val width by animateDpAsState(if (expanded) 220.dp else 76.dp, motion(Feel.STANDARD), label = "railWidth")
     val at by animateFloatAsState(selected.toFloat(), motion(Feel.STANDARD), label = "railAt")
-    GlassPanel(modifier.width(width), RoundedCornerShape(StudioShape.Drawer)) {
+    GlassPanel(style = GlassRole.DRAWER, modifier = modifier.width(width)) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (header != null) { header(); Spacer(Modifier.height(12.dp)) }
             Column(
@@ -303,7 +303,7 @@ fun GlassSearchField(
     val c = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    GlassPanel(modifier.fillMaxWidth().heightIn(min = 56.dp).focusRing(focused, GlassPill), GlassPill, elevation = 6.dp) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).focusRing(focused, GlassPill), elevation = 6.dp) {
         Row(Modifier.padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp), tint = c.onSurfaceVariant)
             BasicTextField(
@@ -332,10 +332,7 @@ fun GlassSearchField(
 @Composable
 fun GlassPageDots(count: Int, position: Float, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    GlassPanel(
-        modifier.semantics { contentDescription = "Page ${position.roundToInt() + 1} of $count" },
-        GlassPill, elevation = 3.dp,
-    ) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier.semantics { contentDescription = "Page ${position.roundToInt() + 1} of $count" }, elevation = 3.dp) {
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         Canvas(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).size((count * 14 + 10).dp, 8.dp)) {
             val step = 14.dp.toPx()
@@ -359,7 +356,7 @@ fun GlassPageDots(count: Int, position: Float, modifier: Modifier = Modifier) {
 /** Formatting and quick keys docked above the keyboard; scrolls when it does not fit. */
 @Composable
 fun GlassAccessoryBar(actions: List<GlassAction>, modifier: Modifier = Modifier, done: (() -> Unit)? = null) {
-    GlassPanel(modifier.fillMaxWidth(), GlassPill) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { actions.forEach { GlassClusterItem(it) } }
             if (done != null) GlassClusterItem(GlassAction(R.drawable.ic_keyboard_arrow_down, "Hide keyboard", onClick = done))

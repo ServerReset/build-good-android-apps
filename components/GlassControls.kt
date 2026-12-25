@@ -506,7 +506,7 @@ fun GlassSegmented(
     LaunchedEffect(selected, n, dragging) { if (!dragging) pos.settle(selected.coerceIn(0, n - 1).toFloat(), if (calm) snap() else Feel.EXPRESSIVE.spring()) }
     val widths = remember(n) { FloatArray(n) }
     val lit = pos.target.roundToInt().coerceIn(0, n - 1)
-    GlassPanel(modifier.fillMaxWidth(), GlassPill, elevation = 3.dp) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier.fillMaxWidth(), elevation = 3.dp) {
         androidx.compose.ui.layout.Layout(
             content = {
                 options.forEachIndexed { i, text ->
@@ -640,7 +640,7 @@ fun GlassStepper(
     modifier: Modifier = Modifier,
     range: IntRange = 0..99,
 ) {
-    GlassPanel(modifier, GlassPill, elevation = 3.dp) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier, elevation = 3.dp) {
         Row(
             Modifier.padding(horizontal = 4.dp).semantics { stateDescription = "$label $value" },
             verticalAlignment = Alignment.CenterVertically,

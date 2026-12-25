@@ -182,7 +182,7 @@ fun GlassMiniPlayer(
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.colorScheme
-    GlassPanel(modifier.fillMaxWidth().height(GlassMetrics.Bar), GlassPill, onClick = onOpen) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier.fillMaxWidth().height(GlassMetrics.Bar), onClick = onOpen) {
         Row(Modifier.padding(start = 10.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(MaterialShapes.Cookie9Sided.toShape())) { CoverArt(track.title) }
             CappedType { Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -209,12 +209,12 @@ fun GlassCallBar(
     onEnd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassPanel(modifier, RoundedCornerShape(StudioShape.Sheet)) {
+    GlassPanel(style = GlassRole.SHEET, modifier = modifier) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CallToggle(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic, "Mute", muted, onMuted)
             CallToggle(if (video) R.drawable.ic_videocam else R.drawable.ic_videocam_off, "Camera", video, onVideo)
             CallToggle(if (speaker) R.drawable.ic_volume_up else R.drawable.ic_volume_off, "Speaker", speaker, onSpeaker)
-            GlassPanel(Modifier.size(60.dp), GlassPill, GlassTone.DANGER, onClick = onEnd, contentDescription = "End call") {
+            GlassPanel(style = GlassRole.PILL_DANGER, modifier = Modifier.size(60.dp), onClick = onEnd, contentDescription = "End call") {
                 Icon(painterResource(R.drawable.ic_call_end), null, Modifier.size(28.dp))
             }
         }
@@ -256,7 +256,7 @@ fun GlassMediaCard(
         val haze = dev.chrisbanes.haze.rememberHazeState()
         Box(Modifier.matchParentSize().hazeSource(haze), content = image)
         CompositionLocalProvider(LocalGlassHazeState provides haze) {
-        GlassPanel(Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(), RoundedCornerShape(StudioShape.Dialog), GlassTone.THICK, 0.dp, contentAlignment = Alignment.CenterStart) {
+        GlassPanel(style = GlassRole.DIALOG, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(), elevation = 0.dp, contentAlignment = Alignment.CenterStart) {
             Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -547,7 +547,7 @@ fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modi
 fun GlassFact(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, onClick: (() -> Unit)? = null) {
     // The glass stays slim; the finger still gets 48dp.
     Box(modifier.then(if (onClick != null) Modifier.defaultMinSize(minHeight = GlassMetrics.Control) else Modifier), contentAlignment = Alignment.Center) {
-        GlassPanel(shape = GlassPill, elevation = 4.dp, onClick = onClick) {
+        GlassPanel(style = GlassRole.PILL, elevation = 4.dp, onClick = onClick) {
             Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) { Icon(painterResource(icon), null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
                 Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -567,11 +567,8 @@ fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolea
         val width by animateDpAsState(if (wide) maxWidth else minOf(168.dp, maxWidth), motion(Feel.STANDARD), label = "searchWidth")
         val glow by animateFloatAsState(if (wide) 1f else 0f, motion(Feel.FADE), label = "searchGlow")
         LaunchedEffect(open) { if (open) runCatching { focus.requestFocus() } else manager.clearFocus() }
-        GlassPanel(
-            Modifier.width(width.coerceIn(0.dp, maxWidth)).heightIn(min = 56.dp)
-                .border(1.dp + 0.75.dp * glow, Brush.verticalGradient(listOf(c.primary.copy(alpha = 0.30f + 0.40f * glow), c.primary.copy(alpha = 0.05f))), GlassPill),
-            GlassPill, elevation = 8.dp, onClick = if (wide) null else ({ onOpenChange(true) }), contentDescription = if (wide) null else placeholder,
-        ) {
+        GlassPanel(style = GlassRole.PILL, modifier = Modifier.width(width.coerceIn(0.dp, maxWidth)).heightIn(min = 56.dp)
+                .border(1.dp + 0.75.dp * glow, Brush.verticalGradient(listOf(c.primary.copy(alpha = 0.30f + 0.40f * glow), c.primary.copy(alpha = 0.05f))), GlassPill), elevation = 8.dp, onClick = if (wide) null else ({ onOpenChange(true) }), contentDescription = if (wide) null else placeholder) {
             Row(Modifier.padding(start = 18.dp, end = if (wide) 4.dp else 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp))
                 Spacer(Modifier.width(12.dp))
@@ -599,16 +596,13 @@ fun GlassPullRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modif
         refreshing, onRefresh, modifier, state,
         indicator = {
             val pull = state.distanceFraction
-            if (pull > 0.01f || refreshing) GlassPanel(
-                Modifier.align(Alignment.TopCenter).padding(top = topInset).size(56.dp).graphicsLayer {
+            if (pull > 0.01f || refreshing) GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset).size(56.dp).graphicsLayer {
                     val over = (state.distanceFraction - 1f).coerceAtLeast(0f)
                     translationY = (state.distanceFraction.coerceIn(0f, 1f) * 88.dp.toPx()) - 72.dp.toPx()
                     alpha = (state.distanceFraction * 2f).coerceIn(0f, 1f)
                     transformOrigin = TransformOrigin(0.5f, 0f)
                     scaleY = 1f + 0.45f * over / (1f + over)
-                },
-                GlassPill, elevation = 8.dp,
-            ) {
+                }, elevation = 8.dp) {
                 if (refreshing) LoadingIndicator(Modifier.size(44.dp).semantics { contentDescription = "Refreshing" })
                 else LoadingIndicator(progress = { state.distanceFraction.coerceIn(0f, 1f) }, modifier = Modifier.size(44.dp))
             }
