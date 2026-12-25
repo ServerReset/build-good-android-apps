@@ -146,13 +146,7 @@ fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) = 
 
 /** A small golden crown with a jewel on each point. */
 @Composable
-private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = Space.Tiny).size(44.dp, 30.dp)) {
-    val w = size.width; val h = size.height; val r = 3.dp.toPx()
-    val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
-    val gold = Brush.verticalGradient(Art.Gold)
-    drawPath(p, gold); drawPath(p, gold, style = Stroke(Space.Snug.toPx(), join = StrokeJoin.Round))
-    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Art.Ray, r, it) }
-}
+private fun Crown(modifier: Modifier = Modifier) = CrownBackend(modifier = modifier)
 
 /** First, second and third as steps, winner in the middle. */
 @Composable
@@ -546,4 +540,15 @@ internal fun Modifier.wiggleBackend() : Modifier {
         0f, 0f, infiniteRepeatable(keyframes { durationMillis = Timing.WIGGLE_LOOP; 0f at 0; 0f at Timing.WIGGLE_IN; -12f at Timing.WIGGLE_SWING_A; 11f at Timing.WIGGLE_SWING_B; -7f at Timing.WIGGLE_SWING_C; 0f at Timing.WIGGLE_SETTLE }), label = "wiggleTurn",
     )
     return graphicsLayer { rotationZ = t.value }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun CrownBackend(modifier: Modifier) = Canvas(modifier.padding(bottom = Space.Tiny).size(44.dp, 30.dp)) {
+    val w = size.width; val h = size.height; val r = 3.dp.toPx()
+    val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
+    val gold = Brush.verticalGradient(Art.Gold)
+    drawPath(p, gold); drawPath(p, gold, style = Stroke(Space.Snug.toPx(), join = StrokeJoin.Round))
+    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Art.Ray, r, it) }
 }

@@ -29,11 +29,7 @@ fun ageYears(birthYear: Int, nowYear: Int): Int = max(0, nowYear - birthYear)
 fun slugify(text: String) : String = slugifyBackend(text = text)
 
 /** Stock status label. Pure, tested. */
-fun stockStatus(onHand: Int, reorderPoint: Int = 5): String = when {
-    onHand <= 0 -> "Out of stock"
-    onHand <= max(0, reorderPoint) -> "Low stock"
-    else -> "In stock"
-}
+fun stockStatus(onHand: Int, reorderPoint: Int = 5) : String = stockStatusBackend(onHand = onHand, reorderPoint = reorderPoint)
 
 /** Format bytes-per-sec as human download speed. Pure, tested. */
 fun formatSpeed(bytesPerSecond: Long) : String = formatSpeedBackend(bytesPerSecond = bytesPerSecond)
@@ -127,4 +123,12 @@ fun formatSpeedBackend(bytesPerSecond: Long) : String {
         bits < 1_000_000_000 -> "%.1f Mbps".format(bits / 1_000_000.0)
         else -> "%.2f Gbps".format(bits / 1_000_000_000.0)
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun stockStatusBackend(onHand: Int, reorderPoint: Int) : String = when {
+    onHand <= 0 -> "Out of stock"
+    onHand <= max(0, reorderPoint) -> "Low stock"
+    else -> "In stock"
 }

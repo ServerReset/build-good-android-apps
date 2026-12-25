@@ -20,11 +20,7 @@ enum class LayoutMode(val label: String) {
     EXPANDED("Expanded"),
 }
 
-fun layoutModeForWidth(widthDp: Float): LayoutMode = when {
-    widthDp >= 840f -> LayoutMode.EXPANDED
-    widthDp >= 600f -> LayoutMode.MEDIUM
-    else -> LayoutMode.COMPACT
-}
+fun layoutModeForWidth(widthDp: Float) : LayoutMode = layoutModeForWidthBackend(widthDp = widthDp)
 
 /** Fold posture distilled to what layouts need: which hinge, if any, content must avoid. */
 data class HingeLayout(
@@ -54,13 +50,7 @@ data class AdaptiveState(
 }
 
 /** Standalone tier table (unit-testable without Compose). */
-fun contentMaxWidthForWidth(widthDp: Float): Dp = when {
-    widthDp >= 1600f -> 1180.dp
-    widthDp >= 1200f -> 1040.dp
-    widthDp >= 840f -> 900.dp
-    widthDp >= 600f -> 760.dp
-    else -> 680.dp
-}
+fun contentMaxWidthForWidth(widthDp: Float) : Dp = contentMaxWidthForWidthBackend(widthDp = widthDp)
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -103,4 +93,20 @@ fun rememberAdaptiveStateBackend() : AdaptiveState {
             label = label,
         ),
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun layoutModeForWidthBackend(widthDp: Float) : LayoutMode = when {
+    widthDp >= 840f -> LayoutMode.EXPANDED
+    widthDp >= 600f -> LayoutMode.MEDIUM
+    else -> LayoutMode.COMPACT
+}
+
+fun contentMaxWidthForWidthBackend(widthDp: Float) : Dp = when {
+    widthDp >= 1600f -> 1180.dp
+    widthDp >= 1200f -> 1040.dp
+    widthDp >= 840f -> 900.dp
+    widthDp >= 600f -> 760.dp
+    else -> 680.dp
 }

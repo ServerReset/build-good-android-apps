@@ -128,13 +128,7 @@ enum class GlassTone {
 data class GlassSpec(val ceiling: Float, val dye: Float = 0f)
 
 /** The kit's single table of tones: pure, tested for legibility. */
-fun glassSpec(tone: GlassTone, dark: Boolean): GlassSpec = when (tone) {
-    GlassTone.CLEAR -> GlassSpec(1f)
-    GlassTone.REGULAR -> GlassSpec(if (dark) 0.58f else 0.62f)
-    GlassTone.THICK -> GlassSpec(if (dark) 0.24f else 0.36f)
-    GlassTone.PROMINENT, GlassTone.DANGER -> GlassSpec(0.9f, 0.80f)
-    GlassTone.ACCENT -> GlassSpec(0.9f, 0.62f)
-}
+fun glassSpec(tone: GlassTone, dark: Boolean) : GlassSpec = glassSpecBackend(tone = tone, dark = dark)
 
 /** Shared geometry so every glass control lines up with every other. */
 object GlassMetrics {
@@ -376,9 +370,7 @@ fun CappedType(max: Float = 1.3f, content: @Composable () -> Unit) = CappedTypeB
 /** A label and its value at opposite ends; the value drops to its own line when both no longer fit. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SpreadRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) = FlowRow(
-    modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically, content = content,
-)
+fun SpreadRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) = SpreadRowBackend(modifier = modifier, content = content)
 
 /** Two or more buttons side by side, or stacked full width once type is large. */
 @Composable
@@ -730,3 +722,18 @@ fun BoxScope.GlassEdgeFadeBackend(height: Dp, modifier: Modifier) {
     // Solid on every page: nothing of the scrolled content shows between the bars.
     Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)))
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+fun glassSpecBackend(tone: GlassTone, dark: Boolean) : GlassSpec = when (tone) {
+    GlassTone.CLEAR -> GlassSpec(1f)
+    GlassTone.REGULAR -> GlassSpec(if (dark) 0.58f else 0.62f)
+    GlassTone.THICK -> GlassSpec(if (dark) 0.24f else 0.36f)
+    GlassTone.PROMINENT, GlassTone.DANGER -> GlassSpec(0.9f, 0.80f)
+    GlassTone.ACCENT -> GlassSpec(0.9f, 0.62f)
+}
+
+@Composable
+fun SpreadRowBackend(modifier: Modifier, content: @Composable FlowRowScope.() -> Unit) = FlowRow(
+    modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically, content = content,
+)

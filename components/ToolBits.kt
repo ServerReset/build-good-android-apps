@@ -42,12 +42,7 @@ fun relativeLuminance(color: Color) : Float = relativeLuminanceBackend(color = c
 fun contrastRatio(a: Color, b: Color) : Float = contrastRatioBackend(a = a, b = b)
 
 /** The WCAG grade for a ratio: AAA >= 7, AA >= 4.5, AA large text >= 3, else fail. Pure, tested. */
-fun contrastGrade(ratio: Float): String = when {
-    ratio >= 7f -> "AAA"
-    ratio >= 4.5f -> "AA"
-    ratio >= 3f -> "AA (large text)"
-    else -> "Fail"
-}
+fun contrastGrade(ratio: Float) : String = contrastGradeBackend(ratio = ratio)
 
 /**
  * A two-colour contrast checker: swatches, the measured ratio and its WCAG
@@ -195,4 +190,13 @@ fun contrastRatioBackend(a: Color, b: Color) : Float {
     val la = relativeLuminance(a)
     val lb = relativeLuminance(b)
     return (max(la, lb) + 0.05f) / (min(la, lb) + 0.05f)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun contrastGradeBackend(ratio: Float) : String = when {
+    ratio >= 7f -> "AAA"
+    ratio >= 4.5f -> "AA"
+    ratio >= 3f -> "AA (large text)"
+    else -> "Fail"
 }

@@ -32,26 +32,7 @@ data class Savings(val saveCents: Int, val percentOff: Int)
 fun calcSavings(originalCents: Int, saleCents: Int) : Savings = calcSavingsBackend(originalCents = originalCents, saleCents = saleCents)
 
 /** HTTP status short label. Pure, tested. */
-fun httpStatusLabel(code: Int): String = when (code) {
-    200 -> "200 OK"
-    201 -> "201 Created"
-    204 -> "204 No Content"
-    400 -> "400 Bad Request"
-    401 -> "401 Unauthorized"
-    403 -> "403 Forbidden"
-    404 -> "404 Not Found"
-    429 -> "429 Too Many Requests"
-    500 -> "500 Server Error"
-    503 -> "503 Unavailable"
-    else -> when {
-        code in 100..199 -> "$code Informational"
-        code in 200..299 -> "$code Success"
-        code in 300..399 -> "$code Redirect"
-        code in 400..499 -> "$code Client Error"
-        code in 500..599 -> "$code Server Error"
-        else -> "$code Unknown"
-    }
-}
+fun httpStatusLabel(code: Int) : String = httpStatusLabelBackend(code = code)
 
 @Composable
 fun IdCard(id: String, modifier: Modifier = Modifier) = IdCardBackend(id = id, modifier = modifier)
@@ -141,4 +122,27 @@ fun calcSavingsBackend(originalCents: Int, saleCents: Int) : Savings {
     val save = orig - sale
     val pct = if (orig == 0) 0 else ((save * 100f) / orig).roundToInt().coerceIn(0, 100)
     return Savings(save, pct)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun httpStatusLabelBackend(code: Int) : String = when (code) {
+    200 -> "200 OK"
+    201 -> "201 Created"
+    204 -> "204 No Content"
+    400 -> "400 Bad Request"
+    401 -> "401 Unauthorized"
+    403 -> "403 Forbidden"
+    404 -> "404 Not Found"
+    429 -> "429 Too Many Requests"
+    500 -> "500 Server Error"
+    503 -> "503 Unavailable"
+    else -> when {
+        code in 100..199 -> "$code Informational"
+        code in 200..299 -> "$code Success"
+        code in 300..399 -> "$code Redirect"
+        code in 400..499 -> "$code Client Error"
+        code in 500..599 -> "$code Server Error"
+        else -> "$code Unknown"
+    }
 }

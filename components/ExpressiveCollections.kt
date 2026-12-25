@@ -80,13 +80,7 @@ fun masonryColumns(heights: List<Int>, columns: Int) : List<Int> = masonryColumn
 fun Masonry(modifier: Modifier = Modifier, minColumn: Dp = 156.dp, gap: Dp = Space.Medium, content: @Composable () -> Unit) = MasonryBackend(modifier = modifier, minColumn = minColumn, gap = gap, content = content)
 
 /** What a released card does: -1 left, 1 right, 0 back to the deck. Pure, tested. */
-fun swipeVerdict(dx: Float, width: Float, velocity: Float): Int = when {
-    velocity > 1200f && dx > 0f -> 1
-    velocity < -1200f && dx < 0f -> -1
-    dx > width * 0.33f -> 1
-    dx < -width * 0.33f -> -1
-    else -> 0
-}
+fun swipeVerdict(dx: Float, width: Float, velocity: Float) : Int = swipeVerdictBackend(dx = dx, width = width, velocity = velocity)
 
 /** A deck to sort by hand: swipe right to keep, left to pass. The same choices are buttons underneath. */
 @Composable
@@ -396,4 +390,14 @@ fun moveCardBackend(board: Map<String, List<BoardTask>>, id: String, to: String)
     val card = board.values.flatten().firstOrNull { it.id == id } ?: return board
     if (to !in board || board.getValue(to).any { it.id == id }) return board
     return board.mapValues { (name, cards) -> if (name == to) listOf(card) + cards else cards.filter { it.id != id } }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun swipeVerdictBackend(dx: Float, width: Float, velocity: Float) : Int = when {
+    velocity > 1200f && dx > 0f -> 1
+    velocity < -1200f && dx < 0f -> -1
+    dx > width * 0.33f -> 1
+    dx < -width * 0.33f -> -1
+    else -> 0
 }

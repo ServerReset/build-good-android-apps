@@ -29,11 +29,7 @@ import java.util.Locale
 fun voteScore(up: Int, down: Int): Int = (up - down).coerceAtLeast(0)
 
 /** 999 stays, 1_234 -> "1.2K", 3_400_000 -> "3.4M". Pure, tested. */
-fun formatCompactCount(count: Int): String = when {
-    count < 1_000 -> "$count"
-    count < 1_000_000 -> String.format(Locale.US, "%.1fK", count / 1_000f).replace(".0K", "K")
-    else -> String.format(Locale.US, "%.1fM", count / 1_000_000f).replace(".0M", "M")
-}
+fun formatCompactCount(count: Int) : String = formatCompactCountBackend(count = count)
 
 /** Up / score / down, with the current vote tinted. */
 @Composable
@@ -94,4 +90,12 @@ fun CopyableValueBackend(label: String, value: String, modifier: Modifier, onCop
         }
         Icon(painterResource(R.drawable.ic_content_copy), "Copy $label", Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun formatCompactCountBackend(count: Int) : String = when {
+    count < 1_000 -> "$count"
+    count < 1_000_000 -> String.format(Locale.US, "%.1fK", count / 1_000f).replace(".0K", "K")
+    else -> String.format(Locale.US, "%.1fM", count / 1_000_000f).replace(".0M", "M")
 }

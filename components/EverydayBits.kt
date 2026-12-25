@@ -25,13 +25,7 @@ fun fuelCostCents(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int)
 fun capRemainingPercent(usedMb: Int, capMb: Int) : Int = capRemainingPercentBackend(usedMb = usedMb, capMb = capMb)
 
 /** Priority label. Pure, tested. */
-fun priorityLabel(priority: Int): String = when (priority.coerceIn(0, 4)) {
-    0 -> "None"
-    1 -> "Low"
-    2 -> "Medium"
-    3 -> "High"
-    else -> "Urgent"
-}
+fun priorityLabel(priority: Int) : String = priorityLabelBackend(priority = priority)
 
 /** Deterministic color index from name (for avatar backgrounds). Pure, tested. */
 fun nameColorIndex(name: String, paletteSize: Int) : Int = nameColorIndexBackend(name = name, paletteSize = paletteSize)
@@ -125,4 +119,14 @@ fun nameColorIndexBackend(name: String, paletteSize: Int) : Int {
 fun restPresetLabelBackend(seconds: Int) : String {
     val s = max(0, seconds)
     return if (s % 60 == 0) "${s / 60}:00" else "${s / 60}:${"%02d".format(s % 60)}"
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun priorityLabelBackend(priority: Int) : String = when (priority.coerceIn(0, 4)) {
+    0 -> "None"
+    1 -> "Low"
+    2 -> "Medium"
+    3 -> "High"
+    else -> "Urgent"
 }

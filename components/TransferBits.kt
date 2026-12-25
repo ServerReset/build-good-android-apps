@@ -31,12 +31,7 @@ import com.lordreset.fnb58.core.R
 enum class SyncState { SYNCING, DONE, ERROR, IDLE }
 
 /** The caption for a [SyncState]. Pure, tested. */
-fun syncStateLabel(state: SyncState): String = when (state) {
-    SyncState.SYNCING -> "Syncing…"
-    SyncState.DONE -> "Up to date"
-    SyncState.ERROR -> "Could not sync"
-    SyncState.IDLE -> "Not synced yet"
-}
+fun syncStateLabel(state: SyncState) : String = syncStateLabelBackend(state = state)
 
 /**
  * A file transfer row: leading file tile, name and size, a progress line and a
@@ -107,4 +102,13 @@ fun SyncStatusRowBackend(state: SyncState, modifier: Modifier, detail: String?, 
             androidx.compose.material3.TextButton(onClick = onRetry) { Text("Retry") }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun syncStateLabelBackend(state: SyncState) : String = when (state) {
+    SyncState.SYNCING -> "Syncing…"
+    SyncState.DONE -> "Up to date"
+    SyncState.ERROR -> "Could not sync"
+    SyncState.IDLE -> "Not synced yet"
 }

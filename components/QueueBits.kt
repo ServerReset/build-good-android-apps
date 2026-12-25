@@ -29,12 +29,7 @@ fun downloadProgress(downloaded: Long, total: Long) : Float = downloadProgressBa
 
 /** Queue summary counts. Pure, tested. */
 data class QueueSummary(val queued: Int, val running: Int, val done: Int, val failed: Int)
-fun summarizeQueue(states: List<DownloadState>): QueueSummary = QueueSummary(
-    queued = states.count { it == DownloadState.QUEUED },
-    running = states.count { it == DownloadState.RUNNING },
-    done = states.count { it == DownloadState.DONE },
-    failed = states.count { it == DownloadState.FAILED },
-)
+fun summarizeQueue(states: List<DownloadState>) : QueueSummary = summarizeQueueBackend(states = states)
 
 /** Filter log lines by level. Pure, tested. */
 fun filterLogs(lines: List<Pair<String, String>>, minLevel: String) : List<Pair<String, String>> = filterLogsBackend(lines = lines, minLevel = minLevel)
@@ -144,3 +139,12 @@ fun filterLogsBackend(lines: List<Pair<String, String>>, minLevel: String) : Lis
     val minIdx = order.indexOf(minLevel.uppercase()).let { if (it < 0) 0 else it }
     return lines.filter { (lvl, _) -> order.indexOf(lvl.uppercase()).let { if (it < 0) 0 else it } >= minIdx }
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+fun summarizeQueueBackend(states: List<DownloadState>) : QueueSummary = QueueSummary(
+    queued = states.count { it == DownloadState.QUEUED },
+    running = states.count { it == DownloadState.RUNNING },
+    done = states.count { it == DownloadState.DONE },
+    failed = states.count { it == DownloadState.FAILED },
+)

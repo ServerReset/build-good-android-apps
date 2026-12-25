@@ -40,12 +40,7 @@ fun agendaByHour(events: List<AgendaEvent>): Map<String, List<AgendaEvent>> =
 fun dedupeRecent(items: List<String>, maxItems: Int = 10) : List<String> = dedupeRecentBackend(items = items, maxItems = maxItems)
 
 /** Tone for status label. Pure, tested. */
-fun statusTone(text: String): String = when (text.lowercase().trim()) {
-    "active", "online", "success", "paid", "done" -> "positive"
-    "pending", "warning", "degraded", "paused" -> "warning"
-    "failed", "error", "offline", "cancelled" -> "negative"
-    else -> "neutral"
-}
+fun statusTone(text: String) : String = statusToneBackend(text = text)
 
 /** Cycle/ETA card. */
 @Composable
@@ -173,4 +168,13 @@ fun dedupeRecentBackend(items: List<String>, maxItems: Int) : List<String> {
         if (out.size >= max(0, maxItems)) break
     }
     return out
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun statusToneBackend(text: String) : String = when (text.lowercase().trim()) {
+    "active", "online", "success", "paid", "done" -> "positive"
+    "pending", "warning", "degraded", "paused" -> "warning"
+    "failed", "error", "offline", "cancelled" -> "negative"
+    else -> "neutral"
 }

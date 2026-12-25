@@ -24,14 +24,7 @@ fun rateLimitRemainingPercent(used: Int, limit: Int) : Int = rateLimitRemainingP
 fun emailDomain(email: String) : String? = emailDomainBackend(email = email)
 
 /** Comfort label from Celsius. Pure, tested. */
-fun comfortLabel(celsius: Float): String = when {
-    celsius < 0f -> "Freezing"
-    celsius < 10f -> "Cold"
-    celsius < 20f -> "Cool"
-    celsius < 28f -> "Comfortable"
-    celsius < 35f -> "Warm"
-    else -> "Hot"
-}
+fun comfortLabel(celsius: Float) : String = comfortLabelBackend(celsius = celsius)
 
 /** Budget burn rate per day in cents. Pure, tested. */
 fun burnRateCents(spentCents: Int, daysElapsed: Int) : Int = burnRateCentsBackend(spentCents = spentCents, daysElapsed = daysElapsed)
@@ -110,4 +103,15 @@ fun seatLabelBackend(row: Int, col: Int) : String {
     val r = row.coerceIn(0, 25)
     val c = max(1, col)
     return "${('A' + r)}$c"
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun comfortLabelBackend(celsius: Float) : String = when {
+    celsius < 0f -> "Freezing"
+    celsius < 10f -> "Cold"
+    celsius < 20f -> "Cool"
+    celsius < 28f -> "Comfortable"
+    celsius < 35f -> "Warm"
+    else -> "Hot"
 }

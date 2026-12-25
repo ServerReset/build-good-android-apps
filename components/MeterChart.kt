@@ -79,19 +79,7 @@ private data class SeriesSpec(
     val filled: Boolean = false,
 )
 
-private fun seriesFor(metric: ChartMetric, colors: androidx.compose.material3.ColorScheme): List<SeriesSpec> = when (metric) {
-    ChartMetric.POWER -> listOf(SeriesSpec("Power", "W", colors.primary, { it.power }, filled = true))
-    ChartMetric.VOLT_AMP -> listOf(
-        SeriesSpec("Voltage", "V", colors.primary, { it.voltage }, axis = 0),
-        SeriesSpec("Current", "A", colors.tertiary, { it.current }, axis = 1),
-    )
-    ChartMetric.DATA_LINES -> listOf(
-        SeriesSpec("D+", "V", colors.primary, { it.dPlus }),
-        SeriesSpec("D−", "V", colors.tertiary, { it.dMinus }),
-    )
-    ChartMetric.TEMP -> listOf(SeriesSpec("Temperature", "°C", colors.primary, { it.tempC }, filled = true))
-    ChartMetric.ENERGY -> listOf(SeriesSpec("Energy", "Wh", colors.primary, { it.wh }, filled = true))
-}
+private fun seriesFor(metric: ChartMetric, colors: androidx.compose.material3.ColorScheme) : List<SeriesSpec> = seriesForBackend(metric = metric, colors = colors)
 
 fun visibleSamples(samples: List<Sample>, windowMs: Long?) : List<Sample> = visibleSamplesBackend(samples = samples, windowMs = windowMs)
 
@@ -468,4 +456,20 @@ private fun fmtTickBackend(v: Float, step: Float) : String {
         else -> 3
     }
     return String.format(Locale.US, "%.${d}f", v)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun seriesForBackend(metric: ChartMetric, colors: androidx.compose.material3.ColorScheme) : List<SeriesSpec> = when (metric) {
+    ChartMetric.POWER -> listOf(SeriesSpec("Power", "W", colors.primary, { it.power }, filled = true))
+    ChartMetric.VOLT_AMP -> listOf(
+        SeriesSpec("Voltage", "V", colors.primary, { it.voltage }, axis = 0),
+        SeriesSpec("Current", "A", colors.tertiary, { it.current }, axis = 1),
+    )
+    ChartMetric.DATA_LINES -> listOf(
+        SeriesSpec("D+", "V", colors.primary, { it.dPlus }),
+        SeriesSpec("D−", "V", colors.tertiary, { it.dMinus }),
+    )
+    ChartMetric.TEMP -> listOf(SeriesSpec("Temperature", "°C", colors.primary, { it.tempC }, filled = true))
+    ChartMetric.ENERGY -> listOf(SeriesSpec("Energy", "Wh", colors.primary, { it.wh }, filled = true))
 }

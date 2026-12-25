@@ -27,21 +27,7 @@ fun roiPercent(gainCents: Int, costCents: Int) : Int = roiPercentBackend(gainCen
 fun wpm(words: Int, minutes: Float) : Int = wpmBackend(words = words, minutes = minutes)
 
 /** Guess MIME from filename. Pure, tested. */
-fun guessMime(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
-    "jpg", "jpeg" -> "image/jpeg"
-    "png" -> "image/png"
-    "gif" -> "image/gif"
-    "webp" -> "image/webp"
-    "mp4" -> "video/mp4"
-    "mp3" -> "audio/mpeg"
-    "wav" -> "audio/wav"
-    "pdf" -> "application/pdf"
-    "csv" -> "text/csv"
-    "txt" -> "text/plain"
-    "json" -> "application/json"
-    "apk" -> "application/vnd.android.package-archive"
-    else -> "application/octet-stream"
-}
+fun guessMime(name: String) : String = guessMimeBackend(name = name)
 
 /** Simple average of ints. Pure, tested. */
 fun averageInt(values: List<Int>) : Int = averageIntBackend(values = values)
@@ -118,4 +104,22 @@ fun wpmBackend(words: Int, minutes: Float) : Int {
 fun averageIntBackend(values: List<Int>) : Int {
     if (values.isEmpty()) return 0
     return (values.sum().toDouble() / values.size).roundToInt()
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun guessMimeBackend(name: String) : String = when (name.substringAfterLast('.', "").lowercase()) {
+    "jpg", "jpeg" -> "image/jpeg"
+    "png" -> "image/png"
+    "gif" -> "image/gif"
+    "webp" -> "image/webp"
+    "mp4" -> "video/mp4"
+    "mp3" -> "audio/mpeg"
+    "wav" -> "audio/wav"
+    "pdf" -> "application/pdf"
+    "csv" -> "text/csv"
+    "txt" -> "text/plain"
+    "json" -> "application/json"
+    "apk" -> "application/vnd.android.package-archive"
+    else -> "application/octet-stream"
 }

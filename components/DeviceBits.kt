@@ -30,13 +30,7 @@ data class BatteryHealth(val percent: Int, val label: String)
 fun batteryHealth(designMah: Int, currentMah: Int) : BatteryHealth = batteryHealthBackend(designMah = designMah, currentMah = currentMah)
 
 /** Wi-Fi signal bars 0..4 from dBm. Pure, tested. */
-fun wifiBars(dbm: Int): Int = when {
-    dbm >= -55 -> 4
-    dbm >= -67 -> 3
-    dbm >= -75 -> 2
-    dbm >= -85 -> 1
-    else -> 0
-}
+fun wifiBars(dbm: Int) : Int = wifiBarsBackend(dbm = dbm)
 
 /** Formats serial/QR payload into grouped blocks. Pure, tested. */
 fun formatSerial(raw: String, group: Int = 4) : String = formatSerialBackend(raw = raw, group = group)
@@ -174,4 +168,14 @@ fun formatSerialBackend(raw: String, group: Int) : String {
     if (clean.isEmpty()) return ""
     val g = max(1, group)
     return clean.chunked(g).joinToString("-")
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun wifiBarsBackend(dbm: Int) : Int = when {
+    dbm >= -55 -> 4
+    dbm >= -67 -> 3
+    dbm >= -75 -> 2
+    dbm >= -85 -> 1
+    else -> 0
 }

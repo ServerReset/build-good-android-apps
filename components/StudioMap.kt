@@ -55,18 +55,7 @@ data class MapMarker(val id: String, val label: String, val x: Float, val y: Flo
  * Where a world point lands on screen for a pan/zoom viewport. Pure, so the
  * projection is unit-tested instead of eyeballed.
  */
-fun mapScreenPosition(
-    x: Float,
-    y: Float,
-    panX: Float,
-    panY: Float,
-    zoom: Float,
-    viewportWidth: Float,
-    viewportHeight: Float,
-): Offset = Offset(
-    x = viewportWidth / 2f + (x - panX) * zoom,
-    y = viewportHeight / 2f + (y - panY) * zoom,
-)
+fun mapScreenPosition(x: Float, y: Float, panX: Float, panY: Float, zoom: Float, viewportWidth: Float, viewportHeight: Float,) : Offset = mapScreenPositionBackend(x = x, y = y, panX = panX, panY = panY, zoom = zoom, viewportWidth = viewportWidth, viewportHeight = viewportHeight)
 
 /**
  * A self-contained map surface (no map SDK, no network): a procedurally drawn
@@ -205,3 +194,10 @@ fun StudioMapBackend(markers: List<MapMarker>, modifier: Modifier, selectedId: S
         }
     }
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+fun mapScreenPositionBackend(x: Float, y: Float, panX: Float, panY: Float, zoom: Float, viewportWidth: Float, viewportHeight: Float) : Offset = Offset(
+    x = viewportWidth / 2f + (x - panX) * zoom,
+    y = viewportHeight / 2f + (y - panY) * zoom,
+)

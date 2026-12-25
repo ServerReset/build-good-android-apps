@@ -80,19 +80,7 @@ internal fun LakeLook.quieted(amount: Float): LakeLook =
 
 private fun look(vararg c: Long, x: Float, y: Float, stars: Float = 0f, aurora: Float = 0f, clouds: Float = 0f) = LakeLook(c.map { Color(it) }, x, y, stars, aurora, clouds)
 
-internal fun lakeLook(hour: LakeHour, dark: Boolean): LakeLook = if (dark) when (hour) {
-    LakeHour.DUSK -> look(0xFF25103F, 0xFF6B2459, 0xFFB5434D, 0xFF5A2057, 0xFF3A1546, 0xFF1E0B2B, 0xFFFF9A5C, x = 0.72f, y = 0.35f, stars = 0.5f, clouds = 0.25f)
-    LakeHour.NIGHT -> look(0xFF070B2A, 0xFF17174F, 0xFF3A3385, 0xFF1D1F5C, 0xFF12143F, 0xFF070820, 0xFFF3EEFF, x = 0.24f, y = 0.17f, stars = 1f, aurora = 1f)
-    LakeHour.DAWN -> look(0xFF241540, 0xFF632C66, 0xFFA5466B, 0xFF5B2A62, 0xFF3C1C4C, 0xFF1F0E2D, 0xFFFFC2B0, x = 0.30f, y = 0.38f, stars = 0.35f, clouds = 0.25f)
-    LakeHour.NOON -> look(0xFF03212C, 0xFF0A4652, 0xFF1D7472, 0xFF0E4A4C, 0xFF083436, 0xFF041C1F, 0xFFE9FFE2, x = 0.62f, y = 0.16f, stars = 0.7f, aurora = 0.35f)
-    LakeHour.BLUE -> look(0xFF06102E, 0xFF14316E, 0xFF3159A8, 0xFF1B3673, 0xFF102353, 0xFF07112E, 0xFFFFE3F1, x = 0.80f, y = 0.20f, stars = 0.8f, clouds = 0.12f)
-} else when (hour) {
-    LakeHour.DUSK -> look(0xFFFF8A72, 0xFFFFB877, 0xFFFFE3A6, 0xFFF79B8D, 0xFFE8838F, 0xFFD3789C, 0xFFFFF3C4, x = 0.72f, y = 0.33f, clouds = 0.7f)
-    LakeHour.NIGHT -> look(0xFFA996FF, 0xFFCFB6FF, 0xFFFFDDF0, 0xFFB9A8F2, 0xFFA392EA, 0xFF9585E2, 0xFFFFFFFF, x = 0.24f, y = 0.17f, stars = 0.9f, aurora = 0.55f)
-    LakeHour.DAWN -> look(0xFFFF9FC4, 0xFFFFC6CB, 0xFFFFF0C9, 0xFFF8AFC0, 0xFFEB93B4, 0xFFDA85B2, 0xFFFFFFFF, x = 0.30f, y = 0.36f, clouds = 0.8f)
-    LakeHour.NOON -> look(0xFF4FC3FF, 0xFFA2E3FF, 0xFFF1FBDF, 0xFF93DAC4, 0xFF66C79F, 0xFF52B788, 0xFFFFF6B0, x = 0.62f, y = 0.16f, clouds = 1f)
-    LakeHour.BLUE -> look(0xFF7BA4FF, 0xFFB2CBFF, 0xFFEAF0FF, 0xFF9DB8F5, 0xFF86A2EF, 0xFF7C97EA, 0xFFFFF0F8, x = 0.80f, y = 0.20f, clouds = 0.6f)
-}
+internal fun lakeLook(hour: LakeHour, dark: Boolean) : LakeLook = lakeLookBackend(hour = hour, dark = dark)
 
 // ---- Colour ------------------------------------------------------------------------
 
@@ -404,4 +392,20 @@ private fun DrawScope.drawCoverBackend(motif: Int, ink: List<Color>, path: Path)
             drawCircle(a, s * 0.13f, Offset(w * 0.80f, h * 0.20f)); drawCircle(b, s * 0.055f, Offset(w * 0.80f, h * 0.20f))
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun lakeLookBackend(hour: LakeHour, dark: Boolean) : LakeLook = if (dark) when (hour) {
+    LakeHour.DUSK -> look(0xFF25103F, 0xFF6B2459, 0xFFB5434D, 0xFF5A2057, 0xFF3A1546, 0xFF1E0B2B, 0xFFFF9A5C, x = 0.72f, y = 0.35f, stars = 0.5f, clouds = 0.25f)
+    LakeHour.NIGHT -> look(0xFF070B2A, 0xFF17174F, 0xFF3A3385, 0xFF1D1F5C, 0xFF12143F, 0xFF070820, 0xFFF3EEFF, x = 0.24f, y = 0.17f, stars = 1f, aurora = 1f)
+    LakeHour.DAWN -> look(0xFF241540, 0xFF632C66, 0xFFA5466B, 0xFF5B2A62, 0xFF3C1C4C, 0xFF1F0E2D, 0xFFFFC2B0, x = 0.30f, y = 0.38f, stars = 0.35f, clouds = 0.25f)
+    LakeHour.NOON -> look(0xFF03212C, 0xFF0A4652, 0xFF1D7472, 0xFF0E4A4C, 0xFF083436, 0xFF041C1F, 0xFFE9FFE2, x = 0.62f, y = 0.16f, stars = 0.7f, aurora = 0.35f)
+    LakeHour.BLUE -> look(0xFF06102E, 0xFF14316E, 0xFF3159A8, 0xFF1B3673, 0xFF102353, 0xFF07112E, 0xFFFFE3F1, x = 0.80f, y = 0.20f, stars = 0.8f, clouds = 0.12f)
+} else when (hour) {
+    LakeHour.DUSK -> look(0xFFFF8A72, 0xFFFFB877, 0xFFFFE3A6, 0xFFF79B8D, 0xFFE8838F, 0xFFD3789C, 0xFFFFF3C4, x = 0.72f, y = 0.33f, clouds = 0.7f)
+    LakeHour.NIGHT -> look(0xFFA996FF, 0xFFCFB6FF, 0xFFFFDDF0, 0xFFB9A8F2, 0xFFA392EA, 0xFF9585E2, 0xFFFFFFFF, x = 0.24f, y = 0.17f, stars = 0.9f, aurora = 0.55f)
+    LakeHour.DAWN -> look(0xFFFF9FC4, 0xFFFFC6CB, 0xFFFFF0C9, 0xFFF8AFC0, 0xFFEB93B4, 0xFFDA85B2, 0xFFFFFFFF, x = 0.30f, y = 0.36f, clouds = 0.8f)
+    LakeHour.NOON -> look(0xFF4FC3FF, 0xFFA2E3FF, 0xFFF1FBDF, 0xFF93DAC4, 0xFF66C79F, 0xFF52B788, 0xFFFFF6B0, x = 0.62f, y = 0.16f, clouds = 1f)
+    LakeHour.BLUE -> look(0xFF7BA4FF, 0xFFB2CBFF, 0xFFEAF0FF, 0xFF9DB8F5, 0xFF86A2EF, 0xFF7C97EA, 0xFFFFF0F8, x = 0.80f, y = 0.20f, clouds = 0.6f)
 }

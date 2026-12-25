@@ -32,11 +32,7 @@ import kotlin.math.roundToInt
 enum class SortDir { NONE, ASC, DESC }
 
 /** Toggles sort: NONE/other -> ASC, ASC -> DESC, DESC -> ASC. Pure, tested. */
-fun nextSort(current: SortDir, tapped: SortDir): SortDir = when {
-    current == SortDir.NONE || current != tapped -> SortDir.ASC
-    tapped == SortDir.ASC -> SortDir.DESC
-    else -> SortDir.ASC
-}
+fun nextSort(current: SortDir, tapped: SortDir) : SortDir = nextSortBackend(current = current, tapped = tapped)
 
 /** Sorts rows by a string key; NONE returns the original order. Pure, tested. */
 fun <T> sortRows(rows: List<T>, dir: SortDir, key: (T) -> String): List<T> = when (dir) {
@@ -139,4 +135,12 @@ fun ratingAverageBackend(countsByStar: Map<Int, Int>) : Float {
     if (total == 0) return 0f
     val sum = countsByStar.entries.sumOf { (star, count) -> star * count }
     return sum.toFloat() / total
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun nextSortBackend(current: SortDir, tapped: SortDir) : SortDir = when {
+    current == SortDir.NONE || current != tapped -> SortDir.ASC
+    tapped == SortDir.ASC -> SortDir.DESC
+    else -> SortDir.ASC
 }

@@ -28,23 +28,14 @@ fun shouldRetry(attempt: Int, maxAttempts: Int): Boolean = attempt >= 0 && attem
 
 /** Connectivity banner state. */
 enum class ConnState { ONLINE, OFFLINE, DEGRADED }
-fun connStateLabel(state: ConnState): String = when (state) {
-    ConnState.ONLINE -> "Online"
-    ConnState.OFFLINE -> "Offline"
-    ConnState.DEGRADED -> "Poor connection"
-}
+fun connStateLabel(state: ConnState) : String = connStateLabelBackend(state = state)
 
 /** Simple form validation result. Pure, tested. */
 data class ValidationResult(val ok: Boolean, val errors: List<String>)
 fun validateLogin(email: String, password: String) : ValidationResult = validateLoginBackend(email = email, password = password)
 
 /** Changelog badge from version bump. Pure, tested. */
-fun bumpBadge(oldCode: Int, newCode: Int): String = when {
-    newCode <= oldCode -> "no-change"
-    newCode - oldCode == 1 -> "patch"
-    newCode - oldCode <= 10 -> "minor"
-    else -> "major"
-}
+fun bumpBadge(oldCode: Int, newCode: Int) : String = bumpBadgeBackend(oldCode = oldCode, newCode = newCode)
 
 /** Time slot label. Pure, tested. */
 fun timeSlotLabel(hour24: Int, minute: Int) : String = timeSlotLabelBackend(hour24 = hour24, minute = minute)
@@ -162,4 +153,19 @@ fun timeSlotLabelBackend(hour24: Int, minute: Int) : String {
     val ampm = if (h < 12) "AM" else "PM"
     val h12 = when (val x = h % 12) { 0 -> 12; else -> x }
     return "%d:%02d %s".format(h12, m, ampm)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun connStateLabelBackend(state: ConnState) : String = when (state) {
+    ConnState.ONLINE -> "Online"
+    ConnState.OFFLINE -> "Offline"
+    ConnState.DEGRADED -> "Poor connection"
+}
+
+fun bumpBadgeBackend(oldCode: Int, newCode: Int) : String = when {
+    newCode <= oldCode -> "no-change"
+    newCode - oldCode == 1 -> "patch"
+    newCode - oldCode <= 10 -> "minor"
+    else -> "major"
 }

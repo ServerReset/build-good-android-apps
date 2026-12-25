@@ -19,13 +19,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Latency quality label. Pure, tested. */
-fun latencyLabel(ms: Int): String = when {
-    ms < 0 -> "Unknown"
-    ms <= 50 -> "Great"
-    ms <= 100 -> "Good"
-    ms <= 200 -> "Fair"
-    else -> "Poor"
-}
+fun latencyLabel(ms: Int) : String = latencyLabelBackend(ms = ms)
 
 /** Chunk count for a byte size. Pure, tested. */
 fun chunkCount(totalBytes: Long, chunkBytes: Int) : Int = chunkCountBackend(totalBytes = totalBytes, chunkBytes = chunkBytes)
@@ -102,4 +96,14 @@ fun initialsFromEmailBackend(email: String) : String {
     val parts = local.split(Regex("[^A-Za-z0-9]+")).filter { it.isNotBlank() }
     val initials = parts.take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("")
     return initials.ifEmpty { "?" }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun latencyLabelBackend(ms: Int) : String = when {
+    ms < 0 -> "Unknown"
+    ms <= 50 -> "Great"
+    ms <= 100 -> "Good"
+    ms <= 200 -> "Fair"
+    else -> "Poor"
 }

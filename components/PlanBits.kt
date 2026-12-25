@@ -26,11 +26,7 @@ fun milestonePercent(done: Int, total: Int) : Int = milestonePercentBackend(done
 
 /** Severity mapping. Pure, tested. */
 enum class Severity { INFO, WARN, CRITICAL }
-fun severityFromCode(code: Int): Severity = when {
-    code >= 500 -> Severity.CRITICAL
-    code >= 400 -> Severity.WARN
-    else -> Severity.INFO
-}
+fun severityFromCode(code: Int) : Severity = severityFromCodeBackend(code = code)
 
 /** Storage breakdown row. */
 data class StorageSlice(val label: String, val bytes: Long)
@@ -184,4 +180,12 @@ fun durationLabelBackend(minutes: Int) : String {
         rem == 0 -> "${h}h"
         else -> "${h}h ${rem}m"
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun severityFromCodeBackend(code: Int) : Severity = when {
+    code >= 500 -> Severity.CRITICAL
+    code >= 400 -> Severity.WARN
+    else -> Severity.INFO
 }

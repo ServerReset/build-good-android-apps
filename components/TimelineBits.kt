@@ -28,13 +28,7 @@ import androidx.compose.ui.unit.dp
 enum class StepState { DONE, CURRENT, TODO }
 
 /** Derive step states from a current index (0-based). Pure, tested. */
-fun stepStates(count: Int, currentIndex: Int): List<StepState> = List(count) { i ->
-    when {
-        i < currentIndex -> StepState.DONE
-        i == currentIndex -> StepState.CURRENT
-        else -> StepState.TODO
-    }
-}
+fun stepStates(count: Int, currentIndex: Int) : List<StepState> = stepStatesBackend(count = count, currentIndex = currentIndex)
 
 /** Vertical timeline/stepper. */
 @Composable
@@ -166,4 +160,14 @@ fun InboxItemBackend(title: String, body: String, time: String, unread: Boolean,
 fun otpSlotsBackend(code: String, length: Int) : List<Char?> {
     val digits = code.filter { it.isDigit() }.take(length)
     return List(length) { i -> digits.getOrNull(i) }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun stepStatesBackend(count: Int, currentIndex: Int) : List<StepState> = List(count) { i ->
+    when {
+        i < currentIndex -> StepState.DONE
+        i == currentIndex -> StepState.CURRENT
+        else -> StepState.TODO
+    }
 }

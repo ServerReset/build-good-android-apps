@@ -87,14 +87,7 @@ internal data class GlassProfile(
 )
 
 /** BLOO clear profile constants (clarity 1.0, BackingMax 0.9, BlurClear 1.5); specular cut so the optics lighting doesn't wash the disc milky. Pure, tested. */
-internal fun glassProfile(): GlassProfile = GlassProfile(
-    backingAlpha = 0.9f * (1f - 1.0f) + 0.02f,
-    blurDp = 1.5f,
-    displacementDp = 18f,
-    edgeDp = 16f,
-    specular = 0.3f,
-    chromatic = 0.4f,
-)
+internal fun glassProfile() : GlassProfile = glassProfileBackend()
 
 /** BLOO power-lean tiers (DeviceStatus/PowerPolicy): full refraction, cheap blur, or flat. */
 enum class PowerTier { LIQUID, CHEAP, FLAT }
@@ -119,27 +112,11 @@ fun focusRingVisible(focused: Boolean, enabled: Boolean = true): Boolean = focus
  * source (clickable/toggleable already handle Enter/Space activation).
  */
 @Composable
-fun Modifier.focusRing(
-    focused: Boolean,
-    shape: androidx.compose.ui.graphics.Shape,
-    enabled: Boolean = true,
-    color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
-): Modifier = if (focusRingVisible(focused, enabled)) {
-    this.border(Space.Tiny, color, shape)
-} else {
-    this
-}
+fun Modifier.focusRing(focused: Boolean, shape: androidx.compose.ui.graphics.Shape, enabled: Boolean = true, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,) : Modifier = focusRingBackend(focused = focused, shape = shape, enabled = enabled, color = color)
 
 
 /** Whether Android's "Remove animations" is on (animator duration scale 0); a synchronous IPC, read at the root and on resume. */
-fun systemReduceMotion(context: android.content.Context): Boolean = runCatching {
-    val scale = android.provider.Settings.Global.getFloat(
-        context.contentResolver,
-        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-        1f,
-    )
-    com.lordreset.fnb58.data.systemReduceMotionForScale(scale)
-}.getOrDefault(false)
+fun systemReduceMotion(context: android.content.Context) : Boolean = systemReduceMotionBackend(context = context)
 
 /**
  * Tier for the current device state (BLOO `PowerPolicy.of` + low-tier flat):
@@ -147,17 +124,7 @@ fun systemReduceMotion(context: android.content.Context): Boolean = runCatching 
  * refraction to a cheap blur; low-tier hardware or emergency thermals draw
  * glass flat (veil + rim only, no backdrop passes at all).
  */
-fun tierFor(
-    batterySaver: Boolean,
-    thermalStatus: Int,
-    lowTier: Boolean,
-    struggling: Boolean = false,
-): PowerTier = when {
-    lowTier || struggling -> PowerTier.FLAT
-    thermalStatus >= android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> PowerTier.FLAT
-    batterySaver || thermalStatus >= android.os.PowerManager.THERMAL_STATUS_CRITICAL -> PowerTier.CHEAP
-    else -> PowerTier.LIQUID
-}
+fun tierFor(batterySaver: Boolean, thermalStatus: Int, lowTier: Boolean, struggling: Boolean = false,) : PowerTier = tierForBackend(batterySaver = batterySaver, thermalStatus = thermalStatus, lowTier = lowTier, struggling = struggling)
 
 /** BLOO `DeviceStatus.isLowTier`: older/mid-range hardware draws glass flat from the start. */
 fun isLowTierDevice(context: android.content.Context) : Boolean = isLowTierDeviceBackend(context = context)
@@ -597,4 +564,38 @@ private fun Modifier.tiltRimSheenBackend(shape: Shape, dark: Boolean) : Modifier
             drawOutline(outline, core, style = Stroke(line * 1.5f))
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun glassProfileBackend() : GlassProfile = GlassProfile(
+    backingAlpha = 0.9f * (1f - 1.0f) + 0.02f,
+    blurDp = 1.5f,
+    displacementDp = 18f,
+    edgeDp = 16f,
+    specular = 0.3f,
+    chromatic = 0.4f,
+)
+
+@Composable
+fun Modifier.focusRingBackend(focused: Boolean, shape: androidx.compose.ui.graphics.Shape, enabled: Boolean, color: androidx.compose.ui.graphics.Color) : Modifier = if (focusRingVisible(focused, enabled)) {
+    this.border(Space.Tiny, color, shape)
+} else {
+    this
+}
+
+fun systemReduceMotionBackend(context: android.content.Context) : Boolean = runCatching {
+    val scale = android.provider.Settings.Global.getFloat(
+        context.contentResolver,
+        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f,
+    )
+    com.lordreset.fnb58.data.systemReduceMotionForScale(scale)
+}.getOrDefault(false)
+
+fun tierForBackend(batterySaver: Boolean, thermalStatus: Int, lowTier: Boolean, struggling: Boolean) : PowerTier = when {
+    lowTier || struggling -> PowerTier.FLAT
+    thermalStatus >= android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> PowerTier.FLAT
+    batterySaver || thermalStatus >= android.os.PowerManager.THERMAL_STATUS_CRITICAL -> PowerTier.CHEAP
+    else -> PowerTier.LIQUID
 }

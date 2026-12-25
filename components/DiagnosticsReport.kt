@@ -22,24 +22,7 @@ fun redactDiagnosticsText(text: String): String =
  * connected meter (model + firmware only — never the serial), generation
  * time. [meterLine] is null when no meter identity is known.
  */
-fun diagnosticsHeader(
-    appVersionName: String,
-    appVersionCode: Int,
-    debugBuild: Boolean,
-    deviceManufacturer: String,
-    deviceModel: String,
-    androidRelease: String,
-    androidApi: Int,
-    meterLine: String?,
-    generatedAt: String,
-): String = buildString {
-    appendLine("FNB Studio diagnostics")
-    appendLine("App: v$appVersionName ($appVersionCode, ${if (debugBuild) "debug" else "release"})")
-    appendLine("Device: $deviceManufacturer $deviceModel, Android $androidRelease (API $androidApi)")
-    if (!meterLine.isNullOrBlank()) appendLine("Meter: $meterLine")
-    appendLine("Generated: $generatedAt")
-    appendLine("---")
-}
+fun diagnosticsHeader(appVersionName: String, appVersionCode: Int, debugBuild: Boolean, deviceManufacturer: String, deviceModel: String, androidRelease: String, androidApi: Int, meterLine: String?, generatedAt: String,) : String = diagnosticsHeaderBackend(appVersionName = appVersionName, appVersionCode = appVersionCode, debugBuild = debugBuild, deviceManufacturer = deviceManufacturer, deviceModel = deviceModel, androidRelease = androidRelease, androidApi = androidApi, meterLine = meterLine, generatedAt = generatedAt)
 
 /**
  * Recent wire frames for the export, chronological (the store keeps
@@ -55,17 +38,7 @@ fun wireLogSection(entries: List<WireEntry>) : String = wireLogSectionBackend(en
  * (MAC regex) along with serials — same treatment as event/wire lines.
  * Pure; unit-tested.
  */
-fun settingsSection(settings: AppSettings): String = buildString {
-    appendLine()
-    appendLine("===== Settings =====")
-    appendLine("theme=${settings.themeMode} font=${settings.font} palette=${settings.palette} customHue=${settings.customHue} liquidGlass=${settings.liquidGlass} reduceMotion=${settings.reduceMotion}")
-    appendLine("alertsEnabled=${settings.alertsEnabled} lowV=${fmt1(settings.alertLowVoltageV)} highV=${fmt1(settings.alertHighVoltageV)} highA=${fmt1(settings.alertHighCurrentA)} highW=${settings.alertHighPowerW.toInt()} highTempC=${fmt1(settings.alertHighTempC)} tempUnit=${settings.tempUnit}")
-    appendLine("haptics=${settings.haptics} alertSound=${settings.alertSound}")
-    appendLine("autoRecord=${settings.autoRecord} autoConnect=${settings.autoConnect} liveActivity=${settings.liveActivity} keepScreenOn=${settings.keepScreenOn} electricityRate=${fmt2(settings.electricityRatePerKwh)}")
-    appendLine("batteryV=${fmt1(settings.batteryVoltageV)} batteryEff=${settings.batteryEfficiencyPct.toInt()} showWireLog=${settings.showWireLog} showFramePreview=${settings.showFramePreview}")
-    appendLine("lastDevice=${settings.lastName} lastAddress=${settings.lastAddress}")
-    appendLine("collapsedCards=${settings.collapsedCards.sorted()}")
-}
+fun settingsSection(settings: AppSettings) : String = settingsSectionBackend(settings = settings)
 
 private fun fmt1(v: Float): String = String.format(Locale.US, "%.1f", v)
 
@@ -85,4 +58,27 @@ fun wireLogSectionBackend(entries: List<WireEntry>) : String {
             appendLine("  ${e.bytesHex}")
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun diagnosticsHeaderBackend(appVersionName: String, appVersionCode: Int, debugBuild: Boolean, deviceManufacturer: String, deviceModel: String, androidRelease: String, androidApi: Int, meterLine: String?, generatedAt: String) : String = buildString {
+    appendLine("FNB Studio diagnostics")
+    appendLine("App: v$appVersionName ($appVersionCode, ${if (debugBuild) "debug" else "release"})")
+    appendLine("Device: $deviceManufacturer $deviceModel, Android $androidRelease (API $androidApi)")
+    if (!meterLine.isNullOrBlank()) appendLine("Meter: $meterLine")
+    appendLine("Generated: $generatedAt")
+    appendLine("---")
+}
+
+fun settingsSectionBackend(settings: AppSettings) : String = buildString {
+    appendLine()
+    appendLine("===== Settings =====")
+    appendLine("theme=${settings.themeMode} font=${settings.font} palette=${settings.palette} customHue=${settings.customHue} liquidGlass=${settings.liquidGlass} reduceMotion=${settings.reduceMotion}")
+    appendLine("alertsEnabled=${settings.alertsEnabled} lowV=${fmt1(settings.alertLowVoltageV)} highV=${fmt1(settings.alertHighVoltageV)} highA=${fmt1(settings.alertHighCurrentA)} highW=${settings.alertHighPowerW.toInt()} highTempC=${fmt1(settings.alertHighTempC)} tempUnit=${settings.tempUnit}")
+    appendLine("haptics=${settings.haptics} alertSound=${settings.alertSound}")
+    appendLine("autoRecord=${settings.autoRecord} autoConnect=${settings.autoConnect} liveActivity=${settings.liveActivity} keepScreenOn=${settings.keepScreenOn} electricityRate=${fmt2(settings.electricityRatePerKwh)}")
+    appendLine("batteryV=${fmt1(settings.batteryVoltageV)} batteryEff=${settings.batteryEfficiencyPct.toInt()} showWireLog=${settings.showWireLog} showFramePreview=${settings.showFramePreview}")
+    appendLine("lastDevice=${settings.lastName} lastAddress=${settings.lastAddress}")
+    appendLine("collapsedCards=${settings.collapsedCards.sorted()}")
 }

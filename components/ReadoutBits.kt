@@ -49,12 +49,7 @@ fun Compass(heading: Float, modifier: Modifier = Modifier, size: Dp = 112.dp) = 
 fun BatteryChip(level: Float, charging: Boolean, modifier: Modifier = Modifier) = BatteryChipBackend(level = level, charging = charging, modifier = modifier)
 
 /** Bars lit for a signal strength in dBm, 1 to 4. Pure, tested. */
-fun signalLevel(rssi: Int): Int = when {
-    rssi >= -60 -> 4
-    rssi >= -70 -> 3
-    rssi >= -80 -> 2
-    else -> 1
-}
+fun signalLevel(rssi: Int) : Int = signalLevelBackend(rssi = rssi)
 
 /** Four bars for a radio's strength. */
 @Composable
@@ -201,4 +196,13 @@ fun WeatherCardBackend(location: String, temperature: Int, condition: String, hi
         }
         Text("$temperature°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun signalLevelBackend(rssi: Int) : Int = when {
+    rssi >= -60 -> 4
+    rssi >= -70 -> 3
+    rssi >= -80 -> 2
+    else -> 1
 }

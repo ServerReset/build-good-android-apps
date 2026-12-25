@@ -121,33 +121,7 @@ fun glassBlur(clarity: Float): Float =
 fun Modifier.appGlassEffect(state: HazeState, shape: RoundedCornerShape, ceiling: Float = 1f, backdrop: Boolean = true, ultra: Boolean = LocalGlassSettings.current.ultraGlass, clear: Boolean = false, clarity: Float = if (ultra || clear) 1f else LocalGlassSettings.current.clarity,) : Modifier = appGlassEffectBackend(state = state, shape = shape, ceiling = ceiling, backdrop = backdrop, ultra = ultra, clear = clear, clarity = clarity)
 
 @OptIn(ExperimentalHazeApi::class)
-private fun glassStyle(shape: RoundedCornerShape, backing: Color, blur: Dp, ultra: Boolean): GlassStyle = GlassStyle.clear.then {
-    val r = GlassValues.Refraction
-    // Nearly clear in the middle (no milky lift), bending at the edge and a specular glint on top.
-    shape(shape)
-    backgroundColor(backing)
-    optics(
-        GlassOptics(
-            // The bending rides a bezel at the shape's own boundary; Ultra pushes every part of it to its ceiling.
-            refractionStrength = if (ultra) 1f else r.Strength,
-            refractionHeightFraction = r.HeightFraction,
-            refractionDisplacement = (if (ultra) r.UltraDisplacementDp else r.DisplacementDp).dp,
-            depth = OpticalSizeValue.Fixed(1f),
-            blurRadius = OpticalSizeValue.Fixed(blur),
-            refractionFoldStrength = 0f,
-            refractionDetailIntensity = r.DetailIntensity,
-            refractionProfile = RefractionProfile.Edge((if (ultra) r.UltraEdgeDp else r.EdgeDp).dp),
-        ),
-    )
-    // A visible colour fringe along the edge, where the glass bends the light.
-    chromaticAberrationStrength(if (ultra) 1f else r.ColourFringe)
-    chromaticAberrationMode(ChromaticAberrationMode.Simple)
-    specularIntensity(if (ultra) 1f else r.Specular)
-    ambientResponse(r.AmbientResponse)
-    whitePoint(r.WhitePoint)
-    chromaMultiplier(r.ChromaMultiplier)
-    contrast(r.Contrast)
-}
+private fun glassStyle(shape: RoundedCornerShape, backing: Color, blur: Dp, ultra: Boolean) : GlassStyle = glassStyleBackend(shape = shape, backing = backing, blur = blur, ultra = ultra)
 
 /**
  * The liquid-glass edge (BLOO `liquidRim`): a thin line brightest at the
@@ -168,24 +142,7 @@ fun veilSheen(veil: Color) : Brush = veilSheenBackend(veil = veil)
  * An offset, blurred silhouette of [shape] (BLOO `dropShadow`), cut out where
  * the shape itself is: clear glass must not show its own shadow through.
  */
-fun Modifier.glassShadow(shape: Shape, color: Color, blur: Dp, dropY: Dp): Modifier = drawWithCache {
-    val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
-    val paint = android.graphics.Paint().apply {
-        this.color = color.toArgb()
-        isAntiAlias = true
-        if (blur > Space.None) maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.NORMAL)
-    }
-    onDrawBehind {
-        clipPath(path, ClipOp.Difference) {
-            drawIntoCanvas {
-                it.save()
-                it.translate(0f, dropY.toPx())
-                it.nativeCanvas.drawPath(path.asAndroidPath(), paint)
-                it.restore()
-            }
-        }
-    }
-}
+fun Modifier.glassShadow(shape: Shape, color: Color, blur: Dp, dropY: Dp) : Modifier = glassShadowBackend(shape = shape, color = color, blur = blur, dropY = dropY)
 
 /**
  * A bare drop of the clearest glass, for the thing under your finger: the lens
@@ -316,6 +273,55 @@ fun Modifier.liquidRimBackend(shape: Shape, lipLight: Float) : Modifier {
             drawOutline(outline, rim, style = Stroke(line))
             glow?.let { drawOutline(outline, it, style = Stroke(line * 3f)) }
             core?.let { drawOutline(outline, it, style = Stroke(line * 1.5f)) }
+        }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun glassStyleBackend(shape: RoundedCornerShape, backing: Color, blur: Dp, ultra: Boolean) : GlassStyle = GlassStyle.clear.then {
+    val r = GlassValues.Refraction
+    // Nearly clear in the middle (no milky lift), bending at the edge and a specular glint on top.
+    shape(shape)
+    backgroundColor(backing)
+    optics(
+        GlassOptics(
+            // The bending rides a bezel at the shape's own boundary; Ultra pushes every part of it to its ceiling.
+            refractionStrength = if (ultra) 1f else r.Strength,
+            refractionHeightFraction = r.HeightFraction,
+            refractionDisplacement = (if (ultra) r.UltraDisplacementDp else r.DisplacementDp).dp,
+            depth = OpticalSizeValue.Fixed(1f),
+            blurRadius = OpticalSizeValue.Fixed(blur),
+            refractionFoldStrength = 0f,
+            refractionDetailIntensity = r.DetailIntensity,
+            refractionProfile = RefractionProfile.Edge((if (ultra) r.UltraEdgeDp else r.EdgeDp).dp),
+        ),
+    )
+    // A visible colour fringe along the edge, where the glass bends the light.
+    chromaticAberrationStrength(if (ultra) 1f else r.ColourFringe)
+    chromaticAberrationMode(ChromaticAberrationMode.Simple)
+    specularIntensity(if (ultra) 1f else r.Specular)
+    ambientResponse(r.AmbientResponse)
+    whitePoint(r.WhitePoint)
+    chromaMultiplier(r.ChromaMultiplier)
+    contrast(r.Contrast)
+}
+
+fun Modifier.glassShadowBackend(shape: Shape, color: Color, blur: Dp, dropY: Dp) : Modifier = drawWithCache {
+    val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+    val paint = android.graphics.Paint().apply {
+        this.color = color.toArgb()
+        isAntiAlias = true
+        if (blur > Space.None) maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.NORMAL)
+    }
+    onDrawBehind {
+        clipPath(path, ClipOp.Difference) {
+            drawIntoCanvas {
+                it.save()
+                it.translate(0f, dropY.toPx())
+                it.nativeCanvas.drawPath(path.asAndroidPath(), paint)
+                it.restore()
+            }
         }
     }
 }

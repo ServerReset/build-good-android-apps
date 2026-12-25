@@ -30,11 +30,7 @@ import androidx.compose.ui.unit.dp
 enum class NpsBucket { DETRACTOR, PASSIVE, PROMOTER }
 
 /** The standard NPS bands: 0-6 detractor, 7-8 passive, 9-10 promoter. Pure, tested. */
-fun npsBucket(score: Int): NpsBucket = when {
-    score <= 6 -> NpsBucket.DETRACTOR
-    score <= 8 -> NpsBucket.PASSIVE
-    else -> NpsBucket.PROMOTER
-}
+fun npsBucket(score: Int) : NpsBucket = npsBucketBackend(score = score)
 
 /**
  * A coach mark: the little card that points at a new control once, explains
@@ -141,4 +137,12 @@ fun SurveyOptionsBackend(question: String, options: List<String>, selected: Int?
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun npsBucketBackend(score: Int) : NpsBucket = when {
+    score <= 6 -> NpsBucket.DETRACTOR
+    score <= 8 -> NpsBucket.PASSIVE
+    else -> NpsBucket.PROMOTER
 }

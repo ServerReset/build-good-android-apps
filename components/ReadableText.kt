@@ -26,11 +26,7 @@ val LocalBackdropBand = compositionLocalOf<BandLuma?> { null }
 fun bandOf(color: Color) : BandLuma = bandOfBackend(color = color)
 
 /** The band part-way from [a] to [b], for a backdrop that blends two layers. */
-fun lerpBand(a: BandLuma, b: BandLuma, t: Float): BandLuma = BandLuma(
-    mean = a.mean + (b.mean - a.mean) * t,
-    low = a.low + (b.low - a.low) * t,
-    high = a.high + (b.high - a.high) * t,
-)
+fun lerpBand(a: BandLuma, b: BandLuma, t: Float) : BandLuma = lerpBandBackend(a = a, b = b, t = t)
 
 /** WCAG contrast ratio between two relative luminances. */
 fun contrastRatio(l1: Float, l2: Float) : Float = contrastRatioBackend(l1 = l1, l2 = l2)
@@ -83,3 +79,11 @@ fun Color.readableOnBackend(bg: BandLuma, target: Float) : Color {
     }
     return lerp(this, end, hi)
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+fun lerpBandBackend(a: BandLuma, b: BandLuma, t: Float) : BandLuma = BandLuma(
+    mean = a.mean + (b.mean - a.mean) * t,
+    low = a.low + (b.low - a.low) * t,
+    high = a.high + (b.high - a.high) * t,
+)

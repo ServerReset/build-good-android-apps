@@ -161,17 +161,7 @@ internal fun popAlphaFor(progress: Float, alphaGain: Float = 4f): Float =
  * the screen) to its own place, grows from 0.94 and fades in quickly. All
  * read in the layer block, so the animation never recomposes anything.
  */
-private fun Modifier.popGraphics(
-    progress: () -> Float,
-    fromY: () -> Float,
-): Modifier = graphicsLayer {
-    val p = progress()
-    translationY = fromY() * (1f - p)
-    val s = popScaleFor(p)
-    scaleX = s
-    scaleY = s
-    alpha = popAlphaFor(p)
-}
+private fun Modifier.popGraphics(progress: () -> Float, fromY: () -> Float,) : Modifier = popGraphicsBackend(progress = progress, fromY = fromY)
 
 // Backends: the bodies behind the one-line presets above.
 
@@ -370,4 +360,15 @@ private fun Modifier.dialogScrollbarBackend(state: ScrollState) : Modifier {
             cornerRadius = CornerRadius(w / 2f),
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun Modifier.popGraphicsBackend(progress: () -> Float, fromY: () -> Float) : Modifier = graphicsLayer {
+    val p = progress()
+    translationY = fromY() * (1f - p)
+    val s = popScaleFor(p)
+    scaleX = s
+    scaleY = s
+    alpha = popAlphaFor(p)
 }

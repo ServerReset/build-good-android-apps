@@ -24,11 +24,7 @@ import com.lordreset.fnb58.core.R
 /** How a step reads at [index] when [current] is the active one. Pure, for tests. */
 enum class StepPhase { DONE, ACTIVE, UPCOMING }
 
-fun stepPhase(index: Int, current: Int): StepPhase = when {
-    index < current -> StepPhase.DONE
-    index == current -> StepPhase.ACTIVE
-    else -> StepPhase.UPCOMING
-}
+fun stepPhase(index: Int, current: Int) : StepPhase = stepPhaseBackend(index = index, current = current)
 
 /**
  * A wizard's progress: one disc per step (a check when done, the number when
@@ -82,4 +78,12 @@ fun StepIndicatorBackend(steps: List<String>, current: Int, modifier: Modifier) 
             color = colors.onSurfaceVariant,
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun stepPhaseBackend(index: Int, current: Int) : StepPhase = when {
+    index < current -> StepPhase.DONE
+    index == current -> StepPhase.ACTIVE
+    else -> StepPhase.UPCOMING
 }

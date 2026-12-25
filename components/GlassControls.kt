@@ -163,13 +163,7 @@ private fun Modifier.selectableAction(action: GlassAction, interaction: MutableI
     )
 
 @Composable
-internal fun Modifier.clickableNoRipple(
-    interaction: MutableInteractionSource,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-): Modifier = clickable(
-    interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick,
-)
+internal fun Modifier.clickableNoRipple(interaction: MutableInteractionSource, enabled: Boolean = true, onClick: () -> Unit,) : Modifier = clickableNoRippleBackend(interaction = interaction, enabled = enabled, onClick = onClick)
 
 /** A filter or a suggestion: a tonal pill that fills with the accent and squares off when chosen, so shape says it as well as colour. */
 @Composable
@@ -876,3 +870,10 @@ internal fun Modifier.trackInputBackend(value: Float, onValueChange: (Float) -> 
                 ),
         )
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+internal fun Modifier.clickableNoRippleBackend(interaction: MutableInteractionSource, enabled: Boolean, onClick: () -> Unit) : Modifier = clickable(
+    interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick,
+)

@@ -127,94 +127,28 @@ private fun HomeDemo(d: DemoState, pad: PaddingValues) = HomeDemoBackend(d = d, 
 
 /** The opening: a line worth reading, the car on its road, and what is in the battery. */
 @Composable
-private fun RoadTrip(d: DemoState) = Column {
-    AnimatedContent(d.locked, transitionSpec = { (fadeIn(tween(Timing.STANDARD, Timing.DELAY_MEDIUM)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(Timing.PRESS)) }, label = "headline") { locked ->
-        Text(
-            if (locked) "214 miles.\nGo catch\nthat sunset." else "Hop in.\nThe dog is\ndriving.",
-            Modifier.fillMaxWidth().padding(horizontal = Space.Snug).semantics { heading() }, style = MaterialTheme.typography.displayMedium.copy(lineHeight = 1.08.em), maxLines = 3, softWrap = false,
-            // Three lines whatever the phone: a narrow one gets smaller letters, not more lines.
-            autoSize = TextAutoSize.StepBased(26.sp, MaterialTheme.typography.displayMedium.fontSize, 1.sp),
-        )
-    }
-    DemoCar(d, Modifier.padding(top = Space.Compact))
-    GlassPanel(style = GlassRole.TILE, modifier = Modifier.fillMaxWidth().padding(top = Space.Compact)) {
-        Column(Modifier.padding(start = Space.Wide, end = Space.Wide, top = Space.Medium, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-                RollingNumber("64%", MaterialTheme.typography.displaySmall, LocalContentColor.current)
-                Text(if (d.charging) "Full at 21:40" else "Unplugged", style = MaterialTheme.typography.titleMedium)
-            }
-            LevelBar(0.64f, limit = d.limit / 100f, live = d.charging, height = 26.dp, track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f), label = "Battery")
-        }
-    }
-}
+private fun RoadTrip(d: DemoState) = RoadTripBackend(d = d)
 
 @Composable
-private fun DemoCar(d: DemoState, modifier: Modifier = Modifier) = RoadTripCar(
-    0.64f, d.charging, modifier, d.flashes, d.honks, (d.warmth - 16f) / 12f, onHonk = { d.honks++ },
-)
+private fun DemoCar(d: DemoState, modifier: Modifier = Modifier) = DemoCarBackend(d = d, modifier = modifier)
 
 @Composable
-private fun DemoHero(d: DemoState) = HeroPebble(
-    "My car", R.drawable.ic_bolt, 0.64f, "hero" in d.open, { d.flip("hero") }, side = "214 mi", status = if (d.charging) "Charging" else "Parked", limit = d.limit / 100f, live = d.charging, art = { DemoCar(d) },
-)
+private fun DemoHero(d: DemoState) = DemoHeroBackend(d = d)
 
 @Composable
-private fun DemoLock(d: DemoState) = Pebble(
-    if (d.locked) "Locked" else "Open", if (d.locked) R.drawable.ic_lock else R.drawable.ic_lock_open,
-    actions = listOf(
-        ClusterButton(icon = R.drawable.ic_flash_on, description = "Flash the lights") { d.flashes++ },
-        ClusterButton(icon = R.drawable.ic_notifications, description = "Sound the horn") { d.honks++ },
-        ClusterButton(if (d.locked) "Unlock" else "Lock", if (d.locked) R.drawable.ic_lock_open else R.drawable.ic_lock) { d.lock() },
-    ),
-    shape = if (d.locked) MaterialShapes.Cookie4Sided else MaterialShapes.Sunny,
-)
+private fun DemoLock(d: DemoState) = DemoLockBackend(d = d)
 
 @Composable
-private fun DemoCharge(d: DemoState) = Pebble(
-    "Charge", R.drawable.ic_bolt, summary = if (d.charging) "Full at 21:40" else "Not charging", expanded = "charge" in d.open, onToggle = { d.flip("charge") },
-    actions = listOf(ClusterButton(if (d.charging) "Stop" else "Start", active = false) { d.charging = !d.charging }),
-    tone = ShapeTone.VIVID, shape = MaterialShapes.Cookie12Sided,
-) {
-    ButtonCluster(listOf(ClusterButton("Home limit", R.drawable.ic_home, value = "${d.limit.roundToInt()}%", weight = 1f) {}, ClusterButton("Set") {}), Modifier.fillMaxWidth())
-    GlassSlider(d.limit, { d.limit = it }, "Home limit", range = 50f..100f, steps = 4, valueText = "${d.limit.roundToInt()}%")
-}
+private fun DemoCharge(d: DemoState) = DemoChargeBackend(d = d)
 
 @Composable
-private fun DemoClimate(d: DemoState) = Pebble(
-    "Climate", R.drawable.ic_thermostat, summary = "${d.warmth.roundToInt()}° inside", expanded = "climate" in d.open, onToggle = { d.flip("climate") },
-    tone = ShapeTone.PRIMARY, shape = MaterialShapes.Clover4Leaf,
-) {
-    // The number, the slider and the car's windows all take the colour of the air.
-    val heat = (d.warmth - 16f) / 12f
-    BigValue(d.warmth, { d.warmth = it }, "Inside", 16f..28f, 11, valueText = "${d.warmth.roundToInt()}°", accent = (if (isDarkSurface()) Art.WarmthOnDark else Art.WarmthOnLight).let { lerp(it.first, it.second, heat) })
-    listOf("Morning" to "21°", "Frosty" to "25°").forEachIndexed { i, (name, at) ->
-        ButtonCluster(listOf(ClusterButton(name, if (i == 0) R.drawable.ic_sunny else R.drawable.ic_waves, value = at, weight = 1f, active = d.preset == i) { d.preset = i }, ClusterButton(icon = R.drawable.ic_edit, description = "Edit $name") {}), Modifier.fillMaxWidth())
-    }
-    WarmCoolSlider(d.seat, { d.seat = it }, "Driver seat")
-}
+private fun DemoClimate(d: DemoState) = DemoClimateBackend(d = d)
 
 @Composable
-private fun ListenDemo(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
-    item { GlassNowPlaying(d.track, (d.position * d.track.lengthMs).toLong(), d.playing, { d.playing = !d.playing }, { d.position = it.toFloat() / d.track.lengthMs }, { d.position = 0f }, { d.position = 0f }) }
-    item { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, { d.position = 0f }) { CoverArt(it) } }
-    item { GlassMediaCard("Night Swim", "New from Noor Vale", liked = d.torch, onLikedChange = { d.torch = it }) { LakeScene(LakeHour.NIGHT, dark = true, alive = false) } }
-    item { ExpressiveGroup(listOf("Salt Air", "Paper Boats", "Slow Tide", "Lantern").mapIndexed { i, t -> GroupRow(t, "Noor Vale", R.drawable.ic_music_note, ShapeTone.entries[i % 3], value = playTime(180_000L + i * 17_000), onClick = {}) }, title = "Up next") }
-}
+private fun ListenDemo(d: DemoState, pad: PaddingValues) = ListenDemoBackend(d = d, pad = pad)
 
 @Composable
-private fun ChatDemo(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
-    val who = d.sent.map { it.first }
-    item {
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            d.sent.forEachIndexed { i, (mine, text) ->
-                val (first, last) = bubbleRun(who, i)
-                RunBubble(text, mine, first, last, Modifier.padding(top = if (first) Space.Compact else Space.None), if (mine) "Read 18:04" else "18:02", if (i == 3) "❤ 1" else null)
-            }
-        }
-    }
-    item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ReactionBar(d.reaction, { d.reaction = it }) } }
-    item { GlassMediaCard("Lake house", "Saturday, 10:00", liked = true, onLikedChange = {}) { LakeScene(LakeHour.DUSK, dark = false, alive = false) } }
-}
+private fun ChatDemo(d: DemoState, pad: PaddingValues) = ChatDemoBackend(d = d, pad = pad)
 
 @Composable
 private fun ShopDemo(d: DemoState, pad: PaddingValues) = ShopDemoBackend(d = d, pad = pad)
@@ -232,80 +166,7 @@ private fun PartsDemo(pad: PaddingValues, glass: Boolean, onGlass: (Boolean) -> 
 private fun Flow(content: @Composable () -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Medium), verticalArrangement = Arrangement.spacedBy(Space.Medium)) { content() }
 
 /** Every kit component, live, with state that works. The screenshot tests walk this same list. */
-fun glassParts(): List<GlassPart> = listOf(
-    GlassPart("Hero pebble", ::HeroPebbleDemo),
-    GlassPart("Glow lamp", ::GlowLampDemo),
-    GlassPart("Pebble row", ::PebbleRowDemo),
-    GlassPart("Pebble open", ::PebbleOpenDemo),
-    GlassPart("Pebble climate", ::PebbleClimateDemo),
-    GlassPart("Search pill", ::SearchPillDemo),
-    GlassPart("Glass drop", ::GlassDropDemo),
-    GlassPart("Big action", ::BigActionDemo),
-    GlassPart("Split action", ::SplitActionDemo),
-    GlassPart("Shape toggles", ::ShapeTogglesDemo),
-    GlassPart("Reactions", ::ReactionsDemo),
-    GlassPart("Shape rating", ::ShapeRatingDemo),
-    GlassPart("Mood picker", ::MoodPickerDemo),
-    GlassPart("Prize wheel", ::PrizeWheelDemo),
-    GlassPart("Scratch card", ::ScratchCardDemo),
-    GlassPart("Level and wavy bar", ::LevelAndWavyBarDemo),
-    GlassPart("Shape carousel", ::ShapeCarouselDemo),
-    GlassPart("Buttons", ::ButtonsDemo),
-    GlassPart("Icon buttons and cluster", ::IconButtonsAndClusterDemo),
-    GlassPart("Segmented control", ::SegmentedControlDemo),
-    GlassPart("Chips", ::ChipsDemo),
-    GlassPart("Switch and stepper", ::SwitchAndStepperDemo),
-    GlassPart("Sliders", ::SlidersDemo),
-    GlassPart("Control tiles and levels", ::ControlTilesAndLevelsDemo),
-    GlassPart("Menu and popover", ::MenuAndPopoverDemo),
-    GlassPart("Sheet, action sheet, alert", ::SheetActionSheetAlertDemo),
-    GlassPart("Banner and undo", ::BannerAndUndoDemo),
-    GlassPart("Live activity", ::LiveActivityDemo),
-    GlassPart("Tour", ::TourDemo),
-    GlassPart("Tab bar", ::TabBarDemo),
-    GlassPart("Search field and accessory bar", ::SearchFieldAndAccessoryBarDemo),
-    GlassPart("Page dots", ::PageDotsDemo),
-    GlassPart("FAB menu", ::FabMenuDemo),
-    GlassPart("Call bar", ::CallBarDemo),
-    GlassPart("Side rail", ::SideRailDemo),
-    GlassPart("Hero", ::HeroDemo),
-    GlassPart("Connected group", ::ConnectedGroupDemo),
-    GlassPart("Stats, goal and avatars", ::StatsGoalAndAvatarsDemo),
-    GlassPart("Achievements and podium", ::AchievementsAndPodiumDemo),
-    GlassPart("Quiz and flip card", ::QuizAndFlipCardDemo),
-    GlassPart("Empty state", ::EmptyStateDemo),
-    GlassPart("Fields", ::FieldsDemo),
-    GlassPart("Wheel pickers", ::WheelPickersDemo),
-    GlassPart("Dial", ::DialDemo),
-    GlassPart("Colour wheel", ::ColourWheelDemo),
-    GlassPart("XY pad", ::XyPadDemo),
-    GlassPart("Swipe to confirm", ::SwipeToConfirmDemo),
-    GlassPart("Range with histogram", ::RangeWithHistogramDemo),
-    GlassPart("Drop zone", ::DropZoneDemo),
-    GlassPart("Save bar", ::SaveBarDemo),
-    GlassPart("Trend chart", ::TrendChartDemo),
-    GlassPart("Stacked area chart", ::StackedAreaChartDemo),
-    GlassPart("Grouped bar chart", ::GroupedBarChartDemo),
-    GlassPart("Radar chart", ::RadarChartDemo),
-    GlassPart("Funnel chart", ::FunnelChartDemo),
-    GlassPart("Treemap", ::TreemapDemo),
-    GlassPart("Scatter and bubble chart", ::ScatterAndBubbleChartDemo),
-    GlassPart("Candlestick chart", ::CandlestickChartDemo),
-    GlassPart("Gantt chart", ::GanttChartDemo),
-    GlassPart("Bullet chart", ::BulletChartDemo),
-    GlassPart("Tree", ::TreeDemo),
-    GlassPart("Alphabet list", ::AlphabetListDemo),
-    GlassPart("List tails and jump", ::ListTailsAndJumpDemo),
-    GlassPart("Masonry", ::MasonryDemo),
-    GlassPart("Swipe deck", ::SwipeDeckDemo),
-    GlassPart("Day schedule", ::DayScheduleDemo),
-    GlassPart("Board", ::BoardDemo),
-    GlassPart("Paywall", ::PaywallDemo),
-    GlassPart("Consent", ::ConsentDemo),
-    GlassPart("Status board", ::StatusBoardDemo),
-    GlassPart("What's new", ::WhatSNewDemo),
-    GlassPart("Pass and QR code", ::PassAndQrCodeDemo),
-)
+fun glassParts() : List<GlassPart> = glassPartsBackend()
 
 @Composable
 private fun HeroPebbleDemo() = HeroPebbleDemoBackend()
@@ -1171,3 +1032,170 @@ private fun WhatSNewDemoBackend() {
 private fun PassAndQrCodeDemoBackend() {
  PassCard("Harbour Lights", "Sat 14 June, 19:30", "https://example.com/t/8F2K-19", listOf("Seat" to "F 12", "Gate" to "B", "Guest" to "Maya L")) 
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun RoadTripBackend(d: DemoState) = Column {
+    AnimatedContent(d.locked, transitionSpec = { (fadeIn(tween(Timing.STANDARD, Timing.DELAY_MEDIUM)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(Timing.PRESS)) }, label = "headline") { locked ->
+        Text(
+            if (locked) "214 miles.\nGo catch\nthat sunset." else "Hop in.\nThe dog is\ndriving.",
+            Modifier.fillMaxWidth().padding(horizontal = Space.Snug).semantics { heading() }, style = MaterialTheme.typography.displayMedium.copy(lineHeight = 1.08.em), maxLines = 3, softWrap = false,
+            // Three lines whatever the phone: a narrow one gets smaller letters, not more lines.
+            autoSize = TextAutoSize.StepBased(26.sp, MaterialTheme.typography.displayMedium.fontSize, 1.sp),
+        )
+    }
+    DemoCar(d, Modifier.padding(top = Space.Compact))
+    GlassPanel(style = GlassRole.TILE, modifier = Modifier.fillMaxWidth().padding(top = Space.Compact)) {
+        Column(Modifier.padding(start = Space.Wide, end = Space.Wide, top = Space.Medium, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                RollingNumber("64%", MaterialTheme.typography.displaySmall, LocalContentColor.current)
+                Text(if (d.charging) "Full at 21:40" else "Unplugged", style = MaterialTheme.typography.titleMedium)
+            }
+            LevelBar(0.64f, limit = d.limit / 100f, live = d.charging, height = 26.dp, track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f), label = "Battery")
+        }
+    }
+}
+
+@Composable
+private fun DemoCarBackend(d: DemoState, modifier: Modifier) = RoadTripCar(
+    0.64f, d.charging, modifier, d.flashes, d.honks, (d.warmth - 16f) / 12f, onHonk = { d.honks++ },
+)
+
+@Composable
+private fun DemoHeroBackend(d: DemoState) = HeroPebble(
+    "My car", R.drawable.ic_bolt, 0.64f, "hero" in d.open, { d.flip("hero") }, side = "214 mi", status = if (d.charging) "Charging" else "Parked", limit = d.limit / 100f, live = d.charging, art = { DemoCar(d) },
+)
+
+@Composable
+private fun DemoLockBackend(d: DemoState) = Pebble(
+    if (d.locked) "Locked" else "Open", if (d.locked) R.drawable.ic_lock else R.drawable.ic_lock_open,
+    actions = listOf(
+        ClusterButton(icon = R.drawable.ic_flash_on, description = "Flash the lights") { d.flashes++ },
+        ClusterButton(icon = R.drawable.ic_notifications, description = "Sound the horn") { d.honks++ },
+        ClusterButton(if (d.locked) "Unlock" else "Lock", if (d.locked) R.drawable.ic_lock_open else R.drawable.ic_lock) { d.lock() },
+    ),
+    shape = if (d.locked) MaterialShapes.Cookie4Sided else MaterialShapes.Sunny,
+)
+
+@Composable
+private fun DemoChargeBackend(d: DemoState) = Pebble(
+    "Charge", R.drawable.ic_bolt, summary = if (d.charging) "Full at 21:40" else "Not charging", expanded = "charge" in d.open, onToggle = { d.flip("charge") },
+    actions = listOf(ClusterButton(if (d.charging) "Stop" else "Start", active = false) { d.charging = !d.charging }),
+    tone = ShapeTone.VIVID, shape = MaterialShapes.Cookie12Sided,
+) {
+    ButtonCluster(listOf(ClusterButton("Home limit", R.drawable.ic_home, value = "${d.limit.roundToInt()}%", weight = 1f) {}, ClusterButton("Set") {}), Modifier.fillMaxWidth())
+    GlassSlider(d.limit, { d.limit = it }, "Home limit", range = 50f..100f, steps = 4, valueText = "${d.limit.roundToInt()}%")
+}
+
+@Composable
+private fun DemoClimateBackend(d: DemoState) = Pebble(
+    "Climate", R.drawable.ic_thermostat, summary = "${d.warmth.roundToInt()}° inside", expanded = "climate" in d.open, onToggle = { d.flip("climate") },
+    tone = ShapeTone.PRIMARY, shape = MaterialShapes.Clover4Leaf,
+) {
+    // The number, the slider and the car's windows all take the colour of the air.
+    val heat = (d.warmth - 16f) / 12f
+    BigValue(d.warmth, { d.warmth = it }, "Inside", 16f..28f, 11, valueText = "${d.warmth.roundToInt()}°", accent = (if (isDarkSurface()) Art.WarmthOnDark else Art.WarmthOnLight).let { lerp(it.first, it.second, heat) })
+    listOf("Morning" to "21°", "Frosty" to "25°").forEachIndexed { i, (name, at) ->
+        ButtonCluster(listOf(ClusterButton(name, if (i == 0) R.drawable.ic_sunny else R.drawable.ic_waves, value = at, weight = 1f, active = d.preset == i) { d.preset = i }, ClusterButton(icon = R.drawable.ic_edit, description = "Edit $name") {}), Modifier.fillMaxWidth())
+    }
+    WarmCoolSlider(d.seat, { d.seat = it }, "Driver seat")
+}
+
+@Composable
+private fun ListenDemoBackend(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
+    item { GlassNowPlaying(d.track, (d.position * d.track.lengthMs).toLong(), d.playing, { d.playing = !d.playing }, { d.position = it.toFloat() / d.track.lengthMs }, { d.position = 0f }, { d.position = 0f }) }
+    item { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, { d.position = 0f }) { CoverArt(it) } }
+    item { GlassMediaCard("Night Swim", "New from Noor Vale", liked = d.torch, onLikedChange = { d.torch = it }) { LakeScene(LakeHour.NIGHT, dark = true, alive = false) } }
+    item { ExpressiveGroup(listOf("Salt Air", "Paper Boats", "Slow Tide", "Lantern").mapIndexed { i, t -> GroupRow(t, "Noor Vale", R.drawable.ic_music_note, ShapeTone.entries[i % 3], value = playTime(180_000L + i * 17_000), onClick = {}) }, title = "Up next") }
+}
+
+@Composable
+private fun ChatDemoBackend(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
+    val who = d.sent.map { it.first }
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            d.sent.forEachIndexed { i, (mine, text) ->
+                val (first, last) = bubbleRun(who, i)
+                RunBubble(text, mine, first, last, Modifier.padding(top = if (first) Space.Compact else Space.None), if (mine) "Read 18:04" else "18:02", if (i == 3) "❤ 1" else null)
+            }
+        }
+    }
+    item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ReactionBar(d.reaction, { d.reaction = it }) } }
+    item { GlassMediaCard("Lake house", "Saturday, 10:00", liked = true, onLikedChange = {}) { LakeScene(LakeHour.DUSK, dark = false, alive = false) } }
+}
+
+fun glassPartsBackend() : List<GlassPart> = listOf(
+    GlassPart("Hero pebble", ::HeroPebbleDemo),
+    GlassPart("Glow lamp", ::GlowLampDemo),
+    GlassPart("Pebble row", ::PebbleRowDemo),
+    GlassPart("Pebble open", ::PebbleOpenDemo),
+    GlassPart("Pebble climate", ::PebbleClimateDemo),
+    GlassPart("Search pill", ::SearchPillDemo),
+    GlassPart("Glass drop", ::GlassDropDemo),
+    GlassPart("Big action", ::BigActionDemo),
+    GlassPart("Split action", ::SplitActionDemo),
+    GlassPart("Shape toggles", ::ShapeTogglesDemo),
+    GlassPart("Reactions", ::ReactionsDemo),
+    GlassPart("Shape rating", ::ShapeRatingDemo),
+    GlassPart("Mood picker", ::MoodPickerDemo),
+    GlassPart("Prize wheel", ::PrizeWheelDemo),
+    GlassPart("Scratch card", ::ScratchCardDemo),
+    GlassPart("Level and wavy bar", ::LevelAndWavyBarDemo),
+    GlassPart("Shape carousel", ::ShapeCarouselDemo),
+    GlassPart("Buttons", ::ButtonsDemo),
+    GlassPart("Icon buttons and cluster", ::IconButtonsAndClusterDemo),
+    GlassPart("Segmented control", ::SegmentedControlDemo),
+    GlassPart("Chips", ::ChipsDemo),
+    GlassPart("Switch and stepper", ::SwitchAndStepperDemo),
+    GlassPart("Sliders", ::SlidersDemo),
+    GlassPart("Control tiles and levels", ::ControlTilesAndLevelsDemo),
+    GlassPart("Menu and popover", ::MenuAndPopoverDemo),
+    GlassPart("Sheet, action sheet, alert", ::SheetActionSheetAlertDemo),
+    GlassPart("Banner and undo", ::BannerAndUndoDemo),
+    GlassPart("Live activity", ::LiveActivityDemo),
+    GlassPart("Tour", ::TourDemo),
+    GlassPart("Tab bar", ::TabBarDemo),
+    GlassPart("Search field and accessory bar", ::SearchFieldAndAccessoryBarDemo),
+    GlassPart("Page dots", ::PageDotsDemo),
+    GlassPart("FAB menu", ::FabMenuDemo),
+    GlassPart("Call bar", ::CallBarDemo),
+    GlassPart("Side rail", ::SideRailDemo),
+    GlassPart("Hero", ::HeroDemo),
+    GlassPart("Connected group", ::ConnectedGroupDemo),
+    GlassPart("Stats, goal and avatars", ::StatsGoalAndAvatarsDemo),
+    GlassPart("Achievements and podium", ::AchievementsAndPodiumDemo),
+    GlassPart("Quiz and flip card", ::QuizAndFlipCardDemo),
+    GlassPart("Empty state", ::EmptyStateDemo),
+    GlassPart("Fields", ::FieldsDemo),
+    GlassPart("Wheel pickers", ::WheelPickersDemo),
+    GlassPart("Dial", ::DialDemo),
+    GlassPart("Colour wheel", ::ColourWheelDemo),
+    GlassPart("XY pad", ::XyPadDemo),
+    GlassPart("Swipe to confirm", ::SwipeToConfirmDemo),
+    GlassPart("Range with histogram", ::RangeWithHistogramDemo),
+    GlassPart("Drop zone", ::DropZoneDemo),
+    GlassPart("Save bar", ::SaveBarDemo),
+    GlassPart("Trend chart", ::TrendChartDemo),
+    GlassPart("Stacked area chart", ::StackedAreaChartDemo),
+    GlassPart("Grouped bar chart", ::GroupedBarChartDemo),
+    GlassPart("Radar chart", ::RadarChartDemo),
+    GlassPart("Funnel chart", ::FunnelChartDemo),
+    GlassPart("Treemap", ::TreemapDemo),
+    GlassPart("Scatter and bubble chart", ::ScatterAndBubbleChartDemo),
+    GlassPart("Candlestick chart", ::CandlestickChartDemo),
+    GlassPart("Gantt chart", ::GanttChartDemo),
+    GlassPart("Bullet chart", ::BulletChartDemo),
+    GlassPart("Tree", ::TreeDemo),
+    GlassPart("Alphabet list", ::AlphabetListDemo),
+    GlassPart("List tails and jump", ::ListTailsAndJumpDemo),
+    GlassPart("Masonry", ::MasonryDemo),
+    GlassPart("Swipe deck", ::SwipeDeckDemo),
+    GlassPart("Day schedule", ::DayScheduleDemo),
+    GlassPart("Board", ::BoardDemo),
+    GlassPart("Paywall", ::PaywallDemo),
+    GlassPart("Consent", ::ConsentDemo),
+    GlassPart("Status board", ::StatusBoardDemo),
+    GlassPart("What's new", ::WhatSNewDemo),
+    GlassPart("Pass and QR code", ::PassAndQrCodeDemo),
+)
