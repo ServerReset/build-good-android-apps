@@ -216,7 +216,7 @@ fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modi
                                     rememberDraggableState { d -> x.dragBy(d) }, Orientation.Horizontal,
                                     onDragStopped = { v ->
                                         val to = swipeVerdict(x.value, width, v)
-                                        if (to == 0) x.settle(0f, settle) else x.settle(to * width * 1.4f, tween(180)) { onSwiped(item, to > 0) }
+                                        if (to == 0) x.settle(0f, settle) else x.settle(to * width * 1.4f, tween(Timing.SHIFT)) { onSwiped(item, to > 0) }
                                     },
                                 ),
                             ),

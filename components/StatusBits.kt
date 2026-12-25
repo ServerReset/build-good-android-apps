@@ -87,7 +87,7 @@ fun SplashView(appName: String, modifier: Modifier = Modifier) {
         rememberInfiniteTransition(label = "splash").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)),
+            animationSpec = infiniteRepeatable(tween(Timing.SWAY, easing = LinearEasing)),
             label = "splashPhase",
         )
     } else {

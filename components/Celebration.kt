@@ -48,7 +48,7 @@ fun Confetti(
         rememberInfiniteTransition(label = "confetti").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing)),
+            animationSpec = infiniteRepeatable(tween(Timing.WAVE_SLOW, easing = LinearEasing)),
             label = "confettiPhase",
         )
     } else {

@@ -78,9 +78,9 @@ fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boole
         // Under the flat tier or reduced motion springs become plain tweens (BLOO gates).
         val calm = tierNow.value == PowerTier.FLAT || reduceNow.value
         val spec: androidx.compose.animation.core.AnimationSpec<Float> =
-            if (calm) androidx.compose.animation.core.tween(120) else pressSpec
+            if (calm) androidx.compose.animation.core.tween(Timing.PRESS) else pressSpec
         val finishSpec: androidx.compose.animation.core.AnimationSpec<Float> =
-            if (calm) androidx.compose.animation.core.tween(120) else finishMotionSpec
+            if (calm) androidx.compose.animation.core.tween(Timing.PRESS) else finishMotionSpec
         val held = mutableSetOf<PressInteraction.Press>()
         var leg: Job? = null
         fun runTo(target: Float, finishPushFirst: Boolean) {

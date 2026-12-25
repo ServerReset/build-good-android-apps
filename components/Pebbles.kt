@@ -319,7 +319,7 @@ private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () ->
     val calm = LocalReduceMotion.current
     AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Top, clip = false), exit = shrinkVertically(motion(Feel.FADE), Alignment.Top, clip = false)) {
         val at = transition.animateFloat(
-            { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(420, 60, LinearEasing) else tween(110, easing = LinearEasing) },
+            { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(Timing.SETTLE, 60, LinearEasing) else tween(Timing.COLLAPSE, easing = LinearEasing) },
             label = "pebbleRows",
         ) { if (it == EnterExitState.Visible) 1f else 0f }
         Layout(content, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp)) { rows, con ->
@@ -361,7 +361,7 @@ fun LevelBar(
     val at by animateFloatAsState(fraction.coerceIn(0f, 1f), motion(Feel.BROAD), label = "level")
     val stop by animateFloatAsState(limit ?: 1f, motion(Feel.FADE), label = "levelLimit")
     val flow = if (live && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID) {
-        rememberInfiniteTransition(label = "fizz").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "fizzAt")
+        rememberInfiniteTransition(label = "fizz").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.SHIMMER, easing = LinearEasing)), label = "fizzAt")
     } else null
     val clip = remember { androidx.compose.ui.graphics.Path() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

@@ -39,10 +39,10 @@ fun RollingNumber(
                     targetState = ch,
                     transitionSpec = {
                         if (initialState == targetState) {
-                            fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                            fadeIn(tween(Timing.NONE)) togetherWith fadeOut(tween(Timing.NONE))
                         } else {
-                            (slideInVertically(tween(160, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(110))) togetherWith
-                                (slideOutVertically(tween(120, easing = FastOutSlowInEasing)) { -it / 2 } + fadeOut(tween(90))) using
+                            (slideInVertically(tween(Timing.TICK, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(Timing.COLLAPSE))) togetherWith
+                                (slideOutVertically(tween(Timing.PRESS, easing = FastOutSlowInEasing)) { -it / 2 } + fadeOut(tween(Timing.TAP))) using
                                 SizeTransform(clip = false)
                         }
                     },

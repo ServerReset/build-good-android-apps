@@ -134,7 +134,7 @@ fun ExpressiveHero(
     val (fill, ink) = toneColors(tone)
     val calm = LocalReduceMotion.current
     val turn = if (calm) null else rememberInfiniteTransition(label = "hero").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "heroTurn",
+        0f, 360f, infiniteRepeatable(tween(Timing.TURN_SLOW, easing = LinearEasing)), label = "heroTurn",
     )
     Box(modifier.fillMaxWidth().clip(RoundedCornerShape(52.dp)).background(fill)) {
         // matchParentSize: the shape bleeds off the card and never makes it taller.
@@ -280,11 +280,11 @@ fun ExpressiveEmpty(
 ) {
     Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val calm = LocalReduceMotion.current
-        val breathe = if (calm) null else rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "emptyBreathe")
+        val breathe = if (calm) null else rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.WAVE, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "emptyBreathe")
         val t = breathe?.value ?: 0f
         val moon = MaterialTheme.colorScheme
         // Little company while there is nothing else: three shapes going round.
-        val round = if (calm) null else rememberInfiniteTransition(label = "orbit").animateFloat(0f, 360f, infiniteRepeatable(tween(16_000, easing = LinearEasing)), label = "orbitAt")
+        val round = if (calm) null else rememberInfiniteTransition(label = "orbit").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN_SLOW, easing = LinearEasing)), label = "orbitAt")
         val bits = listOf(MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Heart).map { it.toShape() }
         Box(Modifier.padding(bottom = 8.dp).drawBehind {
             bits.forEachIndexed { i, s ->
@@ -315,7 +315,7 @@ fun ShapeGoal(
     val level by animateFloatAsState(f, motion(Feel.BROAD), label = "goalLevel")
     val calm = LocalReduceMotion.current
     val wave = if (calm || f >= 1f) null else rememberInfiniteTransition(label = "goal").animateFloat(
-        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "goalWave",
+        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(Timing.WAVE_SLOW, easing = LinearEasing)), label = "goalWave",
     )
     Box(
         modifier.size(size).clip(shape.toShape()).background(c.primaryContainer)

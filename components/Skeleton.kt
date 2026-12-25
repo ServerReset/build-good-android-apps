@@ -33,7 +33,7 @@ fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape
     val alpha by transition.animateFloat(
         initialValue = 0.35f,
         targetValue = 0.75f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(Timing.GLIDE), RepeatMode.Reverse),
         label = "skeletonAlpha",
     )
     Box(modifier.clip(shape).background(colors.surfaceContainerHighest.copy(alpha = alpha)))

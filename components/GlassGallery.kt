@@ -122,7 +122,7 @@ fun GlassGalleryScreen(
                 bottom = foot + GlassChrome.bottomReserve(tab, wide),
             )
             Box(Modifier.fillMaxSize().nestedScroll(scroll.connection)) {
-                AnimatedContent(tab, transitionSpec = { (fadeIn(tween(220, 60)) + scaleIn(tween(260, 60), 0.97f)) togetherWith fadeOut(tween(90)) }, label = "demo") { t ->
+                AnimatedContent(tab, transitionSpec = { (fadeIn(tween(Timing.FAST, 60)) + scaleIn(tween(Timing.STANDARD, 60), 0.97f)) togetherWith fadeOut(tween(Timing.TAP)) }, label = "demo") { t ->
                     when (GlassDemo.entries[t]) {
                         GlassDemo.HOME -> HomeDemo(demo, pad)
                         GlassDemo.LISTEN -> ListenDemo(demo, pad)
@@ -261,7 +261,7 @@ private fun HomeDemo(d: DemoState, pad: PaddingValues) {
 /** The opening: a line worth reading, the car on its road, and what is in the battery. */
 @Composable
 private fun RoadTrip(d: DemoState) = Column {
-    AnimatedContent(d.locked, transitionSpec = { (fadeIn(tween(260, 90)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(120)) }, label = "headline") { locked ->
+    AnimatedContent(d.locked, transitionSpec = { (fadeIn(tween(Timing.STANDARD, 90)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(Timing.PRESS)) }, label = "headline") { locked ->
         Text(
             if (locked) "214 miles.\nGo catch\nthat sunset." else "Hop in.\nThe dog is\ndriving.",
             Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { heading() }, style = MaterialTheme.typography.displayMedium.copy(lineHeight = 1.08.em), maxLines = 3, softWrap = false,

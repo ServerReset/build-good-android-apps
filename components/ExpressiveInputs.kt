@@ -364,7 +364,7 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
     val burst = remember { BurstState() }
     LaunchedEffect(done) { if (done) burst.fire() }
     val calm = LocalReduceMotion.current
-    val beckon = if (calm) null else rememberInfiniteTransition(label = "beckon").animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "beckonAt")
+    val beckon = if (calm) null else rememberInfiniteTransition(label = "beckon").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.LIFT, easing = LinearEasing)), label = "beckonAt")
     val pop by animateFloatAsState(if (done) 1f else 0f, motion(Feel.EXPRESSIVE), label = "swipeDone")
     val wheel = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.SoftBurst)
     Box(

@@ -147,7 +147,7 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
     val bloom by animateFloatAsState(if (pressed) 0.35f else if (playing) 1f else 0f, motion(Feel.EXPRESSIVE), label = "playShape")
-    val turn = if (playing && !calm) rememberInfiniteTransition(label = "play").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "playTurn") else null
+    val turn = if (playing && !calm) rememberInfiniteTransition(label = "play").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN, easing = LinearEasing)), label = "playTurn") else null
     val sheen = if (glassOn()) 0.30f else 0f
     Box(
         modifier.size(size).liquidPress(interaction, RoundedCornerShape(size * 0.3f), 0.08f)

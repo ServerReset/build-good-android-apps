@@ -381,8 +381,8 @@ fun GlassFabMenu(
             val wait = if (expanded) (actions.lastIndex - i) * 35 else i * 20
             AnimatedVisibility(
                 expanded,
-                enter = fadeIn(tween(120, wait)) + scaleIn(tween(260, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
-                exit = fadeOut(tween(90, wait)) + scaleOut(tween(120, wait), 0.7f, TransformOrigin(1f, 1f)),
+                enter = fadeIn(tween(Timing.PRESS, wait)) + scaleIn(tween(Timing.STANDARD, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
+                exit = fadeOut(tween(Timing.TAP, wait)) + scaleOut(tween(Timing.PRESS, wait), 0.7f, TransformOrigin(1f, 1f)),
             ) {
                 GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
             }

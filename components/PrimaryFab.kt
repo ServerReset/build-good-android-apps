@@ -105,13 +105,13 @@ private fun RecordingPulse(color: Color) {
     val scale by transition.animateFloat(
         initialValue = 1f,
         targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(tween(1100)),
+        animationSpec = infiniteRepeatable(tween(Timing.BEAT)),
         label = "pulseScale",
     )
     val alpha by transition.animateFloat(
         initialValue = 0.45f,
         targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(1100)),
+        animationSpec = infiniteRepeatable(tween(Timing.BEAT)),
         label = "pulseAlpha",
     )
     Box(

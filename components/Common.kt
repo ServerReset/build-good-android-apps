@@ -166,7 +166,7 @@ fun PulsingDot(color: Color, pulsing: Boolean, size: Dp = 8.dp) {
     val alpha by transition.animateFloat(
         initialValue = 1f,
         targetValue = 0.35f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(Timing.GLIDE), RepeatMode.Reverse),
         label = "dotAlpha",
     )
     Box(Modifier.size(size).alpha(alpha).clip(CircleShape).background(color))

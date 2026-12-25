@@ -77,7 +77,7 @@ fun ShapeBurst(state: BurstState, modifier: Modifier = Modifier, pieces: Int = 2
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val t = remember { Animatable(1f) }
-    LaunchedEffect(state.shots) { if (state.shots > 0 && !calm) { t.snapTo(0f); t.animateTo(1f, tween(1100, easing = LinearEasing)) } }
+    LaunchedEffect(state.shots) { if (state.shots > 0 && !calm) { t.snapTo(0f); t.animateTo(1f, tween(Timing.BEAT, easing = LinearEasing)) } }
     val shapes = listOf(MaterialShapes.Cookie7Sided, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Heart, MaterialShapes.Pill).map { it.toPath() }
     val inks = listOf(c.primary, c.tertiary, c.primaryContainer, c.tertiaryContainer, c.error)
     Canvas(modifier) {
@@ -388,7 +388,7 @@ fun SpinWheel(
             // Lands somewhere inside the slice, not always dead centre.
             val stop = 360f - (target + 0.25f + 0.5f * kotlin.random.Random.nextFloat()) * slice
             val end = (floor(turn.value / 360f) + 6f) * 360f + stop
-            if (calm) turn.snapTo(end) else turn.animateTo(end, tween(3600, easing = CubicBezierEasing(0.12f, 0.75f, 0.12f, 1f)))
+            if (calm) turn.snapTo(end) else turn.animateTo(end, tween(Timing.TURN, easing = CubicBezierEasing(0.12f, 0.75f, 0.12f, 1f)))
             won = target; burst.fire(); tell(target)
         }
     }
@@ -515,7 +515,7 @@ fun ScratchCard(
 fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier, title: String = "Level $level", unit: String = "points") {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
-    val turn = if (calm) null else rememberInfiniteTransition(label = "level").animateFloat(0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "levelTurn")
+    val turn = if (calm) null else rememberInfiniteTransition(label = "level").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN_SLOWER, easing = LinearEasing)), label = "levelTurn")
     val f = if (goal > 0) (points.toFloat() / goal).coerceIn(0f, 1f) else 1f
     val left = (goal - points).coerceAtLeast(0)
     Row(
@@ -540,7 +540,7 @@ fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = nul
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val at by animateFloatAsState(progress.coerceIn(0f, 1f), motion(Feel.BROAD), label = "wavyAt")
-    val phase = if (calm) null else rememberInfiniteTransition(label = "wavy").animateFloat(0f, 2f * PI.toFloat(), infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "wavyPhase")
+    val phase = if (calm) null else rememberInfiniteTransition(label = "wavy").animateFloat(0f, 2f * PI.toFloat(), infiniteRepeatable(tween(Timing.PULSE, easing = LinearEasing)), label = "wavyPhase")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier.fillMaxWidth().height(24.dp).semantics { if (label != null) contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) }) {
         val th = 9.dp.toPx()

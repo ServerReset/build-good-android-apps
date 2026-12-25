@@ -132,7 +132,7 @@ private fun DialogCardContent(
     Column(
         Modifier
             .animateContentSize(
-                if (LocalReduceMotion.current) androidx.compose.animation.core.tween(1)
+                if (LocalReduceMotion.current) androidx.compose.animation.core.tween(Timing.INSTANT)
                 else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>(),
             )
             .heightIn(max = screenHDp * 0.9f)

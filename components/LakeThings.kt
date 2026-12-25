@@ -71,10 +71,10 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
     val lamps = remember { Animatable(0f) }
     LaunchedEffect(honks) {
         if (honks == 0) return@LaunchedEffect
-        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(260, 700)) }
+        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(Timing.STANDARD, 700)) }
         if (!calm) { hop.snapTo(0f); hop.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 9f) }
     }
-    LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(90)); lamps.animateTo(0f, tween(220)) } }
+    LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(Timing.TAP)); lamps.animateTo(0f, tween(Timing.FAST)) } }
     val glassTint = lerp(Color(0xFF9FDCFF), Color(0xFFFFB37A), warmth.coerceIn(0f, 1f))
     val path = remember { Path() }
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -228,7 +228,7 @@ fun TurningCover(playing: Boolean, modifier: Modifier = Modifier, size: Dp = 220
     val calm = LocalReduceMotion.current
     val c = MaterialTheme.colorScheme
     val angle = remember { Animatable(0f) }
-    LaunchedEffect(playing, calm) { if (playing && !calm) while (true) angle.animateTo(angle.value + 360f, tween(24_000, easing = LinearEasing)) }
+    LaunchedEffect(playing, calm) { if (playing && !calm) while (true) angle.animateTo(angle.value + 360f, tween(Timing.SPIN_SLOWER, easing = LinearEasing)) }
     val big by animateFloatAsState(if (playing) 1f else 0.88f, motion(Feel.BROAD), label = "coverBig")
     val morph = rememberMorph(MaterialShapes.Cookie12Sided, MaterialShapes.Cookie12Sided)
     Box(modifier.size(size).graphicsLayer { scaleX = big; scaleY = big }, contentAlignment = Alignment.Center) {

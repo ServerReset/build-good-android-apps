@@ -29,3 +29,43 @@ enum class Feel(val damping: Float, val stiffness: Float) {
 @Composable
 fun <T> motion(feel: Feel): FiniteAnimationSpec<T> =
     if (LocalReduceMotion.current) snap() else feel.spring()
+
+/**
+ * Named durations, in milliseconds. Each name says what the motion is for, so a
+ * screen picks a meaning rather than a number. The values are the ones the
+ * library already uses, so the timing is unchanged.
+ */
+object Timing {
+    /** Instant: a reduced-motion step or a reset. */
+    const val INSTANT = 1
+    const val NONE = 0
+    /** Taps and presses: the quickest feedback. */
+    const val TAP = 90
+    const val COLLAPSE = 110
+    const val PRESS = 120
+    const val SNAP = 150
+    const val TICK = 160
+    const val SHIFT = 180
+    /** Standard transitions. */
+    const val FAST = 220
+    const val STANDARD = 260
+    const val SETTLE = 420
+    const val GLIDE = 900
+    /** Ambient loops: breathing, waves and idle pulses. */
+    const val BEAT = 1100
+    const val SWAY = 1200
+    const val PULSE = 1300
+    const val LIFT = 1500
+    const val BLINK = 1600
+    const val PULSE_SLOW = 1800
+    const val WAVE = 2400
+    const val WAVE_SLOW = 2600
+    const val SHIMMER = 3200
+    const val TURN = 3600
+    /** Slow turns: orbits, spins and the hero's rotation. */
+    const val ORBIT = 9000
+    const val SPIN = 14000
+    const val SPIN_SLOW = 16000
+    const val SPIN_SLOWER = 24000
+    const val TURN_SLOW = 60000
+}

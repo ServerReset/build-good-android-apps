@@ -759,7 +759,7 @@ fun GlassSlider(
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val swell by animateFloatAsState(if (wavy) 1f else 0f, motion(Feel.BROAD), label = "sliderWave")
-    val phase = if (wavy && !calm) rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "wavePhase") else null
+    val phase = if (wavy && !calm) rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.BEAT, easing = LinearEasing)), label = "wavePhase") else null
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var held by remember { mutableStateOf(false) }

@@ -214,7 +214,7 @@ private fun BoxScope.MorphChrome(
     val reduceMotion = LocalReduceMotion.current
     val morph by animateFloatAsState(
         targetValue = if (active || pressed) 1f else 0f,
-        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(1) else MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
         label = "morphProgress",
     )
     val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
@@ -230,7 +230,7 @@ private fun BoxScope.MorphChrome(
             active -> activeContainerColor
             else -> containerColor
         },
-        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(1) else MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.graphics.Color>(),
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.graphics.Color>(),
         label = "morphBg",
     )
     Box(

@@ -197,7 +197,7 @@ fun LakeScene(hour: LakeHour, modifier: Modifier = Modifier, dark: Boolean = isD
     LaunchedEffect(target) {
         if (target === to) return@LaunchedEffect
         from = from.mix(to, turn.value); to = target
-        if (calm) turn.snapTo(1f) else { turn.snapTo(0f); turn.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
+        if (calm) turn.snapTo(1f) else { turn.snapTo(0f); turn.animateTo(1f, tween(Timing.BEAT, easing = FastOutSlowInEasing)) }
     }
     // Slow things (clouds, ripples, twinkles) need ten frames a second, not a hundred and twenty.
     var time by remember { mutableFloatStateOf(4f) }

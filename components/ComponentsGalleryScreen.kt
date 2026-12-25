@@ -138,6 +138,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.SuggestionChip
 import com.lordreset.fnb58.ui.components.Art
+import com.lordreset.fnb58.ui.components.Timing
 import com.lordreset.fnb58.ui.components.PaletteSource
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -1241,7 +1242,7 @@ fun ComponentsGalleryScreen(
             val spin = if (heroReduce) null else rememberInfiniteTransition(label = "shapeSpin").animateFloat(
                 initialValue = 0f,
                 targetValue = 360f,
-                animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)),
+                animationSpec = infiniteRepeatable(tween(Timing.ORBIT, easing = LinearEasing)),
                 label = "shapeSpinAngle",
             )
             // Motion scheme specs are @Composable: read them outside transitionSpec.
@@ -1986,7 +1987,7 @@ fun ComponentsGalleryScreen(
                 onClick = {
                     cascadeScope.launch {
                         cascadeProgress.snapTo(0f)
-                        cascadeProgress.animateTo(1f, tween(900))
+                        cascadeProgress.animateTo(1f, tween(Timing.GLIDE))
                     }
                 },
             ) { Text("Replay cascade") }

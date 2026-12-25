@@ -52,7 +52,7 @@ fun LiveDot(label: String, modifier: Modifier = Modifier, live: Boolean = true) 
         rememberInfiniteTransition(label = "pulse").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(Timing.BLINK, easing = LinearEasing), RepeatMode.Restart),
             label = "pulsePhase",
         ).value
     } else {
@@ -84,7 +84,7 @@ fun Waveform(modifier: Modifier = Modifier, bars: Int = 32, active: Boolean = tr
         rememberInfiniteTransition(label = "wave").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(Timing.PULSE_SLOW, easing = LinearEasing), RepeatMode.Restart),
             label = "wavePhase",
         )
     } else {
