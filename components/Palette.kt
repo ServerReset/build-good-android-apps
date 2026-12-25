@@ -56,6 +56,10 @@ object Art {
     /** Demo swatches shown in the gallery. */
     val Swatches = listOf(Color(0xFFE57373), Color(0xFFFFB74D), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8))
 
+    /** Meter temperature: 20 C cool blue to 70 C red, dark-saturated for light themes and light for dark ones. */
+    val TempLight = listOf(Color(0xFF1565C0), Color(0xFF2E7D32), Color(0xFFE65100), Color(0xFFB71C1C))
+    val TempDark = listOf(Color(0xFF64B5F6), Color(0xFF81C784), Color(0xFFFFB74D), Color(0xFFE57373))
+
     /** The lamp's colours. */
     val LampTints = listOf("Amber" to Color(0xFFFF9A2E), "Coral" to Color(0xFFFF5470), "Lagoon" to Color(0xFF12B5A6), "Iris" to Color(0xFF7A5CFF), "Sky" to Color(0xFF2F95FF))
 }
