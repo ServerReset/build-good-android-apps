@@ -112,10 +112,7 @@ fun BigAction(
 ) {
     val burst = remember { BurstState() }
     Box(modifier.zIndex(1f), contentAlignment = Alignment.Center) {
-        GlassPanel(
-            Modifier.fillMaxWidth().heightIn(min = 96.dp), RoundedCornerShape(StudioShape.Ledger), tone,
-            onClick = { if (celebrate) burst.fire(); onClick() },
-        ) {
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), tone), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp), onClick = { if (celebrate) burst.fire(); onClick() }) {
             Row(Modifier.padding(horizontal = 32.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (icon != null) Icon(painterResource(icon), null, Modifier.size(36.dp))
                 Text(label, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
@@ -139,7 +136,7 @@ fun SplitAction(
     var open by remember { mutableStateOf(false) }
     val f by animateFloatAsState(if (open) 1f else 0f, motion(Feel.EXPRESSIVE), label = "split")
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassPanel(Modifier.weight(1f, fill = false).heightIn(min = 60.dp), RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone, 4.dp, onClick = onClick) {
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone), modifier = Modifier.weight(1f, fill = false).heightIn(min = 60.dp), elevation = 4.dp, onClick = onClick) {
             Row(Modifier.padding(start = 24.dp, end = 18.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (icon != null) Icon(painterResource(icon), null, Modifier.size(24.dp))
                 Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -147,7 +144,7 @@ fun SplitAction(
         }
         GlassMenu(open, { open = false }, more) {
             val seam = (8f + 22f * f).coerceAtLeast(0f).dp
-            GlassPanel(Modifier.size(60.dp), RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone, 4.dp, onClick = { open = !open }, contentDescription = moreLabel) {
+            GlassPanel(style = glass(RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone), modifier = Modifier.size(60.dp), elevation = 4.dp, onClick = { open = !open }, contentDescription = moreLabel) {
                 Icon(painterResource(R.drawable.ic_keyboard_arrow_down), null, Modifier.size(28.dp).graphicsLayer { rotationZ = 180f * f })
             }
         }

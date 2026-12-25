@@ -546,7 +546,7 @@ fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifi
 fun SaveBar(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifier: Modifier = Modifier, message: String = "Unsaved changes") {
     AnimatedVisibility(visible, modifier, enter = slideInVertically(motion(Feel.STANDARD)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val large = isLargeType()
-        GlassPanel(Modifier.fillMaxWidth(), if (large) RoundedCornerShape(StudioShape.Showcase) else GlassPill, GlassTone.THICK) {
+        GlassPanel(style = glass(if (large) RoundedCornerShape(StudioShape.Showcase) else GlassPill, GlassTone.THICK), modifier = Modifier.fillMaxWidth()) {
             if (large) Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(message, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleSmall)
                 GlassButton("Save", onSave, Modifier.fillMaxWidth(), tone = GlassTone.PROMINENT)

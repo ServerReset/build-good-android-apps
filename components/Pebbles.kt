@@ -256,7 +256,7 @@ fun Pebble(
     val pill = if (header > 0) with(density) { (header / 2f).toDp() } else 40.dp
     // Rounds off to its own header, so shut it is exactly a pill whatever the type size.
     val corner by animateDpAsState(if (expanded || chevron) PebbleRadius else maxOf(pill, PebbleRadius), if (expanded) motion(Feel.EXPRESSIVE) else motion(Feel.BROAD), label = "pebbleCorner")
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(corner.coerceAtLeast(0.dp)), elevation = 6.dp, contentAlignment = Alignment.TopStart) {
+    GlassPanel(style = glass(RoundedCornerShape(corner.coerceAtLeast(0.dp)), GlassTone.REGULAR), modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
         Column {
             PebbleHeader(
                 expanded, onToggle, actions, { chevron = it }, Modifier.onSizeChanged { header = it.height },

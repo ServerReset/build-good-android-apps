@@ -69,13 +69,10 @@ fun GlassControlTile(
     val badge: @Composable () -> Unit = { Box(Modifier.size(42.dp).clip(face).background(disc), contentAlignment = Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = glyph) } }
     val fill by animateColorAsState(if (checked) c.primary else Color.Transparent, motion(Feel.FADE), label = "tileFill")
     val ink by animateColorAsState(if (checked) c.onPrimary else c.onSurface, motion(Feel.FADE), label = "tileInk")
-    GlassPanel(
-        modifier
+    GlassPanel(style = glass(shape, GlassTone.REGULAR), modifier = modifier
             .heightIn(min = 72.dp)
             .toggleable(checked, interaction, null, enabled, Role.Switch, onCheckedChange)
-            .focusRing(focused, shape),
-        shape, elevation = 5.dp, enabled = enabled, contentAlignment = Alignment.CenterStart,
-    ) {
+            .focusRing(focused, shape), enabled = enabled, contentAlignment = Alignment.CenterStart) {
         Box(Modifier.matchParentSize().background(fill))
         val words: @Composable () -> Unit = {
             Text(label, color = ink, style = MaterialTheme.typography.titleSmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -306,7 +303,9 @@ fun GlassLoupe(modifier: Modifier = Modifier, size: Dp = 132.dp, content: @Compo
         Box(Modifier.matchParentSize().hazeSource(haze), content = content)
         CompositionLocalProvider(LocalGlassHazeState provides haze) {
             GlassPanel(
-                Modifier.offset { IntOffset((at.x * (box.width - size.toPx())).roundToInt(), (at.y * (box.height - size.toPx())).roundToInt()) }
+                style = glass(GlassPill, GlassTone.CLEAR),
+                elevation = 14.dp,
+                modifier = Modifier.offset { IntOffset((at.x * (box.width - size.toPx())).roundToInt(), (at.y * (box.height - size.toPx())).roundToInt()) }
                     .size(size)
                     // Solid Material would only hide the picture, so there it is a tinted disc.
                     .graphicsLayer { scaleX = 1f + 0.14f * swell; scaleY = 1f + 0.14f * swell; alpha = if (glass) 1f else 0.6f }
@@ -324,7 +323,6 @@ fun GlassLoupe(modifier: Modifier = Modifier, size: Dp = 132.dp, content: @Compo
                             move(d.x / (box.width - size.toPx()).coerceAtLeast(1f), d.y / (box.height - size.toPx()).coerceAtLeast(1f))
                         }
                     },
-                GlassPill, GlassTone.CLEAR, 14.dp,
             ) { }
         }
     }

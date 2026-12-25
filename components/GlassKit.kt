@@ -320,7 +320,19 @@ internal fun expressiveColors(tone: GlassTone, tappable: Boolean, nested: Boolea
  * What a glass surface is for. Each role is one shape and one tone, so a screen
  * says the job ("a thick pill") and the look comes from here.
  */
-enum class GlassRole(val shape: RoundedCornerShape, val tone: GlassTone) {
+/** A glass look: a shape and a tone. Roles are the named looks; [glass] builds one from values that only exist at runtime. */
+interface GlassStyle {
+    val shape: RoundedCornerShape
+    val tone: GlassTone
+}
+
+/** A glass look built at runtime, for a surface whose shape or tone comes from state. */
+private class RuntimeGlass(override val shape: RoundedCornerShape, override val tone: GlassTone) : GlassStyle
+
+/** A glass look from a shape and a tone that are only known while the screen runs. */
+fun glass(shape: RoundedCornerShape, tone: GlassTone = GlassTone.REGULAR): GlassStyle = RuntimeGlass(shape, tone)
+
+enum class GlassRole(override val shape: RoundedCornerShape, override val tone: GlassTone) : GlassStyle {
     /** A pill: the default floating control, a tab, a chip, a small action. */
     PILL(GlassPill, GlassTone.REGULAR),
     PILL_THICK(GlassPill, GlassTone.THICK),
@@ -351,7 +363,7 @@ enum class GlassRole(val shape: RoundedCornerShape, val tone: GlassTone) {
 /** A glass surface for a [GlassRole]. */
 @Composable
 fun GlassPanel(
-    style: GlassRole,
+    style: GlassStyle,
     modifier: Modifier = Modifier,
     elevation: Dp = 10.dp,
     onClick: (() -> Unit)? = null,

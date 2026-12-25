@@ -210,15 +210,7 @@ fun GlassIconButton(
     shape: RoundedCornerShape = GlassPill,
 ) {
     Box(modifier) {
-        GlassPanel(
-            modifier = Modifier.requiredSize(maxOf(size, GlassMetrics.Control)),
-            shape = shape,
-            tone = tone,
-            elevation = 6.dp,
-            onClick = onClick,
-            enabled = enabled,
-            contentDescription = if (badge != null && badge > 0) "$label, $badge new" else label,
-        ) { Icon(painterResource(icon), null, Modifier.size(size * 0.46f)) }
+        GlassPanel(style = glass(shape, tone), modifier = Modifier.requiredSize(maxOf(size, GlassMetrics.Control)), onClick = onClick, enabled = enabled, contentDescription = if (badge != null && badge > 0) "$label, $badge new" else label) { Icon(painterResource(icon), null, Modifier.size(size * 0.46f)) }
         GlassBadge(badge, Modifier.align(Alignment.TopEnd))
     }
 }
@@ -241,7 +233,7 @@ internal fun GlassBadge(count: Int?, modifier: Modifier = Modifier) {
 /** Several related actions sharing one piece of glass, split by hairlines of space rather than borders. */
 @Composable
 fun GlassButtonCluster(actions: List<GlassAction>, modifier: Modifier = Modifier, tone: GlassTone = GlassTone.REGULAR) {
-    GlassPanel(modifier, GlassPill, tone, elevation = 6.dp) {
+    GlassPanel(style = glass(GlassPill, tone), modifier = modifier) {
         Row(Modifier.padding(horizontal = 4.dp)) {
             actions.forEach { GlassClusterItem(it) }
         }
@@ -870,16 +862,11 @@ fun GlassLevel(
     val lag by animateFloatAsState(value.coerceIn(0f, 1f), motion(Feel.BROAD), label = "levelLag")
     val pool = remember { androidx.compose.ui.graphics.Path() }
     val shape = RoundedCornerShape(StudioShape.Hero)
-    GlassPanel(
-        modifier
+    GlassPanel(style = glass(shape, GlassTone.REGULAR), modifier = modifier
             .defaultMinSize(72.dp, 160.dp)
             .graphicsLayer { scaleX = 1f + 0.03f * swell; scaleY = 1f + 0.03f * swell }
             .trackInput(value, onValueChange, 0f..1f, 0, label, "${(value * 100).roundToInt()}%", enabled, true, interaction) { held = it }
-            .focusRing(focused, shape),
-        shape = shape,
-        enabled = enabled,
-        contentAlignment = Alignment.BottomCenter,
-    ) {
+            .focusRing(focused, shape), enabled = enabled, contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.matchParentSize().drawBehind {
             // It is a tank: the surface tips and rocks when the level moves, then settles.
             val top = size.height * (1f - at)

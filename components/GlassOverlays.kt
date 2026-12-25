@@ -250,8 +250,7 @@ fun GlassSheet(
             SideEffect { stops = if (snug != null) listOf(detents.minBy { it.fraction }) else detents }
             fun shown(h: Float) = if (snug == null) h else if (h <= low) (snug + h - low).coerceAtLeast(0.02f) else snug + (h - low) * 0.12f
             val full by remember(snug == null) { derivedStateOf { if (snug != null) 0f else ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
-            GlassPanel(
-                Modifier
+            GlassPanel(style = glass(RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 44.dp * (1f - full), bottomEnd = 44.dp * (1f - full)), GlassTone.THICK), modifier = Modifier
                     .padding(horizontal = 10.dp * (1f - full))
                     .windowInsetsPadding(WindowInsets.ime)
                     .padding(bottom = 10.dp * (1f - full))
@@ -261,11 +260,7 @@ fun GlassSheet(
                     .graphicsLayer { translationY = (1f - progress.value) * size.height * 1.1f }
                     // Taps on the sheet's own empty space must not reach the scrim.
                     .pointerInput(Unit) { detectTapGestures { } }
-                    .semantics { paneTitle = title; dismiss { onDismiss(); true } },
-                RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 44.dp * (1f - full), bottomEnd = 44.dp * (1f - full)),
-                GlassTone.THICK, 18.dp,
-                contentAlignment = Alignment.TopCenter,
-            ) {
+                    .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = 18.dp, contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.fillMaxSize()) {
                     Column(
                         Modifier
@@ -366,8 +361,7 @@ fun GlassAlert(
     GlassPresence(visible, modal = true) { progress ->
         androidx.activity.compose.BackHandler(onBack = onDismiss)
         GlassScrim(progress, onDismiss = onDismiss)
-        GlassPanel(
-            Modifier
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), GlassTone.THICK), modifier = Modifier
                 .align(Alignment.Center)
                 .padding(24.dp)
                 .widthIn(max = 400.dp)
@@ -376,9 +370,7 @@ fun GlassAlert(
                     val p = progress.value
                     alpha = (p * 2f).coerceIn(0f, 1f); scaleX = 0.72f + 0.28f * p; scaleY = 0.72f + 0.28f * p
                 }
-                .semantics { paneTitle = title; dismiss { onDismiss(); true } },
-            RoundedCornerShape(StudioShape.Ledger), GlassTone.THICK, 20.dp,
-        ) {
+                .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = 20.dp) {
             Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (icon != null) ShapeBadge(icon, tone = if (destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 88.dp, shape = MaterialShapes.SoftBurst)
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
@@ -497,11 +489,7 @@ fun GlassLiveActivity(
 ) {
     val c = MaterialTheme.colorScheme
     val radius by animateDpAsState(if (expanded) 40.dp else 28.dp, motion(Feel.STANDARD), label = "activityRadius")
-    GlassPanel(
-        modifier.widthIn(max = 420.dp),
-        RoundedCornerShape(radius), GlassTone.THICK,
-        onClick = { onExpandedChange(!expanded) },
-    ) {
+    GlassPanel(style = glass(RoundedCornerShape(radius), GlassTone.THICK), modifier = modifier.widthIn(max = 420.dp), onClick = { onExpandedChange(!expanded) }) {
         Column(Modifier.animateContentSize(motion(Feel.STANDARD)).padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val stir by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "activityStir")
