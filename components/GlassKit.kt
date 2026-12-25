@@ -147,6 +147,27 @@ object GlassMetrics {
     val Icon = 24.dp
 }
 
+/**
+ * The one place the chrome's sizes and fades live. Every page takes its bottom
+ * padding and its backing from here, so no page can drift from the others.
+ */
+object GlassChrome {
+    /** Room the page keeps clear for the bottom bars: the mini player and tab bar, or the shorter pair. */
+    fun bottomReserve(tab: Int, wide: Boolean): Dp = when {
+        wide -> 120.dp
+        tab == 1 || tab == 4 -> 112.dp
+        else -> 184.dp
+    }
+
+    /** How far the bottom fade climbs above the bars, counted from the bottom of the window. */
+    fun bottomFade(tab: Int, wide: Boolean): Dp = bottomReserve(tab, wide) + 26.dp
+
+    /** Solid behind the title, then gone: a title must win over whatever scrolls under it. */
+    fun topScrim(surface: Color, veil: Float): Brush = Brush.verticalGradient(
+        0f to surface.copy(alpha = 0.98f * veil), 0.8f to surface.copy(alpha = 0.97f * veil), 1f to surface.copy(alpha = 0f),
+    )
+}
+
 val GlassPill = RoundedCornerShape(50)
 val GlassPanelShape = RoundedCornerShape(GlassMetrics.PanelRadius)
 
@@ -598,12 +619,10 @@ fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> U
  * text shows between two pieces of glass. Put it first in [GlassHost]'s chrome.
  */
 @Composable
-fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier, strength: Float = 1f, solid: Boolean = false) {
+fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme.surface
-    // Solid: nothing of the page shows between bars, for a bar that floats over a busy page.
-    val brush = if (solid) Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)
-    else Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.45f to c.copy(alpha = 0.62f * strength), 1f to c.copy(alpha = 0.94f * strength))
-    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(brush))
+    // Solid on every page: nothing of the scrolled content shows between the bars.
+    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)))
 }
 
 // ---- Dragging -------------------------------------------------------------------

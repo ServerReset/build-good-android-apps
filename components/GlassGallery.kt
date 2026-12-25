@@ -78,7 +78,7 @@ fun GlassGalleryScreen(
             glassEnabled = glass,
             backdrop = { LakeScene(hour, cabin = tab != 0, scroll = { scroll.depth }) },
             chrome = {
-                if (!wide || tab in listOf(0, 2, 3)) GlassEdgeFade(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (wide || tab == 1 || tab == 4) 120.dp else 210.dp, strength = 0.85f, solid = tab == 0)
+                if (!wide || tab in listOf(0, 2, 3)) GlassEdgeFade(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + GlassChrome.bottomFade(tab, wide))
                 GlassTopBar(
                     listOf("Good evening", "Listen", "Maya Lindqvist", "Shop", "Parts")[tab],
                     scrim = !scroll.atTop,
@@ -119,7 +119,7 @@ fun GlassGalleryScreen(
             val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val pad = PaddingValues(
                 start = if (wide) (if (expanded) 256.dp else 112.dp) else 16.dp, end = 16.dp, top = inset + 84.dp,
-                bottom = foot + if (tab == 4 || tab == 1) 112.dp else 184.dp,
+                bottom = foot + GlassChrome.bottomReserve(tab, wide),
             )
             Box(Modifier.fillMaxSize().nestedScroll(scroll.connection)) {
                 AnimatedContent(tab, transitionSpec = { (fadeIn(tween(220, 60)) + scaleIn(tween(260, 60), 0.97f)) togetherWith fadeOut(tween(90)) }, label = "demo") { t ->
