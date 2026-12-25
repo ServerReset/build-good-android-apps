@@ -59,7 +59,22 @@ fun Pagination(
     total: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = PaginationBackend(current = current, total = total, onSelect = onSelect, modifier = modifier)
+
+/** A grid of emoji, one ringed when picked. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun EmojiPicker(
+    emojis: List<String>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = EmojiPickerBackend(emojis = emojis, selected = selected, onSelect = onSelect, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PaginationBackend(current: Int, total: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         MorphIconButton(onClick = { onSelect((current - 1).coerceAtLeast(1)) }, description = "Previous page", enabled = current > 1) {
@@ -92,15 +107,8 @@ fun Pagination(
     }
 }
 
-/** A grid of emoji, one ringed when picked. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EmojiPicker(
-    emojis: List<String>,
-    selected: String?,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun EmojiPickerBackend(emojis: List<String>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         emojis.forEach { emoji ->

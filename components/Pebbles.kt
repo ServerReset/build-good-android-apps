@@ -152,78 +152,10 @@ class ClusterButton(
  * it widens into its neighbours while its corners change.
  */
 @Composable
-fun ButtonCluster(buttons: List<ClusterButton>, modifier: Modifier = Modifier, onPressChange: (Int, Boolean) -> Unit = { _, _ -> }) {
-    if (buttons.isEmpty()) return
-    val sources = remember(buttons.size) { List(buttons.size) { MutableInteractionSource() } }
-    val presses = buttons.indices.map { i ->
-        val down by sources[i].collectIsPressedAsState()
-        LaunchedEffect(down) { onPressChange(i, down) }
-        animateFloatAsState(if (down && buttons[i].enabled) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterPress")
-    }
-    Layout(
-        modifier = modifier,
-        content = { buttons.forEachIndexed { i, b -> key(i) { ClusterFace(b, i == 0, i == buttons.lastIndex, { presses[i].value }, sources[i]) } } },
-    ) { measurables, constraints ->
-        val gap = 3.dp.roundToPx()
-        val tall = maxOf(52.dp.roundToPx(), constraints.minHeight)
-        val h = maxOf(tall, measurables.maxOf { it.maxIntrinsicHeight(Constraints.Infinity) })
-        val natural = FloatArray(buttons.size) { i ->
-            val own = measurables[i].maxIntrinsicWidth(h).toFloat()
-            // Alone it has nobody to give to, so it needs no reserve.
-            maxOf(own * if (buttons.size > 1) 1f + PressReserve else 1f, tall.toFloat())
-        }
-        val gaps = gap * (buttons.size - 1)
-        val most = if (constraints.hasBoundedWidth) constraints.maxWidth - gaps.toFloat() else Float.MAX_VALUE
-        val wants = if (buttons.any { it.weight > 0f } && constraints.hasBoundedWidth || constraints.minWidth > natural.sum() + gaps) maxOf(constraints.minWidth.toFloat() - gaps, if (buttons.any { it.weight > 0f }) most else 0f) else minOf(natural.sum(), most)
-        val w = clusterWidths(natural, FloatArray(buttons.size) { buttons[it].weight }, FloatArray(buttons.size) { presses[it].value }, wants)
-        val placed = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(w[i].roundToInt().coerceAtLeast(0), h)) }
-        layout(placed.sumOf { it.width } + gaps, h) {
-            var x = 0
-            placed.forEach { it.placeRelative(x, 0); x += it.width + gap }
-        }
-    }
-}
+fun ButtonCluster(buttons: List<ClusterButton>, modifier: Modifier = Modifier, onPressChange: (Int, Boolean) -> Unit = { _, _ -> }) = ButtonClusterBackend(buttons = buttons, modifier = modifier, onPressChange = onPressChange)
 
 @Composable
-private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: () -> Float, interaction: MutableInteractionSource) {
-    val c = MaterialTheme.colorScheme
-    val fill by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.05f) else if (b.active) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "clusterFill")
-    val ink by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.38f) else if (b.active) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "clusterInk")
-    val p = press().coerceIn(-0.4f, 1.4f)
-    val outer = CornerSize((50f - 22f * p).roundToInt().coerceIn(0, 50))
-    val seam = CornerSize(Space.Compact + Space.Cozy * p)
-    // One of a kind: the open state squares it off, the way a chip does when it is chosen.
-    val alone by animateFloatAsState(if (first && last && b.active) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterAlone")
-    val shape = if (first && last) RoundedCornerShape((50f - 22f * maxOf(p, alone)).roundToInt().coerceIn(0, 50))
-    else RoundedCornerShape(topStart = if (first) outer else seam, bottomStart = if (first) outer else seam, topEnd = if (last) outer else seam, bottomEnd = if (last) outer else seam)
-    val focused by interaction.collectIsFocusedAsState()
-    Row(
-        Modifier
-            .clip(shape)
-            .background(fill)
-            .then(if (b.active) Modifier else Modifier.border(Space.Hairline, c.outline.copy(alpha = 0.18f), shape))
-            .clickable(interaction, androidx.compose.material3.ripple(), b.enabled, role = Role.Button, onClick = b.onClick)
-            .then(if (b.description != null) Modifier.semantics { contentDescription = b.description } else Modifier)
-            .focusRing(focused, shape)
-            .padding(horizontal = if (b.label == null) 13.dp else 15.dp, vertical = Space.Small),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The picture leans into the press and springs back.
-        if (b.icon != null) Icon(painterResource(b.icon), null, Modifier.size(if (b.label == null) Space.Loose else Space.Wide).graphicsLayer { val q = press(); scaleX = 1f + 0.28f * q; scaleY = 1f + 0.28f * q; rotationZ = -16f * q }, tint = ink)
-        if (b.label != null) {
-            if (b.icon != null) Spacer(Modifier.width(Space.Small))
-            Text(
-                b.label, Modifier.weight(1f, fill = b.value != null), color = ink, maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold,
-            )
-        }
-        if (b.value != null) {
-            Spacer(Modifier.width(Space.Medium))
-            RollingNumber(b.value, MaterialTheme.typography.titleSmall.solid().copy(fontWeight = FontWeight.Bold), ink)
-        }
-    }
-}
+private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: () -> Float, interaction: MutableInteractionSource) = ClusterFaceBackend(b = b, first = first, last = last, press = press, interaction = interaction)
 
 // ---- The pebble ----------------------------------------------------------------
 
@@ -274,47 +206,7 @@ fun Pebble(
 }
 
 @Composable
-private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: List<ClusterButton>, onChevron: (Boolean) -> Unit, modifier: Modifier, title: @Composable RowScope.(Modifier) -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val buttons = actions + listOfNotNull(
-        onToggle?.let { ClusterButton(icon = if (expanded) R.drawable.ic_keyboard_arrow_up else R.drawable.ic_keyboard_arrow_down, description = if (expanded) "Collapse" else "Expand", active = expanded, onClick = it) },
-    )
-    val row = modifier
-        .fillMaxWidth()
-        .then(
-            if (onToggle == null) Modifier else Modifier
-                .clickable(interaction, null, role = Role.Button, onClickLabel = if (expanded) "Collapse" else "Expand", onClick = onToggle)
-                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
-                .focusRing(focused, RoundedCornerShape(PebbleRadius)),
-        )
-        .padding(Space.Medium)
-        .defaultMinSize(minHeight = 52.dp)
-    val cluster: @Composable (Modifier) -> Unit = { m -> ButtonCluster(buttons, m) { i, down -> if (onToggle != null && i == buttons.lastIndex) onChevron(down) } }
-    Layout(
-        content = {
-            Row(verticalAlignment = Alignment.CenterVertically) { title(Modifier.weight(1f)) }
-            if (buttons.isNotEmpty()) cluster(Modifier)
-        },
-        modifier = row,
-    ) { parts, con ->
-        val w = con.maxWidth
-        val gap = Space.Compact.roundToPx()
-        val side = parts.getOrNull(1)?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
-        // Beside each other while the title keeps its words; otherwise the buttons take a line of their own.
-        val need = minOf(parts[0].maxIntrinsicWidth(Constraints.Infinity) + 2, w * 3 / 5)
-        // A cluster keeps spare room for presses and can lend a little of it.
-        val beside = parts.size < 2 || need + gap + side * 9 / 10 <= w
-        val loose = con.copy(minWidth = 0, minHeight = 0)
-        val buttonsAt = parts.getOrNull(1)?.measure(if (beside) loose.copy(maxWidth = (w - gap - need).coerceAtLeast(0)) else loose)
-        val words = parts[0].measure(loose.copy(maxWidth = if (beside && buttonsAt != null) w - gap - buttonsAt.width else w))
-        val h = maxOf(con.minHeight, if (beside) maxOf(words.height, buttonsAt?.height ?: 0) else words.height + gap + buttonsAt!!.height)
-        layout(w, h) {
-            words.placeRelative(0, if (beside) (h - words.height) / 2 else 0)
-            buttonsAt?.placeRelative(w - buttonsAt.width, if (beside) (h - buttonsAt.height) / 2 else h - buttonsAt.height)
-        }
-    }
-}
+private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: List<ClusterButton>, onChevron: (Boolean) -> Unit, modifier: Modifier, title: @Composable RowScope.(Modifier) -> Unit) = PebbleHeaderBackend(expanded = expanded, onToggle = onToggle, actions = actions, onChevron = onChevron, modifier = modifier, title = title)
 
 @Composable
 private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () -> Unit) {
@@ -359,44 +251,7 @@ fun LevelBar(
     fill: Pair<Color, Color> = Art.LevelGreen,
     track: Color = LocalContentColor.current.copy(alpha = 0.36f),
     label: String = "Level",
-) {
-    val at by animateFloatAsState(fraction.coerceIn(0f, 1f), motion(Feel.BROAD), label = "level")
-    val stop by animateFloatAsState(limit ?: 1f, motion(Feel.FADE), label = "levelLimit")
-    val flow = if (live && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID) {
-        rememberInfiniteTransition(label = "fizz").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.SHIMMER, easing = LinearEasing)), label = "fizzAt")
-    } else null
-    val clip = remember { androidx.compose.ui.graphics.Path() }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier.fillMaxWidth().height(height).semantics { contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }
-            .graphicsLayer { if (rtl) scaleX = -1f }
-            .drawBehind {
-                val r = CornerRadius(size.height / 2)
-                val (done, left, past) = levelBarParts(size.width, size.height, at, if (limit == null) null else stop, 5.dp.toPx())
-                fun part(p: BarPart?, brush: Brush) { if (p != null) drawRoundRect(brush, Offset(p.start, 0f), Size(p.width, size.height), r) }
-                part(left, SolidColor(track))
-                part(past, SolidColor(track.copy(alpha = track.alpha * 0.45f)))
-                if (done == null) return@drawBehind
-                part(done, Brush.horizontalGradient(listOf(fill.first, fill.second), 0f, done.width))
-                val h = size.height
-                clip.rewind(); clip.addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, done.width, h, r))
-                clipPath(clip) {
-                    // A bright skin along the top, as on anything wet.
-                    drawRoundRect(Color.White.copy(alpha = 0.28f), Offset(h * 0.35f, h * 0.14f), Size((done.width - h * 0.7f).coerceAtLeast(0f), h * 0.20f), CornerRadius(h))
-                    if (live) {
-                        // It fizzes while it fills: bubbles run to the end, and the end glows.
-                        val t = flow?.value ?: 0.35f
-                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Art.PebbleGlow.copy(alpha = 0.75f)), done.width - h * 4f, done.width))
-                        for (i in 0 until 14) {
-                            val f = (t * (1 + i % 2) + i * 0.381f) % 1f
-                            val y = h * (0.5f + 0.30f * kotlin.math.sin(i * 2.4f + f * 9f))
-                            drawCircle(Color.White.copy(alpha = 0.75f * minOf(1f, f * 5f, (1f - f) * 6f)), h * (0.06f + 0.035f * (i % 4)), Offset(done.width * f, y))
-                        }
-                    }
-                }
-            },
-    )
-}
+) = LevelBarBackend(fraction = fraction, modifier = modifier, limit = limit, live = live, height = height, fill = fill, track = track, label = label)
 
 /**
  * The one card that is the opposite of the page: dark on light, light on dark,
@@ -506,14 +361,7 @@ fun BigValue(
     modifier: Modifier = Modifier,
     valueText: String = value.roundToInt().toString(),
     accent: Color = MaterialTheme.colorScheme.primary,
-) {
-    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        CappedType { RollingNumber(valueText, MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Black), accent) }
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(Space.Compact))
-        StepSlider(value, onValueChange, label, range, steps, valueText = valueText, accent = accent)
-    }
-}
+) = BigValueBackend(value = value, onValueChange = onValueChange, label = label, range = range, steps = steps, modifier = modifier, valueText = valueText, accent = accent)
 
 
 /** Text in a tint must still read on the surface it sits on. */
@@ -522,23 +370,7 @@ private fun readable(tint: Color): Color = lerp(tint, MaterialTheme.colorScheme.
 
 /** Two-sided: cooler to the left, warmer to the right, off in the middle. The fill grows out of the middle. */
 @Composable
-fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier = Modifier, most: Int = 3) {
-    val words = listOf("Low", "Medium", "High")
-    val text = if (value == 0) "Off" else (words.getOrNull(kotlin.math.abs(value) - 1) ?: "${kotlin.math.abs(value)}") + if (value < 0) " cool" else " heat"
-    val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Art.Cool else Art.Warm, motion(Feel.FADE), label = "warmCool")
-    val surface = MaterialTheme.colorScheme.onSurface
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(surface.copy(alpha = 0.05f)).padding(Space.Medium)) {
-        FlowRow(Modifier.fillMaxWidth().padding(horizontal = Space.Cozy), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (value == 0) tint else readable(tint))
-        }
-        Spacer(Modifier.height(Space.Snug))
-        StepSlider(
-            value.toFloat(), { onValueChange(it.roundToInt()) }, label, -most.toFloat()..most.toFloat(), 2 * most - 1, valueText = text, accent = tint, fillFrom = 0f,
-            laneBrush = Brush.horizontalGradient(listOf(Art.Cool.copy(alpha = 0.34f), surface.copy(alpha = 0.10f), Art.Warm.copy(alpha = 0.34f))),
-        )
-    }
-}
+fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier = Modifier, most: Int = 3) = WarmCoolSliderBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, most = most)
 
 // ---- Small floating glass -------------------------------------------------------------
 
@@ -558,7 +390,203 @@ fun GlassFact(text: String, modifier: Modifier = Modifier, @DrawableRes icon: In
 
 /** Search that is a small pill until you want it, then springs out to the full width. */
 @Composable
-fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolean, onOpenChange: (Boolean) -> Unit, modifier: Modifier = Modifier, placeholder: String = "Search", onSubmit: () -> Unit = {}) {
+fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolean, onOpenChange: (Boolean) -> Unit, modifier: Modifier = Modifier, placeholder: String = "Search", onSubmit: () -> Unit = {}) = GlassSearchPillBackend(query = query, onQueryChange = onQueryChange, open = open, onOpenChange = onOpenChange, modifier = modifier, placeholder = placeholder, onSubmit = onSubmit)
+
+/** Pull down and a drop of glass comes with your finger, stretches, and spins until the work is done. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun GlassPullRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, topInset: Dp = Space.None, content: @Composable BoxScope.() -> Unit) = GlassPullRefreshBackend(refreshing = refreshing, onRefresh = onRefresh, modifier = modifier, topInset = topInset, content = content)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ButtonClusterBackend(buttons: List<ClusterButton>, modifier: Modifier, onPressChange: (Int, Boolean) -> Unit) {
+    if (buttons.isEmpty()) return
+    val sources = remember(buttons.size) { List(buttons.size) { MutableInteractionSource() } }
+    val presses = buttons.indices.map { i ->
+        val down by sources[i].collectIsPressedAsState()
+        LaunchedEffect(down) { onPressChange(i, down) }
+        animateFloatAsState(if (down && buttons[i].enabled) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterPress")
+    }
+    Layout(
+        modifier = modifier,
+        content = { buttons.forEachIndexed { i, b -> key(i) { ClusterFace(b, i == 0, i == buttons.lastIndex, { presses[i].value }, sources[i]) } } },
+    ) { measurables, constraints ->
+        val gap = 3.dp.roundToPx()
+        val tall = maxOf(52.dp.roundToPx(), constraints.minHeight)
+        val h = maxOf(tall, measurables.maxOf { it.maxIntrinsicHeight(Constraints.Infinity) })
+        val natural = FloatArray(buttons.size) { i ->
+            val own = measurables[i].maxIntrinsicWidth(h).toFloat()
+            // Alone it has nobody to give to, so it needs no reserve.
+            maxOf(own * if (buttons.size > 1) 1f + PressReserve else 1f, tall.toFloat())
+        }
+        val gaps = gap * (buttons.size - 1)
+        val most = if (constraints.hasBoundedWidth) constraints.maxWidth - gaps.toFloat() else Float.MAX_VALUE
+        val wants = if (buttons.any { it.weight > 0f } && constraints.hasBoundedWidth || constraints.minWidth > natural.sum() + gaps) maxOf(constraints.minWidth.toFloat() - gaps, if (buttons.any { it.weight > 0f }) most else 0f) else minOf(natural.sum(), most)
+        val w = clusterWidths(natural, FloatArray(buttons.size) { buttons[it].weight }, FloatArray(buttons.size) { presses[it].value }, wants)
+        val placed = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(w[i].roundToInt().coerceAtLeast(0), h)) }
+        layout(placed.sumOf { it.width } + gaps, h) {
+            var x = 0
+            placed.forEach { it.placeRelative(x, 0); x += it.width + gap }
+        }
+    }
+}
+
+@Composable
+private fun ClusterFaceBackend(b: ClusterButton, first: Boolean, last: Boolean, press: () -> Float, interaction: MutableInteractionSource) {
+    val c = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.05f) else if (b.active) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "clusterFill")
+    val ink by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.38f) else if (b.active) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "clusterInk")
+    val p = press().coerceIn(-0.4f, 1.4f)
+    val outer = CornerSize((50f - 22f * p).roundToInt().coerceIn(0, 50))
+    val seam = CornerSize(Space.Compact + Space.Cozy * p)
+    // One of a kind: the open state squares it off, the way a chip does when it is chosen.
+    val alone by animateFloatAsState(if (first && last && b.active) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterAlone")
+    val shape = if (first && last) RoundedCornerShape((50f - 22f * maxOf(p, alone)).roundToInt().coerceIn(0, 50))
+    else RoundedCornerShape(topStart = if (first) outer else seam, bottomStart = if (first) outer else seam, topEnd = if (last) outer else seam, bottomEnd = if (last) outer else seam)
+    val focused by interaction.collectIsFocusedAsState()
+    Row(
+        Modifier
+            .clip(shape)
+            .background(fill)
+            .then(if (b.active) Modifier else Modifier.border(Space.Hairline, c.outline.copy(alpha = 0.18f), shape))
+            .clickable(interaction, androidx.compose.material3.ripple(), b.enabled, role = Role.Button, onClick = b.onClick)
+            .then(if (b.description != null) Modifier.semantics { contentDescription = b.description } else Modifier)
+            .focusRing(focused, shape)
+            .padding(horizontal = if (b.label == null) 13.dp else 15.dp, vertical = Space.Small),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The picture leans into the press and springs back.
+        if (b.icon != null) Icon(painterResource(b.icon), null, Modifier.size(if (b.label == null) Space.Loose else Space.Wide).graphicsLayer { val q = press(); scaleX = 1f + 0.28f * q; scaleY = 1f + 0.28f * q; rotationZ = -16f * q }, tint = ink)
+        if (b.label != null) {
+            if (b.icon != null) Spacer(Modifier.width(Space.Small))
+            Text(
+                b.label, Modifier.weight(1f, fill = b.value != null), color = ink, maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold,
+            )
+        }
+        if (b.value != null) {
+            Spacer(Modifier.width(Space.Medium))
+            RollingNumber(b.value, MaterialTheme.typography.titleSmall.solid().copy(fontWeight = FontWeight.Bold), ink)
+        }
+    }
+}
+
+@Composable
+private fun PebbleHeaderBackend(expanded: Boolean, onToggle: (() -> Unit)?, actions: List<ClusterButton>, onChevron: (Boolean) -> Unit, modifier: Modifier, title: @Composable RowScope.(Modifier) -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val buttons = actions + listOfNotNull(
+        onToggle?.let { ClusterButton(icon = if (expanded) R.drawable.ic_keyboard_arrow_up else R.drawable.ic_keyboard_arrow_down, description = if (expanded) "Collapse" else "Expand", active = expanded, onClick = it) },
+    )
+    val row = modifier
+        .fillMaxWidth()
+        .then(
+            if (onToggle == null) Modifier else Modifier
+                .clickable(interaction, null, role = Role.Button, onClickLabel = if (expanded) "Collapse" else "Expand", onClick = onToggle)
+                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+                .focusRing(focused, RoundedCornerShape(PebbleRadius)),
+        )
+        .padding(Space.Medium)
+        .defaultMinSize(minHeight = 52.dp)
+    val cluster: @Composable (Modifier) -> Unit = { m -> ButtonCluster(buttons, m) { i, down -> if (onToggle != null && i == buttons.lastIndex) onChevron(down) } }
+    Layout(
+        content = {
+            Row(verticalAlignment = Alignment.CenterVertically) { title(Modifier.weight(1f)) }
+            if (buttons.isNotEmpty()) cluster(Modifier)
+        },
+        modifier = row,
+    ) { parts, con ->
+        val w = con.maxWidth
+        val gap = Space.Compact.roundToPx()
+        val side = parts.getOrNull(1)?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        // Beside each other while the title keeps its words; otherwise the buttons take a line of their own.
+        val need = minOf(parts[0].maxIntrinsicWidth(Constraints.Infinity) + 2, w * 3 / 5)
+        // A cluster keeps spare room for presses and can lend a little of it.
+        val beside = parts.size < 2 || need + gap + side * 9 / 10 <= w
+        val loose = con.copy(minWidth = 0, minHeight = 0)
+        val buttonsAt = parts.getOrNull(1)?.measure(if (beside) loose.copy(maxWidth = (w - gap - need).coerceAtLeast(0)) else loose)
+        val words = parts[0].measure(loose.copy(maxWidth = if (beside && buttonsAt != null) w - gap - buttonsAt.width else w))
+        val h = maxOf(con.minHeight, if (beside) maxOf(words.height, buttonsAt?.height ?: 0) else words.height + gap + buttonsAt!!.height)
+        layout(w, h) {
+            words.placeRelative(0, if (beside) (h - words.height) / 2 else 0)
+            buttonsAt?.placeRelative(w - buttonsAt.width, if (beside) (h - buttonsAt.height) / 2 else h - buttonsAt.height)
+        }
+    }
+}
+
+@Composable
+fun LevelBarBackend(fraction: Float, modifier: Modifier, limit: Float?, live: Boolean, height: Dp, fill: Pair<Color, Color>, track: Color, label: String) {
+    val at by animateFloatAsState(fraction.coerceIn(0f, 1f), motion(Feel.BROAD), label = "level")
+    val stop by animateFloatAsState(limit ?: 1f, motion(Feel.FADE), label = "levelLimit")
+    val flow = if (live && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID) {
+        rememberInfiniteTransition(label = "fizz").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.SHIMMER, easing = LinearEasing)), label = "fizzAt")
+    } else null
+    val clip = remember { androidx.compose.ui.graphics.Path() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier.fillMaxWidth().height(height).semantics { contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }
+            .graphicsLayer { if (rtl) scaleX = -1f }
+            .drawBehind {
+                val r = CornerRadius(size.height / 2)
+                val (done, left, past) = levelBarParts(size.width, size.height, at, if (limit == null) null else stop, 5.dp.toPx())
+                fun part(p: BarPart?, brush: Brush) { if (p != null) drawRoundRect(brush, Offset(p.start, 0f), Size(p.width, size.height), r) }
+                part(left, SolidColor(track))
+                part(past, SolidColor(track.copy(alpha = track.alpha * 0.45f)))
+                if (done == null) return@drawBehind
+                part(done, Brush.horizontalGradient(listOf(fill.first, fill.second), 0f, done.width))
+                val h = size.height
+                clip.rewind(); clip.addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, done.width, h, r))
+                clipPath(clip) {
+                    // A bright skin along the top, as on anything wet.
+                    drawRoundRect(Color.White.copy(alpha = 0.28f), Offset(h * 0.35f, h * 0.14f), Size((done.width - h * 0.7f).coerceAtLeast(0f), h * 0.20f), CornerRadius(h))
+                    if (live) {
+                        // It fizzes while it fills: bubbles run to the end, and the end glows.
+                        val t = flow?.value ?: 0.35f
+                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Art.PebbleGlow.copy(alpha = 0.75f)), done.width - h * 4f, done.width))
+                        for (i in 0 until 14) {
+                            val f = (t * (1 + i % 2) + i * 0.381f) % 1f
+                            val y = h * (0.5f + 0.30f * kotlin.math.sin(i * 2.4f + f * 9f))
+                            drawCircle(Color.White.copy(alpha = 0.75f * minOf(1f, f * 5f, (1f - f) * 6f)), h * (0.06f + 0.035f * (i % 4)), Offset(done.width * f, y))
+                        }
+                    }
+                }
+            },
+    )
+}
+
+@Composable
+fun BigValueBackend(value: Float, onValueChange: (Float) -> Unit, label: String, range: ClosedFloatingPointRange<Float>, steps: Int, modifier: Modifier, valueText: String, accent: Color) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        CappedType { RollingNumber(valueText, MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Black), accent) }
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Space.Compact))
+        StepSlider(value, onValueChange, label, range, steps, valueText = valueText, accent = accent)
+    }
+}
+
+@Composable
+fun WarmCoolSliderBackend(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier, most: Int) {
+    val words = listOf("Low", "Medium", "High")
+    val text = if (value == 0) "Off" else (words.getOrNull(kotlin.math.abs(value) - 1) ?: "${kotlin.math.abs(value)}") + if (value < 0) " cool" else " heat"
+    val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Art.Cool else Art.Warm, motion(Feel.FADE), label = "warmCool")
+    val surface = MaterialTheme.colorScheme.onSurface
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(surface.copy(alpha = 0.05f)).padding(Space.Medium)) {
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = Space.Cozy), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (value == 0) tint else readable(tint))
+        }
+        Spacer(Modifier.height(Space.Snug))
+        StepSlider(
+            value.toFloat(), { onValueChange(it.roundToInt()) }, label, -most.toFloat()..most.toFloat(), 2 * most - 1, valueText = text, accent = tint, fillFrom = 0f,
+            laneBrush = Brush.horizontalGradient(listOf(Art.Cool.copy(alpha = 0.34f), surface.copy(alpha = 0.10f), Art.Warm.copy(alpha = 0.34f))),
+        )
+    }
+}
+
+@Composable
+fun GlassSearchPillBackend(query: String, onQueryChange: (String) -> Unit, open: Boolean, onOpenChange: (Boolean) -> Unit, modifier: Modifier, placeholder: String, onSubmit: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val focus = remember { FocusRequester() }
     val manager = LocalFocusManager.current
@@ -587,10 +615,8 @@ fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolea
     }
 }
 
-/** Pull down and a drop of glass comes with your finger, stretches, and spins until the work is done. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun GlassPullRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, topInset: Dp = Space.None, content: @Composable BoxScope.() -> Unit) {
+fun GlassPullRefreshBackend(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier, topInset: Dp, content: @Composable BoxScope.() -> Unit) {
     val state = rememberPullToRefreshState()
     PullToRefreshBox(
         refreshing, onRefresh, modifier, state,

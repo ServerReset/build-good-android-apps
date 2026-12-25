@@ -49,7 +49,28 @@ fun filterLogs(lines: List<Pair<String, String>>, minLevel: String): List<Pair<S
 
 /** Download row. */
 @Composable
-fun DownloadRow(name: String, downloaded: Long, total: Long, state: DownloadState, modifier: Modifier = Modifier) {
+fun DownloadRow(name: String, downloaded: Long, total: Long, state: DownloadState, modifier: Modifier = Modifier) = DownloadRowBackend(name = name, downloaded = downloaded, total = total, state = state, modifier = modifier)
+
+/** Queue summary card. */
+@Composable
+fun QueueSummaryCard(summary: QueueSummary, modifier: Modifier = Modifier) = QueueSummaryCardBackend(summary = summary, modifier = modifier)
+
+/** Permission rationale card. */
+@Composable
+fun PermissionRationale(title: String, reason: String, onAllow: () -> Unit, onDeny: () -> Unit, modifier: Modifier = Modifier) = PermissionRationaleBackend(title = title, reason = reason, onAllow = onAllow, onDeny = onDeny, modifier = modifier)
+
+/** Release note card. */
+@Composable
+fun ReleaseNoteCard(version: String, notes: List<String>, modifier: Modifier = Modifier) = ReleaseNoteCardBackend(version = version, notes = notes, modifier = modifier)
+
+/** Error log list. */
+@Composable
+fun LogList(lines: List<Pair<String, String>>, modifier: Modifier = Modifier) = LogListBackend(lines = lines, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun DownloadRowBackend(name: String, downloaded: Long, total: Long, state: DownloadState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val p = downloadProgress(downloaded, total)
     Column(modifier.fillMaxWidth().padding(vertical = Space.Cozy)) {
@@ -63,9 +84,8 @@ fun DownloadRow(name: String, downloaded: Long, total: Long, state: DownloadStat
     }
 }
 
-/** Queue summary card. */
 @Composable
-fun QueueSummaryCard(summary: QueueSummary, modifier: Modifier = Modifier) {
+fun QueueSummaryCardBackend(summary: QueueSummary, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -76,9 +96,8 @@ fun QueueSummaryCard(summary: QueueSummary, modifier: Modifier = Modifier) {
     }
 }
 
-/** Permission rationale card. */
 @Composable
-fun PermissionRationale(title: String, reason: String, onAllow: () -> Unit, onDeny: () -> Unit, modifier: Modifier = Modifier) {
+fun PermissionRationaleBackend(title: String, reason: String, onAllow: () -> Unit, onDeny: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -94,9 +113,8 @@ fun PermissionRationale(title: String, reason: String, onAllow: () -> Unit, onDe
     }
 }
 
-/** Release note card. */
 @Composable
-fun ReleaseNoteCard(version: String, notes: List<String>, modifier: Modifier = Modifier) {
+fun ReleaseNoteCardBackend(version: String, notes: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -107,9 +125,8 @@ fun ReleaseNoteCard(version: String, notes: List<String>, modifier: Modifier = M
     }
 }
 
-/** Error log list. */
 @Composable
-fun LogList(lines: List<Pair<String, String>>, modifier: Modifier = Modifier) {
+fun LogListBackend(lines: List<Pair<String, String>>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Medium), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {

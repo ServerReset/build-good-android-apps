@@ -55,7 +55,37 @@ fun CollapsingHeroHeader(
     subtitle: String,
     collapse: Float,
     modifier: Modifier = Modifier,
-) {
+) = CollapsingHeroHeaderBackend(title = title, subtitle = subtitle, collapse = collapse, modifier = modifier)
+
+/** Horizontally scrolling story rings: an accent ring marks something unseen. */
+@Composable
+fun StoryRow(
+    names: List<String>,
+    modifier: Modifier = Modifier,
+    unseen: Set<String> = emptySet(),
+    onOpen: (String) -> Unit = {},
+) = StoryRowBackend(names = names, modifier = modifier, unseen = unseen, onOpen = onOpen)
+
+/** A scrollable row of pill tabs - the chip-style navigation some screens prefer. */
+@Composable
+fun PillTabs(
+    labels: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = PillTabsBackend(labels = labels, selected = selected, onSelect = onSelect, modifier = modifier)
+
+/** A small chip counting down (or up) live, one tick a second. */
+@Composable
+fun CountdownChip(
+    startSec: Int,
+    modifier: Modifier = Modifier,
+) = CountdownChipBackend(startSec = startSec, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CollapsingHeroHeaderBackend(title: String, subtitle: String, collapse: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().padding(horizontal = Space.Snug, vertical = Space.Cozy)) {
         Text(
@@ -72,14 +102,8 @@ fun CollapsingHeroHeader(
     }
 }
 
-/** Horizontally scrolling story rings: an accent ring marks something unseen. */
 @Composable
-fun StoryRow(
-    names: List<String>,
-    modifier: Modifier = Modifier,
-    unseen: Set<String> = emptySet(),
-    onOpen: (String) -> Unit = {},
-) {
+fun StoryRowBackend(names: List<String>, modifier: Modifier, unseen: Set<String>, onOpen: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Medium), contentPadding = PaddingValues(horizontal = Space.Snug)) {
         items(names, key = { it }) { name ->
@@ -108,14 +132,8 @@ fun StoryRow(
     }
 }
 
-/** A scrollable row of pill tabs - the chip-style navigation some screens prefer. */
 @Composable
-fun PillTabs(
-    labels: List<String>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun PillTabsBackend(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         items(labels.size) { index ->
@@ -136,12 +154,8 @@ fun PillTabs(
     }
 }
 
-/** A small chip counting down (or up) live, one tick a second. */
 @Composable
-fun CountdownChip(
-    startSec: Int,
-    modifier: Modifier = Modifier,
-) {
+fun CountdownChipBackend(startSec: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var remaining by remember(startSec) { mutableIntStateOf(startSec) }
     LaunchedEffect(startSec) {

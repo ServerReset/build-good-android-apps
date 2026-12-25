@@ -50,7 +50,30 @@ fun CurrencyField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Amount",
-) {
+) = CurrencyFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
+
+/** A phone field that formats as US while you type. */
+@Composable
+fun PhoneField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "Phone",
+) = PhoneFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
+
+/** A password field with a Show/Hide toggle (no eye glyph needed). */
+@Composable
+fun PasswordField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "Password",
+) = PasswordFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CurrencyFieldBackend(value: String, onValueChange: (String) -> Unit, modifier: Modifier, label: String) {
     OutlinedTextField(
         value = value,
         onValueChange = { onValueChange(formatCurrencyInput(it)) },
@@ -61,14 +84,8 @@ fun CurrencyField(
     )
 }
 
-/** A phone field that formats as US while you type. */
 @Composable
-fun PhoneField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Phone",
-) {
+fun PhoneFieldBackend(value: String, onValueChange: (String) -> Unit, modifier: Modifier, label: String) {
     OutlinedTextField(
         value = value,
         onValueChange = { onValueChange(formatUsPhone(it)) },
@@ -79,14 +96,8 @@ fun PhoneField(
     )
 }
 
-/** A password field with a Show/Hide toggle (no eye glyph needed). */
 @Composable
-fun PasswordField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Password",
-) {
+fun PasswordFieldBackend(value: String, onValueChange: (String) -> Unit, modifier: Modifier, label: String) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,

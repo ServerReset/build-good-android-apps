@@ -95,10 +95,7 @@ class GlassScrollState(private val threshold: Float = 48f) {
 }
 
 @Composable
-fun rememberGlassScrollState(): GlassScrollState {
-    val px = with(LocalDensity.current) { Space.Gap.toPx() }
-    return remember(px) { GlassScrollState(px) }
-}
+fun rememberGlassScrollState() : GlassScrollState = rememberGlassScrollStateBackend()
 
 /**
  * The floating tab bar. A lens rides between tabs; when [minimized] the pill
@@ -114,86 +111,10 @@ fun GlassTabBar(
     minimized: Boolean = false,
     onRestore: () -> Unit = {},
     accessory: GlassAction? = null,
-) {
-    val c = MaterialTheme.colorScheme
-    val glass = glassOn()
-    Row(
-        modifier.widthIn(max = 520.dp),
-        horizontalArrangement = Arrangement.spacedBy(Space.Compact),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            // Two pieces of glass at one place: the full bar and its folded form.
-            val fold by animateFloatAsState(if (minimized) 1f else 0f, motion(Feel.STANDARD), label = "tabFold")
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val full = maxWidth
-                val width = lerp(full, Space.Vast, fold.coerceIn(0f, 1.05f)).coerceAtLeast(Space.Ledge)
-                GlassPanel(style = GlassRole.PILL, modifier = Modifier.size(width, GlassMetrics.Bar)) {
-                    if (fold < 0.5f) {
-                        LiquidSelector(
-                            destinations.size, selected, onSelect,
-                            lensColor = if (glass) c.primaryContainer.copy(alpha = 0.92f) else c.primary,
-                            indicator = if (glass) null else DpSize(Space.Ledge, Space.Airy),
-                            modifier = Modifier.requiredWidth(full).fillMaxHeight().graphicsLayer { alpha = (1f - fold * 2.2f).coerceIn(0f, 1f) },
-                        ) { i, active -> TabFace(destinations[i], active) }
-                    } else {
-                        val d = destinations.getOrNull(selected) ?: return@GlassPanel
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .clickableNoRipple(remember { MutableInteractionSource() }, onClick = onRestore)
-                                .semantics { contentDescription = "${d.label}, show all tabs" }
-                                .graphicsLayer { alpha = ((fold - 0.5f) * 2f).coerceIn(0f, 1f) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(Modifier.size(Space.Broad).background(if (glass) c.primaryContainer else c.primary, GlassPill), contentAlignment = Alignment.Center) { Icon(painterResource(d.icon), null, Modifier.size(26.dp), tint = if (glass) c.onPrimaryContainer else c.onPrimary) }
-                        }
-                    }
-                }
-            }
-        }
-        if (accessory != null) {
-            // Glass: a second drop. Material: the bar's own FAB, squarer and in the other accent.
-            GlassIconButton(
-                accessory.icon, accessory.label, accessory.onClick, size = GlassMetrics.Bar, enabled = accessory.enabled, badge = accessory.badge,
-                tone = if (glass) GlassTone.REGULAR else GlassTone.ACCENT, shape = if (glass) GlassPill else RoundedCornerShape(StudioShape.Large),
-            )
-        }
-    }
-}
+) = GlassTabBarBackend(destinations = destinations, selected = selected, onSelect = onSelect, modifier = modifier, minimized = minimized, onRestore = onRestore, accessory = accessory)
 
 @Composable
-private fun TabFace(d: GlassDestination, active: Boolean) {
-    val c = MaterialTheme.colorScheme
-    val glass = glassOn()
-    val ink by animateColorAsState(if (!active) c.onSurface else if (glass) c.onPrimaryContainer else c.onPrimary, motion(Feel.FADE), label = "tabInk")
-    val pop by animateFloatAsState(if (active) 1.08f else 0.92f, motion(Feel.EXPRESSIVE), label = "tabPop")
-    CappedType {
-    Column(
-        // No merging here: the slot around it is the tab, and takes this name.
-        Modifier.then(if (glass) Modifier else Modifier.fillMaxHeight().padding(top = Space.Snug)).semantics {
-            contentDescription = if ((d.badge ?: 0) > 0) "${d.label}, ${d.badge} new" else d.label
-        },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(if (glass) Modifier else Modifier.height(Space.Airy), contentAlignment = Alignment.Center) {
-            Icon(painterResource(d.icon), null, Modifier.size(Space.Loose).graphicsLayer { scaleX = pop; scaleY = pop }, tint = ink)
-            GlassBadge(d.badge, Modifier.align(Alignment.TopEnd).offset(x = Space.Medium, y = (-6).dp))
-        }
-        Text(
-            d.label,
-            Modifier.padding(horizontal = 3.dp).clearAndSetSemantics { },
-            color = if (glass) ink else if (active) c.primary else c.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            // Five tabs on a small phone with large type: shrink to fit rather than cut the word.
-            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp, 11.sp, 0.5.sp),
-        )
-    }
-    }
-}
+private fun TabFace(d: GlassDestination, active: Boolean) = TabFaceBackend(d = d, active = active)
 
 /**
  * The top bar as separate drops of glass: back on one side, actions on the
@@ -248,7 +169,145 @@ fun GlassSideRail(
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
     header: (@Composable () -> Unit)? = null,
+) = GlassSideRailBackend(destinations = destinations, selected = selected, onSelect = onSelect, modifier = modifier, expanded = expanded, header = header)
+
+/** Search on glass: grows its clear button with the text, submits from the keyboard. */
+@Composable
+fun GlassSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "Search",
+    onSearch: (String) -> Unit = {},
+    trailing: GlassAction? = null,
+) = GlassSearchFieldBackend(query = query, onQueryChange = onQueryChange, modifier = modifier, placeholder = placeholder, onSearch = onSearch, trailing = trailing)
+
+/** Page dots where the current page is a stretched drop that flows to the next one. */
+@Composable
+fun GlassPageDots(count: Int, position: Float, modifier: Modifier = Modifier) = GlassPageDotsBackend(count = count, position = position, modifier = modifier)
+
+/** Formatting and quick keys docked above the keyboard; scrolls when it does not fit. */
+@Composable
+fun GlassAccessoryBar(actions: List<GlassAction>, modifier: Modifier = Modifier, done: (() -> Unit)? = null) = GlassAccessoryBarBackend(actions = actions, modifier = modifier, done = done)
+
+/** A primary button that opens into labelled actions, each its own drop, last one nearest the thumb. */
+@Composable
+fun GlassFabMenu(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    actions: List<GlassAction>,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int = R.drawable.ic_add,
+    label: String = "Create",
 ) {
+    val turn by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "fabTurn")
+    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
+        actions.forEachIndexed { i, a ->
+            val wait = if (expanded) (actions.lastIndex - i) * 35 else i * 20
+            AnimatedVisibility(
+                expanded,
+                enter = fadeIn(tween(Timing.PRESS, wait)) + scaleIn(tween(Timing.STANDARD, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
+                exit = fadeOut(tween(Timing.TAP, wait)) + scaleOut(tween(Timing.PRESS, wait), 0.7f, TransformOrigin(1f, 1f)),
+            ) {
+                GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
+            }
+        }
+        GlassPanel(style = glass(RoundedCornerShape((26 + 10 * turn).dp.coerceIn(Space.None, 36.dp)), GlassTone.PROMINENT), modifier = Modifier.size(72.dp), onClick = { onExpandedChange(!expanded) }, contentDescription = if (expanded) "Close menu" else label) { Icon(painterResource(icon), null, Modifier.size(Space.Airy).graphicsLayer { rotationZ = 45f * turn }) }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberGlassScrollStateBackend() : GlassScrollState {
+    val px = with(LocalDensity.current) { Space.Gap.toPx() }
+    return remember(px) { GlassScrollState(px) }
+}
+
+@Composable
+fun GlassTabBarBackend(destinations: List<GlassDestination>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier, minimized: Boolean, onRestore: () -> Unit, accessory: GlassAction?) {
+    val c = MaterialTheme.colorScheme
+    val glass = glassOn()
+    Row(
+        modifier.widthIn(max = 520.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Compact),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            // Two pieces of glass at one place: the full bar and its folded form.
+            val fold by animateFloatAsState(if (minimized) 1f else 0f, motion(Feel.STANDARD), label = "tabFold")
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val full = maxWidth
+                val width = lerp(full, Space.Vast, fold.coerceIn(0f, 1.05f)).coerceAtLeast(Space.Ledge)
+                GlassPanel(style = GlassRole.PILL, modifier = Modifier.size(width, GlassMetrics.Bar)) {
+                    if (fold < 0.5f) {
+                        LiquidSelector(
+                            destinations.size, selected, onSelect,
+                            lensColor = if (glass) c.primaryContainer.copy(alpha = 0.92f) else c.primary,
+                            indicator = if (glass) null else DpSize(Space.Ledge, Space.Airy),
+                            modifier = Modifier.requiredWidth(full).fillMaxHeight().graphicsLayer { alpha = (1f - fold * 2.2f).coerceIn(0f, 1f) },
+                        ) { i, active -> TabFace(destinations[i], active) }
+                    } else {
+                        val d = destinations.getOrNull(selected) ?: return@GlassPanel
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .clickableNoRipple(remember { MutableInteractionSource() }, onClick = onRestore)
+                                .semantics { contentDescription = "${d.label}, show all tabs" }
+                                .graphicsLayer { alpha = ((fold - 0.5f) * 2f).coerceIn(0f, 1f) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(Modifier.size(Space.Broad).background(if (glass) c.primaryContainer else c.primary, GlassPill), contentAlignment = Alignment.Center) { Icon(painterResource(d.icon), null, Modifier.size(26.dp), tint = if (glass) c.onPrimaryContainer else c.onPrimary) }
+                        }
+                    }
+                }
+            }
+        }
+        if (accessory != null) {
+            // Glass: a second drop. Material: the bar's own FAB, squarer and in the other accent.
+            GlassIconButton(
+                accessory.icon, accessory.label, accessory.onClick, size = GlassMetrics.Bar, enabled = accessory.enabled, badge = accessory.badge,
+                tone = if (glass) GlassTone.REGULAR else GlassTone.ACCENT, shape = if (glass) GlassPill else RoundedCornerShape(StudioShape.Large),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabFaceBackend(d: GlassDestination, active: Boolean) {
+    val c = MaterialTheme.colorScheme
+    val glass = glassOn()
+    val ink by animateColorAsState(if (!active) c.onSurface else if (glass) c.onPrimaryContainer else c.onPrimary, motion(Feel.FADE), label = "tabInk")
+    val pop by animateFloatAsState(if (active) 1.08f else 0.92f, motion(Feel.EXPRESSIVE), label = "tabPop")
+    CappedType {
+    Column(
+        // No merging here: the slot around it is the tab, and takes this name.
+        Modifier.then(if (glass) Modifier else Modifier.fillMaxHeight().padding(top = Space.Snug)).semantics {
+            contentDescription = if ((d.badge ?: 0) > 0) "${d.label}, ${d.badge} new" else d.label
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(if (glass) Modifier else Modifier.height(Space.Airy), contentAlignment = Alignment.Center) {
+            Icon(painterResource(d.icon), null, Modifier.size(Space.Loose).graphicsLayer { scaleX = pop; scaleY = pop }, tint = ink)
+            GlassBadge(d.badge, Modifier.align(Alignment.TopEnd).offset(x = Space.Medium, y = (-6).dp))
+        }
+        Text(
+            d.label,
+            Modifier.padding(horizontal = 3.dp).clearAndSetSemantics { },
+            color = if (glass) ink else if (active) c.primary else c.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            // Five tabs on a small phone with large type: shrink to fit rather than cut the word.
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp, 11.sp, 0.5.sp),
+        )
+    }
+    }
+}
+
+@Composable
+fun GlassSideRailBackend(destinations: List<GlassDestination>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier, expanded: Boolean, header: (@Composable () -> Unit)?) {
     val c = MaterialTheme.colorScheme
     val glass = glassOn()
     val width by animateDpAsState(if (expanded) 220.dp else 76.dp, motion(Feel.STANDARD), label = "railWidth")
@@ -290,16 +349,8 @@ fun GlassSideRail(
     }
 }
 
-/** Search on glass: grows its clear button with the text, submits from the keyboard. */
 @Composable
-fun GlassSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String = "Search",
-    onSearch: (String) -> Unit = {},
-    trailing: GlassAction? = null,
-) {
+fun GlassSearchFieldBackend(query: String, onQueryChange: (String) -> Unit, modifier: Modifier, placeholder: String, onSearch: (String) -> Unit, trailing: GlassAction?) {
     val c = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -328,9 +379,8 @@ fun GlassSearchField(
     }
 }
 
-/** Page dots where the current page is a stretched drop that flows to the next one. */
 @Composable
-fun GlassPageDots(count: Int, position: Float, modifier: Modifier = Modifier) {
+fun GlassPageDotsBackend(count: Int, position: Float, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     GlassPanel(style = GlassRole.PILL, modifier = modifier.semantics { contentDescription = "Page ${position.roundToInt() + 1} of $count" }, elevation = 3.dp) {
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -353,39 +403,12 @@ fun GlassPageDots(count: Int, position: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** Formatting and quick keys docked above the keyboard; scrolls when it does not fit. */
 @Composable
-fun GlassAccessoryBar(actions: List<GlassAction>, modifier: Modifier = Modifier, done: (() -> Unit)? = null) {
+fun GlassAccessoryBarBackend(actions: List<GlassAction>, modifier: Modifier, done: (() -> Unit)?) {
     GlassPanel(style = GlassRole.PILL, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { actions.forEach { GlassClusterItem(it) } }
             if (done != null) GlassClusterItem(GlassAction(R.drawable.ic_keyboard_arrow_down, "Hide keyboard", onClick = done))
         }
-    }
-}
-
-/** A primary button that opens into labelled actions, each its own drop, last one nearest the thumb. */
-@Composable
-fun GlassFabMenu(
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    actions: List<GlassAction>,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int = R.drawable.ic_add,
-    label: String = "Create",
-) {
-    val turn by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "fabTurn")
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
-        actions.forEachIndexed { i, a ->
-            val wait = if (expanded) (actions.lastIndex - i) * 35 else i * 20
-            AnimatedVisibility(
-                expanded,
-                enter = fadeIn(tween(Timing.PRESS, wait)) + scaleIn(tween(Timing.STANDARD, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
-                exit = fadeOut(tween(Timing.TAP, wait)) + scaleOut(tween(Timing.PRESS, wait), 0.7f, TransformOrigin(1f, 1f)),
-            ) {
-                GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
-            }
-        }
-        GlassPanel(style = glass(RoundedCornerShape((26 + 10 * turn).dp.coerceIn(Space.None, 36.dp)), GlassTone.PROMINENT), modifier = Modifier.size(72.dp), onClick = { onExpandedChange(!expanded) }, contentDescription = if (expanded) "Close menu" else label) { Icon(painterResource(icon), null, Modifier.size(Space.Airy).graphicsLayer { rotationZ = 45f * turn }) }
     }
 }

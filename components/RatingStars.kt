@@ -26,7 +26,12 @@ fun RatingStars(
     onRatingChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     stars: Int = 5,
-) {
+) = RatingStarsBackend(rating = rating, onRatingChange = onRatingChange, modifier = modifier, stars = stars)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RatingStarsBackend(rating: Int, onRatingChange: (Int) -> Unit, modifier: Modifier, stars: Int) {
     val colors = MaterialTheme.colorScheme
     Row(modifier) {
         repeat(stars) { index ->

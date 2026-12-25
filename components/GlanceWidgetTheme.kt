@@ -28,7 +28,12 @@ val widgetColors: WidgetColors
     @Composable get() = LocalWidgetColors.current
 
 @Composable
-fun WidgetTheme(content: @Composable () -> Unit) {
+fun WidgetTheme(content: @Composable () -> Unit) = WidgetThemeBackend(content = content)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun WidgetThemeBackend(content: @Composable () -> Unit) {
     val colors = GlanceTheme.colors
     val theme = WidgetColors(
         canvas = colors.widgetBackground,

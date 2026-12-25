@@ -30,7 +30,37 @@ fun PressGrowBox(
     enabled: Boolean = true,
     fillOnPress: Boolean = false,
     content: @Composable () -> Unit,
-) {
+) = PressGrowBoxBackend(interactionSource = interactionSource, modifier = modifier, enabled = enabled, fillOnPress = fillOnPress, content = content)
+
+private class NaturalWidthCache {
+    var width: Int = 0
+}
+
+/** Target width while pressed: BLOO's standalone growth, capped by the room handed in. */
+internal fun grownWidth(
+    cached: Int,
+    press: Float,
+    room: Int,
+    fillOnPress: Boolean,
+    maxSinglePx: Int,
+): Int {
+    val grown = if (fillOnPress && room != Int.MAX_VALUE) {
+        val cap = minOf(maxOf(cached, maxSinglePx), (cached * 1.25f).roundToInt())
+        (cached + ((room - cached) * press.coerceIn(0f, 1f)).roundToInt()).coerceAtMost(cap)
+    } else {
+        (cached * (1f + ExpressivePressGrowth * press)).roundToInt()
+    }
+    return grown.coerceAtMost(room).coerceAtLeast(0)
+}
+
+/** Convenience: a remembered interaction source + PressGrowBox pair for one button. */
+@Composable
+fun rememberPressGrowInteraction(): MutableInteractionSource = remember { MutableInteractionSource() }
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PressGrowBoxBackend(interactionSource: InteractionSource, modifier: Modifier, enabled: Boolean, fillOnPress: Boolean, content: @Composable () -> Unit) {
     val rawPress by expressivePressFraction(interactionSource, enabled)
     val press = { rawPress }
     val naturals = remember { NaturalWidthCache() }
@@ -57,28 +87,3 @@ fun PressGrowBox(
         },
     )
 }
-
-private class NaturalWidthCache {
-    var width: Int = 0
-}
-
-/** Target width while pressed: BLOO's standalone growth, capped by the room handed in. */
-internal fun grownWidth(
-    cached: Int,
-    press: Float,
-    room: Int,
-    fillOnPress: Boolean,
-    maxSinglePx: Int,
-): Int {
-    val grown = if (fillOnPress && room != Int.MAX_VALUE) {
-        val cap = minOf(maxOf(cached, maxSinglePx), (cached * 1.25f).roundToInt())
-        (cached + ((room - cached) * press.coerceIn(0f, 1f)).roundToInt()).coerceAtMost(cap)
-    } else {
-        (cached * (1f + ExpressivePressGrowth * press)).roundToInt()
-    }
-    return grown.coerceAtMost(room).coerceAtLeast(0)
-}
-
-/** Convenience: a remembered interaction source + PressGrowBox pair for one button. */
-@Composable
-fun rememberPressGrowInteraction(): MutableInteractionSource = remember { MutableInteractionSource() }

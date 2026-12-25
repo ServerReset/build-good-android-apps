@@ -62,7 +62,24 @@ fun missingFeatures(required: Set<String>, available: Set<String>): List<String>
 
 /** Risk card. */
 @Composable
-fun RiskCard(value: Int, modifier: Modifier = Modifier) {
+fun RiskCard(value: Int, modifier: Modifier = Modifier) = RiskCardBackend(value = value, modifier = modifier)
+
+/** Split bill card. */
+@Composable
+fun SplitBillCard(totalCents: Int, people: Int, modifier: Modifier = Modifier) = SplitBillCardBackend(totalCents = totalCents, people = people, modifier = modifier)
+
+/** Promo/compatibility card. */
+@Composable
+fun PromoCompatCard(promo: String, required: Set<String>, available: Set<String>, modifier: Modifier = Modifier) = PromoCompatCardBackend(promo = promo, required = required, available = available, modifier = modifier)
+
+/** Weighted checklist card. */
+@Composable
+fun WeightedChecklist(items: List<WeightedItem>, labels: List<String>, modifier: Modifier = Modifier) = WeightedChecklistBackend(items = items, labels = labels, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RiskCardBackend(value: Int, modifier: Modifier) {
     val r = riskScore(value)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -74,9 +91,8 @@ fun RiskCard(value: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Split bill card. */
 @Composable
-fun SplitBillCard(totalCents: Int, people: Int, modifier: Modifier = Modifier) {
+fun SplitBillCardBackend(totalCents: Int, people: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val parts = splitCents(totalCents, people)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -88,9 +104,8 @@ fun SplitBillCard(totalCents: Int, people: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Promo/compatibility card. */
 @Composable
-fun PromoCompatCard(promo: String, required: Set<String>, available: Set<String>, modifier: Modifier = Modifier) {
+fun PromoCompatCardBackend(promo: String, required: Set<String>, available: Set<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val missing = missingFeatures(required, available)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -102,9 +117,8 @@ fun PromoCompatCard(promo: String, required: Set<String>, available: Set<String>
     }
 }
 
-/** Weighted checklist card. */
 @Composable
-fun WeightedChecklist(items: List<WeightedItem>, labels: List<String>, modifier: Modifier = Modifier) {
+fun WeightedChecklistBackend(items: List<WeightedItem>, labels: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val pct = weightedPercent(items)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

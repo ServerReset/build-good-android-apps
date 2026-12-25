@@ -25,7 +25,33 @@ fun ComparisonTable(
     plans: List<String>,
     rows: List<ComparisonRow>,
     modifier: Modifier = Modifier,
-) {
+) = ComparisonTableBackend(plans = plans, rows = rows, modifier = modifier)
+
+@Composable
+fun SectionHeaderWithAction(
+    title: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) = SectionHeaderWithActionBackend(title = title, actionLabel = actionLabel, onAction = onAction, modifier = modifier)
+
+data class Reaction(val emoji: String, val count: Int)
+
+/** Total reaction count. Pure, tested. */
+fun reactionTotal(reactions: List<Reaction>): Int = reactions.sumOf { it.count }
+
+@Composable
+fun ReactionRow(
+    reactions: List<Reaction>,
+    myReaction: String?,
+    onToggle: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = ReactionRowBackend(reactions = reactions, myReaction = myReaction, onToggle = onToggle, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ComparisonTableBackend(plans: List<String>, rows: List<ComparisonRow>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Medium)) {
@@ -45,30 +71,15 @@ fun ComparisonTable(
 }
 
 @Composable
-fun SectionHeaderWithAction(
-    title: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SectionHeaderWithActionBackend(title: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         TextButton(onClick = onAction) { Text(actionLabel) }
     }
 }
 
-data class Reaction(val emoji: String, val count: Int)
-
-/** Total reaction count. Pure, tested. */
-fun reactionTotal(reactions: List<Reaction>): Int = reactions.sumOf { it.count }
-
 @Composable
-fun ReactionRow(
-    reactions: List<Reaction>,
-    myReaction: String?,
-    onToggle: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ReactionRowBackend(reactions: List<Reaction>, myReaction: String?, onToggle: (String) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         reactions.forEach { r ->

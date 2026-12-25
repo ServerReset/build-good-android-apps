@@ -129,7 +129,12 @@ private val shortcutRows = listOf(
 )
 
 @Composable
-fun ShortcutsDialog(onDismiss: () -> Unit) {
+fun ShortcutsDialog(onDismiss: () -> Unit) = ShortcutsDialogBackend(onDismiss = onDismiss)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ShortcutsDialogBackend(onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     GlassAlertDialog(
         onDismissRequest = onDismiss,

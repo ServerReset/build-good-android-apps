@@ -43,7 +43,43 @@ fun AvatarStack(
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
     max: Int = 4,
-) {
+) = AvatarStackBackend(names = names, modifier = modifier, size = size, max = max)
+
+/** An attachment: leading icon tile, name and size, optional remove action. */
+@Composable
+fun FileRow(
+    name: String,
+    sizeText: String,
+    modifier: Modifier = Modifier,
+    icon: Int = R.drawable.ic_code,
+    onRemove: (() -> Unit)? = null,
+) = FileRowBackend(name = name, sizeText = sizeText, modifier = modifier, icon = icon, onRemove = onRemove)
+
+/** Label/value detail rows with hairline dividers - the "about this item" block. */
+@Composable
+fun DetailRows(rows: List<Pair<String, String>>, modifier: Modifier = Modifier) = DetailRowsBackend(rows = rows, modifier = modifier)
+
+/** A path of ancestors; the last item is the current page and is not clickable. */
+@Composable
+fun Breadcrumbs(
+    items: List<String>,
+    modifier: Modifier = Modifier,
+    onItemClick: (Int) -> Unit = {},
+) = BreadcrumbsBackend(items = items, modifier = modifier, onItemClick = onItemClick)
+
+/** A to-do row: checkbox, text that strikes through and mutes when done. */
+@Composable
+fun ChecklistRow(
+    text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) = ChecklistRowBackend(text = text, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun AvatarStackBackend(names: List<String>, modifier: Modifier, size: Dp, max: Int) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
     Row(modifier) {
@@ -74,15 +110,8 @@ fun AvatarStack(
     }
 }
 
-/** An attachment: leading icon tile, name and size, optional remove action. */
 @Composable
-fun FileRow(
-    name: String,
-    sizeText: String,
-    modifier: Modifier = Modifier,
-    icon: Int = R.drawable.ic_code,
-    onRemove: (() -> Unit)? = null,
-) {
+fun FileRowBackend(name: String, sizeText: String, modifier: Modifier, icon: Int, onRemove: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Compact), verticalAlignment = Alignment.CenterVertically) {
@@ -106,9 +135,8 @@ fun FileRow(
     }
 }
 
-/** Label/value detail rows with hairline dividers - the "about this item" block. */
 @Composable
-fun DetailRows(rows: List<Pair<String, String>>, modifier: Modifier = Modifier) {
+fun DetailRowsBackend(rows: List<Pair<String, String>>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         rows.forEachIndexed { index, (label, value) ->
@@ -128,13 +156,8 @@ fun DetailRows(rows: List<Pair<String, String>>, modifier: Modifier = Modifier) 
     }
 }
 
-/** A path of ancestors; the last item is the current page and is not clickable. */
 @Composable
-fun Breadcrumbs(
-    items: List<String>,
-    modifier: Modifier = Modifier,
-    onItemClick: (Int) -> Unit = {},
-) {
+fun BreadcrumbsBackend(items: List<String>, modifier: Modifier, onItemClick: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         items.forEachIndexed { index, label ->
@@ -156,14 +179,8 @@ fun Breadcrumbs(
     }
 }
 
-/** A to-do row: checkbox, text that strikes through and mutes when done. */
 @Composable
-fun ChecklistRow(
-    text: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ChecklistRowBackend(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(vertical = Space.Tiny),

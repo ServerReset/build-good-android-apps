@@ -55,7 +55,18 @@ fun shelfProgress(donePages: List<Int>, totalPages: List<Int>): ShelfProgress {
 }
 
 @Composable
-fun CostPerDayCard(totalCents: Int, days: Int, modifier: Modifier = Modifier) {
+fun CostPerDayCard(totalCents: Int, days: Int, modifier: Modifier = Modifier) = CostPerDayCardBackend(totalCents = totalCents, days = days, modifier = modifier)
+
+@Composable
+fun BulkCard(prices: List<Pair<String, Int>>, modifier: Modifier = Modifier) = BulkCardBackend(prices = prices, modifier = modifier)
+
+@Composable
+fun ShelfCard(donePages: List<Int>, totalPages: List<Int>, weights: List<Int>, modifier: Modifier = Modifier) = ShelfCardBackend(donePages = donePages, totalPages = totalPages, weights = weights, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CostPerDayCardBackend(totalCents: Int, days: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -67,7 +78,7 @@ fun CostPerDayCard(totalCents: Int, days: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun BulkCard(prices: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
+fun BulkCardBackend(prices: List<Pair<String, Int>>, modifier: Modifier) {
     val pick = betterBulk(prices.map { it.second })
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -82,7 +93,7 @@ fun BulkCard(prices: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ShelfCard(donePages: List<Int>, totalPages: List<Int>, weights: List<Int>, modifier: Modifier = Modifier) {
+fun ShelfCardBackend(donePages: List<Int>, totalPages: List<Int>, weights: List<Int>, modifier: Modifier) {
     val p = shelfProgress(donePages, totalPages)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

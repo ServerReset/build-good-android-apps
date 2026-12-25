@@ -27,7 +27,12 @@ fun MessageBubble(
     mine: Boolean,
     modifier: Modifier = Modifier,
     time: String? = null,
-) {
+) = MessageBubbleBackend(text = text, mine = mine, modifier = modifier, time = time)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MessageBubbleBackend(text: String, mine: Boolean, modifier: Modifier, time: String?) {
     val colors = MaterialTheme.colorScheme
     val bubbleShape = if (mine) {
         androidx.compose.foundation.shape.RoundedCornerShape(

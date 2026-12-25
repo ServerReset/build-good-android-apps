@@ -40,7 +40,30 @@ fun CameraViewfinder(
     modifier: Modifier = Modifier,
     onCapture: () -> Unit = {},
     onFlip: () -> Unit = {},
-) {
+) = CameraViewfinderBackend(modifier = modifier, onCapture = onCapture, onFlip = onFlip)
+
+/** A voice-note bubble: play button, a small waveform and the duration. */
+@Composable
+fun AudioMessageBubble(
+    durationSec: Int,
+    modifier: Modifier = Modifier,
+    playing: Boolean = false,
+    onPlay: () -> Unit = {},
+) = AudioMessageBubbleBackend(durationSec = durationSec, modifier = modifier, playing = playing, onPlay = onPlay)
+
+/** A video card: thumbnail stand-in with a play badge and the duration. */
+@Composable
+fun VideoCard(
+    title: String,
+    durationSec: Int,
+    modifier: Modifier = Modifier,
+    onPlay: () -> Unit = {},
+) = VideoCardBackend(title = title, durationSec = durationSec, modifier = modifier, onPlay = onPlay)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CameraViewfinderBackend(modifier: Modifier, onCapture: () -> Unit, onFlip: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
@@ -96,14 +119,8 @@ fun CameraViewfinder(
     }
 }
 
-/** A voice-note bubble: play button, a small waveform and the duration. */
 @Composable
-fun AudioMessageBubble(
-    durationSec: Int,
-    modifier: Modifier = Modifier,
-    playing: Boolean = false,
-    onPlay: () -> Unit = {},
-) {
+fun AudioMessageBubbleBackend(durationSec: Int, modifier: Modifier, playing: Boolean, onPlay: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier) {
         Row(Modifier.padding(horizontal = Space.Compact, vertical = Space.Small), verticalAlignment = Alignment.CenterVertically) {
@@ -126,14 +143,8 @@ fun AudioMessageBubble(
     }
 }
 
-/** A video card: thumbnail stand-in with a play badge and the duration. */
 @Composable
-fun VideoCard(
-    title: String,
-    durationSec: Int,
-    modifier: Modifier = Modifier,
-    onPlay: () -> Unit = {},
-) {
+fun VideoCardBackend(title: String, durationSec: Int, modifier: Modifier, onPlay: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column {

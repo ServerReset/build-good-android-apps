@@ -58,7 +58,12 @@ fun AnimatedAlertDialog(
     confirmButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
-) {
+) = AnimatedAlertDialogBackend(visible = visible, onDismissRequest = onDismissRequest, title = title, text = text, confirmButton = confirmButton, modifier = modifier, dismissButton = dismissButton)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun AnimatedAlertDialogBackend(visible: Boolean, onDismissRequest: () -> Unit, title: @Composable () -> Unit, text: @Composable () -> Unit, confirmButton: @Composable () -> Unit, modifier: Modifier, dismissButton: (@Composable () -> Unit)?) {
     var composed by remember { mutableStateOf(visible) }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(visible) {

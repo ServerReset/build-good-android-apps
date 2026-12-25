@@ -45,7 +45,45 @@ fun BannerCarousel(
     items: List<BannerItem>,
     modifier: Modifier = Modifier,
     autoAdvanceMs: Long = 3500,
-) {
+) = BannerCarouselBackend(items = items, modifier = modifier, autoAdvanceMs = autoAdvanceMs)
+
+/** Adds a query to the front of a history: trimmed, deduped, capped. Pure, tested. */
+fun searchHistoryAdd(history: List<String>, query: String, max: Int = 8): List<String> {
+    val q = query.trim()
+    if (q.isEmpty()) return history
+    return (listOf(q) + history.filterNot { it.equals(q, ignoreCase = true) }).take(max)
+}
+
+/** Recent searches with a clear-all action. */
+@Composable
+fun SearchHistory(
+    history: List<String>,
+    onPick: (String) -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) = SearchHistoryBackend(history = history, onPick = onPick, onClear = onClear, modifier = modifier)
+
+/** The end of a flow: the big check, a title, a message, and the way onward. */
+@Composable
+fun SuccessScreen(
+    title: String,
+    message: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) = SuccessScreenBackend(title = title, message = message, actionLabel = actionLabel, onAction = onAction, modifier = modifier)
+
+/**
+ * A decorative separator: a soft wave drawn across the width, tinted, that
+ * breaks a page into moods without a hard line. Drawn in the draw scope.
+ */
+@Composable
+fun WaveDivider(modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primaryContainer) = WaveDividerBackend(modifier = modifier, color = color)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun BannerCarouselBackend(items: List<BannerItem>, modifier: Modifier, autoAdvanceMs: Long) {
     if (items.isEmpty()) return
     val colors = MaterialTheme.colorScheme
     val reduce = LocalReduceMotion.current
@@ -86,21 +124,8 @@ fun BannerCarousel(
     }
 }
 
-/** Adds a query to the front of a history: trimmed, deduped, capped. Pure, tested. */
-fun searchHistoryAdd(history: List<String>, query: String, max: Int = 8): List<String> {
-    val q = query.trim()
-    if (q.isEmpty()) return history
-    return (listOf(q) + history.filterNot { it.equals(q, ignoreCase = true) }).take(max)
-}
-
-/** Recent searches with a clear-all action. */
 @Composable
-fun SearchHistory(
-    history: List<String>,
-    onPick: (String) -> Unit,
-    onClear: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SearchHistoryBackend(history: List<String>, onPick: (String) -> Unit, onClear: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     if (history.isEmpty()) return
     Column(modifier.fillMaxWidth()) {
@@ -139,15 +164,8 @@ fun SearchHistory(
     }
 }
 
-/** The end of a flow: the big check, a title, a message, and the way onward. */
 @Composable
-fun SuccessScreen(
-    title: String,
-    message: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SuccessScreenBackend(title: String, message: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier.fillMaxWidth().padding(vertical = Space.Wide),
@@ -163,12 +181,8 @@ fun SuccessScreen(
     }
 }
 
-/**
- * A decorative separator: a soft wave drawn across the width, tinted, that
- * breaks a page into moods without a hard line. Drawn in the draw scope.
- */
 @Composable
-fun WaveDivider(modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primaryContainer) {
+fun WaveDividerBackend(modifier: Modifier, color: androidx.compose.ui.graphics.Color) {
     Canvas(modifier.fillMaxWidth().height(18.dp)) {
         val path = Path()
         val mid = size.height / 2f

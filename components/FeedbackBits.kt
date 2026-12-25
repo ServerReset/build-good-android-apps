@@ -28,7 +28,21 @@ import kotlin.math.sin
  * reduced motion the dots are simply still.
  */
 @Composable
-fun TypingIndicator(modifier: Modifier = Modifier) {
+fun TypingIndicator(modifier: Modifier = Modifier) = TypingIndicatorBackend(modifier = modifier)
+
+/** A button that swaps its label for a spinner while [loading] - no double submits. */
+@Composable
+fun LoadingButton(
+    label: String,
+    loading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = LoadingButtonBackend(label = label, loading = loading, onClick = onClick, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TypingIndicatorBackend(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val reduce = LocalReduceMotion.current
     val phase = if (!reduce) {
@@ -63,14 +77,8 @@ fun TypingIndicator(modifier: Modifier = Modifier) {
     }
 }
 
-/** A button that swaps its label for a spinner while [loading] - no double submits. */
 @Composable
-fun LoadingButton(
-    label: String,
-    loading: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun LoadingButtonBackend(label: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier) {
     MorphButton(onClick = onClick, enabled = !loading, modifier = modifier) {
         Crossfade(targetState = loading, label = "loadingButton") { isLoading ->
             if (isLoading) {

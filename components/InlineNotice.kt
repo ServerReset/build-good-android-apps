@@ -38,7 +38,28 @@ fun InlineNotice(
     title: String? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-) {
+) = InlineNoticeBackend(text = text, modifier = modifier, tone = tone, title = title, actionLabel = actionLabel, onAction = onAction)
+
+/**
+ * A single number that matters, with an optional delta: the arrow and colour
+ * say up/down (good/bad is the caller's choice of [deltaGood]), and a footnote
+ * carries the context.
+ */
+@Composable
+fun StatCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    unit: String = "",
+    delta: Float? = null,
+    deltaGood: Boolean = true,
+    footnote: String? = null,
+) = StatCardBackend(label = label, value = value, modifier = modifier, unit = unit, delta = delta, deltaGood = deltaGood, footnote = footnote)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun InlineNoticeBackend(text: String, modifier: Modifier, tone: NoticeTone, title: String?, actionLabel: String?, onAction: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     val container: Color
     val content: Color
@@ -64,21 +85,8 @@ fun InlineNotice(
     }
 }
 
-/**
- * A single number that matters, with an optional delta: the arrow and colour
- * say up/down (good/bad is the caller's choice of [deltaGood]), and a footnote
- * carries the context.
- */
 @Composable
-fun StatCard(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    unit: String = "",
-    delta: Float? = null,
-    deltaGood: Boolean = true,
-    footnote: String? = null,
-) {
+fun StatCardBackend(label: String, value: String, modifier: Modifier, unit: String, delta: Float?, deltaGood: Boolean, footnote: String?) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier) {
         Column(Modifier.padding(Space.Roomy)) {

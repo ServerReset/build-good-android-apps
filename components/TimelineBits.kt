@@ -42,7 +42,36 @@ fun VerticalTimeline(
     steps: List<String>,
     currentIndex: Int,
     modifier: Modifier = Modifier,
-) {
+) = VerticalTimelineBackend(steps = steps, currentIndex = currentIndex, modifier = modifier)
+
+/** Pads/splits an OTP string into fixed-size slots. Pure, tested. */
+fun otpSlots(code: String, length: Int = 6): List<Char?> {
+    val digits = code.filter { it.isDigit() }.take(length)
+    return List(length) { i -> digits.getOrNull(i) }
+}
+
+/** OTP slot row display. */
+@Composable
+fun OtpCodeDisplay(
+    code: String,
+    length: Int = 6,
+    modifier: Modifier = Modifier,
+) = OtpCodeDisplayBackend(code = code, length = length, modifier = modifier)
+
+/** A notification/inbox row. */
+@Composable
+fun InboxItem(
+    title: String,
+    body: String,
+    time: String,
+    unread: Boolean,
+    modifier: Modifier = Modifier,
+) = InboxItemBackend(title = title, body = body, time = time, unread = unread, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun VerticalTimelineBackend(steps: List<String>, currentIndex: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val states = stepStates(steps.size, currentIndex)
     Column(modifier.fillMaxWidth()) {
@@ -97,19 +126,8 @@ fun VerticalTimeline(
     }
 }
 
-/** Pads/splits an OTP string into fixed-size slots. Pure, tested. */
-fun otpSlots(code: String, length: Int = 6): List<Char?> {
-    val digits = code.filter { it.isDigit() }.take(length)
-    return List(length) { i -> digits.getOrNull(i) }
-}
-
-/** OTP slot row display. */
 @Composable
-fun OtpCodeDisplay(
-    code: String,
-    length: Int = 6,
-    modifier: Modifier = Modifier,
-) {
+fun OtpCodeDisplayBackend(code: String, length: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val slots = otpSlots(code, length)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.CenterHorizontally)) {
@@ -131,15 +149,8 @@ fun OtpCodeDisplay(
     }
 }
 
-/** A notification/inbox row. */
 @Composable
-fun InboxItem(
-    title: String,
-    body: String,
-    time: String,
-    unread: Boolean,
-    modifier: Modifier = Modifier,
-) {
+fun InboxItemBackend(title: String, body: String, time: String, unread: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().padding(vertical = Space.Small),

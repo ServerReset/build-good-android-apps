@@ -97,7 +97,44 @@ fun SegmentedGauge(
     maxValue: Float = 100f,
     segments: Int = 10,
     modifier: Modifier = Modifier,
-) {
+) = SegmentedGaugeBackend(label = label, value = value, minValue = minValue, maxValue = maxValue, segments = segments, modifier = modifier)
+
+/** Promo banner carousel. */
+@Composable
+fun PromoCarousel(
+    banners: List<Pair<String, String>>,
+    modifier: Modifier = Modifier,
+) = PromoCarouselBackend(banners = banners, modifier = modifier)
+
+/** Masked PIN/SSN inputs. */
+@Composable
+fun MaskedInputs(
+    pin: String,
+    onPinChange: (String) -> Unit,
+    ssn: String,
+    onSsnChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = MaskedInputsBackend(pin = pin, onPinChange = onPinChange, ssn = ssn, onSsnChange = onSsnChange, modifier = modifier)
+
+/** Order tracking timeline with timestamps. */
+@Composable
+fun OrderTracking(
+    steps: List<TrackStep>,
+    modifier: Modifier = Modifier,
+) = OrderTrackingBackend(steps = steps, modifier = modifier)
+
+/** Expandable settings matrix. */
+@Composable
+fun SettingsMatrix(
+    rows: List<Triple<String, String, Boolean>>,
+    onToggle: (Int, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) = SettingsMatrixBackend(rows = rows, onToggle = onToggle, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SegmentedGaugeBackend(label: String, value: Float, minValue: Float, maxValue: Float, segments: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val level = gaugeLevel(value, minValue, maxValue, segments)
     Column(modifier.fillMaxWidth()) {
@@ -121,12 +158,8 @@ fun SegmentedGauge(
     }
 }
 
-/** Promo banner carousel. */
 @Composable
-fun PromoCarousel(
-    banners: List<Pair<String, String>>,
-    modifier: Modifier = Modifier,
-) {
+fun PromoCarouselBackend(banners: List<Pair<String, String>>, modifier: Modifier) {
     var index by remember { mutableStateOf(0) }
     val safeIndex = carouselNext(index, banners.size)
     val (title, body) = banners.getOrNull(safeIndex) ?: ("No promos" to "")
@@ -148,15 +181,8 @@ fun PromoCarousel(
     }
 }
 
-/** Masked PIN/SSN inputs. */
 @Composable
-fun MaskedInputs(
-    pin: String,
-    onPinChange: (String) -> Unit,
-    ssn: String,
-    onSsnChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun MaskedInputsBackend(pin: String, onPinChange: (String) -> Unit, ssn: String, onSsnChange: (String) -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = formatPinBullets(pin, 6),
@@ -176,12 +202,8 @@ fun MaskedInputs(
     }
 }
 
-/** Order tracking timeline with timestamps. */
 @Composable
-fun OrderTracking(
-    steps: List<TrackStep>,
-    modifier: Modifier = Modifier,
-) {
+fun OrderTrackingBackend(steps: List<TrackStep>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         steps.forEachIndexed { i, step ->
@@ -200,13 +222,8 @@ fun OrderTracking(
     }
 }
 
-/** Expandable settings matrix. */
 @Composable
-fun SettingsMatrix(
-    rows: List<Triple<String, String, Boolean>>,
-    onToggle: (Int, Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SettingsMatrixBackend(rows: List<Triple<String, String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column {

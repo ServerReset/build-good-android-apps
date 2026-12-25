@@ -40,7 +40,12 @@ fun Confetti(
     modifier: Modifier = Modifier,
     count: Int = 36,
     active: Boolean = true,
-) {
+) = ConfettiBackend(modifier = modifier, count = count, active = active)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ConfettiBackend(modifier: Modifier, count: Int, active: Boolean) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error)
     val reduce = LocalReduceMotion.current

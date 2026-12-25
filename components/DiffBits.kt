@@ -41,7 +41,29 @@ fun diffCounts(lines: List<DiffLine>): Pair<Int, Int> =
  * primary tone and removals in the error tone, one line each (ellipsized).
  */
 @Composable
-fun DiffBlock(lines: List<DiffLine>, modifier: Modifier = Modifier) {
+fun DiffBlock(lines: List<DiffLine>, modifier: Modifier = Modifier) = DiffBlockBackend(lines = lines, modifier = modifier)
+
+/** A review summary: the average, the star row and how many votes per star. */
+@Composable
+fun RatingSummary(
+    average: Float,
+    distribution: List<Int>,
+    modifier: Modifier = Modifier,
+) = RatingSummaryBackend(average = average, distribution = distribution, modifier = modifier)
+
+/** A multi-segment ring (storage, categories): each segment's arc, gapped. */
+@Composable
+fun SegmentedRing(
+    values: List<Float>,
+    modifier: Modifier = Modifier,
+    ringWidth: androidx.compose.ui.unit.Dp = Space.Trim,
+    center: @Composable () -> Unit = {},
+) = SegmentedRingBackend(values = values, modifier = modifier, ringWidth = ringWidth, center = center)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun DiffBlockBackend(lines: List<DiffLine>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val (added, removed) = diffCounts(lines)
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHighest, modifier = modifier.fillMaxWidth()) {
@@ -84,13 +106,8 @@ fun DiffBlock(lines: List<DiffLine>, modifier: Modifier = Modifier) {
     }
 }
 
-/** A review summary: the average, the star row and how many votes per star. */
 @Composable
-fun RatingSummary(
-    average: Float,
-    distribution: List<Int>,
-    modifier: Modifier = Modifier,
-) {
+fun RatingSummaryBackend(average: Float, distribution: List<Int>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val total = distribution.sum().coerceAtLeast(1)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -118,14 +135,8 @@ fun RatingSummary(
     }
 }
 
-/** A multi-segment ring (storage, categories): each segment's arc, gapped. */
 @Composable
-fun SegmentedRing(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    ringWidth: androidx.compose.ui.unit.Dp = Space.Trim,
-    center: @Composable () -> Unit = {},
-) {
+fun SegmentedRingBackend(values: List<Float>, modifier: Modifier, ringWidth: androidx.compose.ui.unit.Dp, center: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer)
     val shares = segmentShares(values)

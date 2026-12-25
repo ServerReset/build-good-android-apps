@@ -45,7 +45,28 @@ fun shiftIsoDate(isoDate: String, days: Int): String =
 
 /** A presence dot: a live pulse ring around a solid dot, with a label. */
 @Composable
-fun LiveDot(label: String, modifier: Modifier = Modifier, live: Boolean = true) {
+fun LiveDot(label: String, modifier: Modifier = Modifier, live: Boolean = true) = LiveDotBackend(label = label, modifier = modifier, live = live)
+
+/**
+ * An audio-recording waveform: bars whose heights come from [waveLevel] while
+ * a phase animates. The phase is read in the draw scope, so frames repaint
+ * without recomposition. Static under reduced motion.
+ */
+@Composable
+fun Waveform(modifier: Modifier = Modifier, bars: Int = 32, active: Boolean = true) = WaveformBackend(modifier = modifier, bars = bars, active = active)
+
+/** ‹ date › navigator for day-stepping a view. */
+@Composable
+fun DateNavigator(
+    isoDate: String,
+    onDateChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = DateNavigatorBackend(isoDate = isoDate, onDateChange = onDateChange, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LiveDotBackend(label: String, modifier: Modifier, live: Boolean) {
     val colors = MaterialTheme.colorScheme
     val reduce = LocalReduceMotion.current
     val pulse = if (live && !reduce) {
@@ -71,13 +92,8 @@ fun LiveDot(label: String, modifier: Modifier = Modifier, live: Boolean = true) 
     }
 }
 
-/**
- * An audio-recording waveform: bars whose heights come from [waveLevel] while
- * a phase animates. The phase is read in the draw scope, so frames repaint
- * without recomposition. Static under reduced motion.
- */
 @Composable
-fun Waveform(modifier: Modifier = Modifier, bars: Int = 32, active: Boolean = true) {
+fun WaveformBackend(modifier: Modifier, bars: Int, active: Boolean) {
     val colors = MaterialTheme.colorScheme
     val reduce = LocalReduceMotion.current
     val phase = if (active && !reduce) {
@@ -106,13 +122,8 @@ fun Waveform(modifier: Modifier = Modifier, bars: Int = 32, active: Boolean = tr
     }
 }
 
-/** ‹ date › navigator for day-stepping a view. */
 @Composable
-fun DateNavigator(
-    isoDate: String,
-    onDateChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun DateNavigatorBackend(isoDate: String, onDateChange: (String) -> Unit, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MorphIconButton(onClick = { onDateChange(shiftIsoDate(isoDate, -1)) }, description = "Previous day") {
             androidx.compose.material3.Icon(

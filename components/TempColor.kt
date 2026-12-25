@@ -35,7 +35,12 @@ fun tempColorFor(celsius: Double?, dark: Boolean): Color {
  * Returns [Color.Unspecified] when there is no reading.
  */
 @Composable
-fun rememberTempColor(celsius: Double?): Color {
+fun rememberTempColor(celsius: Double?) : Color = rememberTempColorBackend(celsius = celsius)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberTempColorBackend(celsius: Double?) : Color {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
     val target = tempColorFor(celsius, dark)

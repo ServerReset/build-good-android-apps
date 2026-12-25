@@ -72,7 +72,65 @@ import dev.chrisbanes.haze.HazeState
  * Shared by the glass sheet primary and the vibrant FAB.
  */
 @Composable
-private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: Modifier = Modifier) {
+private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: Modifier = Modifier) = AnimatedPrimaryIconBackend(primary = primary, tint = tint, modifier = modifier)
+
+@Composable
+private fun RecordingPulse(color: Color) = RecordingPulseBackend(color = color)
+
+
+/**
+ * Spring entrance scale for a docked FAB (shared by the solid glass-pill FAB
+ * and the vibrant toolbar-slot FAB).
+ */
+@Composable
+private fun Modifier.fabEntrance(): Modifier {
+    var appeared by remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(Unit) { appeared = true }
+    val entranceScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = motion(Feel.EXPRESSIVE),
+        label = "fabEntranceScale",
+    )
+    return this.graphicsLayer {
+        scaleX = entranceScale
+        scaleY = entranceScale
+    }
+}
+
+/**
+ * The primary FAB in the toolbar slot: liquid glass ONLY here when the
+ * glass preference is on (real backdrop refraction via [hazeState], veil+
+ * rim while deferred), otherwise the standard Material Expressive vibrant
+ * FAB at an explicit 56dp (the 2.1.14 balloon lesson). Recording pulse
+ * halo over the surface, under the icon, in both materials.
+ */
+@Composable
+fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) = PrimaryFabBackend(primary = primary, glassFab = glassFab, hazeState = hazeState)
+
+@Composable
+private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) = GlassFabBackend(primary = primary, hazeState = hazeState)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun VibrantFab(primary: PrimaryAction) = VibrantFabBackend(primary = primary)
+
+/**
+ * Extended FAB (M3 Expressive): icon + label in a stadium at FAB height,
+ * for primary actions that deserve words. Same layering as [GlassFab] /
+ * [VibrantFab]: surface, recording pulse over it, icon+label on top.
+ */
+@Composable
+fun ExtendedFab(
+    primary: PrimaryAction,
+    glass: Boolean,
+    hazeState: HazeState?,
+    modifier: Modifier = Modifier,
+) = ExtendedFabBackend(primary = primary, glass = glass, hazeState = hazeState, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun AnimatedPrimaryIconBackend(primary: PrimaryAction, tint: Color, modifier: Modifier) {
     // Motion scheme specs are @Composable: hoist them out of transitionSpec.
     val enterSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val enterEffects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -95,7 +153,7 @@ private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: M
 }
 
 @Composable
-private fun RecordingPulse(color: Color) {
+private fun RecordingPulseBackend(color: Color) {
     // Ambient motion steps aside under the flat power tier or reduced motion (BLOO gates).
     if (LocalPowerTier.current == PowerTier.FLAT || LocalReduceMotion.current) {
         Box(Modifier.size(Space.Airy).alpha(0.35f).clip(CircleShape).background(color))
@@ -129,40 +187,13 @@ private fun RecordingPulse(color: Color) {
     )
 }
 
-
-/**
- * Spring entrance scale for a docked FAB (shared by the solid glass-pill FAB
- * and the vibrant toolbar-slot FAB).
- */
 @Composable
-private fun Modifier.fabEntrance(): Modifier {
-    var appeared by remember { androidx.compose.runtime.mutableStateOf(false) }
-    LaunchedEffect(Unit) { appeared = true }
-    val entranceScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (appeared) 1f else 0f,
-        animationSpec = motion(Feel.EXPRESSIVE),
-        label = "fabEntranceScale",
-    )
-    return this.graphicsLayer {
-        scaleX = entranceScale
-        scaleY = entranceScale
-    }
-}
-
-/**
- * The primary FAB in the toolbar slot: liquid glass ONLY here when the
- * glass preference is on (real backdrop refraction via [hazeState], veil+
- * rim while deferred), otherwise the standard Material Expressive vibrant
- * FAB at an explicit 56dp (the 2.1.14 balloon lesson). Recording pulse
- * halo over the surface, under the icon, in both materials.
- */
-@Composable
-fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
+fun PrimaryFabBackend(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?) {
     if (glassFab) GlassFab(primary, hazeState) else VibrantFab(primary)
 }
 
 @Composable
-private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
+private fun GlassFabBackend(primary: PrimaryAction, hazeState: HazeState?) {
     val touch = rememberTouch()
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -218,9 +249,8 @@ private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun VibrantFab(primary: PrimaryAction) {
+private fun VibrantFabBackend(primary: PrimaryAction) {
     val touch = rememberTouch()
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(BarMetrics.fabSize).fabEntrance(), contentAlignment = Alignment.Center) {
@@ -243,18 +273,8 @@ private fun VibrantFab(primary: PrimaryAction) {
     }
 }
 
-/**
- * Extended FAB (M3 Expressive): icon + label in a stadium at FAB height,
- * for primary actions that deserve words. Same layering as [GlassFab] /
- * [VibrantFab]: surface, recording pulse over it, icon+label on top.
- */
 @Composable
-fun ExtendedFab(
-    primary: PrimaryAction,
-    glass: Boolean,
-    hazeState: HazeState?,
-    modifier: Modifier = Modifier,
-) {
+fun ExtendedFabBackend(primary: PrimaryAction, glass: Boolean, hazeState: HazeState?, modifier: Modifier) {
     val touch = rememberTouch()
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -326,4 +346,3 @@ fun ExtendedFab(
         }
     }
 }
-

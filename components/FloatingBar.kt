@@ -104,7 +104,53 @@ private fun BarPillSurface(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
-) {
+) = BarPillSurfaceBackend(glass = glass, hazeState = hazeState, modifier = modifier, content = content)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun StudioHorizontalFloatingBar(
+    tabs: List<Pair<String, Int>>,
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
+    primary: PrimaryAction,
+    showPair: Boolean,
+    onPair: () -> Unit,
+    recording: Boolean = false,
+    modifier: Modifier = Modifier,
+    glass: Boolean = false,
+    hazeState: HazeState? = null,
+) = StudioHorizontalFloatingBarBackend(tabs = tabs, selectedTab = selectedTab, onSelectTab = onSelectTab, primary = primary, showPair = showPair, onPair = onPair, recording = recording, modifier = modifier, glass = glass, hazeState = hazeState)
+
+/**
+ * Vertical floating chrome for medium/expanded (and foldable) windows:
+ * Material Expressive vertical toolbar geometry; clear glass on the pill
+ * and FAB when the setting is on (same contract as the horizontal bar).
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun StudioVerticalFloatingBar(
+    primary: PrimaryAction,
+    showPair: Boolean,
+    onPair: () -> Unit,
+    onShowShortcuts: () -> Unit,
+    modifier: Modifier = Modifier,
+    glass: Boolean = false,
+    hazeState: HazeState? = null,
+) = StudioVerticalFloatingBarBackend(primary = primary, showPair = showPair, onPair = onPair, onShowShortcuts = onShowShortcuts, modifier = modifier, glass = glass, hazeState = hazeState)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DestinationButton(label: String, icon: Int, selected: Boolean, onClick: () -> Unit, unselectedTint: Color, showBadge: Boolean = false) = DestinationButtonBackend(label = label, icon = icon, selected = selected, onClick = onClick, unselectedTint = unselectedTint, showBadge = showBadge)
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ToolbarIconButton(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit, tint: Color) = ToolbarIconButtonBackend(icon = icon, label = label, enabled = enabled, onClick = onClick, tint = tint)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun BarPillSurfaceBackend(glass: Boolean, hazeState: HazeState?, modifier: Modifier, content: @Composable () -> Unit) {
     if (glass) {
         LiquidGlassSurface(
             shape = RoundedCornerShape(StudioShape.Pill),
@@ -122,20 +168,8 @@ private fun BarPillSurface(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun StudioHorizontalFloatingBar(
-    tabs: List<Pair<String, Int>>,
-    selectedTab: Int,
-    onSelectTab: (Int) -> Unit,
-    primary: PrimaryAction,
-    showPair: Boolean,
-    onPair: () -> Unit,
-    recording: Boolean = false,
-    modifier: Modifier = Modifier,
-    glass: Boolean = false,
-    hazeState: HazeState? = null,
-) {
+fun StudioHorizontalFloatingBarBackend(tabs: List<Pair<String, Int>>, selectedTab: Int, onSelectTab: (Int) -> Unit, primary: PrimaryAction, showPair: Boolean, onPair: () -> Unit, recording: Boolean, modifier: Modifier, glass: Boolean, hazeState: HazeState?) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -172,22 +206,8 @@ fun StudioHorizontalFloatingBar(
     }
 }
 
-/**
- * Vertical floating chrome for medium/expanded (and foldable) windows:
- * Material Expressive vertical toolbar geometry; clear glass on the pill
- * and FAB when the setting is on (same contract as the horizontal bar).
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun StudioVerticalFloatingBar(
-    primary: PrimaryAction,
-    showPair: Boolean,
-    onPair: () -> Unit,
-    onShowShortcuts: () -> Unit,
-    modifier: Modifier = Modifier,
-    glass: Boolean = false,
-    hazeState: HazeState? = null,
-) {
+fun StudioVerticalFloatingBarBackend(primary: PrimaryAction, showPair: Boolean, onPair: () -> Unit, onShowShortcuts: () -> Unit, modifier: Modifier, glass: Boolean, hazeState: HazeState?) {
     // One surface, one outline: buttons + FAB read as a single vertical
     // module (the split pill/FAB islands read as trash in landscape).
     BarPillSurface(glass = glass, hazeState = hazeState, modifier = modifier) {
@@ -218,9 +238,8 @@ fun StudioVerticalFloatingBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DestinationButton(label: String, icon: Int, selected: Boolean, onClick: () -> Unit, unselectedTint: Color, showBadge: Boolean = false) {
+private fun DestinationButtonBackend(label: String, icon: Int, selected: Boolean, onClick: () -> Unit, unselectedTint: Color, showBadge: Boolean) {
     val colors = MaterialTheme.colorScheme
     val selectedBg by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected) colors.secondaryContainer else colors.surface.copy(alpha = 0f),
@@ -282,10 +301,8 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
     }
 }
 
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ToolbarIconButton(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit, tint: Color) {
+private fun ToolbarIconButtonBackend(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit, tint: Color) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(label) } },

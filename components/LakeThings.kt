@@ -48,10 +48,7 @@ private val Cream = LakeArt.Cream
 
 /** A number that keeps counting while [on], for small loops. Still when the reader asked for calm. */
 @Composable
-private fun loop(on: Boolean, ms: Int, label: String): State<Float> {
-    val run = on && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID
-    return if (run) rememberInfiniteTransition(label).animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = LinearEasing)), label) else remember { mutableFloatStateOf(0.3f) }
-}
+private fun loop(on: Boolean, ms: Int, label: String) : State<Float> = loopBackend(on = on, ms = ms, label = label)
 
 /**
  * The car, packed for the lake, with a very good driver. The bar in its door is
@@ -59,43 +56,7 @@ private fun loop(on: Boolean, ms: Int, label: String): State<Float> {
  * when [flashes] goes up. Tap it and it honks.
  */
 @Composable
-fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, flashes: Int = 0, honks: Int = 0, warmth: Float = 0.5f, driving: Boolean = false, onHonk: () -> Unit = {}) {
-    val c = MaterialTheme.colorScheme
-    val dark = isDarkSurface()
-    val calm = LocalReduceMotion.current
-    val fill by animateFloatAsState(level.coerceIn(0f, 1f), motion(Feel.BROAD), label = "carLevel")
-    val plug by animateFloatAsState(if (charging) 1f else 0f, motion(Feel.BROAD), label = "carPlug")
-    val flow = loop(charging, 1500, "carFlow")
-    val idle = loop(true, 2600, "carIdle")
-    val roll = loop(driving, 700, "carRoll")
-    val hop = remember { Animatable(0f) }
-    val beep = remember { Animatable(0f) }
-    val lamps = remember { Animatable(0f) }
-    LaunchedEffect(honks) {
-        if (honks == 0) return@LaunchedEffect
-        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(Timing.STANDARD, Timing.BEEP_TAIL)) }
-        if (!calm) { hop.snapTo(0f); hop.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 9f) }
-    }
-    LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(Timing.TAP)); lamps.animateTo(0f, tween(Timing.FAST)) } }
-    val glassTint = lerp(LakeArt.GlassCool, LakeArt.GlassWarm, warmth.coerceIn(0f, 1f))
-    val path = remember { Path() }
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(
-            Modifier.widthIn(max = 460.dp).fillMaxWidth().aspectRatio(360f / 176f)
-                .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Honk", role = Role.Button, onClick = onHonk)
-                .semantics { contentDescription = "Your car, ${(level * 100).toInt()}% ${if (charging) "and charging" else "charged"}" },
-        ) {
-            val k = size.width / 360f
-            scale(k, k, Offset.Zero) { car(c.primary, c.tertiary, c.secondaryContainer, fill, plug, flow.value, idle.value, roll.value, hop.value, maxOf(lamps.value, beep.value.coerceIn(0f, 1f), if (dark) 0.45f else 0f), glassTint, dark, path) }
-        }
-        if (beep.value > 0.02f) Text(
-            "Beep beep!",
-            Modifier.align(Alignment.TopEnd).padding(end = Space.Cozy).graphicsLayer { val b = beep.value; scaleX = b; scaleY = b; rotationZ = 8f * b; transformOrigin = TransformOrigin(0.2f, 1f); alpha = b.coerceIn(0f, 1f) }
-                .clip(RoundedCornerShape(StudioShape.Nested, StudioShape.Nested, StudioShape.Nested, StudioShape.Hairline)).background(c.tertiary).padding(horizontal = Space.Roomy, vertical = 9.dp).clearAndSetSemantics { },
-            color = c.onTertiary, style = MaterialTheme.typography.titleMedium,
-        )
-    }
-}
+fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, flashes: Int = 0, honks: Int = 0, warmth: Float = 0.5f, driving: Boolean = false, onHonk: () -> Unit = {}) = RoadTripCarBackend(level = level, charging = charging, modifier = modifier, flashes = flashes, honks = honks, warmth = warmth, driving = driving, onHonk = onHonk)
 
 private fun DrawScope.car(paint: Color, trim: Color, soft: Color, level: Float, plug: Float, flow: Float, idle: Float, roll: Float, hop: Float, lamps: Float, glass: Color, dark: Boolean, path: Path) {
     val turn = idle * 2f * PI.toFloat()
@@ -174,7 +135,92 @@ private fun DrawScope.dog(at: Offset, flap: Float, path: Path) {
 
 /** A blown-glass lamp. Tap it on; the light takes the colour of the glass, and a moth finds it. */
 @Composable
-fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Modifier = Modifier, label: String = "Lamp") {
+fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Modifier = Modifier, label: String = "Lamp") = GlowLampBackend(on = on, onChange = onChange, tint = tint, modifier = modifier, label = label)
+
+/** Colours to choose from; the chosen one blooms from a dot into a flower. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BloomSwatches(colors: List<Pair<String, Color>>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = BloomSwatchesBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
+
+/** A cover whose scalloped edge turns while it plays. The picture stays the right way up. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun TurningCover(playing: Boolean, modifier: Modifier = Modifier, size: Dp = 220.dp, art: @Composable BoxScope.() -> Unit) = TurningCoverBackend(playing = playing, modifier = modifier, size = size, art = art)
+
+/** The lake's own art colours, by role. The car, the cabin and the bear are drawn with these. */
+object LakeArt {
+    val Tyre = Color(0xFF0E0915)
+    val TyreRim = Color(0xFF3B3148)
+    val MeterLow = Color(0xFF1FCB74)
+    val MeterHigh = Color(0xFFB8FF6A)
+    val CabinBlue = Color(0xFF2C7BE5)
+    val FurDeep = Color(0xFFA9622B)
+    val Fur = Color(0xFFE9A65A)
+    val Red = Color(0xFFE8475F)
+    val RedBright = Color(0xFFFF4B5C)
+    val Pink = Color(0xFFFF7D96)
+    val GlassCool = Color(0xFF9FDCFF)
+    val GlassWarm = Color(0xFFFFB37A)
+    val Amber = Color(0xFFFFC933)
+    val LampLight = Color(0xFFFFF0A8)
+    val LampLit = Color(0xFFFFF27A)
+    val LampGlow = Color(0xFFFFF6B8)
+    val Paper = Color(0xFFFFF7DF)
+    val ChargeGlow = Color(0x5559F29A)
+    val ChargeGreen = Color(0xFF59F29A)
+    val Ink = Color(0xFF1C1226)
+    val Cream = Color(0xFFFFF3DC)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun loopBackend(on: Boolean, ms: Int, label: String) : State<Float> {
+    val run = on && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID
+    return if (run) rememberInfiniteTransition(label).animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = LinearEasing)), label) else remember { mutableFloatStateOf(0.3f) }
+}
+
+@Composable
+fun RoadTripCarBackend(level: Float, charging: Boolean, modifier: Modifier, flashes: Int, honks: Int, warmth: Float, driving: Boolean, onHonk: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val dark = isDarkSurface()
+    val calm = LocalReduceMotion.current
+    val fill by animateFloatAsState(level.coerceIn(0f, 1f), motion(Feel.BROAD), label = "carLevel")
+    val plug by animateFloatAsState(if (charging) 1f else 0f, motion(Feel.BROAD), label = "carPlug")
+    val flow = loop(charging, 1500, "carFlow")
+    val idle = loop(true, 2600, "carIdle")
+    val roll = loop(driving, 700, "carRoll")
+    val hop = remember { Animatable(0f) }
+    val beep = remember { Animatable(0f) }
+    val lamps = remember { Animatable(0f) }
+    LaunchedEffect(honks) {
+        if (honks == 0) return@LaunchedEffect
+        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(Timing.STANDARD, Timing.BEEP_TAIL)) }
+        if (!calm) { hop.snapTo(0f); hop.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 9f) }
+    }
+    LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(Timing.TAP)); lamps.animateTo(0f, tween(Timing.FAST)) } }
+    val glassTint = lerp(LakeArt.GlassCool, LakeArt.GlassWarm, warmth.coerceIn(0f, 1f))
+    val path = remember { Path() }
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Canvas(
+            Modifier.widthIn(max = 460.dp).fillMaxWidth().aspectRatio(360f / 176f)
+                .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Honk", role = Role.Button, onClick = onHonk)
+                .semantics { contentDescription = "Your car, ${(level * 100).toInt()}% ${if (charging) "and charging" else "charged"}" },
+        ) {
+            val k = size.width / 360f
+            scale(k, k, Offset.Zero) { car(c.primary, c.tertiary, c.secondaryContainer, fill, plug, flow.value, idle.value, roll.value, hop.value, maxOf(lamps.value, beep.value.coerceIn(0f, 1f), if (dark) 0.45f else 0f), glassTint, dark, path) }
+        }
+        if (beep.value > 0.02f) Text(
+            "Beep beep!",
+            Modifier.align(Alignment.TopEnd).padding(end = Space.Cozy).graphicsLayer { val b = beep.value; scaleX = b; scaleY = b; rotationZ = 8f * b; transformOrigin = TransformOrigin(0.2f, 1f); alpha = b.coerceIn(0f, 1f) }
+                .clip(RoundedCornerShape(StudioShape.Nested, StudioShape.Nested, StudioShape.Nested, StudioShape.Hairline)).background(c.tertiary).padding(horizontal = Space.Roomy, vertical = 9.dp).clearAndSetSemantics { },
+            color = c.onTertiary, style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+@Composable
+fun GlowLampBackend(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Modifier, label: String) {
     val glow by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "lampGlow")
     val color by animateColorAsState(tint, motion(Feel.BROAD), label = "lampTint")
     val fly = loop(on, 5200, "moth")
@@ -202,10 +248,8 @@ fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Mo
     }
 }
 
-/** Colours to choose from; the chosen one blooms from a dot into a flower. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BloomSwatches(colors: List<Pair<String, Color>>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun BloomSwatchesBackend(colors: List<Pair<String, Color>>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val ring = MaterialTheme.colorScheme.onSurface
     Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Space.Cozy)) {
         colors.forEachIndexed { i, (name, color) ->
@@ -223,10 +267,8 @@ fun BloomSwatches(colors: List<Pair<String, Color>>, selected: Int, onSelect: (I
     }
 }
 
-/** A cover whose scalloped edge turns while it plays. The picture stays the right way up. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun TurningCover(playing: Boolean, modifier: Modifier = Modifier, size: Dp = 220.dp, art: @Composable BoxScope.() -> Unit) {
+fun TurningCoverBackend(playing: Boolean, modifier: Modifier, size: Dp, art: @Composable BoxScope.() -> Unit) {
     val calm = LocalReduceMotion.current
     val c = MaterialTheme.colorScheme
     val angle = remember { Animatable(0f) }
@@ -237,29 +279,4 @@ fun TurningCover(playing: Boolean, modifier: Modifier = Modifier, size: Dp = 220
         Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = -angle.value * 0.6f; clip = true; shape = MorphShape(morph, 0f) }.background(Brush.sweepGradient(listOf(c.primary, c.tertiary, c.secondary, c.primary))))
         Box(Modifier.fillMaxSize().padding(size * 0.05f).graphicsLayer { clip = true; shape = MorphShape(morph, 0f, angle.value % 360f) }, content = art)
     }
-}
-
-/** The lake's own art colours, by role. The car, the cabin and the bear are drawn with these. */
-object LakeArt {
-    val Tyre = Color(0xFF0E0915)
-    val TyreRim = Color(0xFF3B3148)
-    val MeterLow = Color(0xFF1FCB74)
-    val MeterHigh = Color(0xFFB8FF6A)
-    val CabinBlue = Color(0xFF2C7BE5)
-    val FurDeep = Color(0xFFA9622B)
-    val Fur = Color(0xFFE9A65A)
-    val Red = Color(0xFFE8475F)
-    val RedBright = Color(0xFFFF4B5C)
-    val Pink = Color(0xFFFF7D96)
-    val GlassCool = Color(0xFF9FDCFF)
-    val GlassWarm = Color(0xFFFFB37A)
-    val Amber = Color(0xFFFFC933)
-    val LampLight = Color(0xFFFFF0A8)
-    val LampLit = Color(0xFFFFF27A)
-    val LampGlow = Color(0xFFFFF6B8)
-    val Paper = Color(0xFFFFF7DF)
-    val ChargeGlow = Color(0x5559F29A)
-    val ChargeGreen = Color(0xFF59F29A)
-    val Ink = Color(0xFF1C1226)
-    val Cream = Color(0xFFFFF3DC)
 }

@@ -53,7 +53,34 @@ fun SplitPane(
     initialFraction: Float = 0.5f,
     left: @Composable () -> Unit,
     right: @Composable () -> Unit,
-) {
+) = SplitPaneBackend(modifier = modifier, initialFraction = initialFraction, left = left, right = right)
+
+/** Accumulates per-event drag deltas inside one gesture. */
+private class DragAccumulator {
+    private var total = 0f
+    fun add(delta: Float): Float {
+        total += delta
+        return total
+    }
+}
+
+/**
+ * A media trim bar: a film-strip track, the kept window highlighted, the rest
+ * dimmed, and two draggable handles that respect [trimRange].
+ */
+@Composable
+fun TrimBar(
+    start: Float,
+    end: Float,
+    duration: Float,
+    onRangeChange: (Float, Float) -> Unit,
+    modifier: Modifier = Modifier,
+) = TrimBarBackend(start = start, end = end, duration = duration, onRangeChange = onRangeChange, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SplitPaneBackend(modifier: Modifier, initialFraction: Float, left: @Composable () -> Unit, right: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     var fraction by remember { mutableFloatStateOf(initialFraction) }
     var widthPx by remember { mutableFloatStateOf(0f) }
@@ -76,27 +103,8 @@ fun SplitPane(
     }
 }
 
-/** Accumulates per-event drag deltas inside one gesture. */
-private class DragAccumulator {
-    private var total = 0f
-    fun add(delta: Float): Float {
-        total += delta
-        return total
-    }
-}
-
-/**
- * A media trim bar: a film-strip track, the kept window highlighted, the rest
- * dimmed, and two draggable handles that respect [trimRange].
- */
 @Composable
-fun TrimBar(
-    start: Float,
-    end: Float,
-    duration: Float,
-    onRangeChange: (Float, Float) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun TrimBarBackend(start: Float, end: Float, duration: Float, onRangeChange: (Float, Float) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val latestStart by rememberUpdatedState(start)
     val latestEnd by rememberUpdatedState(end)

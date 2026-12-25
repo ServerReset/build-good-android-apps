@@ -40,7 +40,20 @@ fun ChatListRow(
     unread: Int = 0,
     online: Boolean = false,
     onClick: () -> Unit = {},
-) {
+) = ChatListRowBackend(name = name, snippet = snippet, time = time, modifier = modifier, unread = unread, online = online, onClick = onClick)
+
+/** The quoted message a reply is answering, with an accent edge. */
+@Composable
+fun ReplyPreview(
+    author: String,
+    excerpt: String,
+    modifier: Modifier = Modifier,
+) = ReplyPreviewBackend(author = author, excerpt = excerpt, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ChatListRowBackend(name: String, snippet: String, time: String, modifier: Modifier, unread: Int, online: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(onClick = onClick, color = colors.surface, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Compact), verticalAlignment = Alignment.CenterVertically) {
@@ -70,13 +83,8 @@ fun ChatListRow(
     }
 }
 
-/** The quoted message a reply is answering, with an accent edge. */
 @Composable
-fun ReplyPreview(
-    author: String,
-    excerpt: String,
-    modifier: Modifier = Modifier,
-) {
+fun ReplyPreviewBackend(author: String, excerpt: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier

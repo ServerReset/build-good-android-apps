@@ -32,64 +32,21 @@ fun AccordionItem(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = Space.Compact)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(question, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(if (expanded) "−" else "+", style = MaterialTheme.typography.titleMedium, color = colors.primary)
-        }
-        AnimatedVisibility(visible = expanded) {
-            Text(answer, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = Space.Small))
-        }
-    }
-}
+) = AccordionItemBackend(question = question, answer = answer, expanded = expanded, onToggle = onToggle, modifier = modifier)
 
 /** A small FAQ list. */
 @Composable
 fun FaqList(
     items: List<Pair<String, String>>,
     modifier: Modifier = Modifier,
-) {
-    var open by remember { mutableStateOf<Int?>(0) }
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Snug)) {
-            items.forEachIndexed { i, (q, a) ->
-                AccordionItem(question = q, answer = a, expanded = open == i, onToggle = { open = if (open == i) null else i })
-                if (i != items.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            }
-        }
-    }
-}
+) = FaqListBackend(items = items, modifier = modifier)
 
 /** A grid of KPI metric tiles (2 columns). */
 @Composable
 fun MetricGrid(
     metrics: List<Pair<String, String>>,
     modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
-        metrics.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
-                row.forEach { (label, value) ->
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = colors.surfaceContainerHigh,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Column(Modifier.padding(Space.Medium)) {
-                            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                            Spacer(Modifier.height(Space.Snug))
-                            Text(value, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
+) = MetricGridBackend(metrics = metrics, modifier = modifier)
 
 /** Normalizes a tag: trims, collapses spaces, drops empties/dupes (case-insensitive). Pure, tested. */
 fun normalizeTags(raw: List<String>): List<String> {
@@ -118,7 +75,64 @@ fun TagRow(
     tags: List<String>,
     onRemove: (String) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = TagRowBackend(tags = tags, onRemove = onRemove, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun AccordionItemBackend(question: String, answer: String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = Space.Compact)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(question, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(if (expanded) "−" else "+", style = MaterialTheme.typography.titleMedium, color = colors.primary)
+        }
+        AnimatedVisibility(visible = expanded) {
+            Text(answer, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = Space.Small))
+        }
+    }
+}
+
+@Composable
+fun FaqListBackend(items: List<Pair<String, String>>, modifier: Modifier) {
+    var open by remember { mutableStateOf<Int?>(0) }
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Snug)) {
+            items.forEachIndexed { i, (q, a) ->
+                AccordionItem(question = q, answer = a, expanded = open == i, onToggle = { open = if (open == i) null else i })
+                if (i != items.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            }
+        }
+    }
+}
+
+@Composable
+fun MetricGridBackend(metrics: List<Pair<String, String>>, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+        metrics.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
+                row.forEach { (label, value) ->
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = colors.surfaceContainerHigh,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Column(Modifier.padding(Space.Medium)) {
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            Spacer(Modifier.height(Space.Snug))
+                            Text(value, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+fun TagRowBackend(tags: List<String>, onRemove: (String) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         tags.forEach { tag ->

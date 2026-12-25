@@ -48,7 +48,28 @@ fun VideoCallGrid(
     participants: List<String>,
     modifier: Modifier = Modifier,
     muted: Set<String> = emptySet(),
-) {
+) = VideoCallGridBackend(participants = participants, modifier = modifier, muted = muted)
+
+/** Now playing plus the upcoming tracks: the queue every music app shows. */
+@Composable
+fun MusicQueue(
+    nowPlaying: String,
+    artist: String,
+    upcoming: List<String>,
+    modifier: Modifier = Modifier,
+) = MusicQueueBackend(nowPlaying = nowPlaying, artist = artist, upcoming = upcoming, modifier = modifier)
+
+/**
+ * A pinch-to-zoom / pan surface (a stand-in image here): the zoom is clamped by
+ * [clampZoom] and applied in graphicsLayer, so gesture frames never recompose.
+ */
+@Composable
+fun ZoomableImage(modifier: Modifier = Modifier) = ZoomableImageBackend(modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun VideoCallGridBackend(participants: List<String>, modifier: Modifier, muted: Set<String>) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -90,14 +111,8 @@ fun VideoCallGrid(
     }
 }
 
-/** Now playing plus the upcoming tracks: the queue every music app shows. */
 @Composable
-fun MusicQueue(
-    nowPlaying: String,
-    artist: String,
-    upcoming: List<String>,
-    modifier: Modifier = Modifier,
-) {
+fun MusicQueueBackend(nowPlaying: String, artist: String, upcoming: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -137,12 +152,8 @@ fun MusicQueue(
     }
 }
 
-/**
- * A pinch-to-zoom / pan surface (a stand-in image here): the zoom is clamped by
- * [clampZoom] and applied in graphicsLayer, so gesture frames never recompose.
- */
 @Composable
-fun ZoomableImage(modifier: Modifier = Modifier) {
+fun ZoomableImageBackend(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }

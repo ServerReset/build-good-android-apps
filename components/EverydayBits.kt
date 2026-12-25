@@ -56,7 +56,21 @@ fun restPresetLabel(seconds: Int): String {
 }
 
 @Composable
-fun FuelCard(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int, modifier: Modifier = Modifier) {
+fun FuelCard(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int, modifier: Modifier = Modifier) = FuelCardBackend(distanceKm = distanceKm, kmPerLiter = kmPerLiter, priceCentsPerLiter = priceCentsPerLiter, modifier = modifier)
+
+@Composable
+fun DataCapCard(usedMb: Int, capMb: Int, modifier: Modifier = Modifier) = DataCapCardBackend(usedMb = usedMb, capMb = capMb, modifier = modifier)
+
+@Composable
+fun PriorityPresetCard(priorities: List<Int>, presets: List<Int>, modifier: Modifier = Modifier) = PriorityPresetCardBackend(priorities = priorities, presets = presets, modifier = modifier)
+
+@Composable
+fun NameColorCard(names: List<String>, modifier: Modifier = Modifier) = NameColorCardBackend(names = names, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun FuelCardBackend(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -68,7 +82,7 @@ fun FuelCard(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int, modi
 }
 
 @Composable
-fun DataCapCard(usedMb: Int, capMb: Int, modifier: Modifier = Modifier) {
+fun DataCapCardBackend(usedMb: Int, capMb: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val rem = capRemainingPercent(usedMb, capMb)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -81,7 +95,7 @@ fun DataCapCard(usedMb: Int, capMb: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PriorityPresetCard(priorities: List<Int>, presets: List<Int>, modifier: Modifier = Modifier) {
+fun PriorityPresetCardBackend(priorities: List<Int>, presets: List<Int>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -93,7 +107,7 @@ fun PriorityPresetCard(priorities: List<Int>, presets: List<Int>, modifier: Modi
 }
 
 @Composable
-fun NameColorCard(names: List<String>, modifier: Modifier = Modifier) {
+fun NameColorCardBackend(names: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf("plum", "teal", "amber", "blue")
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

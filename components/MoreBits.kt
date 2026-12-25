@@ -59,7 +59,21 @@ fun formatSpeed(bytesPerSecond: Long): String {
 }
 
 @Composable
-fun LoanCard(principalCents: Int, annualRatePercent: Float, months: Int, modifier: Modifier = Modifier) {
+fun LoanCard(principalCents: Int, annualRatePercent: Float, months: Int, modifier: Modifier = Modifier) = LoanCardBackend(principalCents = principalCents, annualRatePercent = annualRatePercent, months = months, modifier = modifier)
+
+@Composable
+fun SlugCard(input: String, modifier: Modifier = Modifier) = SlugCardBackend(input = input, modifier = modifier)
+
+@Composable
+fun StockCard(name: String, onHand: Int, reorderPoint: Int = 5, modifier: Modifier = Modifier) = StockCardBackend(name = name, onHand = onHand, reorderPoint = reorderPoint, modifier = modifier)
+
+@Composable
+fun AgeSpeedCard(birthYear: Int, nowYear: Int, bytesPerSecond: Long, modifier: Modifier = Modifier) = AgeSpeedCardBackend(birthYear = birthYear, nowYear = nowYear, bytesPerSecond = bytesPerSecond, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LoanCardBackend(principalCents: Int, annualRatePercent: Float, months: Int, modifier: Modifier) {
     val pay = monthlyPaymentCents(principalCents, annualRatePercent, months)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -73,7 +87,7 @@ fun LoanCard(principalCents: Int, annualRatePercent: Float, months: Int, modifie
 }
 
 @Composable
-fun SlugCard(input: String, modifier: Modifier = Modifier) {
+fun SlugCardBackend(input: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -84,7 +98,7 @@ fun SlugCard(input: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun StockCard(name: String, onHand: Int, reorderPoint: Int = 5, modifier: Modifier = Modifier) {
+fun StockCardBackend(name: String, onHand: Int, reorderPoint: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val status = stockStatus(onHand, reorderPoint)
     val color = when (status) { "In stock" -> colors.primary; "Low stock" -> colors.tertiary; else -> colors.error }
@@ -97,7 +111,7 @@ fun StockCard(name: String, onHand: Int, reorderPoint: Int = 5, modifier: Modifi
 }
 
 @Composable
-fun AgeSpeedCard(birthYear: Int, nowYear: Int, bytesPerSecond: Long, modifier: Modifier = Modifier) {
+fun AgeSpeedCardBackend(birthYear: Int, nowYear: Int, bytesPerSecond: Long, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {

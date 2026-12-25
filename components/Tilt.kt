@@ -108,7 +108,26 @@ internal class TiltFilter {
  * the listener stands down.
  */
 @Composable
-fun rememberTilt(active: Boolean): TiltState {
+fun rememberTilt(active: Boolean) : TiltState = rememberTiltBackend(active = active)
+
+/**
+ * Where the sheen band's middle sits along the rim sweep, 0..1 and a little
+ * beyond so it can leave the pebble: mostly from turning about the long
+ * axis, a little from tipping. Level is the middle (BLOO sheenCentre).
+ */
+fun sheenCentre(holdX: Float, holdY: Float): Float =
+    (0.5f + (holdX * 0.8f + holdY * 0.35f) * 0.65f).coerceIn(-0.15f, 1f + 0.15f)
+
+/** The sheen's strength: a steady base from the held angle, swelling with recent motion, 0..1. */
+fun sheenStrength(motion: Float): Float = 0.55f + 0.45f * motion.coerceIn(0f, 1f)
+
+/** How hard the phone is moving, 0 (held still) to 1 (the most the tilt reaches). */
+fun glintStrength(tiltX: Float, tiltY: Float): Float = (hypot(tiltX, tiltY) / TiltMax).coerceIn(0f, 1f)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberTiltBackend(active: Boolean) : TiltState {
     val tilt = remember { TiltState() }
     if (!active) {
         LaunchedEffect(Unit) { tilt.x = 0f; tilt.y = 0f; tilt.holdX = 0f; tilt.holdY = 0f }
@@ -157,17 +176,3 @@ fun rememberTilt(active: Boolean): TiltState {
     }
     return tilt
 }
-
-/**
- * Where the sheen band's middle sits along the rim sweep, 0..1 and a little
- * beyond so it can leave the pebble: mostly from turning about the long
- * axis, a little from tipping. Level is the middle (BLOO sheenCentre).
- */
-fun sheenCentre(holdX: Float, holdY: Float): Float =
-    (0.5f + (holdX * 0.8f + holdY * 0.35f) * 0.65f).coerceIn(-0.15f, 1f + 0.15f)
-
-/** The sheen's strength: a steady base from the held angle, swelling with recent motion, 0..1. */
-fun sheenStrength(motion: Float): Float = 0.55f + 0.45f * motion.coerceIn(0f, 1f)
-
-/** How hard the phone is moving, 0 (held still) to 1 (the most the tilt reaches). */
-fun glintStrength(tiltX: Float, tiltY: Float): Float = (hypot(tiltX, tiltY) / TiltMax).coerceIn(0f, 1f)

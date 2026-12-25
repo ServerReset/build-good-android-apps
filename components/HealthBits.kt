@@ -69,7 +69,28 @@ fun heatBucket(value: Int, maxValue: Int, buckets: Int = 5): Int {
 
 /** BMI card. */
 @Composable
-fun BmiCard(weightKg: Float, heightCm: Float, modifier: Modifier = Modifier) {
+fun BmiCard(weightKg: Float, heightCm: Float, modifier: Modifier = Modifier) = BmiCardBackend(weightKg = weightKg, heightCm = heightCm, modifier = modifier)
+
+/** Shipping ETA card. */
+@Composable
+fun ShippingEtaCard(status: String, hoursRemaining: Int, modifier: Modifier = Modifier) = ShippingEtaCardBackend(status = status, hoursRemaining = hoursRemaining, modifier = modifier)
+
+/** Poll results. */
+@Composable
+fun PollResults(question: String, options: List<Pair<String, Int>>, modifier: Modifier = Modifier) = PollResultsBackend(question = question, options = options, modifier = modifier)
+
+/** Calendar heatmap (simple 7x5 grid). */
+@Composable
+fun CalendarHeatmap(values: List<Int>, maxValue: Int, modifier: Modifier = Modifier) = CalendarHeatmapBackend(values = values, maxValue = maxValue, modifier = modifier)
+
+/** Feature flags matrix. */
+@Composable
+fun FeatureFlags(flags: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier = Modifier) = FeatureFlagsBackend(flags = flags, onToggle = onToggle, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun BmiCardBackend(weightKg: Float, heightCm: Float, modifier: Modifier) {
     val r = calcBmi(weightKg, heightCm)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -83,9 +104,8 @@ fun BmiCard(weightKg: Float, heightCm: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** Shipping ETA card. */
 @Composable
-fun ShippingEtaCard(status: String, hoursRemaining: Int, modifier: Modifier = Modifier) {
+fun ShippingEtaCardBackend(status: String, hoursRemaining: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
@@ -100,9 +120,8 @@ fun ShippingEtaCard(status: String, hoursRemaining: Int, modifier: Modifier = Mo
     }
 }
 
-/** Poll results. */
 @Composable
-fun PollResults(question: String, options: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
+fun PollResultsBackend(question: String, options: List<Pair<String, Int>>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val percents = pollPercents(options.map { it.second })
     Column(modifier.fillMaxWidth()) {
@@ -120,9 +139,8 @@ fun PollResults(question: String, options: List<Pair<String, Int>>, modifier: Mo
     }
 }
 
-/** Calendar heatmap (simple 7x5 grid). */
 @Composable
-fun CalendarHeatmap(values: List<Int>, maxValue: Int, modifier: Modifier = Modifier) {
+fun CalendarHeatmapBackend(values: List<Int>, maxValue: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.surfaceContainerHighest, colors.primary.copy(alpha=0.25f), colors.primary.copy(alpha=0.45f), colors.primary.copy(alpha=0.7f), colors.primary)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
@@ -137,9 +155,8 @@ fun CalendarHeatmap(values: List<Int>, maxValue: Int, modifier: Modifier = Modif
     }
 }
 
-/** Feature flags matrix. */
 @Composable
-fun FeatureFlags(flags: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun FeatureFlagsBackend(flags: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Medium)) {

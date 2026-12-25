@@ -82,45 +82,7 @@ private fun GlassAnchored(
     paneName: String,
     popup: @Composable () -> Unit,
     anchor: @Composable () -> Unit,
-) {
-    var bounds by remember { mutableStateOf(IntRect.Zero) }
-    Box(modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }) { anchor() }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    GlassPresence(expanded, modal = true) { progress ->
-        androidx.activity.compose.BackHandler(onBack = onDismiss)
-        Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close", onClick = onDismiss))
-        var origin by remember { mutableStateOf(TransformOrigin.Center) }
-        var hostAt by remember { mutableStateOf(IntOffset.Zero) }
-        Layout(
-            content = {
-                Box(
-                    Modifier
-                        .graphicsLayer {
-                            val p = progress.value
-                            alpha = (p * 2.5f).coerceIn(0f, 1f)
-                            scaleX = 0.35f + 0.65f * p
-                            scaleY = 0.35f + 0.65f * p
-                            transformOrigin = origin
-                        }
-                        .semantics { paneTitle = paneName; dismiss { onDismiss(); true } },
-                ) { popup() }
-            },
-            modifier = Modifier.fillMaxSize().onGloballyPositioned { hostAt = it.positionInRoot().round() },
-        ) { list, con ->
-            val margin = Space.Medium.roundToPx()
-            val p = list.first().measure(
-                Constraints(maxWidth = (con.maxWidth - 2 * margin).coerceAtLeast(0), maxHeight = (con.maxHeight - 2 * margin).coerceAtLeast(0)),
-            )
-            val a = bounds.translate(-hostAt)
-            val at = menuPosition(a, IntSize(p.width, p.height), IntSize(con.maxWidth, con.maxHeight), margin, rtl)
-            origin = TransformOrigin(
-                ((a.center.x - at.x).toFloat() / p.width.coerceAtLeast(1)).coerceIn(0f, 1f),
-                if (at.y >= a.center.y) 0f else 1f,
-            )
-            layout(con.maxWidth, con.maxHeight) { p.place(at) }
-        }
-    }
-}
+) = GlassAnchoredBackend(expanded = expanded, onDismiss = onDismiss, modifier = modifier, paneName = paneName, popup = popup, anchor = anchor)
 
 /** A menu that pours out of whatever opened it. */
 @Composable
@@ -226,74 +188,7 @@ fun GlassSheet(
     detents: List<SheetDetent> = listOf(SheetDetent.HALF, SheetDetent.FULL),
     actions: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
-) {
-    GlassPresence(visible, modal = true) { progress ->
-        androidx.activity.compose.BackHandler(onBack = onDismiss)
-        val height = rememberDragSpring(detents.minOf { it.fraction })
-        val settle = motion<Float>(Feel.STANDARD)
-        var windowPx by remember { mutableFloatStateOf(1f) }
-        var stops by remember { mutableStateOf(detents) }
-        val drag = rememberDraggableState { d -> height.dragBy(-d / windowPx, 0.05f, 0.95f) }
-        fun move(to: SheetDetent?) { if (to == null) onDismiss() else height.settle(to.fraction, settle) }
-        // The drag lives on the still window, not on the sheet: a node that moves
-        // under the finger reads each step as zero and lags or jitters.
-        BoxWithConstraints(
-            Modifier.matchParentSize().onSizeChanged { windowPx = it.height.toFloat().coerceAtLeast(1f) }
-                .draggable(drag, Orientation.Vertical, onDragStopped = { v -> move(settleDetent(height.value, -v / windowPx, stops)) }),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            GlassScrim(progress, onDismiss = onDismiss)
-            // A sheet with little in it is only as tall as that: no empty glass below, and nowhere further up to go.
-            var natural by remember { mutableIntStateOf(0) }
-            val low = detents.minOf { it.fraction }
-            val snug = with(LocalDensity.current) { (natural.toDp() + 76.dp) / maxHeight }.takeIf { natural > 0 && it < low }
-            SideEffect { stops = if (snug != null) listOf(detents.minBy { it.fraction }) else detents }
-            fun shown(h: Float) = if (snug == null) h else if (h <= low) (snug + h - low).coerceAtLeast(0.02f) else snug + (h - low) * 0.12f
-            val full by remember(snug == null) { derivedStateOf { if (snug != null) 0f else ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
-            GlassPanel(style = glass(RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 44.dp * (1f - full), bottomEnd = 44.dp * (1f - full)), GlassTone.THICK), modifier = Modifier
-                    .padding(horizontal = Space.Compact * (1f - full))
-                    .windowInsetsPadding(WindowInsets.ime)
-                    .padding(bottom = Space.Compact * (1f - full))
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .height(maxHeight * shown(height.value))
-                    .graphicsLayer { translationY = (1f - progress.value) * size.height * 1.1f }
-                    // Taps on the sheet's own empty space must not reach the scrim.
-                    .pointerInput(Unit) { detectTapGestures { } }
-                    .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = 18.dp, contentAlignment = Alignment.TopCenter) {
-                Column(Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = Space.Loose),
-                    ) {
-                        Box(
-                            Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Resize") {
-                                    val s = stops.sortedBy { it.fraction }
-                                    move(s.firstOrNull { it.fraction > height.value + 0.02f } ?: s.first())
-                                }
-                                .semantics { contentDescription = "Sheet handle" }
-                                .size(Space.Vast, Space.Deep),
-                            contentAlignment = Alignment.Center,
-                        ) { Box(Modifier.size(Space.Gap, 5.dp).background(LocalContentColor.current.copy(alpha = 0.36f), GlassPill)) }
-                        Row(Modifier.fillMaxWidth().heightIn(min = Space.Broad), verticalAlignment = Alignment.CenterVertically) {
-                            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                            actions?.invoke(this)
-                        }
-                    }
-                    Column(
-                        Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).onSizeChanged { natural = it.height }
-                            .padding(horizontal = Space.Loose).padding(top = Space.Medium, bottom = Space.Airy),
-                        verticalArrangement = Arrangement.spacedBy(Space.Medium),
-                        content = content,
-                    )
-                }
-            }
-        }
-    }
-}
+) = GlassSheetBackend(visible = visible, onDismiss = onDismiss, title = title, detents = detents, actions = actions, content = content)
 
 /** A short list of choices rising from the bottom, with Cancel as its own drop. */
 @Composable
@@ -303,47 +198,7 @@ fun GlassActionSheet(
     title: String,
     items: List<GlassMenuItem>,
     message: String? = null,
-) {
-    GlassPresence(visible, modal = true) { progress ->
-        androidx.activity.compose.BackHandler(onBack = onDismiss)
-        GlassScrim(progress, onDismiss = onDismiss)
-        val c = MaterialTheme.colorScheme
-        Column(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(Space.Medium)
-                .widthIn(max = 480.dp)
-                .graphicsLayer { translationY = (1f - progress.value) * (size.height + 60.dp.toPx()) }
-                .semantics { paneTitle = title; dismiss { onDismiss(); true } },
-            verticalArrangement = Arrangement.spacedBy(Space.Compact),
-        ) {
-            GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(vertical = Space.Small)) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = Space.Wide, vertical = Space.Medium), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                        if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
-                    }
-                    items.forEach { item ->
-                        Row(
-                            Modifier.padding(horizontal = Space.Compact).fillMaxWidth().heightIn(min = 60.dp).clip(GlassPill)
-                                .clickable(enabled = item.enabled, role = Role.Button) { onDismiss(); item.onClick() }
-                                .padding(horizontal = Space.Medium),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            val ink = (if (item.destructive) c.error else c.onSurface).copy(alpha = if (item.enabled) 1f else 0.38f)
-                            if (item.icon != null) { ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 44.dp); Spacer(Modifier.width(Space.Roomy)) }
-                            Text(item.label, color = ink, style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-            }
-            GlassPanel(style = GlassRole.PILL_THICK, modifier = Modifier.fillMaxWidth().height(Space.Ledge), onClick = onDismiss) {
-                Text("Cancel", style = MaterialTheme.typography.titleMedium)
-            }
-        }
-    }
-}
+) = GlassActionSheetBackend(visible = visible, onDismiss = onDismiss, title = title, items = items, message = message)
 
 /** A decision. Two buttons sit side by side while they fit; the safe one is always first. */
 @Composable
@@ -439,38 +294,7 @@ fun GlassUndoBar(
     modifier: Modifier = Modifier,
     bottomInset: Dp = 96.dp,
     millis: Int = 5000,
-) {
-    val left = remember { Animatable(1f) }
-    val done by rememberUpdatedState(onTimeout)
-    LaunchedEffect(visible) {
-        if (visible) {
-            left.snapTo(1f)
-            // The clock is information, not decoration: it runs even with motion reduced.
-            left.animateTo(0f, tween(millis, easing = LinearEasing))
-            done()
-        }
-    }
-    GlassPresence(visible) { progress ->
-        val c = MaterialTheme.colorScheme
-        GlassPanel(style = GlassRole.PILL_THICK, modifier = modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset, start = Space.Roomy, end = Space.Roomy).graphicsLayer {
-                val p = progress.value
-                alpha = p.coerceIn(0f, 1f); translationY = (1f - p) * 60.dp.toPx(); scaleX = 0.9f + 0.1f * p; scaleY = 0.9f + 0.1f * p
-            }.semantics { liveRegion = LiveRegionMode.Polite }) {
-            Row(Modifier.padding(start = Space.Roomy, end = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
-                Canvas(Modifier.size(Space.Wide)) {
-                    val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
-                    drawArc(c.onSurface.copy(alpha = 0.16f), 0f, 360f, false, style = s)
-                    drawArc(c.primary, -90f, 360f * left.value, false, style = s)
-                }
-                Text(message, Modifier.padding(horizontal = Space.Medium).weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Box(
-                    Modifier.padding(vertical = Space.Cozy).heightIn(min = Space.Broad).clip(GlassPill).background(c.primary).clickable(role = Role.Button, onClick = onUndo).padding(horizontal = Space.Wide),
-                    contentAlignment = Alignment.Center,
-                ) { Text("Undo", style = MaterialTheme.typography.labelLarge, color = c.onPrimary) }
-            }
-        }
-    }
-}
+) = GlassUndoBarBackend(visible = visible, message = message, onUndo = onUndo, onTimeout = onTimeout, modifier = modifier, bottomInset = bottomInset, millis = millis)
 
 /**
  * A live activity: a pill that says what is going on and opens into the whole
@@ -514,7 +338,200 @@ data class TourStop(val bounds: Rect, val title: String, val text: String)
 
 /** Walks people round a screen: the page dims except for a hole that glides from stop to stop. */
 @Composable
-fun GlassTour(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> Unit, onDone: () -> Unit) {
+fun GlassTour(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> Unit, onDone: () -> Unit) = GlassTourBackend(stops = stops, index = index, onIndexChange = onIndexChange, onDone = onDone)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun GlassAnchoredBackend(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier, paneName: String, popup: @Composable () -> Unit, anchor: @Composable () -> Unit) {
+    var bounds by remember { mutableStateOf(IntRect.Zero) }
+    Box(modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }) { anchor() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    GlassPresence(expanded, modal = true) { progress ->
+        androidx.activity.compose.BackHandler(onBack = onDismiss)
+        Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Close", onClick = onDismiss))
+        var origin by remember { mutableStateOf(TransformOrigin.Center) }
+        var hostAt by remember { mutableStateOf(IntOffset.Zero) }
+        Layout(
+            content = {
+                Box(
+                    Modifier
+                        .graphicsLayer {
+                            val p = progress.value
+                            alpha = (p * 2.5f).coerceIn(0f, 1f)
+                            scaleX = 0.35f + 0.65f * p
+                            scaleY = 0.35f + 0.65f * p
+                            transformOrigin = origin
+                        }
+                        .semantics { paneTitle = paneName; dismiss { onDismiss(); true } },
+                ) { popup() }
+            },
+            modifier = Modifier.fillMaxSize().onGloballyPositioned { hostAt = it.positionInRoot().round() },
+        ) { list, con ->
+            val margin = Space.Medium.roundToPx()
+            val p = list.first().measure(
+                Constraints(maxWidth = (con.maxWidth - 2 * margin).coerceAtLeast(0), maxHeight = (con.maxHeight - 2 * margin).coerceAtLeast(0)),
+            )
+            val a = bounds.translate(-hostAt)
+            val at = menuPosition(a, IntSize(p.width, p.height), IntSize(con.maxWidth, con.maxHeight), margin, rtl)
+            origin = TransformOrigin(
+                ((a.center.x - at.x).toFloat() / p.width.coerceAtLeast(1)).coerceIn(0f, 1f),
+                if (at.y >= a.center.y) 0f else 1f,
+            )
+            layout(con.maxWidth, con.maxHeight) { p.place(at) }
+        }
+    }
+}
+
+@Composable
+fun GlassSheetBackend(visible: Boolean, onDismiss: () -> Unit, title: String, detents: List<SheetDetent>, actions: (@Composable RowScope.() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
+    GlassPresence(visible, modal = true) { progress ->
+        androidx.activity.compose.BackHandler(onBack = onDismiss)
+        val height = rememberDragSpring(detents.minOf { it.fraction })
+        val settle = motion<Float>(Feel.STANDARD)
+        var windowPx by remember { mutableFloatStateOf(1f) }
+        var stops by remember { mutableStateOf(detents) }
+        val drag = rememberDraggableState { d -> height.dragBy(-d / windowPx, 0.05f, 0.95f) }
+        fun move(to: SheetDetent?) { if (to == null) onDismiss() else height.settle(to.fraction, settle) }
+        // The drag lives on the still window, not on the sheet: a node that moves
+        // under the finger reads each step as zero and lags or jitters.
+        BoxWithConstraints(
+            Modifier.matchParentSize().onSizeChanged { windowPx = it.height.toFloat().coerceAtLeast(1f) }
+                .draggable(drag, Orientation.Vertical, onDragStopped = { v -> move(settleDetent(height.value, -v / windowPx, stops)) }),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            GlassScrim(progress, onDismiss = onDismiss)
+            // A sheet with little in it is only as tall as that: no empty glass below, and nowhere further up to go.
+            var natural by remember { mutableIntStateOf(0) }
+            val low = detents.minOf { it.fraction }
+            val snug = with(LocalDensity.current) { (natural.toDp() + 76.dp) / maxHeight }.takeIf { natural > 0 && it < low }
+            SideEffect { stops = if (snug != null) listOf(detents.minBy { it.fraction }) else detents }
+            fun shown(h: Float) = if (snug == null) h else if (h <= low) (snug + h - low).coerceAtLeast(0.02f) else snug + (h - low) * 0.12f
+            val full by remember(snug == null) { derivedStateOf { if (snug != null) 0f else ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
+            GlassPanel(style = glass(RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 44.dp * (1f - full), bottomEnd = 44.dp * (1f - full)), GlassTone.THICK), modifier = Modifier
+                    .padding(horizontal = Space.Compact * (1f - full))
+                    .windowInsetsPadding(WindowInsets.ime)
+                    .padding(bottom = Space.Compact * (1f - full))
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .height(maxHeight * shown(height.value))
+                    .graphicsLayer { translationY = (1f - progress.value) * size.height * 1.1f }
+                    // Taps on the sheet's own empty space must not reach the scrim.
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = 18.dp, contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Space.Loose),
+                    ) {
+                        Box(
+                            Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Resize") {
+                                    val s = stops.sortedBy { it.fraction }
+                                    move(s.firstOrNull { it.fraction > height.value + 0.02f } ?: s.first())
+                                }
+                                .semantics { contentDescription = "Sheet handle" }
+                                .size(Space.Vast, Space.Deep),
+                            contentAlignment = Alignment.Center,
+                        ) { Box(Modifier.size(Space.Gap, 5.dp).background(LocalContentColor.current.copy(alpha = 0.36f), GlassPill)) }
+                        Row(Modifier.fillMaxWidth().heightIn(min = Space.Broad), verticalAlignment = Alignment.CenterVertically) {
+                            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                            actions?.invoke(this)
+                        }
+                    }
+                    Column(
+                        Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).onSizeChanged { natural = it.height }
+                            .padding(horizontal = Space.Loose).padding(top = Space.Medium, bottom = Space.Airy),
+                        verticalArrangement = Arrangement.spacedBy(Space.Medium),
+                        content = content,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GlassActionSheetBackend(visible: Boolean, onDismiss: () -> Unit, title: String, items: List<GlassMenuItem>, message: String?) {
+    GlassPresence(visible, modal = true) { progress ->
+        androidx.activity.compose.BackHandler(onBack = onDismiss)
+        GlassScrim(progress, onDismiss = onDismiss)
+        val c = MaterialTheme.colorScheme
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(Space.Medium)
+                .widthIn(max = 480.dp)
+                .graphicsLayer { translationY = (1f - progress.value) * (size.height + 60.dp.toPx()) }
+                .semantics { paneTitle = title; dismiss { onDismiss(); true } },
+            verticalArrangement = Arrangement.spacedBy(Space.Compact),
+        ) {
+            GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(vertical = Space.Small)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = Space.Wide, vertical = Space.Medium), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+                    }
+                    items.forEach { item ->
+                        Row(
+                            Modifier.padding(horizontal = Space.Compact).fillMaxWidth().heightIn(min = 60.dp).clip(GlassPill)
+                                .clickable(enabled = item.enabled, role = Role.Button) { onDismiss(); item.onClick() }
+                                .padding(horizontal = Space.Medium),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            val ink = (if (item.destructive) c.error else c.onSurface).copy(alpha = if (item.enabled) 1f else 0.38f)
+                            if (item.icon != null) { ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 44.dp); Spacer(Modifier.width(Space.Roomy)) }
+                            Text(item.label, color = ink, style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+            }
+            GlassPanel(style = GlassRole.PILL_THICK, modifier = Modifier.fillMaxWidth().height(Space.Ledge), onClick = onDismiss) {
+                Text("Cancel", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+@Composable
+fun GlassUndoBarBackend(visible: Boolean, message: String, onUndo: () -> Unit, onTimeout: () -> Unit, modifier: Modifier, bottomInset: Dp, millis: Int) {
+    val left = remember { Animatable(1f) }
+    val done by rememberUpdatedState(onTimeout)
+    LaunchedEffect(visible) {
+        if (visible) {
+            left.snapTo(1f)
+            // The clock is information, not decoration: it runs even with motion reduced.
+            left.animateTo(0f, tween(millis, easing = LinearEasing))
+            done()
+        }
+    }
+    GlassPresence(visible) { progress ->
+        val c = MaterialTheme.colorScheme
+        GlassPanel(style = GlassRole.PILL_THICK, modifier = modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset, start = Space.Roomy, end = Space.Roomy).graphicsLayer {
+                val p = progress.value
+                alpha = p.coerceIn(0f, 1f); translationY = (1f - p) * 60.dp.toPx(); scaleX = 0.9f + 0.1f * p; scaleY = 0.9f + 0.1f * p
+            }.semantics { liveRegion = LiveRegionMode.Polite }) {
+            Row(Modifier.padding(start = Space.Roomy, end = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
+                Canvas(Modifier.size(Space.Wide)) {
+                    val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
+                    drawArc(c.onSurface.copy(alpha = 0.16f), 0f, 360f, false, style = s)
+                    drawArc(c.primary, -90f, 360f * left.value, false, style = s)
+                }
+                Text(message, Modifier.padding(horizontal = Space.Medium).weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(
+                    Modifier.padding(vertical = Space.Cozy).heightIn(min = Space.Broad).clip(GlassPill).background(c.primary).clickable(role = Role.Button, onClick = onUndo).padding(horizontal = Space.Wide),
+                    contentAlignment = Alignment.Center,
+                ) { Text("Undo", style = MaterialTheme.typography.labelLarge, color = c.onPrimary) }
+            }
+        }
+    }
+}
+
+@Composable
+fun GlassTourBackend(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> Unit, onDone: () -> Unit) {
     val stop = stops.getOrNull(index)
     GlassPresence(stop != null, modal = true) { progress ->
         val shown = stop ?: stops.lastOrNull() ?: return@GlassPresence

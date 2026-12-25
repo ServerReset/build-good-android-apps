@@ -31,7 +31,12 @@ fun CameraShutter(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-) {
+) = CameraShutterBackend(label = label, onClick = onClick, modifier = modifier, enabled = enabled)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CameraShutterBackend(label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean) {
     Surface(
         onClick = onClick,
         enabled = enabled,

@@ -39,7 +39,12 @@ import com.lordreset.fnb58.ui.theme.StudioShape
 fun SignaturePad(
     modifier: Modifier = Modifier,
     onChanged: (Boolean) -> Unit = {},
-) {
+) = SignaturePadBackend(modifier = modifier, onChanged = onChanged)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SignaturePadBackend(modifier: Modifier, onChanged: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val strokes = remember { mutableStateListOf<List<Offset>>() }
     var current by remember { mutableStateOf(listOf<Offset>()) }

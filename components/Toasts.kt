@@ -243,112 +243,7 @@ private val ToastMaxWidth = 420.dp
  * One shared-clock effect: clocks pause while backgrounded, held, or fanned.
  */
 @Composable
-fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Modifier, barRect: androidx.compose.ui.geometry.Rect? = null) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var resumed by remember {
-        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
-    }
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, _ ->
-            resumed = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    var held by remember { mutableIntStateOf(0) }
-    val visible = state.items
-    val liveCount = visible.count { !it.leaving }
-    val canExpand = liveCount > 1
-    val expandedNow = state.expanded && canExpand
-    LaunchedEffect(canExpand) { if (!canExpand) state.fan(false) }
-    LaunchedEffect(expandedNow, liveCount) {
-        if (expandedNow) {
-            delay(ToastExpandedIdleMs)
-            state.fan(false)
-        }
-    }
-    // The pile's openness, animated; each slot's layer reads it per frame.
-    val expandFrac by animateFloatAsState(
-        targetValue = if (expandedNow) 1f else 0f,
-        animationSpec = motion(Feel.STANDARD),
-        label = "toastExpand",
-    )
-    // Fanned out, backgrounded, or held: the clocks stand still so toasts can be read/handled.
-    val shouldPause = !resumed || held > 0 || expandedNow
-    LaunchedEffect(shouldPause) { state.pauseClocks(shouldPause) }
-    DisposableEffect(state) { onDispose { state.pauseClocks(false) } }
-
-    val stepPx = with(LocalDensity.current) { (Space.Ledge + Space.Small).toPx() }
-    // Placement around the floating bar (BLOO toastClearance): beside a
-    // side-docked bar when it fits, lifted above a centred one. Animated so
-    // the stack slides when the bar moves instead of snapping.
-    val density = LocalDensity.current
-    val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-    val imeBottomPx = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density).toFloat()
-    val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density).toFloat()
-    val edgePx = with(density) { Space.Roomy.toPx() }
-    val gapPx = with(density) { Space.Medium.toPx() }
-    val minWidthPx = with(density) { 220.dp.toPx() }
-    val clearance = if (state.items.isNotEmpty()) {
-        toastClearance(
-            barRect = barRect,
-            windowWidthPx = windowSize.width.toFloat(),
-            windowHeightPx = windowSize.height.toFloat(),
-            imeBottomPx = imeBottomPx,
-            navBottomPx = navBottomPx,
-            baseEdgePx = edgePx,
-            gapPx = gapPx,
-            minToastWidthPx = minWidthPx,
-        )
-    } else {
-        ToastClearance(0f, 0f, 0f)
-    }
-    val placeSpec = if (LocalReduceMotion.current || LocalPowerTier.current == PowerTier.FLAT) {
-        androidx.compose.animation.core.tween<Float>(Timing.INSTANT)
-    } else {
-        spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
-    }
-    val startInset by animateFloatAsState(clearance.startInsetPx, placeSpec, label = "toastStartInset")
-    val endInset by animateFloatAsState(clearance.endInsetPx, placeSpec, label = "toastEndInset")
-    val bottomLift by animateFloatAsState(clearance.bottomLiftPx, placeSpec, label = "toastLift")
-    Box(
-        modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(
-                androidx.compose.foundation.layout.WindowInsets.navigationBars.union(
-                    androidx.compose.foundation.layout.WindowInsets.ime,
-                ),
-            )
-            .padding(start = Space.Roomy, end = Space.Roomy, bottom = Space.Roomy),
-    ) {
-        visible.forEachIndexed { i, entry ->
-            key(entry.id) {
-                // Slot 0 is the NEWEST (bottom); older toasts count up from it. Only LIVE
-                // toasts count: the moment one starts to leave, the rest close the gap
-                // while it plays its exit. A leaving toast keeps its resting slot.
-                val liveIndex = (i + 1 until visible.size).count { !visible[it].leaving }
-                var restingIndex by remember(entry.id) { mutableIntStateOf(liveIndex) }
-                if (!entry.leaving) restingIndex = liveIndex
-                ToastSlot(
-                    entry = entry,
-                    paused = state.paused,
-                    startInsetPx = toastSlotInsetPx(startInset, restingIndex, expandFrac),
-                    endInsetPx = toastSlotInsetPx(endInset, restingIndex, expandFrac),
-                    liftPx = bottomLift,
-                    index = restingIndex,
-                    stepPx = stepPx,
-                    expandFrac = { expandFrac },
-                    stackSize = liveCount,
-                    hazeState = hazeState,
-                    onToggleStack = { state.toggleStack() },
-                    onSetExpanded = { state.fan(it) },
-                    onHold = { down -> held = (held + if (down) 1 else -1).coerceAtLeast(0) },
-                    onGone = { state.remove(entry) },
-                )
-            }
-        }
-    }
-}
+fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Modifier, barRect: androidx.compose.ui.geometry.Rect? = null) = ToastHostBackend(state = state, hazeState = hazeState, modifier = modifier, barRect = barRect)
 
 @Composable
 private fun BoxScope.ToastSlot(
@@ -507,7 +402,142 @@ private fun ToastCard(
     hazeState: HazeState?,
     onDismiss: () -> Unit,
     onTap: (() -> Unit)?,
-) {
+) = ToastCardBackend(entry = entry, hazeState = hazeState, onDismiss = onDismiss, onTap = onTap)
+
+/** Stack placement math, pure for tests: older-toast offset at fold fraction [expandFrac]. */
+internal fun toastStackOffsetPx(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float): Float {
+    val depth = minOf(slot, 2f)
+    return -depth * peekPx + (-slot * stepPx + depth * peekPx) * expandFrac
+}
+
+/** Folded depth shrink (pure, tested): deeper in the pile, slightly smaller. */
+internal fun toastFoldShrink(slot: Float, expandFrac: Float): Float =
+    1f - 0.05f * minOf(slot, 2f) * (1f - expandFrac)
+
+/**
+ * Per-slot beside inset (pure, tested): only the newest toast (slot 0) keeps
+ * the full beside inset; older slots share it while folded and widen to full
+ * width as the pile fans out (BLOO ToastHost inset rule).
+ */
+internal fun toastSlotInsetPx(newestInsetPx: Float, slotIndex: Int, expandFrac: Float): Float =
+    if (slotIndex == 0) newestInsetPx else newestInsetPx * (1f - expandFrac)
+
+/** Folded visibility (pure, tested): at most two slivers show behind the newest. */
+internal fun toastFoldAlpha(slot: Float, expandFrac: Float): Float =
+    1f - (1f - expandFrac) * (slot - 2f).coerceIn(0f, 1f)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ToastHostBackend(state: ToastState, hazeState: HazeState?, modifier: Modifier, barRect: androidx.compose.ui.geometry.Rect?) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var resumed by remember {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, _ ->
+            resumed = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    var held by remember { mutableIntStateOf(0) }
+    val visible = state.items
+    val liveCount = visible.count { !it.leaving }
+    val canExpand = liveCount > 1
+    val expandedNow = state.expanded && canExpand
+    LaunchedEffect(canExpand) { if (!canExpand) state.fan(false) }
+    LaunchedEffect(expandedNow, liveCount) {
+        if (expandedNow) {
+            delay(ToastExpandedIdleMs)
+            state.fan(false)
+        }
+    }
+    // The pile's openness, animated; each slot's layer reads it per frame.
+    val expandFrac by animateFloatAsState(
+        targetValue = if (expandedNow) 1f else 0f,
+        animationSpec = motion(Feel.STANDARD),
+        label = "toastExpand",
+    )
+    // Fanned out, backgrounded, or held: the clocks stand still so toasts can be read/handled.
+    val shouldPause = !resumed || held > 0 || expandedNow
+    LaunchedEffect(shouldPause) { state.pauseClocks(shouldPause) }
+    DisposableEffect(state) { onDispose { state.pauseClocks(false) } }
+
+    val stepPx = with(LocalDensity.current) { (Space.Ledge + Space.Small).toPx() }
+    // Placement around the floating bar (BLOO toastClearance): beside a
+    // side-docked bar when it fits, lifted above a centred one. Animated so
+    // the stack slides when the bar moves instead of snapping.
+    val density = LocalDensity.current
+    val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val imeBottomPx = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density).toFloat()
+    val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density).toFloat()
+    val edgePx = with(density) { Space.Roomy.toPx() }
+    val gapPx = with(density) { Space.Medium.toPx() }
+    val minWidthPx = with(density) { 220.dp.toPx() }
+    val clearance = if (state.items.isNotEmpty()) {
+        toastClearance(
+            barRect = barRect,
+            windowWidthPx = windowSize.width.toFloat(),
+            windowHeightPx = windowSize.height.toFloat(),
+            imeBottomPx = imeBottomPx,
+            navBottomPx = navBottomPx,
+            baseEdgePx = edgePx,
+            gapPx = gapPx,
+            minToastWidthPx = minWidthPx,
+        )
+    } else {
+        ToastClearance(0f, 0f, 0f)
+    }
+    val placeSpec = if (LocalReduceMotion.current || LocalPowerTier.current == PowerTier.FLAT) {
+        androidx.compose.animation.core.tween<Float>(Timing.INSTANT)
+    } else {
+        spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
+    }
+    val startInset by animateFloatAsState(clearance.startInsetPx, placeSpec, label = "toastStartInset")
+    val endInset by animateFloatAsState(clearance.endInsetPx, placeSpec, label = "toastEndInset")
+    val bottomLift by animateFloatAsState(clearance.bottomLiftPx, placeSpec, label = "toastLift")
+    Box(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                androidx.compose.foundation.layout.WindowInsets.navigationBars.union(
+                    androidx.compose.foundation.layout.WindowInsets.ime,
+                ),
+            )
+            .padding(start = Space.Roomy, end = Space.Roomy, bottom = Space.Roomy),
+    ) {
+        visible.forEachIndexed { i, entry ->
+            key(entry.id) {
+                // Slot 0 is the NEWEST (bottom); older toasts count up from it. Only LIVE
+                // toasts count: the moment one starts to leave, the rest close the gap
+                // while it plays its exit. A leaving toast keeps its resting slot.
+                val liveIndex = (i + 1 until visible.size).count { !visible[it].leaving }
+                var restingIndex by remember(entry.id) { mutableIntStateOf(liveIndex) }
+                if (!entry.leaving) restingIndex = liveIndex
+                ToastSlot(
+                    entry = entry,
+                    paused = state.paused,
+                    startInsetPx = toastSlotInsetPx(startInset, restingIndex, expandFrac),
+                    endInsetPx = toastSlotInsetPx(endInset, restingIndex, expandFrac),
+                    liftPx = bottomLift,
+                    index = restingIndex,
+                    stepPx = stepPx,
+                    expandFrac = { expandFrac },
+                    stackSize = liveCount,
+                    hazeState = hazeState,
+                    onToggleStack = { state.toggleStack() },
+                    onSetExpanded = { state.fan(it) },
+                    onHold = { down -> held = (held + if (down) 1 else -1).coerceAtLeast(0) },
+                    onGone = { state.remove(entry) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToastCardBackend(entry: ToastEntry, hazeState: HazeState?, onDismiss: () -> Unit, onTap: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     val (iconRes, accent) = when (entry.kind) {
         ToastKind.SUCCESS -> R.drawable.ic_check_circle to scheme.primary
@@ -578,25 +608,3 @@ private fun ToastCard(
         ) { row() }
     }
 }
-
-/** Stack placement math, pure for tests: older-toast offset at fold fraction [expandFrac]. */
-internal fun toastStackOffsetPx(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float): Float {
-    val depth = minOf(slot, 2f)
-    return -depth * peekPx + (-slot * stepPx + depth * peekPx) * expandFrac
-}
-
-/** Folded depth shrink (pure, tested): deeper in the pile, slightly smaller. */
-internal fun toastFoldShrink(slot: Float, expandFrac: Float): Float =
-    1f - 0.05f * minOf(slot, 2f) * (1f - expandFrac)
-
-/**
- * Per-slot beside inset (pure, tested): only the newest toast (slot 0) keeps
- * the full beside inset; older slots share it while folded and widen to full
- * width as the pile fans out (BLOO ToastHost inset rule).
- */
-internal fun toastSlotInsetPx(newestInsetPx: Float, slotIndex: Int, expandFrac: Float): Float =
-    if (slotIndex == 0) newestInsetPx else newestInsetPx * (1f - expandFrac)
-
-/** Folded visibility (pure, tested): at most two slivers show behind the newest. */
-internal fun toastFoldAlpha(slot: Float, expandFrac: Float): Float =
-    1f - (1f - expandFrac) * (slot - 2f).coerceIn(0f, 1f)

@@ -36,7 +36,21 @@ fun SparkBarChart(
     values: List<Float>,
     labels: List<String> = emptyList(),
     modifier: Modifier = Modifier,
-) {
+) = SparkBarChartBackend(values = values, labels = labels, modifier = modifier)
+
+/** A file/download row. */
+@Composable
+fun FileRow(
+    name: String,
+    meta: String,
+    size: String,
+    modifier: Modifier = Modifier,
+) = FileRowBackend(name = name, meta = meta, size = size, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SparkBarChartBackend(values: List<Float>, labels: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val norm = normalizeBars(values)
     Column(modifier.fillMaxWidth()) {
@@ -67,14 +81,8 @@ fun SparkBarChart(
     }
 }
 
-/** A file/download row. */
 @Composable
-fun FileRow(
-    name: String,
-    meta: String,
-    size: String,
-    modifier: Modifier = Modifier,
-) {
+fun FileRowBackend(name: String, meta: String, size: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Medium), verticalAlignment = Alignment.CenterVertically) {

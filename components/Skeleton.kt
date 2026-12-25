@@ -23,7 +23,12 @@ import androidx.compose.ui.unit.dp
  * (height/fill); static under reduced motion.
  */
 @Composable
-fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(StudioShape.Standard)) {
+fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(StudioShape.Standard)) = SkeletonBoxBackend(modifier = modifier, shape = shape)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SkeletonBoxBackend(modifier: Modifier, shape: Shape) {
     val colors = MaterialTheme.colorScheme
     if (LocalReduceMotion.current) {
         Box(modifier.clip(shape).background(colors.surfaceContainerHighest.copy(alpha = 0.5f)))

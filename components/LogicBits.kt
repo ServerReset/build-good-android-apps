@@ -103,7 +103,35 @@ fun CreditCardDisplay(
     name: String,
     expiry: String,
     modifier: Modifier = Modifier,
-) {
+) = CreditCardDisplayBackend(number = number, name = name, expiry = expiry, modifier = modifier)
+
+/** Avatar group with overflow. */
+@Composable
+fun AvatarGroup(
+    names: List<String>,
+    maxVisible: Int = 4,
+    modifier: Modifier = Modifier,
+) = AvatarGroupBackend(names = names, maxVisible = maxVisible, modifier = modifier)
+
+/** Breadcrumb row with collapse. */
+@Composable
+fun BreadcrumbBar(
+    items: List<String>,
+    modifier: Modifier = Modifier,
+) = BreadcrumbBarBackend(items = items, modifier = modifier)
+
+/** Countdown display. */
+@Composable
+fun CountdownCard(
+    remainingMs: Long,
+    label: String = "Time left",
+    modifier: Modifier = Modifier,
+) = CountdownCardBackend(remainingMs = remainingMs, label = label, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CreditCardDisplayBackend(number: String, name: String, expiry: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val formatted = formatCardNumber(number).ifEmpty { "•••• •••• •••• ••••" }
     val valid = luhnValid(number.filter { it.isDigit() })
@@ -124,13 +152,8 @@ fun CreditCardDisplay(
     }
 }
 
-/** Avatar group with overflow. */
 @Composable
-fun AvatarGroup(
-    names: List<String>,
-    maxVisible: Int = 4,
-    modifier: Modifier = Modifier,
-) {
+fun AvatarGroupBackend(names: List<String>, maxVisible: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val (shown, overflow) = avatarOverflow(names.size, maxVisible)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -149,12 +172,8 @@ fun AvatarGroup(
     }
 }
 
-/** Breadcrumb row with collapse. */
 @Composable
-fun BreadcrumbBar(
-    items: List<String>,
-    modifier: Modifier = Modifier,
-) {
+fun BreadcrumbBarBackend(items: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val shown = collapseBreadcrumbs(items, maxVisible = 4)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -173,13 +192,8 @@ fun BreadcrumbBar(
     }
 }
 
-/** Countdown display. */
 @Composable
-fun CountdownCard(
-    remainingMs: Long,
-    label: String = "Time left",
-    modifier: Modifier = Modifier,
-) {
+fun CountdownCardBackend(remainingMs: Long, label: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val state = countdownState(remainingMs)
     Surface(shape = MaterialTheme.shapes.large, color = if (state.finished) colors.errorContainer else colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

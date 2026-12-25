@@ -37,7 +37,22 @@ fun WalletCard(
     last4: String,
     expiry: String,
     modifier: Modifier = Modifier,
-) {
+) = WalletCardBackend(holder = holder, last4 = last4, expiry = expiry, modifier = modifier)
+
+/**
+ * A full-bleed image pager: one page at a time, a counter pill on top and
+ * dots below. Stands in for a photo viewer (tonal pages here).
+ */
+@Composable
+fun ImagePager(
+    count: Int,
+    modifier: Modifier = Modifier,
+) = ImagePagerBackend(count = count, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun WalletCardBackend(holder: String, last4: String, expiry: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
@@ -68,15 +83,8 @@ fun WalletCard(
     }
 }
 
-/**
- * A full-bleed image pager: one page at a time, a counter pill on top and
- * dots below. Stands in for a photo viewer (tonal pages here).
- */
 @Composable
-fun ImagePager(
-    count: Int,
-    modifier: Modifier = Modifier,
-) {
+fun ImagePagerBackend(count: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
     val pager = rememberPagerState { count }

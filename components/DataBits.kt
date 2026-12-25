@@ -54,7 +54,36 @@ fun SortableTable(
     sortDir: SortDir,
     onSort: (Int, SortDir) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = SortableTableBackend(headers = headers, rows = rows, sortColumn = sortColumn, sortDir = sortDir, onSort = onSort, modifier = modifier)
+
+/** Percent (0..100) for each star bucket 5 down to 1. Pure, tested. */
+fun ratingPercents(countsByStar: Map<Int, Int>): List<Pair<Int, Int>> {
+    val total = countsByStar.values.sum().coerceAtLeast(1)
+    return (5 downTo 1).map { star ->
+        val count = countsByStar[star] ?: 0
+        star to ((count * 100f) / total).roundToInt()
+    }
+}
+
+/** Average rating from a star->count map. Pure, tested. */
+fun ratingAverage(countsByStar: Map<Int, Int>): Float {
+    val total = countsByStar.values.sum()
+    if (total == 0) return 0f
+    val sum = countsByStar.entries.sumOf { (star, count) -> star * count }
+    return sum.toFloat() / total
+}
+
+/** A 5-star rating histogram with average. */
+@Composable
+fun RatingBreakdown(
+    countsByStar: Map<Int, Int>,
+    modifier: Modifier = Modifier,
+) = RatingBreakdownBackend(countsByStar = countsByStar, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SortableTableBackend(headers: Pair<String, String>, rows: List<Pair<String, String>>, sortColumn: Int, sortDir: SortDir, onSort: (Int, SortDir) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     fun arrow(col: Int): String = if (sortColumn != col || sortDir == SortDir.NONE) "" else if (sortDir == SortDir.ASC) " ▲" else " ▼"
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -85,29 +114,8 @@ fun SortableTable(
     }
 }
 
-/** Percent (0..100) for each star bucket 5 down to 1. Pure, tested. */
-fun ratingPercents(countsByStar: Map<Int, Int>): List<Pair<Int, Int>> {
-    val total = countsByStar.values.sum().coerceAtLeast(1)
-    return (5 downTo 1).map { star ->
-        val count = countsByStar[star] ?: 0
-        star to ((count * 100f) / total).roundToInt()
-    }
-}
-
-/** Average rating from a star->count map. Pure, tested. */
-fun ratingAverage(countsByStar: Map<Int, Int>): Float {
-    val total = countsByStar.values.sum()
-    if (total == 0) return 0f
-    val sum = countsByStar.entries.sumOf { (star, count) -> star * count }
-    return sum.toFloat() / total
-}
-
-/** A 5-star rating histogram with average. */
 @Composable
-fun RatingBreakdown(
-    countsByStar: Map<Int, Int>,
-    modifier: Modifier = Modifier,
-) {
+fun RatingBreakdownBackend(countsByStar: Map<Int, Int>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val avg = ratingAverage(countsByStar)
     val percents = ratingPercents(countsByStar)

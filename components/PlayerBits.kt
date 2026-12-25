@@ -49,7 +49,25 @@ fun HueSlider(
     onHueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Accent",
-) {
+) = HueSliderBackend(hue = hue, onHueChange = onHueChange, modifier = modifier, label = label)
+
+/** A full player: artwork, title/artist, seek line with times, and the transport row. */
+@Composable
+fun FullPlayerControls(
+    title: String,
+    artist: String,
+    positionSec: Int,
+    durationSec: Int,
+    playing: Boolean,
+    onPlayPause: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSeek: (Int) -> Unit = {},
+) = FullPlayerControlsBackend(title = title, artist = artist, positionSec = positionSec, durationSec = durationSec, playing = playing, onPlayPause = onPlayPause, modifier = modifier, onSeek = onSeek)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun HueSliderBackend(hue: Float, onHueChange: (Float) -> Unit, modifier: Modifier, label: String) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -80,18 +98,8 @@ fun HueSlider(
     }
 }
 
-/** A full player: artwork, title/artist, seek line with times, and the transport row. */
 @Composable
-fun FullPlayerControls(
-    title: String,
-    artist: String,
-    positionSec: Int,
-    durationSec: Int,
-    playing: Boolean,
-    onPlayPause: () -> Unit,
-    modifier: Modifier = Modifier,
-    onSeek: (Int) -> Unit = {},
-) {
+fun FullPlayerControlsBackend(title: String, artist: String, positionSec: Int, durationSec: Int, playing: Boolean, onPlayPause: () -> Unit, modifier: Modifier, onSeek: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(

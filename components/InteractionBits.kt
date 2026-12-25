@@ -59,7 +59,24 @@ fun HoldToConfirmButton(
     containerColor: Color = MaterialTheme.colorScheme.errorContainer,
     contentColor: Color = MaterialTheme.colorScheme.onErrorContainer,
     confirmLabel: String = "Hold to confirm",
-) {
+) = HoldToConfirmButtonBackend(label = label, onConfirm = onConfirm, modifier = modifier, holdMs = holdMs, containerColor = containerColor, contentColor = contentColor, confirmLabel = confirmLabel)
+
+/**
+ * An animated success mark: the disc scales in and the check draws itself.
+ * The animated value is read in the draw scope, so frames repaint without
+ * recomposition.
+ */
+@Composable
+fun SuccessCheck(shown: Boolean, modifier: Modifier = Modifier) = SuccessCheckBackend(shown = shown, modifier = modifier)
+
+/** A multi-segment progress bar: one coloured segment per value, widths by share. */
+@Composable
+fun SegmentedProgress(values: List<Float>, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = Space.Small) = SegmentedProgressBackend(values = values, modifier = modifier, height = height)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun HoldToConfirmButtonBackend(label: String, onConfirm: () -> Unit, modifier: Modifier, holdMs: Long, containerColor: Color, contentColor: Color, confirmLabel: String) {
     var holding by remember { mutableStateOf(false) }
     var fraction by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(holding) {
@@ -109,13 +126,8 @@ fun HoldToConfirmButton(
     }
 }
 
-/**
- * An animated success mark: the disc scales in and the check draws itself.
- * The animated value is read in the draw scope, so frames repaint without
- * recomposition.
- */
 @Composable
-fun SuccessCheck(shown: Boolean, modifier: Modifier = Modifier) {
+fun SuccessCheckBackend(shown: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val progress = animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
@@ -143,9 +155,8 @@ fun SuccessCheck(shown: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-/** A multi-segment progress bar: one coloured segment per value, widths by share. */
 @Composable
-fun SegmentedProgress(values: List<Float>, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = Space.Small) {
+fun SegmentedProgressBackend(values: List<Float>, modifier: Modifier, height: androidx.compose.ui.unit.Dp) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer)
     val shares = remember(values) { segmentShares(values) }

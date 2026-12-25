@@ -69,39 +69,7 @@ fun MorphButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = Space.Loose, vertical = Space.Compact),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) {
-    val interaction = interactionSource ?: remember { MutableInteractionSource() }
-    val touch = rememberTouch()
-    Box(
-        modifier = modifier.semantics(mergeDescendants = true) {
-            role = Role.Button
-            if (!enabled) { touch(Touch.REJECT); disabled() } else onClick { touch(Touch.SELECT); onClick(); true }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        MorphChrome(
-            active = active,
-            interactionSource = interaction,
-            pillCornerPercent = pillCornerPercent,
-            morphedCornerPercent = morphedCornerPercent,
-            containerColor = containerColor,
-            activeContainerColor = activeContainerColor,
-            disabledContainerColor = disabledContainerColor,
-            border = border,
-            enabled = enabled,
-            onClick = onClick,
-        )
-        Row(
-            modifier = Modifier.padding(contentPadding),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) {
-                content()
-            }
-        }
-    }
-}
+) = MorphButtonBackend(onClick = onClick, modifier = modifier, enabled = enabled, active = active, containerColor = containerColor, activeContainerColor = activeContainerColor, disabledContainerColor = disabledContainerColor, border = border, contentColor = contentColor, pillCornerPercent = pillCornerPercent, morphedCornerPercent = morphedCornerPercent, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
 
 /**
  * BLOO MorphIconButton: an icon-only [MorphButton] — press morph feedback
@@ -156,16 +124,7 @@ data class ConfirmArm(val armed: Boolean, val arm: () -> Unit)
  * Put the action behind it instead of a dialog for small removable things.
  */
 @Composable
-fun rememberConfirmArm(resetMillis: Long = 4000L): ConfirmArm {
-    var armed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(armed) {
-        if (armed) {
-            kotlinx.coroutines.delay(resetMillis)
-            armed = false
-        }
-    }
-    return ConfirmArm(armed = armed, arm = { armed = true })
-}
+fun rememberConfirmArm(resetMillis: Long = 4000L) : ConfirmArm = rememberConfirmArmBackend(resetMillis = resetMillis)
 
 /**
  * The delete button every removable thing uses (BLOO ArmedDeleteButton):
@@ -179,24 +138,7 @@ fun ArmedDeleteButton(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     glyphSize: androidx.compose.ui.unit.Dp = Space.Wide,
-) {
-    val touch = rememberTouch()
-    val confirm = rememberConfirmArm()
-    MorphIconButton(
-        onClick = { if (confirmGateAction(confirm.armed) == ConfirmGateAction.CONFIRM) { touch(Touch.CONFIRM); onConfirm() } else { touch(Touch.TICK); confirm.arm() } },
-        description = if (confirm.armed) "Confirm delete $name" else "Delete $name",
-        modifier = modifier,
-        filled = confirm.armed,
-        danger = confirm.armed,
-    ) {
-        androidx.compose.material3.Icon(
-            painterResource(com.lordreset.fnb58.core.R.drawable.ic_delete),
-            contentDescription = null,
-            modifier = Modifier.size(glyphSize),
-            tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current,
-        )
-    }
-}
+) = ArmedDeleteButtonBackend(name = name, onConfirm = onConfirm, modifier = modifier, glyphSize = glyphSize)
 
 @Composable
 private fun BoxScope.MorphChrome(
@@ -250,4 +192,73 @@ private fun BoxScope.MorphChrome(
             )
             .clearAndSetSemantics {},
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MorphButtonBackend(onClick: () -> Unit, modifier: Modifier, enabled: Boolean, active: Boolean, containerColor: Color, activeContainerColor: Color, disabledContainerColor: Color?, border: BorderStroke?, contentColor: Color, pillCornerPercent: Float, morphedCornerPercent: Float, contentPadding: PaddingValues, interactionSource: MutableInteractionSource?, content: @Composable RowScope.() -> Unit) {
+    val interaction = interactionSource ?: remember { MutableInteractionSource() }
+    val touch = rememberTouch()
+    Box(
+        modifier = modifier.semantics(mergeDescendants = true) {
+            role = Role.Button
+            if (!enabled) { touch(Touch.REJECT); disabled() } else onClick { touch(Touch.SELECT); onClick(); true }
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        MorphChrome(
+            active = active,
+            interactionSource = interaction,
+            pillCornerPercent = pillCornerPercent,
+            morphedCornerPercent = morphedCornerPercent,
+            containerColor = containerColor,
+            activeContainerColor = activeContainerColor,
+            disabledContainerColor = disabledContainerColor,
+            border = border,
+            enabled = enabled,
+            onClick = onClick,
+        )
+        Row(
+            modifier = Modifier.padding(contentPadding),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+fun rememberConfirmArmBackend(resetMillis: Long) : ConfirmArm {
+    var armed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(armed) {
+        if (armed) {
+            kotlinx.coroutines.delay(resetMillis)
+            armed = false
+        }
+    }
+    return ConfirmArm(armed = armed, arm = { armed = true })
+}
+
+@Composable
+fun ArmedDeleteButtonBackend(name: String, onConfirm: () -> Unit, modifier: Modifier, glyphSize: androidx.compose.ui.unit.Dp) {
+    val touch = rememberTouch()
+    val confirm = rememberConfirmArm()
+    MorphIconButton(
+        onClick = { if (confirmGateAction(confirm.armed) == ConfirmGateAction.CONFIRM) { touch(Touch.CONFIRM); onConfirm() } else { touch(Touch.TICK); confirm.arm() } },
+        description = if (confirm.armed) "Confirm delete $name" else "Delete $name",
+        modifier = modifier,
+        filled = confirm.armed,
+        danger = confirm.armed,
+    ) {
+        androidx.compose.material3.Icon(
+            painterResource(com.lordreset.fnb58.core.R.drawable.ic_delete),
+            contentDescription = null,
+            modifier = Modifier.size(glyphSize),
+            tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        )
+    }
 }

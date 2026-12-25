@@ -57,7 +57,18 @@ fun seatLabel(row: Int, col: Int): String {
 }
 
 @Composable
-fun RateLimitCard(used: Int, limit: Int, modifier: Modifier = Modifier) {
+fun RateLimitCard(used: Int, limit: Int, modifier: Modifier = Modifier) = RateLimitCardBackend(used = used, limit = limit, modifier = modifier)
+
+@Composable
+fun EmailComfortCard(email: String, celsius: Float, modifier: Modifier = Modifier) = EmailComfortCardBackend(email = email, celsius = celsius, modifier = modifier)
+
+@Composable
+fun BurnSeatCard(spentCents: Int, daysElapsed: Int, row: Int, col: Int, modifier: Modifier = Modifier) = BurnSeatCardBackend(spentCents = spentCents, daysElapsed = daysElapsed, row = row, col = col, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RateLimitCardBackend(used: Int, limit: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val rem = rateLimitRemainingPercent(used, limit)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -70,7 +81,7 @@ fun RateLimitCard(used: Int, limit: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EmailComfortCard(email: String, celsius: Float, modifier: Modifier = Modifier) {
+fun EmailComfortCardBackend(email: String, celsius: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -81,7 +92,7 @@ fun EmailComfortCard(email: String, celsius: Float, modifier: Modifier = Modifie
 }
 
 @Composable
-fun BurnSeatCard(spentCents: Int, daysElapsed: Int, row: Int, col: Int, modifier: Modifier = Modifier) {
+fun BurnSeatCardBackend(spentCents: Int, daysElapsed: Int, row: Int, col: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {

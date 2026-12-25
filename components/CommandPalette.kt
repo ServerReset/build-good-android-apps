@@ -58,29 +58,11 @@ fun filterCommands(query: String, commands: List<PaletteCommand>): List<PaletteC
 
 /** A key cap, for shortcuts: the little rounded box around "Ctrl K". */
 @Composable
-fun KeyCap(text: String, modifier: Modifier = Modifier) {
-    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
-        Text(
-            text,
-            Modifier.padding(horizontal = Space.Cozy, vertical = Space.Tiny),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+fun KeyCap(text: String, modifier: Modifier = Modifier) = KeyCapBackend(text = text, modifier = modifier)
 
 /** A row of [KeyCap]s with thin separators: "Ctrl" + "K". */
 @Composable
-fun KeyCapRow(keys: List<String>, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        keys.forEachIndexed { index, key ->
-            KeyCap(key)
-            if (index < keys.lastIndex) {
-                Spacer(Modifier.width(Space.Snug))
-            }
-        }
-    }
-}
+fun KeyCapRow(keys: List<String>, modifier: Modifier = Modifier) = KeyCapRowBackend(keys = keys, modifier = modifier)
 
 /**
  * The command palette (a "seamless popup"): a scrim over the app with a search
@@ -95,7 +77,36 @@ fun CommandPalette(
     onDismiss: () -> Unit,
     onCommand: (PaletteCommand) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = CommandPaletteBackend(visible = visible, commands = commands, onDismiss = onDismiss, onCommand = onCommand, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun KeyCapBackend(text: String, modifier: Modifier) {
+    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
+        Text(
+            text,
+            Modifier.padding(horizontal = Space.Cozy, vertical = Space.Tiny),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+fun KeyCapRowBackend(keys: List<String>, modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        keys.forEachIndexed { index, key ->
+            KeyCap(key)
+            if (index < keys.lastIndex) {
+                Spacer(Modifier.width(Space.Snug))
+            }
+        }
+    }
+}
+
+@Composable
+fun CommandPaletteBackend(visible: Boolean, commands: List<PaletteCommand>, onDismiss: () -> Unit, onCommand: (PaletteCommand) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut(), modifier = modifier.fillMaxSize()) {
         Box(

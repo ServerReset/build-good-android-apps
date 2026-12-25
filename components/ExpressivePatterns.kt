@@ -53,7 +53,85 @@ data class PaywallPlan(val name: String, val price: String, val per: String, val
 fun Paywall(
     title: String, benefits: List<Pair<Int, String>>, plans: List<PaywallPlan>, selected: Int, onSelect: (Int) -> Unit,
     onSubscribe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier, terms: String = "Cancel any time.",
-) {
+) = PaywallBackend(title = title, benefits = benefits, plans = plans, selected = selected, onSelect = onSelect, onSubscribe = onSubscribe, onNotNow = onNotNow, modifier = modifier, terms = terms)
+
+/** Consent with refusing exactly as easy as accepting. */
+@Composable
+fun ConsentCard(title: String, text: String, onAccept: () -> Unit, onReject: () -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) = ConsentCardBackend(title = title, text = text, onAccept = onAccept, onReject = onReject, onChoose = onChoose, modifier = modifier)
+
+/** Health of one service. */
+enum class ServiceHealth(val label: String) { UP("Operational"), SLOW("Degraded"), DOWN("Down") }
+
+/** Every service, its state in words, and its recent history as bars. */
+@Composable
+fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Modifier = Modifier) = StatusBoardBackend(services = services, modifier = modifier)
+
+/** One release in a [WhatsNew] list. */
+data class Release(val version: String, val date: String, val changes: List<Pair<String, String>>)
+
+/** Changes by version: a tag for the kind of change, then the change. */
+@Composable
+fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) = WhatsNewBackend(releases = releases, modifier = modifier)
+
+/** Even spacing that never falls under 18dp, so a scrolling row keeps its gaps. */
+private val HourSpread = object : Arrangement.Horizontal {
+    override val spacing = 18.dp
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
+        with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+}
+
+/** Weather now and the hours ahead on one tonal card. */
+@Composable
+fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(Space.Loose)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(place, style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
+                Text("$degrees°", style = MaterialTheme.typography.displayLarge, color = c.onPrimaryContainer)
+                Text(summary, style = MaterialTheme.typography.bodyLarge, color = c.onPrimaryContainer)
+            }
+            ShapeBadge(icon, shape = androidx.compose.material3.MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = if (isLargeType()) Space.Vast else 104.dp)
+        }
+        // The hours spread across the card when they fit, and scroll when they do not.
+        BoxWithConstraints(Modifier.padding(top = 18.dp).fillMaxWidth()) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth), horizontalArrangement = HourSpread) {
+            hours.forEach { (time, ic, deg) ->
+                Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
+                    Text(time, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer)
+                    Icon(painterResource(ic), null, tint = c.onPrimaryContainer)
+                    Text("$deg°", style = MaterialTheme.typography.titleSmall, color = c.onPrimaryContainer)
+                }
+            }
+        }
+        }
+    }
+}
+
+/** A pass: what it is for, the code to scan, and the details people get asked for. */
+@Composable
+fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<String, String>>, modifier: Modifier = Modifier) = PassCardBackend(title = title, subtitle = subtitle, code = code, fields = fields, modifier = modifier)
+
+/** Buy box that stays with the reader: price, quantity and the button on one piece of glass. */
+@Composable
+fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: () -> Unit, modifier: Modifier = Modifier, buyLabel: String = "Add to cart") = GlassBuyBarBackend(price = price, quantity = quantity, onQuantity = onQuantity, onBuy = onBuy, modifier = modifier, buyLabel = buyLabel)
+
+/** Compose box on glass: grows to five lines, and the send button only exists when there is something to send. */
+@Composable
+fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit, modifier: Modifier = Modifier, placeholder: String = "Message", onAttach: (() -> Unit)? = null) = GlassComposerBackend(value = value, onValueChange = onValueChange, onSend = onSend, modifier = modifier, placeholder = placeholder, onAttach = onAttach)
+
+/** Corner radii of bubble [index]: runs from one person nest together, the last one keeps its tail corner. Pure, tested. */
+fun bubbleRun(senders: List<Boolean>, index: Int): Pair<Boolean, Boolean> =
+    (index == 0 || senders[index - 1] != senders[index]) to (index == senders.lastIndex || senders[index + 1] != senders[index])
+
+/** One message in a run; [first] and [last] come from [bubbleRun]. */
+@Composable
+fun RunBubble(text: String, mine: Boolean, first: Boolean, last: Boolean, modifier: Modifier = Modifier, time: String? = null, reaction: String? = null) = RunBubbleBackend(text = text, mine = mine, first = first, last = last, modifier = modifier, time = time, reaction = reaction)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PaywallBackend(title: String, benefits: List<Pair<Int, String>>, plans: List<PaywallPlan>, selected: Int, onSelect: (Int) -> Unit, onSubscribe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier, terms: String) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Roomy)) {
         ExpressiveHero("Go further", title, tone = ShapeTone.TERTIARY)
@@ -94,9 +172,8 @@ fun Paywall(
     }
 }
 
-/** Consent with refusing exactly as easy as accepting. */
 @Composable
-fun ConsentCard(title: String, text: String, onAccept: () -> Unit, onReject: () -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
+fun ConsentCardBackend(title: String, text: String, onAccept: () -> Unit, onReject: () -> Unit, onChoose: () -> Unit, modifier: Modifier) {
     GlassPanel(style = GlassRole.HERO, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
             Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_cookie, size = 44.dp); Text(title, Modifier.padding(start = Space.Trim).semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
@@ -110,12 +187,8 @@ fun ConsentCard(title: String, text: String, onAccept: () -> Unit, onReject: () 
     }
 }
 
-/** Health of one service. */
-enum class ServiceHealth(val label: String) { UP("Operational"), SLOW("Degraded"), DOWN("Down") }
-
-/** Every service, its state in words, and its recent history as bars. */
 @Composable
-fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Modifier = Modifier) {
+fun StatusBoardBackend(services: List<Pair<String, List<ServiceHealth>>>, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val dark = isDarkSurface()
     fun ink(h: ServiceHealth) = when (h) {
@@ -148,12 +221,8 @@ fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Mod
     }
 }
 
-/** One release in a [WhatsNew] list. */
-data class Release(val version: String, val date: String, val changes: List<Pair<String, String>>)
-
-/** Changes by version: a tag for the kind of change, then the change. */
 @Composable
-fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) {
+fun WhatsNewBackend(releases: List<Release>, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val kinds = releases.flatMap { it.changes }.map { it.first }.distinct()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Wide)) {
@@ -179,44 +248,8 @@ fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Even spacing that never falls under 18dp, so a scrolling row keeps its gaps. */
-private val HourSpread = object : Arrangement.Horizontal {
-    override val spacing = 18.dp
-    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
-        with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
-}
-
-/** Weather now and the hours ahead on one tonal card. */
 @Composable
-fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(Space.Loose)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(place, style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
-                Text("$degrees°", style = MaterialTheme.typography.displayLarge, color = c.onPrimaryContainer)
-                Text(summary, style = MaterialTheme.typography.bodyLarge, color = c.onPrimaryContainer)
-            }
-            ShapeBadge(icon, shape = androidx.compose.material3.MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = if (isLargeType()) Space.Vast else 104.dp)
-        }
-        // The hours spread across the card when they fit, and scroll when they do not.
-        BoxWithConstraints(Modifier.padding(top = 18.dp).fillMaxWidth()) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth), horizontalArrangement = HourSpread) {
-            hours.forEach { (time, ic, deg) ->
-                Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
-                    Text(time, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer)
-                    Icon(painterResource(ic), null, tint = c.onPrimaryContainer)
-                    Text("$deg°", style = MaterialTheme.typography.titleSmall, color = c.onPrimaryContainer)
-                }
-            }
-        }
-        }
-    }
-}
-
-/** A pass: what it is for, the code to scan, and the details people get asked for. */
-@Composable
-fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<String, String>>, modifier: Modifier = Modifier) {
+fun PassCardBackend(title: String, subtitle: String, code: String, fields: List<Pair<String, String>>, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     // Its own layer, so the ticket's notches are real holes and not painted dots.
     Column(modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(RoundedCornerShape(StudioShape.Showcase)).background(c.primary)) {
@@ -239,9 +272,8 @@ fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<St
     }
 }
 
-/** Buy box that stays with the reader: price, quantity and the button on one piece of glass. */
 @Composable
-fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: () -> Unit, modifier: Modifier = Modifier, buyLabel: String = "Add to cart") {
+fun GlassBuyBarBackend(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: () -> Unit, modifier: Modifier, buyLabel: String) {
     GlassPanel(style = GlassRole.SHOWCASE, modifier = modifier.fillMaxWidth()) {
         // The price is what must never be cut, so with large type the button takes its own line.
         if (isLargeType()) Column(Modifier.padding(Space.Compact), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -255,9 +287,8 @@ fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: 
     }
 }
 
-/** Compose box on glass: grows to five lines, and the send button only exists when there is something to send. */
 @Composable
-fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit, modifier: Modifier = Modifier, placeholder: String = "Message", onAttach: (() -> Unit)? = null) {
+fun GlassComposerBackend(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit, modifier: Modifier, placeholder: String, onAttach: (() -> Unit)?) {
     val c = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         if (onAttach != null) GlassIconButton(R.drawable.ic_add, "Attach", onAttach, size = 52.dp)
@@ -276,13 +307,8 @@ fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> 
     }
 }
 
-/** Corner radii of bubble [index]: runs from one person nest together, the last one keeps its tail corner. Pure, tested. */
-fun bubbleRun(senders: List<Boolean>, index: Int): Pair<Boolean, Boolean> =
-    (index == 0 || senders[index - 1] != senders[index]) to (index == senders.lastIndex || senders[index + 1] != senders[index])
-
-/** One message in a run; [first] and [last] come from [bubbleRun]. */
 @Composable
-fun RunBubble(text: String, mine: Boolean, first: Boolean, last: Boolean, modifier: Modifier = Modifier, time: String? = null, reaction: String? = null) {
+fun RunBubbleBackend(text: String, mine: Boolean, first: Boolean, last: Boolean, modifier: Modifier, time: String?, reaction: String?) {
     val c = MaterialTheme.colorScheme
     val big = 26.dp; val tight = Space.Small
     val shape = if (mine) RoundedCornerShape(big, if (first) big else tight, if (last) big else tight, big) else RoundedCornerShape(if (first) big else tight, big, big, if (last) big else tight)

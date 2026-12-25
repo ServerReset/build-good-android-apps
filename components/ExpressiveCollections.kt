@@ -54,31 +54,7 @@ fun flattenTree(roots: List<TreeNode>, open: Set<String>): List<Pair<TreeNode, I
 
 /** Files, categories, comments: anything that nests. */
 @Composable
-fun TreeView(roots: List<TreeNode>, open: Set<String>, onOpenChange: (Set<String>) -> Unit, modifier: Modifier = Modifier, selected: String? = null, onSelect: (TreeNode) -> Unit = {}) {
-    val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().animateContentSize(motion(Feel.STANDARD))) {
-        flattenTree(roots, open).forEach { (n, depth) ->
-            key(n.id) {
-                val branch = n.children.isNotEmpty()
-                val isOpen = n.id in open
-                val turn by animateFloatAsState(if (isOpen) 90f else 0f, motion(Feel.STANDARD), label = "treeTurn")
-                val on = n.id == selected
-                Row(
-                    Modifier.fillMaxWidth().padding(start = (depth * 20).dp).heightIn(min = Space.Broad).clip(GlassPill)
-                        .background(if (on) c.secondaryContainer else Color.Transparent)
-                        .clickable(role = Role.Button) { if (branch) onOpenChange(if (isOpen) open - n.id else open + n.id); onSelect(n) }
-                        .semantics { if (branch) stateDescription = if (isOpen) "Expanded" else "Collapsed"; this.selected = on }
-                        .padding(horizontal = Space.Medium),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (branch) Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(22.dp).graphicsLayer { rotationZ = turn }, tint = c.onSurfaceVariant) else Spacer(Modifier.width(22.dp))
-                    Icon(painterResource(n.icon ?: if (branch) (if (isOpen) R.drawable.ic_folder_open else R.drawable.ic_folder) else R.drawable.ic_description), null, Modifier.padding(horizontal = Space.Compact).size(22.dp), tint = if (branch) c.primary else c.onSurfaceVariant)
-                    Text(n.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
-}
+fun TreeView(roots: List<TreeNode>, open: Set<String>, onOpenChange: (Set<String>) -> Unit, modifier: Modifier = Modifier, selected: String? = null, onSelect: (TreeNode) -> Unit = {}) = TreeViewBackend(roots = roots, open = open, onOpenChange = onOpenChange, modifier = modifier, selected = selected, onSelect = onSelect)
 
 // ---- Long lists -------------------------------------------------------------------
 
@@ -94,76 +70,17 @@ fun alphabetIndex(names: List<String>): Map<Char, Int> {
 
 /** Contacts-style list with a glass letter strip: slide along it to jump, with the letter shown large. */
 @Composable
-fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (String) -> Unit = {}) {
-    val c = MaterialTheme.colorScheme
-    val sorted = remember(names) { names.sortedWith(String.CASE_INSENSITIVE_ORDER) }
-    val index = remember(sorted) { alphabetIndex(sorted) }
-    val letters = index.keys.toList()
-    val list = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    var held by remember { mutableStateOf<Char?>(null) }
-    Box(modifier) {
-        LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(end = Space.Gap)) {
-            items(sorted.size) { i ->
-                val first = index.values.contains(i)
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(StudioShape.Dialog)).clickable(role = Role.Button) { onClick(sorted[i]) }.padding(horizontal = Space.Small), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (first) letters[index.values.indexOf(i)].toString() else "", Modifier.width(Space.Deep).clearAndSetSemantics { }, style = MaterialTheme.typography.titleMedium, color = c.primary)
-                    ShapeAvatar(sorted[i], Modifier.clearAndSetSemantics { }, 42.dp)
-                    Text(sorted[i], Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-        if (letters.size > 1) {
-            GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.CenterEnd).padding(vertical = Space.Small).width(Space.Airy), elevation = 3.dp) {
-                Column(
-                    Modifier.padding(vertical = Space.Small).clearAndSetSemantics { }.pointerInput(letters) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown()
-                            fun at(y: Float) { val l = letters[slotAt(y, size.height.toFloat(), letters.size)]; if (l != held) { held = l; scope.launch { list.scrollToItem(index.getValue(l)) } } }
-                            down.consume(); at(down.position.y)
-                            drag(down.id) { it.consume(); at(it.position.y) }
-                            held = null
-                        }
-                    },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) { CappedType(1.15f) { Column(horizontalAlignment = Alignment.CenterHorizontally) { letters.forEach { Text(it.toString(), Modifier.width(Space.Airy), style = MaterialTheme.typography.labelSmall, color = if (it == held) c.primary else c.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) } } } }
-            }
-        }
-        held?.let {
-            GlassPanel(style = GlassRole.HERO, modifier = Modifier.align(Alignment.Center).size(96.dp)) { Text(it.toString(), style = MaterialTheme.typography.displaySmall) }
-        }
-    }
-}
+fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (String) -> Unit = {}) = AlphabetListBackend(names = names, modifier = modifier, onClick = onClick)
 
 /** Appears once the list has been scrolled away from its end; carries what arrived meanwhile. */
 @Composable
-fun JumpToLatest(visible: Boolean, unread: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(visible, modifier, enter = scaleIn(motion(Feel.EXPRESSIVE)) + fadeIn(), exit = scaleOut() + fadeOut()) {
-        if (unread > 0) GlassButton(if (unread == 1) "1 new message" else "${badgeText(unread)} new messages", onClick, icon = R.drawable.ic_keyboard_arrow_down, tone = GlassTone.PROMINENT)
-        else GlassIconButton(R.drawable.ic_keyboard_arrow_down, "Jump to latest", onClick)
-    }
-}
+fun JumpToLatest(visible: Boolean, unread: Int, onClick: () -> Unit, modifier: Modifier = Modifier) = JumpToLatestBackend(visible = visible, unread = unread, onClick = onClick, modifier = modifier)
 
 /** The foot of an endless list: loading, failed with a retry, or the end. */
 enum class ListTail { LOADING, ERROR, END }
 
 @Composable
-fun ListFooter(state: ListTail, onRetry: () -> Unit, modifier: Modifier = Modifier, endText: String = "You're all caught up") {
-    val c = MaterialTheme.colorScheme
-    Box(modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.Center) {
-        when (state) {
-            ListTail.LOADING -> @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class) androidx.compose.material3.LoadingIndicator(Modifier.semantics { contentDescription = "Loading more" })
-            ListTail.ERROR -> @OptIn(ExperimentalLayoutApi::class) FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Medium, Alignment.CenterHorizontally)) {
-                Text("Couldn't load more", style = MaterialTheme.typography.bodyLarge)
-                androidx.compose.material3.FilledTonalButton(onRetry) { Text("Try again") }
-            }
-            ListTail.END -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
-                ShapeBadge(R.drawable.ic_check, Modifier.popIn(), tone = ShapeTone.TERTIARY, size = 36.dp)
-                Text(endText, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
-            }
-        }
-    }
-}
+fun ListFooter(state: ListTail, onRetry: () -> Unit, modifier: Modifier = Modifier, endText: String = "You're all caught up") = ListFooterBackend(state = state, onRetry = onRetry, modifier = modifier, endText = endText)
 
 // ---- Layouts ----------------------------------------------------------------------
 
@@ -175,18 +92,7 @@ fun masonryColumns(heights: List<Int>, columns: Int): List<Int> {
 
 /** Uneven tiles packed into columns that follow the width. */
 @Composable
-fun Masonry(modifier: Modifier = Modifier, minColumn: Dp = 156.dp, gap: Dp = Space.Medium, content: @Composable () -> Unit) {
-    Layout(content, modifier) { items, con ->
-        val g = gap.roundToPx()
-        val cols = ((con.maxWidth + g) / (minColumn.roundToPx() + g)).coerceAtLeast(1)
-        val w = (con.maxWidth - g * (cols - 1)) / cols
-        val placed = items.map { it.measure(Constraints.fixedWidth(w)) }
-        val at = masonryColumns(placed.map { it.height + g }, cols)
-        val y = IntArray(cols)
-        val pos = placed.mapIndexed { i, p -> val o = IntOffset(at[i] * (w + g), y[at[i]]); y[at[i]] += p.height + g; o }
-        layout(con.maxWidth, ((y.maxOrNull() ?: 0) - g).coerceAtLeast(0)) { placed.forEachIndexed { i, p -> p.placeRelative(pos[i]) } }
-    }
-}
+fun Masonry(modifier: Modifier = Modifier, minColumn: Dp = 156.dp, gap: Dp = Space.Medium, content: @Composable () -> Unit) = MasonryBackend(modifier = modifier, minColumn = minColumn, gap = gap, content = content)
 
 /** What a released card does: -1 left, 1 right, 0 back to the deck. Pure, tested. */
 fun swipeVerdict(dx: Float, width: Float, velocity: Float): Int = when {
@@ -279,7 +185,136 @@ fun eventLanes(events: List<DayEvent>): List<Pair<Int, Int>> {
 
 /** A day as a column of hours with events in place and a line at [now]. */
 @Composable
-fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int = 8, to: Int = 18, now: Int? = null, hourHeight: Dp = Space.Vast, onClick: (DayEvent) -> Unit = {}) {
+fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int = 8, to: Int = 18, now: Int? = null, hourHeight: Dp = Space.Vast, onClick: (DayEvent) -> Unit = {}) = DayScheduleBackend(events = events, modifier = modifier, from = from, to = to, now = now, hourHeight = hourHeight, onClick = onClick)
+
+// ---- Board ------------------------------------------------------------------------
+
+data class BoardTask(val id: String, val title: String, val tag: String? = null, val owner: String? = null)
+
+/** Moves card [id] to column [to] (on top), leaving every other card where it was. Pure, tested. */
+fun moveCard(board: Map<String, List<BoardTask>>, id: String, to: String): Map<String, List<BoardTask>> {
+    val card = board.values.flatten().firstOrNull { it.id == id } ?: return board
+    if (to !in board || board.getValue(to).any { it.id == id }) return board
+    return board.mapValues { (name, cards) -> if (name == to) listOf(card) + cards else cards.filter { it.id != id } }
+}
+
+/** Columns of cards. Each card carries a move menu, so moving never depends on dragging. */
+@Composable
+fun BoardView(board: Map<String, List<BoardTask>>, onMove: (id: String, to: String) -> Unit, modifier: Modifier = Modifier) = BoardViewBackend(board = board, onMove = onMove, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TreeViewBackend(roots: List<TreeNode>, open: Set<String>, onOpenChange: (Set<String>) -> Unit, modifier: Modifier, selected: String?, onSelect: (TreeNode) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().animateContentSize(motion(Feel.STANDARD))) {
+        flattenTree(roots, open).forEach { (n, depth) ->
+            key(n.id) {
+                val branch = n.children.isNotEmpty()
+                val isOpen = n.id in open
+                val turn by animateFloatAsState(if (isOpen) 90f else 0f, motion(Feel.STANDARD), label = "treeTurn")
+                val on = n.id == selected
+                Row(
+                    Modifier.fillMaxWidth().padding(start = (depth * 20).dp).heightIn(min = Space.Broad).clip(GlassPill)
+                        .background(if (on) c.secondaryContainer else Color.Transparent)
+                        .clickable(role = Role.Button) { if (branch) onOpenChange(if (isOpen) open - n.id else open + n.id); onSelect(n) }
+                        .semantics { if (branch) stateDescription = if (isOpen) "Expanded" else "Collapsed"; this.selected = on }
+                        .padding(horizontal = Space.Medium),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (branch) Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(22.dp).graphicsLayer { rotationZ = turn }, tint = c.onSurfaceVariant) else Spacer(Modifier.width(22.dp))
+                    Icon(painterResource(n.icon ?: if (branch) (if (isOpen) R.drawable.ic_folder_open else R.drawable.ic_folder) else R.drawable.ic_description), null, Modifier.padding(horizontal = Space.Compact).size(22.dp), tint = if (branch) c.primary else c.onSurfaceVariant)
+                    Text(n.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AlphabetListBackend(names: List<String>, modifier: Modifier, onClick: (String) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val sorted = remember(names) { names.sortedWith(String.CASE_INSENSITIVE_ORDER) }
+    val index = remember(sorted) { alphabetIndex(sorted) }
+    val letters = index.keys.toList()
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var held by remember { mutableStateOf<Char?>(null) }
+    Box(modifier) {
+        LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(end = Space.Gap)) {
+            items(sorted.size) { i ->
+                val first = index.values.contains(i)
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(StudioShape.Dialog)).clickable(role = Role.Button) { onClick(sorted[i]) }.padding(horizontal = Space.Small), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (first) letters[index.values.indexOf(i)].toString() else "", Modifier.width(Space.Deep).clearAndSetSemantics { }, style = MaterialTheme.typography.titleMedium, color = c.primary)
+                    ShapeAvatar(sorted[i], Modifier.clearAndSetSemantics { }, 42.dp)
+                    Text(sorted[i], Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        if (letters.size > 1) {
+            GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.CenterEnd).padding(vertical = Space.Small).width(Space.Airy), elevation = 3.dp) {
+                Column(
+                    Modifier.padding(vertical = Space.Small).clearAndSetSemantics { }.pointerInput(letters) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            fun at(y: Float) { val l = letters[slotAt(y, size.height.toFloat(), letters.size)]; if (l != held) { held = l; scope.launch { list.scrollToItem(index.getValue(l)) } } }
+                            down.consume(); at(down.position.y)
+                            drag(down.id) { it.consume(); at(it.position.y) }
+                            held = null
+                        }
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) { CappedType(1.15f) { Column(horizontalAlignment = Alignment.CenterHorizontally) { letters.forEach { Text(it.toString(), Modifier.width(Space.Airy), style = MaterialTheme.typography.labelSmall, color = if (it == held) c.primary else c.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) } } } }
+            }
+        }
+        held?.let {
+            GlassPanel(style = GlassRole.HERO, modifier = Modifier.align(Alignment.Center).size(96.dp)) { Text(it.toString(), style = MaterialTheme.typography.displaySmall) }
+        }
+    }
+}
+
+@Composable
+fun JumpToLatestBackend(visible: Boolean, unread: Int, onClick: () -> Unit, modifier: Modifier) {
+    AnimatedVisibility(visible, modifier, enter = scaleIn(motion(Feel.EXPRESSIVE)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+        if (unread > 0) GlassButton(if (unread == 1) "1 new message" else "${badgeText(unread)} new messages", onClick, icon = R.drawable.ic_keyboard_arrow_down, tone = GlassTone.PROMINENT)
+        else GlassIconButton(R.drawable.ic_keyboard_arrow_down, "Jump to latest", onClick)
+    }
+}
+
+@Composable
+fun ListFooterBackend(state: ListTail, onRetry: () -> Unit, modifier: Modifier, endText: String) {
+    val c = MaterialTheme.colorScheme
+    Box(modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.Center) {
+        when (state) {
+            ListTail.LOADING -> @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class) androidx.compose.material3.LoadingIndicator(Modifier.semantics { contentDescription = "Loading more" })
+            ListTail.ERROR -> @OptIn(ExperimentalLayoutApi::class) FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Medium, Alignment.CenterHorizontally)) {
+                Text("Couldn't load more", style = MaterialTheme.typography.bodyLarge)
+                androidx.compose.material3.FilledTonalButton(onRetry) { Text("Try again") }
+            }
+            ListTail.END -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
+                ShapeBadge(R.drawable.ic_check, Modifier.popIn(), tone = ShapeTone.TERTIARY, size = 36.dp)
+                Text(endText, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun MasonryBackend(modifier: Modifier, minColumn: Dp, gap: Dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { items, con ->
+        val g = gap.roundToPx()
+        val cols = ((con.maxWidth + g) / (minColumn.roundToPx() + g)).coerceAtLeast(1)
+        val w = (con.maxWidth - g * (cols - 1)) / cols
+        val placed = items.map { it.measure(Constraints.fixedWidth(w)) }
+        val at = masonryColumns(placed.map { it.height + g }, cols)
+        val y = IntArray(cols)
+        val pos = placed.mapIndexed { i, p -> val o = IntOffset(at[i] * (w + g), y[at[i]]); y[at[i]] += p.height + g; o }
+        layout(con.maxWidth, ((y.maxOrNull() ?: 0) - g).coerceAtLeast(0)) { placed.forEachIndexed { i, p -> p.placeRelative(pos[i]) } }
+    }
+}
+
+@Composable
+fun DayScheduleBackend(events: List<DayEvent>, modifier: Modifier, from: Int, to: Int, now: Int?, hourHeight: Dp, onClick: (DayEvent) -> Unit) {
     val c = MaterialTheme.colorScheme
     val lanes = remember(events) { eventLanes(events) }
     val big = LocalDensity.current.fontScale.coerceIn(1f, 2f)
@@ -317,20 +352,8 @@ fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int
     }
 }
 
-// ---- Board ------------------------------------------------------------------------
-
-data class BoardTask(val id: String, val title: String, val tag: String? = null, val owner: String? = null)
-
-/** Moves card [id] to column [to] (on top), leaving every other card where it was. Pure, tested. */
-fun moveCard(board: Map<String, List<BoardTask>>, id: String, to: String): Map<String, List<BoardTask>> {
-    val card = board.values.flatten().firstOrNull { it.id == id } ?: return board
-    if (to !in board || board.getValue(to).any { it.id == id }) return board
-    return board.mapValues { (name, cards) -> if (name == to) listOf(card) + cards else cards.filter { it.id != id } }
-}
-
-/** Columns of cards. Each card carries a move menu, so moving never depends on dragging. */
 @Composable
-fun BoardView(board: Map<String, List<BoardTask>>, onMove: (id: String, to: String) -> Unit, modifier: Modifier = Modifier) {
+fun BoardViewBackend(board: Map<String, List<BoardTask>>, onMove: (id: String, to: String) -> Unit, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
         board.forEach { (name, cards) ->

@@ -64,7 +64,21 @@ fun streakLabel(days: Int): String {
 }
 
 @Composable
-fun RomanCard(number: Int, modifier: Modifier = Modifier) {
+fun RomanCard(number: Int, modifier: Modifier = Modifier) = RomanCardBackend(number = number, modifier = modifier)
+
+@Composable
+fun TempCard(celsius: Float, modifier: Modifier = Modifier) = TempCardBackend(celsius = celsius, modifier = modifier)
+
+@Composable
+fun EllipsisCard(text: String, modifier: Modifier = Modifier) = EllipsisCardBackend(text = text, modifier = modifier)
+
+@Composable
+fun RankStreakCard(rank: Int, total: Int, streakDays: Int, modifier: Modifier = Modifier) = RankStreakCardBackend(rank = rank, total = total, streakDays = streakDays, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RomanCardBackend(number: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -75,7 +89,7 @@ fun RomanCard(number: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TempCard(celsius: Float, modifier: Modifier = Modifier) {
+fun TempCardBackend(celsius: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -86,7 +100,7 @@ fun TempCard(celsius: Float, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EllipsisCard(text: String, modifier: Modifier = Modifier) {
+fun EllipsisCardBackend(text: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -98,7 +112,7 @@ fun EllipsisCard(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RankStreakCard(rank: Int, total: Int, streakDays: Int, modifier: Modifier = Modifier) {
+fun RankStreakCardBackend(rank: Int, total: Int, streakDays: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {

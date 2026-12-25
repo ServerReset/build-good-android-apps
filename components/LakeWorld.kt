@@ -171,14 +171,7 @@ private fun Typography.rounded(): Typography {
 /** The theme around it stays in charge of light or dark and of text size; this brings the hour's colour and the type. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun LakeTheme(hour: LakeHour, content: @Composable () -> Unit) {
-    val dark = isDarkSurface()
-    val base = MaterialTheme.typography
-    MaterialExpressiveTheme(
-        colorScheme = remember(hour, dark) { lakeScheme(hour, dark) }, motionScheme = MotionScheme.expressive(), shapes = MaterialTheme.shapes,
-        typography = remember(base) { base.rounded() }, content = content,
-    )
-}
+fun LakeTheme(hour: LakeHour, content: @Composable () -> Unit) = LakeThemeBackend(hour = hour, content = content)
 
 // ---- Scene -------------------------------------------------------------------------
 
@@ -188,24 +181,7 @@ fun LakeTheme(hour: LakeHour, content: @Composable () -> Unit) {
  * and a bright moon dims so words can pass over it.
  */
 @Composable
-fun LakeScene(hour: LakeHour, modifier: Modifier = Modifier, dark: Boolean = isDarkSurface(), alive: Boolean = true, cabin: Boolean = true, scroll: () -> Float = { 0f }) {
-    val calm = LocalReduceMotion.current
-    val target = remember(hour, dark) { lakeLook(hour, dark) }
-    var from by remember { mutableStateOf(target) }
-    var to by remember { mutableStateOf(target) }
-    val turn = remember { Animatable(1f) }
-    LaunchedEffect(target) {
-        if (target === to) return@LaunchedEffect
-        from = from.mix(to, turn.value); to = target
-        if (calm) turn.snapTo(1f) else { turn.snapTo(0f); turn.animateTo(1f, tween(Timing.BEAT, easing = FastOutSlowInEasing)) }
-    }
-    // Slow things (clouds, ripples, twinkles) need ten frames a second, not a hundred and twenty.
-    var time by remember { mutableFloatStateOf(4f) }
-    val live = alive && !calm && LocalPowerTier.current == PowerTier.LIQUID
-    LaunchedEffect(live) { while (live) { delay(Timing.TICK_CLOCK); time += 0.1f } }
-    val path = remember { Path() }
-    Canvas(modifier.fillMaxSize()) { drawLake(from.mix(to, turn.value).quieted(if (dark) (scroll() / 160.dp.toPx()).coerceIn(0f, 1f) else 0f), time, scroll(), dark, cabin, path) }
-}
+fun LakeScene(hour: LakeHour, modifier: Modifier = Modifier, dark: Boolean = isDarkSurface(), alive: Boolean = true, cabin: Boolean = true, scroll: () -> Float = { 0f }) = LakeSceneBackend(hour = hour, modifier = modifier, dark = dark, alive = alive, cabin = cabin, scroll = scroll)
 
 private fun seeded(i: Int, salt: Int): Float { val v = sin(i * 127.1f + salt * 311.7f) * 43758.547f; return v - kotlin.math.floor(v) }
 
@@ -325,11 +301,7 @@ fun coverOf(title: String): Pair<Int, Int> { val h = title.fold(7) { a, ch -> a 
 
 /** A small poster for anything that has a name and no picture: six motifs, six sets of ink. */
 @Composable
-fun CoverArt(title: String, modifier: Modifier = Modifier) {
-    val (motif, ink) = remember(title) { coverOf(title) }
-    val path = remember { Path() }
-    Canvas(modifier.fillMaxSize()) { clipRect { drawCover(motif, Inks[ink], path) } }
-}
+fun CoverArt(title: String, modifier: Modifier = Modifier) = CoverArtBackend(title = title, modifier = modifier)
 
 private fun DrawScope.drawCover(motif: Int, ink: List<Color>, path: Path) {
     val (bg, a, b, deep) = ink
@@ -371,4 +343,43 @@ private fun DrawScope.drawCover(motif: Int, ink: List<Color>, path: Path) {
             drawCircle(a, s * 0.13f, Offset(w * 0.80f, h * 0.20f)); drawCircle(b, s * 0.055f, Offset(w * 0.80f, h * 0.20f))
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LakeThemeBackend(hour: LakeHour, content: @Composable () -> Unit) {
+    val dark = isDarkSurface()
+    val base = MaterialTheme.typography
+    MaterialExpressiveTheme(
+        colorScheme = remember(hour, dark) { lakeScheme(hour, dark) }, motionScheme = MotionScheme.expressive(), shapes = MaterialTheme.shapes,
+        typography = remember(base) { base.rounded() }, content = content,
+    )
+}
+
+@Composable
+fun LakeSceneBackend(hour: LakeHour, modifier: Modifier, dark: Boolean, alive: Boolean, cabin: Boolean, scroll: () -> Float) {
+    val calm = LocalReduceMotion.current
+    val target = remember(hour, dark) { lakeLook(hour, dark) }
+    var from by remember { mutableStateOf(target) }
+    var to by remember { mutableStateOf(target) }
+    val turn = remember { Animatable(1f) }
+    LaunchedEffect(target) {
+        if (target === to) return@LaunchedEffect
+        from = from.mix(to, turn.value); to = target
+        if (calm) turn.snapTo(1f) else { turn.snapTo(0f); turn.animateTo(1f, tween(Timing.BEAT, easing = FastOutSlowInEasing)) }
+    }
+    // Slow things (clouds, ripples, twinkles) need ten frames a second, not a hundred and twenty.
+    var time by remember { mutableFloatStateOf(4f) }
+    val live = alive && !calm && LocalPowerTier.current == PowerTier.LIQUID
+    LaunchedEffect(live) { while (live) { delay(Timing.TICK_CLOCK); time += 0.1f } }
+    val path = remember { Path() }
+    Canvas(modifier.fillMaxSize()) { drawLake(from.mix(to, turn.value).quieted(if (dark) (scroll() / 160.dp.toPx()).coerceIn(0f, 1f) else 0f), time, scroll(), dark, cabin, path) }
+}
+
+@Composable
+fun CoverArtBackend(title: String, modifier: Modifier) {
+    val (motif, ink) = remember(title) { coverOf(title) }
+    val path = remember { Path() }
+    Canvas(modifier.fillMaxSize()) { clipRect { drawCover(motif, Inks[ink], path) } }
 }

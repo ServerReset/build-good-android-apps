@@ -53,7 +53,24 @@ fun SearchableSettings(
     entries: List<SettingsEntry>,
     modifier: Modifier = Modifier,
     onEntryClick: (SettingsEntry) -> Unit = {},
-) {
+) = SearchableSettingsBackend(entries = entries, modifier = modifier, onEntryClick = onEntryClick)
+
+/**
+ * A group of switch rows over one card, each toggling independently - the
+ * "notification preferences" block every settings screen has.
+ */
+@Composable
+fun ToggleRowGroup(
+    title: String,
+    items: List<Pair<String, Boolean>>,
+    onToggle: (index: Int, checked: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) = ToggleRowGroupBackend(title = title, items = items, onToggle = onToggle, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SearchableSettingsBackend(entries: List<SettingsEntry>, modifier: Modifier, onEntryClick: (SettingsEntry) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var query by remember { mutableStateOf("") }
     val shown = remember(query, entries) { filterSettings(query, entries) }
@@ -102,17 +119,8 @@ fun SearchableSettings(
     }
 }
 
-/**
- * A group of switch rows over one card, each toggling independently - the
- * "notification preferences" block every settings screen has.
- */
 @Composable
-fun ToggleRowGroup(
-    title: String,
-    items: List<Pair<String, Boolean>>,
-    onToggle: (index: Int, checked: Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ToggleRowGroupBackend(title: String, items: List<Pair<String, Boolean>>, onToggle: (index: Int, checked: Boolean) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = Space.Snug, bottom = Space.Cozy))

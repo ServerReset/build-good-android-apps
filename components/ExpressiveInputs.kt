@@ -52,26 +52,7 @@ internal fun FieldShell(
     error: String? = null,
     helper: String? = null,
     content: @Composable () -> Unit,
-) {
-    val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(StudioShape.Field)
-    val edge by animateColorAsState(if (error != null) c.error else if (focused) c.primary else Color.Transparent, label = "fieldEdge")
-    Column(modifier.fillMaxWidth()) {
-        Column(
-            Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainerHighest).border(Space.Tiny, edge, shape).padding(horizontal = 18.dp, vertical = Space.Compact),
-        ) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = if (error != null) c.error else if (focused) c.primary else c.onSurfaceVariant)
-            content()
-        }
-        val note = error ?: helper
-        if (note != null) {
-            Text(
-                note, Modifier.padding(horizontal = 18.dp, vertical = Space.Cozy).then(if (error != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
-                style = MaterialTheme.typography.bodySmall, color = if (error != null) c.error else c.onSurfaceVariant,
-            )
-        }
-    }
-}
+) = FieldShellBackend(label = label, focused = focused, modifier = modifier, error = error, helper = helper, content = content)
 
 /** A labelled field with helper, error and counter in one place. Multi-line when [minLines] > 1. */
 @Composable
@@ -86,28 +67,7 @@ fun ExpressiveField(
     minLines: Int = 1,
     maxChars: Int? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-) {
-    val c = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val count = maxChars?.let { "${value.length} of $it" }
-    val message = error
-    FieldShell(label, focused, modifier, message, listOfNotNull(helper, count).joinToString("  ·  ").ifEmpty { null }) {
-        BasicTextField(
-            value, { onValueChange(if (maxChars != null) it.take(maxChars) else it) },
-            Modifier.fillMaxWidth().heightIn(min = 30.dp).semantics { contentDescription = label; if (message != null) error(message) },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.onSurface),
-            singleLine = minLines == 1, minLines = minLines,
-            interactionSource = interaction, cursorBrush = SolidColor(c.primary), keyboardOptions = keyboardOptions,
-            decorationBox = { inner ->
-                Box(contentAlignment = Alignment.TopStart) {
-                    if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
-                    inner()
-                }
-            },
-        )
-    }
-}
+) = ExpressiveFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, helper = helper, error = error, minLines = minLines, maxChars = maxChars, keyboardOptions = keyboardOptions)
 
 /** Suggestions for [query]: starts-with first, then contains, never the exact text again. Pure, tested. */
 fun rankSuggestions(query: String, options: List<String>, limit: Int = 5): List<String> {
@@ -120,122 +80,20 @@ fun rankSuggestions(query: String, options: List<String>, limit: Int = 5): List<
 
 /** Free text with suggestions opening under it as part of the same surface. */
 @Composable
-fun AutocompleteField(value: String, onValueChange: (String) -> Unit, options: List<String>, label: String, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    var open by remember { mutableStateOf(false) }
-    val hits = remember(value, options) { rankSuggestions(value, options) }
-    Column(modifier) {
-        ExpressiveField(value, { open = true; onValueChange(it) }, label)
-        AnimatedVisibility(open && hits.isNotEmpty(), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-            Column(Modifier.padding(top = Space.Snug).fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHigh)) {
-                hits.forEach { hit ->
-                    val at = hit.indexOf(value.trim(), ignoreCase = true)
-                    val text = buildAnnotatedString {
-                        append(hit)
-                        if (at >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.primary), at, at + value.trim().length)
-                    }
-                    Box(Modifier.fillMaxWidth().heightIn(min = Space.Broad).clickable(role = Role.Button) { open = false; onValueChange(hit) }.padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
-                        Text(text, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        }
-    }
-}
+fun AutocompleteField(value: String, onValueChange: (String) -> Unit, options: List<String>, label: String, modifier: Modifier = Modifier) = AutocompleteFieldBackend(value = value, onValueChange = onValueChange, options = options, label = label, modifier = modifier)
 
 /** Pick several; what is picked shows as removable chips above the choices. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MultiSelectField(options: List<String>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit, label: String, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    var open by remember { mutableStateOf(false) }
-    val turn by animateFloatAsState(if (open) 180f else 0f, motion(Feel.STANDARD), label = "multiTurn")
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHighest)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.DropdownList, onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(horizontal = 18.dp, vertical = Space.Small),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
-                Text(if (selected.isEmpty()) "None" else options.filter { it in selected }.joinToString(), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.graphicsLayer { rotationZ = turn })
-        }
-        AnimatedVisibility(open) {
-            Column(Modifier.padding(bottom = Space.Small)) {
-                options.forEach { o ->
-                    val on = o in selected
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = Space.Broad).toggleable(on, role = Role.Checkbox) { onSelectedChange(if (it) selected + o else selected - o) }.padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        androidx.compose.material3.Checkbox(on, null)
-                        Text(o, Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        }
-    }
-}
+fun MultiSelectField(options: List<String>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit, label: String, modifier: Modifier = Modifier) = MultiSelectFieldBackend(options = options, selected = selected, onSelectedChange = onSelectedChange, label = label, modifier = modifier)
 
 /** A spinning column of values with the current one in a lens. */
 @Composable
-fun WheelPicker(items: List<String>, selected: Int, onSelect: (Int) -> Unit, label: String, modifier: Modifier = Modifier, visible: Int = 5) {
-    val c = MaterialTheme.colorScheme
-    val row = 44.dp
-    val list = rememberLazyListState(selected.coerceIn(0, maxOf(0, items.lastIndex)))
-    val scope = rememberCoroutineScope()
-    val px = with(LocalDensity.current) { row.toPx() }
-    val pick by rememberUpdatedState(onSelect)
-    val now by rememberUpdatedState(selected)
-    val centre by remember { derivedStateOf { (list.firstVisibleItemIndex + (list.firstVisibleItemScrollOffset / px).roundToInt()).coerceIn(0, maxOf(0, items.lastIndex)) } }
-    LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (!it && centre != now) pick(centre) } }
-    LaunchedEffect(selected) { if (!list.isScrollInProgress && centre != selected) list.animateScrollToItem(selected.coerceIn(0, maxOf(0, items.lastIndex))) }
-    Box(
-        modifier.height(row * visible).semantics(mergeDescendants = true) {
-            contentDescription = label
-            stateDescription = items.getOrElse(centre) { "" }
-            progressBarRangeInfo = ProgressBarRangeInfo(centre.toFloat(), 0f..maxOf(1, items.lastIndex).toFloat(), maxOf(0, items.size - 2))
-            setProgress { v -> val i = v.roundToInt().coerceIn(0, items.lastIndex); scope.launch { list.scrollToItem(i) }; pick(i); true }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.fillMaxWidth().height(row).drawBehind { drawLens(0f, 0f, size.width, size.height, c.secondaryContainer) })
-        LazyColumn(
-            Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
-                drawContent()
-                drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.36f to Color.Black, 0.64f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-            }.clearAndSetSemantics { },
-            state = list,
-            flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(list),
-            contentPadding = PaddingValues(vertical = row * ((visible - 1) / 2)),
-        ) {
-            items(items.size) { i ->
-                Box(
-                    Modifier.fillMaxWidth().height(row).graphicsLayer {
-                        val off = i - (list.firstVisibleItemIndex + list.firstVisibleItemScrollOffset / px)
-                        rotationX = (-off * 18f).coerceIn(-60f, 60f)
-                        val s = 1f - 0.07f * abs(off).coerceAtMost(3f)
-                        scaleX = s; scaleY = s
-                    }.clickable(remember { MutableInteractionSource() }, null) { scope.launch { list.animateScrollToItem(i) } },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(items[i], style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = if (i == centre) c.onSecondaryContainer else c.onSurfaceVariant, maxLines = 1)
-                }
-            }
-        }
-    }
-}
+fun WheelPicker(items: List<String>, selected: Int, onSelect: (Int) -> Unit, label: String, modifier: Modifier = Modifier, visible: Int = 5) = WheelPickerBackend(items = items, selected = selected, onSelect = onSelect, label = label, modifier = modifier, visible = visible)
 
 /** Hours and minutes on two wheels. */
 @Composable
-fun WheelTimePicker(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
-        WheelPicker((0..23).map { "%02d".format(java.util.Locale.ROOT, it) }, hour, { onChange(it, minute) }, "Hour", Modifier.weight(1f))
-        Text(":", style = MaterialTheme.typography.headlineMedium)
-        WheelPicker((0..59).map { "%02d".format(java.util.Locale.ROOT, it) }, minute, { onChange(hour, it) }, "Minute", Modifier.weight(1f))
-    }
-}
+fun WheelTimePicker(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier) = WheelTimePickerBackend(hour = hour, minute = minute, onChange = onChange, modifier = modifier)
 
 /** Degrees clockwise from the dial's start (lower left, 270 of travel) for a touch relative to the centre. Pure, tested. */
 fun dialFraction(dx: Float, dy: Float): Float {
@@ -251,58 +109,7 @@ fun DialKnob(
     value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, label: String,
     modifier: Modifier = Modifier, size: Dp = 200.dp, steps: Int = 0, caption: String? = null,
     format: (Float) -> String = { it.roundToInt().toString() },
-) {
-    val c = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val now by rememberUpdatedState(value)
-    val touch = rememberTouch()
-    val onChange by rememberUpdatedState(onValueChange)
-    val set: (Float) -> Unit = { v -> if (steps > 0 && v != now) touch(Touch.TICK); onChange(v) }
-    val f by animateFloatAsState(trackFraction(value, range), motion(Feel.QUICK), label = "dial")
-    val knob = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie7Sided)
-    Box(
-        modifier.size(size)
-            .semantics(mergeDescendants = true) {
-                contentDescription = label; stateDescription = format(value)
-                progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range), range, steps)
-                setProgress { set(trackValue(trackFraction(it, range), range, steps)); true }
-            }
-            .keyNudge(range, steps, { now }, { set(it) })
-            .focusable(true, interaction).focusRing(focused, CircleShape)
-            .pointerInput(range, steps) {
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    fun at(p: Offset) = set(trackValue(dialFraction(p.x - this.size.width / 2f, p.y - this.size.height / 2f), range, steps))
-                    down.consume(); at(down.position)
-                    drag(down.id) { it.consume(); at(it.position) }
-                }
-            }
-            .drawBehind {
-                val w = 18.dp.toPx()
-                val box = Size(this.size.width - w, this.size.height - w)
-                val tl = Offset(w / 2, w / 2)
-                drawArc(c.surfaceContainerHighest, 135f, 270f, false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
-                // The arc warms along its length, and small ticks light up as it passes them.
-                val hot = Brush.sweepGradient(0f to lerp(c.tertiary, c.primary, 0.62f), 0.12f to c.primary, 0.25f to c.tertiary, 0.375f to c.tertiary, 1f to lerp(c.tertiary, c.primary, 0.62f))
-                if (f > 0f) drawArc(hot, 135f, 270f * f.coerceIn(0f, 1f), false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
-                for (k in 0..18) { val g = Math.toRadians(135.0 + 15.0 * k); val on = k / 18f <= f + 0.001f; val at = box.width / 2 - 22.dp.toPx(); drawCircle(if (on) c.primary else c.outlineVariant, (if (on) 2.6f else 1.8f).dp.toPx(), center + Offset((cos(g) * at).toFloat(), (sin(g) * at).toFloat())) }
-                val a = Math.toRadians(135.0 + 270.0 * f)
-                val r = box.width / 2
-                val p = center + Offset((cos(a) * r).toFloat(), (sin(a) * r).toFloat())
-                drawCircle(Color.Black.copy(alpha = 0.18f), 18.dp.toPx(), p + Offset(0f, Space.Tiny.toPx()))
-                val d = 36.dp.toPx()
-                translate(p.x - d / 2, p.y - d / 2) { drawOutline(MorphShape(knob, 0f, 540f * f).createOutline(Size(d, d), layoutDirection, this), Color.White) }
-                drawCircle(c.primary, Space.Cozy.toPx(), p)
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(Modifier.clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(format(value), style = MaterialTheme.typography.displayMedium, maxLines = 1)
-            if (caption != null) Text(caption, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
-        }
-    }
-}
+) = DialKnobBackend(value = value, onValueChange = onValueChange, range = range, label = label, modifier = modifier, size = size, steps = steps, caption = caption, format = format)
 
 /** Arrow keys, Home and End for anything with a range. */
 internal fun Modifier.keyNudge(range: ClosedFloatingPointRange<Float>, steps: Int, get: () -> Float, set: (Float) -> Unit): Modifier =
@@ -326,35 +133,7 @@ fun wheelColor(dx: Float, dy: Float, radius: Float): Pair<Float, Float> {
 
 /** The full colour wheel: angle is hue, distance is saturation. Pair with a slider for brightness. */
 @Composable
-fun ColorWheel(hue: Float, saturation: Float, onChange: (Float, Float) -> Unit, modifier: Modifier = Modifier, value: Float = 1f, size: Dp = 220.dp) {
-    val set by rememberUpdatedState(onChange)
-    Canvas(
-        modifier.size(size).semantics {
-            contentDescription = "Colour wheel"
-            stateDescription = "Hue ${hue.roundToInt()}, saturation ${(saturation * 100).roundToInt()}%"
-            progressBarRangeInfo = ProgressBarRangeInfo(hue, 0f..360f)
-            setProgress { set(it.coerceIn(0f, 360f), saturation); true }
-        }.keyNudge(0f..360f, 0, { hue }, { set(it, saturation) }).focusable()
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val r = this.size.width / 2f
-                    val down = awaitFirstDown()
-                    fun at(p: Offset) { val (h, s) = wheelColor(p.x - r, p.y - r, r); set(h, s) }
-                    down.consume(); at(down.position)
-                    drag(down.id) { it.consume(); at(it.position) }
-                }
-            },
-    ) {
-        val r = this.size.minDimension / 2
-        drawCircle(Brush.sweepGradient((0..12).map { Color.hsv(it * 30f % 360f, 1f, value) }), r)
-        drawCircle(Brush.radialGradient(listOf(Color.hsv(0f, 0f, value), Color.hsv(0f, 0f, value).copy(alpha = 0f)), radius = r), r)
-        val a = Math.toRadians(hue.toDouble())
-        val p = center + Offset((cos(a) * r * saturation).toFloat(), (sin(a) * r * saturation).toFloat())
-        drawCircle(Color.Black.copy(alpha = 0.25f), Space.Roomy.toPx(), p)
-        drawCircle(Color.White, Space.Trim.toPx(), p)
-        drawCircle(Color.hsv(hue.coerceIn(0f, 360f), saturation, value), Space.Compact.toPx(), p)
-    }
-}
+fun ColorWheel(hue: Float, saturation: Float, onChange: (Float, Float) -> Unit, modifier: Modifier = Modifier, value: Float = 1f, size: Dp = 220.dp) = ColorWheelBackend(hue = hue, saturation = saturation, onChange = onChange, modifier = modifier, value = value, size = size)
 
 /** Drag the thumb across to confirm something that cannot be undone. TalkBack and keyboards get a plain action. */
 @Composable
@@ -426,7 +205,269 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
 fun HistogramRange(
     counts: List<Int>, selected: ClosedFloatingPointRange<Float>, onSelectedChange: (ClosedFloatingPointRange<Float>) -> Unit,
     range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier = Modifier, format: (Float) -> String = { it.roundToInt().toString() },
-) {
+) = HistogramRangeBackend(counts = counts, selected = selected, onSelectedChange = onSelectedChange, range = range, label = label, modifier = modifier, format = format)
+
+/** A two-axis pad (pan and tilt, tone and warmth). Both values run -1..1. */
+@Composable
+fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, modifier: Modifier = Modifier, recentre: Boolean = false) = XYPadBackend(x = x, y = y, onChange = onChange, label = label, modifier = modifier, recentre = recentre)
+
+/** Where files go: says what it takes, and shows what it got. */
+@Composable
+fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifier = Modifier, files: List<String> = emptyList(), onRemove: (String) -> Unit = {}) = DropZoneBackend(title = title, hint = hint, onBrowse = onBrowse, modifier = modifier, files = files, onRemove = onRemove)
+
+/** The bar that appears when a form has changes, and leaves when it does not. */
+@Composable
+fun SaveBar(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifier: Modifier = Modifier, message: String = "Unsaved changes") = SaveBarBackend(visible = visible, onSave = onSave, onDiscard = onDiscard, modifier = modifier, message = message)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+internal fun FieldShellBackend(label: String, focused: Boolean, modifier: Modifier, error: String?, helper: String?, content: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(StudioShape.Field)
+    val edge by animateColorAsState(if (error != null) c.error else if (focused) c.primary else Color.Transparent, label = "fieldEdge")
+    Column(modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainerHighest).border(Space.Tiny, edge, shape).padding(horizontal = 18.dp, vertical = Space.Compact),
+        ) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = if (error != null) c.error else if (focused) c.primary else c.onSurfaceVariant)
+            content()
+        }
+        val note = error ?: helper
+        if (note != null) {
+            Text(
+                note, Modifier.padding(horizontal = 18.dp, vertical = Space.Cozy).then(if (error != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
+                style = MaterialTheme.typography.bodySmall, color = if (error != null) c.error else c.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+fun ExpressiveFieldBackend(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier, placeholder: String, helper: String?, error: String?, minLines: Int, maxChars: Int?, keyboardOptions: KeyboardOptions) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val count = maxChars?.let { "${value.length} of $it" }
+    val message = error
+    FieldShell(label, focused, modifier, message, listOfNotNull(helper, count).joinToString("  ·  ").ifEmpty { null }) {
+        BasicTextField(
+            value, { onValueChange(if (maxChars != null) it.take(maxChars) else it) },
+            Modifier.fillMaxWidth().heightIn(min = 30.dp).semantics { contentDescription = label; if (message != null) error(message) },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.onSurface),
+            singleLine = minLines == 1, minLines = minLines,
+            interactionSource = interaction, cursorBrush = SolidColor(c.primary), keyboardOptions = keyboardOptions,
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.TopStart) {
+                    if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+                    inner()
+                }
+            },
+        )
+    }
+}
+
+@Composable
+fun AutocompleteFieldBackend(value: String, onValueChange: (String) -> Unit, options: List<String>, label: String, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(false) }
+    val hits = remember(value, options) { rankSuggestions(value, options) }
+    Column(modifier) {
+        ExpressiveField(value, { open = true; onValueChange(it) }, label)
+        AnimatedVisibility(open && hits.isNotEmpty(), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Column(Modifier.padding(top = Space.Snug).fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHigh)) {
+                hits.forEach { hit ->
+                    val at = hit.indexOf(value.trim(), ignoreCase = true)
+                    val text = buildAnnotatedString {
+                        append(hit)
+                        if (at >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.primary), at, at + value.trim().length)
+                    }
+                    Box(Modifier.fillMaxWidth().heightIn(min = Space.Broad).clickable(role = Role.Button) { open = false; onValueChange(hit) }.padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
+                        Text(text, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MultiSelectFieldBackend(options: List<String>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit, label: String, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 180f else 0f, motion(Feel.STANDARD), label = "multiTurn")
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHighest)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.DropdownList, onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(horizontal = 18.dp, vertical = Space.Small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                Text(if (selected.isEmpty()) "None" else options.filter { it in selected }.joinToString(), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.graphicsLayer { rotationZ = turn })
+        }
+        AnimatedVisibility(open) {
+            Column(Modifier.padding(bottom = Space.Small)) {
+                options.forEach { o ->
+                    val on = o in selected
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = Space.Broad).toggleable(on, role = Role.Checkbox) { onSelectedChange(if (it) selected + o else selected - o) }.padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.Checkbox(on, null)
+                        Text(o, Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WheelPickerBackend(items: List<String>, selected: Int, onSelect: (Int) -> Unit, label: String, modifier: Modifier, visible: Int) {
+    val c = MaterialTheme.colorScheme
+    val row = 44.dp
+    val list = rememberLazyListState(selected.coerceIn(0, maxOf(0, items.lastIndex)))
+    val scope = rememberCoroutineScope()
+    val px = with(LocalDensity.current) { row.toPx() }
+    val pick by rememberUpdatedState(onSelect)
+    val now by rememberUpdatedState(selected)
+    val centre by remember { derivedStateOf { (list.firstVisibleItemIndex + (list.firstVisibleItemScrollOffset / px).roundToInt()).coerceIn(0, maxOf(0, items.lastIndex)) } }
+    LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (!it && centre != now) pick(centre) } }
+    LaunchedEffect(selected) { if (!list.isScrollInProgress && centre != selected) list.animateScrollToItem(selected.coerceIn(0, maxOf(0, items.lastIndex))) }
+    Box(
+        modifier.height(row * visible).semantics(mergeDescendants = true) {
+            contentDescription = label
+            stateDescription = items.getOrElse(centre) { "" }
+            progressBarRangeInfo = ProgressBarRangeInfo(centre.toFloat(), 0f..maxOf(1, items.lastIndex).toFloat(), maxOf(0, items.size - 2))
+            setProgress { v -> val i = v.roundToInt().coerceIn(0, items.lastIndex); scope.launch { list.scrollToItem(i) }; pick(i); true }
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.fillMaxWidth().height(row).drawBehind { drawLens(0f, 0f, size.width, size.height, c.secondaryContainer) })
+        LazyColumn(
+            Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.36f to Color.Black, 0.64f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            }.clearAndSetSemantics { },
+            state = list,
+            flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(list),
+            contentPadding = PaddingValues(vertical = row * ((visible - 1) / 2)),
+        ) {
+            items(items.size) { i ->
+                Box(
+                    Modifier.fillMaxWidth().height(row).graphicsLayer {
+                        val off = i - (list.firstVisibleItemIndex + list.firstVisibleItemScrollOffset / px)
+                        rotationX = (-off * 18f).coerceIn(-60f, 60f)
+                        val s = 1f - 0.07f * abs(off).coerceAtMost(3f)
+                        scaleX = s; scaleY = s
+                    }.clickable(remember { MutableInteractionSource() }, null) { scope.launch { list.animateScrollToItem(i) } },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(items[i], style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = if (i == centre) c.onSecondaryContainer else c.onSurfaceVariant, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WheelTimePickerBackend(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
+        WheelPicker((0..23).map { "%02d".format(java.util.Locale.ROOT, it) }, hour, { onChange(it, minute) }, "Hour", Modifier.weight(1f))
+        Text(":", style = MaterialTheme.typography.headlineMedium)
+        WheelPicker((0..59).map { "%02d".format(java.util.Locale.ROOT, it) }, minute, { onChange(hour, it) }, "Minute", Modifier.weight(1f))
+    }
+}
+
+@Composable
+fun DialKnobBackend(value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier, size: Dp, steps: Int, caption: String?, format: (Float) -> String) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val now by rememberUpdatedState(value)
+    val touch = rememberTouch()
+    val onChange by rememberUpdatedState(onValueChange)
+    val set: (Float) -> Unit = { v -> if (steps > 0 && v != now) touch(Touch.TICK); onChange(v) }
+    val f by animateFloatAsState(trackFraction(value, range), motion(Feel.QUICK), label = "dial")
+    val knob = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie7Sided)
+    Box(
+        modifier.size(size)
+            .semantics(mergeDescendants = true) {
+                contentDescription = label; stateDescription = format(value)
+                progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range), range, steps)
+                setProgress { set(trackValue(trackFraction(it, range), range, steps)); true }
+            }
+            .keyNudge(range, steps, { now }, { set(it) })
+            .focusable(true, interaction).focusRing(focused, CircleShape)
+            .pointerInput(range, steps) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    fun at(p: Offset) = set(trackValue(dialFraction(p.x - this.size.width / 2f, p.y - this.size.height / 2f), range, steps))
+                    down.consume(); at(down.position)
+                    drag(down.id) { it.consume(); at(it.position) }
+                }
+            }
+            .drawBehind {
+                val w = 18.dp.toPx()
+                val box = Size(this.size.width - w, this.size.height - w)
+                val tl = Offset(w / 2, w / 2)
+                drawArc(c.surfaceContainerHighest, 135f, 270f, false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
+                // The arc warms along its length, and small ticks light up as it passes them.
+                val hot = Brush.sweepGradient(0f to lerp(c.tertiary, c.primary, 0.62f), 0.12f to c.primary, 0.25f to c.tertiary, 0.375f to c.tertiary, 1f to lerp(c.tertiary, c.primary, 0.62f))
+                if (f > 0f) drawArc(hot, 135f, 270f * f.coerceIn(0f, 1f), false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
+                for (k in 0..18) { val g = Math.toRadians(135.0 + 15.0 * k); val on = k / 18f <= f + 0.001f; val at = box.width / 2 - 22.dp.toPx(); drawCircle(if (on) c.primary else c.outlineVariant, (if (on) 2.6f else 1.8f).dp.toPx(), center + Offset((cos(g) * at).toFloat(), (sin(g) * at).toFloat())) }
+                val a = Math.toRadians(135.0 + 270.0 * f)
+                val r = box.width / 2
+                val p = center + Offset((cos(a) * r).toFloat(), (sin(a) * r).toFloat())
+                drawCircle(Color.Black.copy(alpha = 0.18f), 18.dp.toPx(), p + Offset(0f, Space.Tiny.toPx()))
+                val d = 36.dp.toPx()
+                translate(p.x - d / 2, p.y - d / 2) { drawOutline(MorphShape(knob, 0f, 540f * f).createOutline(Size(d, d), layoutDirection, this), Color.White) }
+                drawCircle(c.primary, Space.Cozy.toPx(), p)
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(Modifier.clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(format(value), style = MaterialTheme.typography.displayMedium, maxLines = 1)
+            if (caption != null) Text(caption, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+fun ColorWheelBackend(hue: Float, saturation: Float, onChange: (Float, Float) -> Unit, modifier: Modifier, value: Float, size: Dp) {
+    val set by rememberUpdatedState(onChange)
+    Canvas(
+        modifier.size(size).semantics {
+            contentDescription = "Colour wheel"
+            stateDescription = "Hue ${hue.roundToInt()}, saturation ${(saturation * 100).roundToInt()}%"
+            progressBarRangeInfo = ProgressBarRangeInfo(hue, 0f..360f)
+            setProgress { set(it.coerceIn(0f, 360f), saturation); true }
+        }.keyNudge(0f..360f, 0, { hue }, { set(it, saturation) }).focusable()
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val r = this.size.width / 2f
+                    val down = awaitFirstDown()
+                    fun at(p: Offset) { val (h, s) = wheelColor(p.x - r, p.y - r, r); set(h, s) }
+                    down.consume(); at(down.position)
+                    drag(down.id) { it.consume(); at(it.position) }
+                }
+            },
+    ) {
+        val r = this.size.minDimension / 2
+        drawCircle(Brush.sweepGradient((0..12).map { Color.hsv(it * 30f % 360f, 1f, value) }), r)
+        drawCircle(Brush.radialGradient(listOf(Color.hsv(0f, 0f, value), Color.hsv(0f, 0f, value).copy(alpha = 0f)), radius = r), r)
+        val a = Math.toRadians(hue.toDouble())
+        val p = center + Offset((cos(a) * r * saturation).toFloat(), (sin(a) * r * saturation).toFloat())
+        drawCircle(Color.Black.copy(alpha = 0.25f), Space.Roomy.toPx(), p)
+        drawCircle(Color.White, Space.Trim.toPx(), p)
+        drawCircle(Color.hsv(hue.coerceIn(0f, 360f), saturation, value), Space.Compact.toPx(), p)
+    }
+}
+
+@Composable
+fun HistogramRangeBackend(counts: List<Int>, selected: ClosedFloatingPointRange<Float>, onSelectedChange: (ClosedFloatingPointRange<Float>) -> Unit, range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier, format: (Float) -> String) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         SpreadRow {
@@ -464,9 +505,8 @@ fun HistogramRange(
     }
 }
 
-/** A two-axis pad (pan and tilt, tone and warmth). Both values run -1..1. */
 @Composable
-fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, modifier: Modifier = Modifier, recentre: Boolean = false) {
+fun XYPadBackend(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, modifier: Modifier, recentre: Boolean) {
     val c = MaterialTheme.colorScheme
     val touch = rememberTouch()
     val onMove by rememberUpdatedState(onChange)
@@ -517,9 +557,8 @@ fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, m
     }
 }
 
-/** Where files go: says what it takes, and shows what it got. */
 @Composable
-fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifier = Modifier, files: List<String> = emptyList(), onRemove: (String) -> Unit = {}) {
+fun DropZoneBackend(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifier, files: List<String>, onRemove: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).drawBehind {
@@ -541,9 +580,8 @@ fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifi
     }
 }
 
-/** The bar that appears when a form has changes, and leaves when it does not. */
 @Composable
-fun SaveBar(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifier: Modifier = Modifier, message: String = "Unsaved changes") {
+fun SaveBarBackend(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifier: Modifier, message: String) {
     AnimatedVisibility(visible, modifier, enter = slideInVertically(motion(Feel.STANDARD)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val large = isLargeType()
         GlassPanel(style = glass(if (large) RoundedCornerShape(StudioShape.Showcase) else GlassPill, GlassTone.THICK), modifier = Modifier.fillMaxWidth()) {

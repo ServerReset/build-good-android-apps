@@ -27,7 +27,12 @@ fun StudioTable(
     columns: List<TableColumn>,
     rows: List<List<String>>,
     modifier: Modifier = Modifier,
-) {
+) = StudioTableBackend(columns = columns, rows = rows, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StudioTableBackend(columns: List<TableColumn>, rows: List<List<String>>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Row(

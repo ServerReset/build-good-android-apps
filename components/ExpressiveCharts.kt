@@ -100,7 +100,120 @@ fun ChartCard(
     subtitle: String? = null,
     legend: List<Pair<String, Color>> = emptyList(),
     plot: @Composable () -> Unit,
-) {
+) = ChartCardBackend(title = title, columns = columns, rows = rows, modifier = modifier, subtitle = subtitle, legend = legend, plot = plot)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChartLegend(items: List<Pair<String, Color>>) = ChartLegendBackend(items = items)
+
+/** Touch anywhere on the plot to read the nearest column; sideways only, so the page still scrolls. */
+@Composable
+private fun Modifier.chartProbe(count: Int, left: Dp, onProbe: (Int?) -> Unit): Modifier {
+    val set by rememberUpdatedState(onProbe)
+    val rtl = false
+    return pointerInput(count, rtl) {
+        val l = left.toPx()
+        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
+        detectTapGestures(onPress = { set(at(it.x)); tryAwaitRelease() })
+    }.pointerInput(count) {
+        val l = left.toPx()
+        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
+        detectHorizontalDragGestures(onDragEnd = { }) { ch, _ -> set(at(ch.position.x)) }
+    }
+}
+
+/** Room for tick labels, growing with the reader's type size. */
+private val AxisWidth: Dp @Composable get() = 44.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)
+private val AxisFoot: Dp @Composable get() = 22.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)
+
+/** Show every how-many-th label so that [count] labels up to [widest] wide never touch in [width]. Pure, tested. */
+fun labelStep(count: Int, widest: Float, width: Float): Int =
+    if (count <= 1 || width <= 0f) 1 else ceil(widest * count / width).toInt().coerceIn(1, count)
+
+/** Lines or stacked areas over time with a crosshair that names every series at once. */
+@Composable
+fun TrendChart(title: String, labels: List<String>, series: List<ChartSeries>, modifier: Modifier = Modifier, subtitle: String? = null, stacked: Boolean = false, unit: String = "") = TrendChartBackend(title = title, labels = labels, series = series, modifier = modifier, subtitle = subtitle, stacked = stacked, unit = unit)
+
+/** Side-by-side columns per group. Tap a group for its numbers. */
+@Composable
+fun GroupedBarChart(title: String, groups: List<String>, series: List<ChartSeries>, modifier: Modifier = Modifier, subtitle: String? = null, unit: String = "") = GroupedBarChartBackend(title = title, groups = groups, series = series, modifier = modifier, subtitle = subtitle, unit = unit)
+
+/** How a few things compare across the same axes. Two series at most: a third makes it unreadable. */
+@Composable
+fun RadarChart(title: String, axes: List<String>, series: List<ChartSeries>, max: Float, modifier: Modifier = Modifier, subtitle: String? = null) = RadarChartBackend(title = title, axes = axes, series = series, max = max, modifier = modifier, subtitle = subtitle)
+
+/** How many are left at each step, and the share that made it from the step before. */
+@Composable
+fun FunnelChart(title: String, stages: List<ChartSlice>, modifier: Modifier = Modifier, subtitle: String? = null) = FunnelChartBackend(title = title, stages = stages, modifier = modifier, subtitle = subtitle)
+
+/** Splits [area] among [values] so each piece is as square as it can be. Pure, tested (squarified treemap). */
+fun squarify(values: List<Float>, area: Rect): List<Rect> {
+    val order = values.indices.filter { values[it] > 0f }.sortedByDescending { values[it] }
+    val out = MutableList(values.size) { Rect.Zero }
+    val total = order.sumOf { values[it].toDouble() }.toFloat()
+    if (total <= 0f || area.width <= 0f || area.height <= 0f) return out
+    val scale = area.width * area.height / total
+    var free = area
+    var i = 0
+    fun worst(row: List<Float>, side: Float): Float { val s = row.sum(); return row.maxOf { maxOf(side * side * it / (s * s), s * s / (side * side * it)) } }
+    while (i < order.size) {
+        val side = minOf(free.width, free.height).coerceAtLeast(0.001f)
+        val row = mutableListOf(values[order[i]] * scale)
+        var j = i + 1
+        while (j < order.size && worst(row + values[order[j]] * scale, side) <= worst(row, side)) { row += values[order[j]] * scale; j++ }
+        val thick = row.sum() / side
+        var at = 0f
+        row.forEachIndexed { k, a ->
+            val len = a / thick
+            out[order[i + k]] = if (free.width >= free.height) Rect(free.left, free.top + at, free.left + thick, free.top + at + len) else Rect(free.left + at, free.top, free.left + at + len, free.top + thick)
+            at += len
+        }
+        free = if (free.width >= free.height) Rect(free.left + thick, free.top, free.right, free.bottom) else Rect(free.left, free.top + thick, free.right, free.bottom)
+        i = j
+    }
+    return out
+}
+
+/** Parts of a whole by area, one hue from strong to faint, labels only where they fit. */
+@Composable
+fun TreemapChart(title: String, parts: List<ChartSlice>, modifier: Modifier = Modifier, subtitle: String? = null, format: (Float) -> String = ::compactNumber) = TreemapChartBackend(title = title, parts = parts, modifier = modifier, subtitle = subtitle, format = format)
+
+/** WCAG contrast between two opaque colours, 1..21. Pure, tested. */
+fun contrast(a: Color, b: Color): Float {
+    val x = a.luminance() + 0.05f
+    val y = b.luminance() + 0.05f
+    return maxOf(x, y) / minOf(x, y)
+}
+
+/** One point of a [ScatterChart]; [size] 0..1 scales the dot for a bubble chart. */
+data class ScatterPoint(val x: Float, val y: Float, val name: String = "", val size: Float = 0f)
+
+/** Is this related to that? Tap a dot for its name. */
+@Composable
+fun ScatterChart(title: String, points: List<ScatterPoint>, xName: String, yName: String, modifier: Modifier = Modifier, subtitle: String? = null) = ScatterChartBackend(title = title, points = points, xName = xName, yName = yName, modifier = modifier, subtitle = subtitle)
+
+/** One trading day. */
+data class Candle(val label: String, val open: Float, val high: Float, val low: Float, val close: Float)
+
+/** Open, high, low, close. Up days are filled, down days hollow, so direction survives greyscale. */
+@Composable
+fun CandlestickChart(title: String, candles: List<Candle>, modifier: Modifier = Modifier, subtitle: String? = null) = CandlestickChartBackend(title = title, candles = candles, modifier = modifier, subtitle = subtitle)
+
+/** One bar of a [GanttChart]: [start] and [end] in whole units (days, weeks), [done] 0..1. */
+data class GanttTask(val name: String, val start: Int, val end: Int, val done: Float = 0f)
+
+/** Who does what when, with today marked and progress inside each bar. */
+@Composable
+fun GanttChart(title: String, tasks: List<GanttTask>, units: List<String>, modifier: Modifier = Modifier, now: Float? = null, subtitle: String? = null) = GanttChartBackend(title = title, tasks = tasks, units = units, modifier = modifier, now = now, subtitle = subtitle)
+
+/** One measure against its target, with bands for poor, fair and good behind it. */
+@Composable
+fun BulletChart(label: String, value: Float, target: Float, max: Float, modifier: Modifier = Modifier, bands: List<Float> = listOf(0.5f, 0.8f), format: (Float) -> String = ::compactNumber) = BulletChartBackend(label = label, value = value, target = target, max = max, modifier = modifier, bands = bands, format = format)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ChartCardBackend(title: String, columns: List<String>, rows: List<List<String>>, modifier: Modifier, subtitle: String?, legend: List<Pair<String, Color>>, plot: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
     var table by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
@@ -134,9 +247,8 @@ fun ChartCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChartLegend(items: List<Pair<String, Color>>) {
+private fun ChartLegendBackend(items: List<Pair<String, Color>>) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
         items.forEach { (name, color) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -147,33 +259,8 @@ private fun ChartLegend(items: List<Pair<String, Color>>) {
     }
 }
 
-/** Touch anywhere on the plot to read the nearest column; sideways only, so the page still scrolls. */
 @Composable
-private fun Modifier.chartProbe(count: Int, left: Dp, onProbe: (Int?) -> Unit): Modifier {
-    val set by rememberUpdatedState(onProbe)
-    val rtl = false
-    return pointerInput(count, rtl) {
-        val l = left.toPx()
-        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
-        detectTapGestures(onPress = { set(at(it.x)); tryAwaitRelease() })
-    }.pointerInput(count) {
-        val l = left.toPx()
-        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
-        detectHorizontalDragGestures(onDragEnd = { }) { ch, _ -> set(at(ch.position.x)) }
-    }
-}
-
-/** Room for tick labels, growing with the reader's type size. */
-private val AxisWidth: Dp @Composable get() = 44.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)
-private val AxisFoot: Dp @Composable get() = 22.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)
-
-/** Show every how-many-th label so that [count] labels up to [widest] wide never touch in [width]. Pure, tested. */
-fun labelStep(count: Int, widest: Float, width: Float): Int =
-    if (count <= 1 || width <= 0f) 1 else ceil(widest * count / width).toInt().coerceIn(1, count)
-
-/** Lines or stacked areas over time with a crosshair that names every series at once. */
-@Composable
-fun TrendChart(title: String, labels: List<String>, series: List<ChartSeries>, modifier: Modifier = Modifier, subtitle: String? = null, stacked: Boolean = false, unit: String = "") {
+fun TrendChartBackend(title: String, labels: List<String>, series: List<ChartSeries>, modifier: Modifier, subtitle: String?, stacked: Boolean, unit: String) {
     val colors = chartPalette()
     val axis = AxisWidth
     val footRoom = AxisFoot
@@ -241,9 +328,8 @@ fun TrendChart(title: String, labels: List<String>, series: List<ChartSeries>, m
     }
 }
 
-/** Side-by-side columns per group. Tap a group for its numbers. */
 @Composable
-fun GroupedBarChart(title: String, groups: List<String>, series: List<ChartSeries>, modifier: Modifier = Modifier, subtitle: String? = null, unit: String = "") {
+fun GroupedBarChartBackend(title: String, groups: List<String>, series: List<ChartSeries>, modifier: Modifier, subtitle: String?, unit: String) {
     val colors = chartPalette()
     val axis = AxisWidth
     val footRoom = AxisFoot
@@ -295,9 +381,8 @@ fun GroupedBarChart(title: String, groups: List<String>, series: List<ChartSerie
     }
 }
 
-/** How a few things compare across the same axes. Two series at most: a third makes it unreadable. */
 @Composable
-fun RadarChart(title: String, axes: List<String>, series: List<ChartSeries>, max: Float, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun RadarChartBackend(title: String, axes: List<String>, series: List<ChartSeries>, max: Float, modifier: Modifier, subtitle: String?) {
     val colors = chartPalette()
     val c = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
@@ -332,9 +417,8 @@ fun RadarChart(title: String, axes: List<String>, series: List<ChartSeries>, max
     }
 }
 
-/** How many are left at each step, and the share that made it from the step before. */
 @Composable
-fun FunnelChart(title: String, stages: List<ChartSlice>, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun FunnelChartBackend(title: String, stages: List<ChartSlice>, modifier: Modifier, subtitle: String?) {
     val c = MaterialTheme.colorScheme
     val top = stages.firstOrNull()?.value?.coerceAtLeast(0.001f) ?: 1f
     fun kept(i: Int) = if (i == 0) "" else "${(stages[i].value / stages[i - 1].value.coerceAtLeast(0.001f) * 100).roundToInt()}% kept"
@@ -364,37 +448,8 @@ fun FunnelChart(title: String, stages: List<ChartSlice>, modifier: Modifier = Mo
     }
 }
 
-/** Splits [area] among [values] so each piece is as square as it can be. Pure, tested (squarified treemap). */
-fun squarify(values: List<Float>, area: Rect): List<Rect> {
-    val order = values.indices.filter { values[it] > 0f }.sortedByDescending { values[it] }
-    val out = MutableList(values.size) { Rect.Zero }
-    val total = order.sumOf { values[it].toDouble() }.toFloat()
-    if (total <= 0f || area.width <= 0f || area.height <= 0f) return out
-    val scale = area.width * area.height / total
-    var free = area
-    var i = 0
-    fun worst(row: List<Float>, side: Float): Float { val s = row.sum(); return row.maxOf { maxOf(side * side * it / (s * s), s * s / (side * side * it)) } }
-    while (i < order.size) {
-        val side = minOf(free.width, free.height).coerceAtLeast(0.001f)
-        val row = mutableListOf(values[order[i]] * scale)
-        var j = i + 1
-        while (j < order.size && worst(row + values[order[j]] * scale, side) <= worst(row, side)) { row += values[order[j]] * scale; j++ }
-        val thick = row.sum() / side
-        var at = 0f
-        row.forEachIndexed { k, a ->
-            val len = a / thick
-            out[order[i + k]] = if (free.width >= free.height) Rect(free.left, free.top + at, free.left + thick, free.top + at + len) else Rect(free.left + at, free.top, free.left + at + len, free.top + thick)
-            at += len
-        }
-        free = if (free.width >= free.height) Rect(free.left + thick, free.top, free.right, free.bottom) else Rect(free.left, free.top + thick, free.right, free.bottom)
-        i = j
-    }
-    return out
-}
-
-/** Parts of a whole by area, one hue from strong to faint, labels only where they fit. */
 @Composable
-fun TreemapChart(title: String, parts: List<ChartSlice>, modifier: Modifier = Modifier, subtitle: String? = null, format: (Float) -> String = ::compactNumber) {
+fun TreemapChartBackend(title: String, parts: List<ChartSlice>, modifier: Modifier, subtitle: String?, format: (Float) -> String) {
     val c = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
     val name = MaterialTheme.typography.labelLarge
@@ -421,19 +476,8 @@ fun TreemapChart(title: String, parts: List<ChartSlice>, modifier: Modifier = Mo
     }
 }
 
-/** WCAG contrast between two opaque colours, 1..21. Pure, tested. */
-fun contrast(a: Color, b: Color): Float {
-    val x = a.luminance() + 0.05f
-    val y = b.luminance() + 0.05f
-    return maxOf(x, y) / minOf(x, y)
-}
-
-/** One point of a [ScatterChart]; [size] 0..1 scales the dot for a bubble chart. */
-data class ScatterPoint(val x: Float, val y: Float, val name: String = "", val size: Float = 0f)
-
-/** Is this related to that? Tap a dot for its name. */
 @Composable
-fun ScatterChart(title: String, points: List<ScatterPoint>, xName: String, yName: String, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun ScatterChartBackend(title: String, points: List<ScatterPoint>, xName: String, yName: String, modifier: Modifier, subtitle: String?) {
     val axis = AxisWidth
     val footRoom = AxisFoot
     val c = MaterialTheme.colorScheme
@@ -468,12 +512,8 @@ fun ScatterChart(title: String, points: List<ScatterPoint>, xName: String, yName
     }
 }
 
-/** One trading day. */
-data class Candle(val label: String, val open: Float, val high: Float, val low: Float, val close: Float)
-
-/** Open, high, low, close. Up days are filled, down days hollow, so direction survives greyscale. */
 @Composable
-fun CandlestickChart(title: String, candles: List<Candle>, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun CandlestickChartBackend(title: String, candles: List<Candle>, modifier: Modifier, subtitle: String?) {
     val axis = AxisWidth
     val c = MaterialTheme.colorScheme
     val palette = chartPalette()
@@ -504,12 +544,8 @@ fun CandlestickChart(title: String, candles: List<Candle>, modifier: Modifier = 
     }
 }
 
-/** One bar of a [GanttChart]: [start] and [end] in whole units (days, weeks), [done] 0..1. */
-data class GanttTask(val name: String, val start: Int, val end: Int, val done: Float = 0f)
-
-/** Who does what when, with today marked and progress inside each bar. */
 @Composable
-fun GanttChart(title: String, tasks: List<GanttTask>, units: List<String>, modifier: Modifier = Modifier, now: Float? = null, subtitle: String? = null) {
+fun GanttChartBackend(title: String, tasks: List<GanttTask>, units: List<String>, modifier: Modifier, now: Float?, subtitle: String?) {
     val c = MaterialTheme.colorScheme
     val n = units.size.coerceAtLeast(1)
     ChartCard(title, listOf("", "From", "To", "Done"), tasks.map { listOf(it.name, units.getOrElse(it.start) { "" }, units.getOrElse(it.end - 1) { "" }, "${(it.done * 100).roundToInt()}%") }, modifier, subtitle) {
@@ -542,9 +578,8 @@ fun GanttChart(title: String, tasks: List<GanttTask>, units: List<String>, modif
     }
 }
 
-/** One measure against its target, with bands for poor, fair and good behind it. */
 @Composable
-fun BulletChart(label: String, value: Float, target: Float, max: Float, modifier: Modifier = Modifier, bands: List<Float> = listOf(0.5f, 0.8f), format: (Float) -> String = ::compactNumber) {
+fun BulletChartBackend(label: String, value: Float, target: Float, max: Float, modifier: Modifier, bands: List<Float>, format: (Float) -> String) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label, ${format(value)} of a ${format(target)} target" }) {
         SpreadRow(Modifier.clearAndSetSemantics { }) {

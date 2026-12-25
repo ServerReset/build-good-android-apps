@@ -37,7 +37,12 @@ fun MediaPlayerBar(
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
     progress: Float = 0.3f,
-) {
+) = MediaPlayerBarBackend(title = title, artist = artist, playing = playing, onPlayPause = onPlayPause, modifier = modifier, progress = progress)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MediaPlayerBarBackend(title: String, artist: String, playing: Boolean, onPlayPause: () -> Unit, modifier: Modifier, progress: Float) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = Space.Trim, vertical = Space.Compact)) {

@@ -54,7 +54,35 @@ fun NumericStepper(
     maxValue: Int = 99,
     label: String = "Quantity",
     modifier: Modifier = Modifier,
-) {
+) = NumericStepperBackend(value = value, onValueChange = onValueChange, minValue = minValue, maxValue = maxValue, label = label, modifier = modifier)
+
+/** Multi-select filter chips with clear-all. */
+@Composable
+fun FilterChipGroup(
+    options: List<String>,
+    selected: Set<String>,
+    onSelectedChange: (Set<String>) -> Unit,
+    modifier: Modifier = Modifier,
+) = FilterChipGroupBackend(options = options, selected = selected, onSelectedChange = onSelectedChange, modifier = modifier)
+
+/** Stacked bar with legend. */
+@Composable
+fun StackedBar(
+    segments: List<Triple<String, Float, androidx.compose.ui.graphics.Color>>,
+    modifier: Modifier = Modifier,
+) = StackedBarBackend(segments = segments, modifier = modifier)
+
+/** Skeleton/shimmer placeholder lines (static, no animation dependency). */
+@Composable
+fun SkeletonList(
+    rows: Int = 3,
+    modifier: Modifier = Modifier,
+) = SkeletonListBackend(rows = rows, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun NumericStepperBackend(value: Int, onValueChange: (Int) -> Unit, minValue: Int, maxValue: Int, label: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -71,14 +99,8 @@ fun NumericStepper(
     }
 }
 
-/** Multi-select filter chips with clear-all. */
 @Composable
-fun FilterChipGroup(
-    options: List<String>,
-    selected: Set<String>,
-    onSelectedChange: (Set<String>) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun FilterChipGroupBackend(options: List<String>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Filters (${selected.size})", style = MaterialTheme.typography.labelLarge)
@@ -96,12 +118,8 @@ fun FilterChipGroup(
     }
 }
 
-/** Stacked bar with legend. */
 @Composable
-fun StackedBar(
-    segments: List<Triple<String, Float, androidx.compose.ui.graphics.Color>>,
-    modifier: Modifier = Modifier,
-) {
+fun StackedBarBackend(segments: List<Triple<String, Float, androidx.compose.ui.graphics.Color>>, modifier: Modifier) {
     val fracs = stackFractions(segments.map { it.second })
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
@@ -125,12 +143,8 @@ fun StackedBar(
     }
 }
 
-/** Skeleton/shimmer placeholder lines (static, no animation dependency). */
 @Composable
-fun SkeletonList(
-    rows: Int = 3,
-    modifier: Modifier = Modifier,
-) {
+fun SkeletonListBackend(rows: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
         repeat(rows.coerceIn(1, 8)) { i ->

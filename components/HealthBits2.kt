@@ -67,7 +67,18 @@ fun averageInt(values: List<Int>): Int {
 }
 
 @Composable
-fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) {
+fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) = HrZoneCardBackend(bpm = bpm, maxHr = maxHr, modifier = modifier)
+
+@Composable
+fun RoiWpmCard(gainCents: Int, costCents: Int, words: Int, minutes: Float, modifier: Modifier = Modifier) = RoiWpmCardBackend(gainCents = gainCents, costCents = costCents, words = words, minutes = minutes, modifier = modifier)
+
+@Composable
+fun MimeCard(names: List<String>, modifier: Modifier = Modifier) = MimeCardBackend(names = names, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun HrZoneCardBackend(bpm: Int, maxHr: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val z = hrZone(bpm, maxHr)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -79,7 +90,7 @@ fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RoiWpmCard(gainCents: Int, costCents: Int, words: Int, minutes: Float, modifier: Modifier = Modifier) {
+fun RoiWpmCardBackend(gainCents: Int, costCents: Int, words: Int, minutes: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -90,7 +101,7 @@ fun RoiWpmCard(gainCents: Int, costCents: Int, words: Int, minutes: Float, modif
 }
 
 @Composable
-fun MimeCard(names: List<String>, modifier: Modifier = Modifier) {
+fun MimeCardBackend(names: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {

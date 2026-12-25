@@ -58,7 +58,33 @@ fun WeekStrip(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     dotted: Set<String> = emptySet(),
-) {
+) = WeekStripBackend(isoDate = isoDate, selected = selected, onSelect = onSelect, modifier = modifier, dotted = dotted)
+
+/** A compact month grid with event dots, tappable days. */
+@Composable
+fun CalendarMonth(
+    year: Int,
+    month: Int,
+    selected: Int?,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    dotted: Set<Int> = emptySet(),
+) = CalendarMonthBackend(year = year, month = month, selected = selected, onSelect = onSelect, modifier = modifier, dotted = dotted)
+
+/** A habit row: name on the left, a week of check circles on the right. */
+@Composable
+fun HabitRow(
+    name: String,
+    done: Set<Int>,
+    onToggle: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    days: Int = 7,
+) = HabitRowBackend(name = name, done = done, onToggle = onToggle, modifier = modifier, days = days)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun WeekStripBackend(isoDate: String, selected: String, onSelect: (String) -> Unit, modifier: Modifier, dotted: Set<String>) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         weekDates(isoDate).forEach { day ->
@@ -100,16 +126,8 @@ fun WeekStrip(
     }
 }
 
-/** A compact month grid with event dots, tappable days. */
 @Composable
-fun CalendarMonth(
-    year: Int,
-    month: Int,
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    dotted: Set<Int> = emptySet(),
-) {
+fun CalendarMonthBackend(year: Int, month: Int, selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier, dotted: Set<Int>) {
     val colors = MaterialTheme.colorScheme
     val cells = monthCells(year, month)
     Column(modifier.fillMaxWidth()) {
@@ -159,15 +177,8 @@ fun CalendarMonth(
     }
 }
 
-/** A habit row: name on the left, a week of check circles on the right. */
 @Composable
-fun HabitRow(
-    name: String,
-    done: Set<Int>,
-    onToggle: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    days: Int = 7,
-) {
+fun HabitRowBackend(name: String, done: Set<Int>, onToggle: (Int) -> Unit, modifier: Modifier, days: Int) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

@@ -37,7 +37,12 @@ fun stepPhase(index: Int, current: Int): StepPhase = when {
  * any width.
  */
 @Composable
-fun StepIndicator(steps: List<String>, current: Int, modifier: Modifier = Modifier) {
+fun StepIndicator(steps: List<String>, current: Int, modifier: Modifier = Modifier) = StepIndicatorBackend(steps = steps, current = current, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StepIndicatorBackend(steps: List<String>, current: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {

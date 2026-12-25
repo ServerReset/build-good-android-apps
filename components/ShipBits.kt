@@ -65,7 +65,18 @@ fun utcOffsetLabel(offsetMinutes: Int): String {
 }
 
 @Composable
-fun ShippingWeightCard(actualKg: Float, l: Float, w: Float, h: Float, modifier: Modifier = Modifier) {
+fun ShippingWeightCard(actualKg: Float, l: Float, w: Float, h: Float, modifier: Modifier = Modifier) = ShippingWeightCardBackend(actualKg = actualKg, l = l, w = w, h = h, modifier = modifier)
+
+@Composable
+fun DiscountLadderCard(originalCents: Int, discounts: List<Int>, modifier: Modifier = Modifier) = DiscountLadderCardBackend(originalCents = originalCents, discounts = discounts, modifier = modifier)
+
+@Composable
+fun ReadingFilenameCard(currentPage: Int, totalPages: Int, filename: String, offsetMinutes: Int, modifier: Modifier = Modifier) = ReadingFilenameCardBackend(currentPage = currentPage, totalPages = totalPages, filename = filename, offsetMinutes = offsetMinutes, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ShippingWeightCardBackend(actualKg: Float, l: Float, w: Float, h: Float, modifier: Modifier) {
     val vol = volumetricWeightKg(l, w, h)
     val bill = billableWeightKg(actualKg, vol)
     val colors = MaterialTheme.colorScheme
@@ -79,7 +90,7 @@ fun ShippingWeightCard(actualKg: Float, l: Float, w: Float, h: Float, modifier: 
 }
 
 @Composable
-fun DiscountLadderCard(originalCents: Int, discounts: List<Int>, modifier: Modifier = Modifier) {
+fun DiscountLadderCardBackend(originalCents: Int, discounts: List<Int>, modifier: Modifier) {
     val final = applyDiscounts(originalCents, discounts)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -91,7 +102,7 @@ fun DiscountLadderCard(originalCents: Int, discounts: List<Int>, modifier: Modif
 }
 
 @Composable
-fun ReadingFilenameCard(currentPage: Int, totalPages: Int, filename: String, offsetMinutes: Int, modifier: Modifier = Modifier) {
+fun ReadingFilenameCardBackend(currentPage: Int, totalPages: Int, filename: String, offsetMinutes: Int, modifier: Modifier) {
     val p = readingProgress(currentPage, totalPages)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

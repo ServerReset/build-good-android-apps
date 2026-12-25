@@ -85,7 +85,12 @@ fun StudioMap(
     selectedId: String? = null,
     onMarkerClick: (MapMarker) -> Unit = {},
     popup: @Composable ((MapMarker) -> Unit)? = null,
-) {
+) = StudioMapBackend(markers = markers, modifier = modifier, selectedId = selectedId, onMarkerClick = onMarkerClick, popup = popup)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StudioMapBackend(markers: List<MapMarker>, modifier: Modifier, selectedId: String?, onMarkerClick: (MapMarker) -> Unit, popup: @Composable ((MapMarker) -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }

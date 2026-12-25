@@ -16,7 +16,12 @@ import androidx.compose.ui.platform.LocalContext
  * itself — reduce-motion resolution stays animator-scale + Battery Saver.
  */
 @Composable
-fun rememberTouchExplorationEnabled(): Boolean {
+fun rememberTouchExplorationEnabled() : Boolean = rememberTouchExplorationEnabledBackend()
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberTouchExplorationEnabledBackend() : Boolean {
     val context = LocalContext.current
     val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
     var on by remember(manager) { mutableStateOf(manager?.isTouchExplorationEnabled == true) }

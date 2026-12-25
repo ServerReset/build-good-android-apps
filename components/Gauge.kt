@@ -48,7 +48,16 @@ fun Gauge(
     modifier: Modifier = Modifier,
     label: String = "",
     max: Float = 1f,
-) {
+) = GaugeBackend(value = value, modifier = modifier, label = label, max = max)
+
+/** A bare trend line for cards and rows: no axes, no labels, just the shape of the data. */
+@Composable
+fun Sparkline(values: List<Float>, modifier: Modifier = Modifier) = SparklineBackend(values = values, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GaugeBackend(value: Float, modifier: Modifier, label: String, max: Float) {
     val colors = MaterialTheme.colorScheme
     val animated = animateFloatAsState(
         targetValue = value.coerceIn(0f, max),
@@ -88,9 +97,8 @@ fun Gauge(
     }
 }
 
-/** A bare trend line for cards and rows: no axes, no labels, just the shape of the data. */
 @Composable
-fun Sparkline(values: List<Float>, modifier: Modifier = Modifier) {
+fun SparklineBackend(values: List<Float>, modifier: Modifier) {
     val color = MaterialTheme.colorScheme.primary
     Canvas(modifier.fillMaxWidth().height(Space.Broad)) {
         val points = sparklinePoints(values, size.width, size.height)

@@ -35,7 +35,12 @@ fun SelectionList(
     selected: Set<Int>,
     onSelectionChange: (Set<Int>) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = SelectionListBackend(items = items, selected = selected, onSelectionChange = onSelectionChange, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SelectionListBackend(items: List<String>, selected: Set<Int>, onSelectionChange: (Set<Int>) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val all = items.indices.toSet()
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

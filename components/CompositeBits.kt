@@ -29,7 +29,28 @@ fun TrendCard(
     series: List<Float>,
     modifier: Modifier = Modifier,
     unit: String = "",
-) {
+) = TrendCardBackend(label = label, value = value, series = series, modifier = modifier, unit = unit)
+
+/** A voice recorder card: timer, live waveform and the record / stop control. */
+@Composable
+fun RecorderCard(
+    recording: Boolean,
+    onToggle: () -> Unit,
+    elapsed: String,
+    modifier: Modifier = Modifier,
+) = RecorderCardBackend(recording = recording, onToggle = onToggle, elapsed = elapsed, modifier = modifier)
+
+/** An hourly forecast: one column per hour (hour, glyph, temperature). */
+@Composable
+fun WeatherHourlyStrip(
+    hours: List<Triple<String, Int, Int>>,
+    modifier: Modifier = Modifier,
+) = WeatherHourlyStripBackend(hours = hours, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TrendCardBackend(label: String, value: String, series: List<Float>, modifier: Modifier, unit: String) {
     val colors = MaterialTheme.colorScheme
     val delta = if (series.size >= 2 && series.first() != 0f) {
         (series.last() - series.first()) / kotlin.math.abs(series.first())
@@ -65,14 +86,8 @@ fun TrendCard(
     }
 }
 
-/** A voice recorder card: timer, live waveform and the record / stop control. */
 @Composable
-fun RecorderCard(
-    recording: Boolean,
-    onToggle: () -> Unit,
-    elapsed: String,
-    modifier: Modifier = Modifier,
-) {
+fun RecorderCardBackend(recording: Boolean, onToggle: () -> Unit, elapsed: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Trim)) {
@@ -100,12 +115,8 @@ fun RecorderCard(
     }
 }
 
-/** An hourly forecast: one column per hour (hour, glyph, temperature). */
 @Composable
-fun WeatherHourlyStrip(
-    hours: List<Triple<String, Int, Int>>,
-    modifier: Modifier = Modifier,
-) {
+fun WeatherHourlyStripBackend(hours: List<Triple<String, Int, Int>>, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         hours.forEach { (hour, icon, temp) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

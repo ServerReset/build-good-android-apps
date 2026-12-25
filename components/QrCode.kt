@@ -170,7 +170,12 @@ fun qrMatrix(text: String): List<BooleanArray>? {
 
 /** A scannable code. Always dark on white with its quiet zone, in either theme: scanners need both. */
 @Composable
-fun QrCode(text: String, label: String, modifier: Modifier = Modifier) {
+fun QrCode(text: String, label: String, modifier: Modifier = Modifier) = QrCodeBackend(text = text, label = label, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun QrCodeBackend(text: String, label: String, modifier: Modifier) {
     val m = remember(text) { qrMatrix(text) } ?: return
     Canvas(
         modifier.aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Large)).background(Color.White).padding(Space.Wide)

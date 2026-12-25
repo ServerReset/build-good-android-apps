@@ -47,7 +47,30 @@ fun CoachMark(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     onSkip: (() -> Unit)? = null,
-) {
+) = CoachMarkBackend(title = title, message = message, onDismiss = onDismiss, modifier = modifier, onSkip = onSkip)
+
+/** The 0-10 recommendation scale with its bands and an optional note field spot. */
+@Composable
+fun NpsScale(
+    selected: Int?,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = NpsScaleBackend(selected = selected, onSelect = onSelect, modifier = modifier)
+
+/** A survey question with single-choice answers as radio rows. */
+@Composable
+fun SurveyOptions(
+    question: String,
+    options: List<String>,
+    selected: Int?,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = SurveyOptionsBackend(question = question, options = options, selected = selected, onSelect = onSelect, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CoachMarkBackend(title: String, message: String, onDismiss: () -> Unit, modifier: Modifier, onSkip: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.largeIncreased,
@@ -72,13 +95,8 @@ fun CoachMark(
     }
 }
 
-/** The 0-10 recommendation scale with its bands and an optional note field spot. */
 @Composable
-fun NpsScale(
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun NpsScaleBackend(selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Text("How likely are you to recommend this app?", style = MaterialTheme.typography.titleSmall)
@@ -124,15 +142,8 @@ fun NpsScale(
     }
 }
 
-/** A survey question with single-choice answers as radio rows. */
 @Composable
-fun SurveyOptions(
-    question: String,
-    options: List<String>,
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SurveyOptionsBackend(question: String, options: List<String>, selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
         Text(question, style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(Space.Snug))

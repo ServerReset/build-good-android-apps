@@ -35,7 +35,12 @@ data class TimelineEntry(
  * the feed reads as ended rather than cut.
  */
 @Composable
-fun Timeline(entries: List<TimelineEntry>, modifier: Modifier = Modifier) {
+fun Timeline(entries: List<TimelineEntry>, modifier: Modifier = Modifier) = TimelineBackend(entries = entries, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TimelineBackend(entries: List<TimelineEntry>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         entries.forEachIndexed { index, entry ->

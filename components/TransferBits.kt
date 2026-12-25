@@ -50,7 +50,24 @@ fun DownloadRow(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     icon: Int = R.drawable.ic_download,
-) {
+) = DownloadRowBackend(name = name, sizeText = sizeText, progress = progress, onCancel = onCancel, modifier = modifier, icon = icon)
+
+/**
+ * The connection/sync status of a background job: spinner, tick, warning or a
+ * dash, with a retry action only when it failed.
+ */
+@Composable
+fun SyncStatusRow(
+    state: SyncState,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    onRetry: (() -> Unit)? = null,
+) = SyncStatusRowBackend(state = state, modifier = modifier, detail = detail, onRetry = onRetry)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun DownloadRowBackend(name: String, sizeText: String, progress: Float, onCancel: () -> Unit, modifier: Modifier, icon: Int) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Compact), verticalAlignment = Alignment.CenterVertically) {
@@ -79,17 +96,8 @@ fun DownloadRow(
     }
 }
 
-/**
- * The connection/sync status of a background job: spinner, tick, warning or a
- * dash, with a retry action only when it failed.
- */
 @Composable
-fun SyncStatusRow(
-    state: SyncState,
-    modifier: Modifier = Modifier,
-    detail: String? = null,
-    onRetry: (() -> Unit)? = null,
-) {
+fun SyncStatusRowBackend(state: SyncState, modifier: Modifier, detail: String?, onRetry: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(Space.Deep), contentAlignment = Alignment.Center) {

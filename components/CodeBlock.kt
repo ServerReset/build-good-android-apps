@@ -29,7 +29,12 @@ fun CodeBlock(
     modifier: Modifier = Modifier,
     caption: String? = null,
     onCopy: (() -> Unit)? = null,
-) {
+) = CodeBlockBackend(code = code, modifier = modifier, caption = caption, onCopy = onCopy)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CodeBlockBackend(code: String, modifier: Modifier, caption: String?, onCopy: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         if (caption != null || onCopy != null) {

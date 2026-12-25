@@ -101,7 +101,36 @@ fun StopwatchCard(
     laps: List<Long>,
     running: Boolean,
     modifier: Modifier = Modifier,
-) {
+) = StopwatchCardBackend(elapsedMs = elapsedMs, laps = laps, running = running, modifier = modifier)
+
+/** A transfer stats row. */
+@Composable
+fun TransferStatsCard(
+    bytes: Long,
+    bitrate: Long,
+    modifier: Modifier = Modifier,
+) = TransferStatsCardBackend(bytes = bytes, bitrate = bitrate, modifier = modifier)
+
+/** A row of color swatches with hex labels. */
+@Composable
+fun SwatchRow(
+    colors: List<Color>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = SwatchRowBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
+
+/** A multi-segment progress bar. */
+@Composable
+fun SegmentedProgress(
+    segments: List<Pair<Float, Color>>,
+    modifier: Modifier = Modifier,
+) = SegmentedProgressBackend(segments = segments, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StopwatchCardBackend(elapsedMs: Long, laps: List<Long>, running: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -126,13 +155,8 @@ fun StopwatchCard(
     }
 }
 
-/** A transfer stats row. */
 @Composable
-fun TransferStatsCard(
-    bytes: Long,
-    bitrate: Long,
-    modifier: Modifier = Modifier,
-) {
+fun TransferStatsCardBackend(bytes: Long, bitrate: Long, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -148,14 +172,8 @@ fun TransferStatsCard(
     }
 }
 
-/** A row of color swatches with hex labels. */
 @Composable
-fun SwatchRow(
-    colors: List<Color>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SwatchRowBackend(colors: List<Color>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
         colors.forEachIndexed { i, c ->
@@ -170,12 +188,8 @@ fun SwatchRow(
     }
 }
 
-/** A multi-segment progress bar. */
 @Composable
-fun SegmentedProgress(
-    segments: List<Pair<Float, Color>>,
-    modifier: Modifier = Modifier,
-) {
+fun SegmentedProgressBackend(segments: List<Pair<Float, Color>>, modifier: Modifier) {
     val fracs = normalizeSegments(segments.map { it.first })
     Row(modifier.fillMaxWidth().height(Space.Medium).clip(MaterialTheme.shapes.small)) {
         segments.forEachIndexed { i, (_, color) ->

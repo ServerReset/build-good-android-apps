@@ -41,7 +41,25 @@ fun NumberPad(
     onDigit: (Char) -> Unit,
     onBackspace: () -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = NumberPadBackend(onDigit = onDigit, onBackspace = onBackspace, modifier = modifier)
+
+/**
+ * A grid of colour swatches; the selected one carries a ring. Used for theme
+ * or tag colours.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ColorSwatchPicker(
+    colors: List<Color>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = ColorSwatchPickerBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun NumberPadBackend(onDigit: (Char) -> Unit, onBackspace: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     @Composable
     fun key(label: String, onClick: () -> Unit) {
@@ -73,18 +91,8 @@ fun NumberPad(
     }
 }
 
-/**
- * A grid of colour swatches; the selected one carries a ring. Used for theme
- * or tag colours.
- */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ColorSwatchPicker(
-    colors: List<Color>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ColorSwatchPickerBackend(colors: List<Color>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val outline = MaterialTheme.colorScheme.onSurface
     FlowRow(
         modifier,

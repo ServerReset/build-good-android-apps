@@ -108,7 +108,68 @@ fun AnimatedSlider(
     onStepTick: () -> Unit = {},
     onSettle: () -> Unit = {},
     enabled: Boolean = true,
+) = AnimatedSliderBackend(value = value, onValueChange = onValueChange, valueRange = valueRange, steps = steps, modifier = modifier, accent = accent, inactiveColor = inactiveColor, reduceMotion = reduceMotion, onStepTick = onStepTick, onSettle = onSettle, enabled = enabled)
+
+/**
+ * Tap-vs-horizontal-drag gesture (BLOO TapOrDrag): a press that lifts without
+ * moving sideways is a tap (run with the press it began on); sideways past
+ * [slop] and dominating vertical claims the drag; a mostly-vertical press is
+ * left to scrolling and nothing runs.
+ */
+private suspend fun AwaitPointerEventScope.awaitTapOrHorizontalDrag(
+    down: PointerInputChange,
+    slop: Float,
+    onTap: (PointerInputChange) -> Unit,
+    onDragStart: (PointerInputChange) -> Unit,
+    onDrag: (PointerInputChange) -> Unit,
+    onDragEnd: () -> Unit,
 ) {
+    var claimed = false
+    var lift: PointerInputChange? = null
+    while (true) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+        if (!change.pressed) {
+            lift = change
+            break
+        }
+        if (!claimed) {
+            val dx = abs(change.position.x - down.position.x)
+            val dy = abs(change.position.y - down.position.y)
+            when {
+                dx > slop && dx >= dy -> {
+                    claimed = true
+                    change.consume()
+                    onDragStart(change)
+                }
+                dy > slop -> return
+            }
+        } else if (change.positionChanged()) {
+            change.consume()
+            onDrag(change)
+        }
+    }
+    when {
+        claimed -> onDragEnd()
+        lift != null -> {
+            lift.consume()
+            onTap(down)
+        }
+    }
+}
+
+/**
+ * What each end of a slider means, under it (BLOO SliderEnds, condensed: plain
+ * single-line Text instead of RevealText). A null end fades away and the other
+ * keeps its place via the weighted spacer. Under reduced motion there is no
+ * fade - labels simply are or are not there.
+ */
+@Composable
+fun SliderEnds(start: String?, end: String?, modifier: Modifier = Modifier) = SliderEndsBackend(start = start, end = end, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun AnimatedSliderBackend(value: Float, onValueChange: (Float) -> Unit, valueRange: ClosedFloatingPointRange<Float>, steps: Int, modifier: Modifier, accent: Color, inactiveColor: Color, reduceMotion: Boolean, onStepTick: () -> Unit, onSettle: () -> Unit, enabled: Boolean) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     // The long-lived gesture block must call the CURRENT callbacks: a stale
@@ -331,61 +392,8 @@ fun AnimatedSlider(
     }
 }
 
-/**
- * Tap-vs-horizontal-drag gesture (BLOO TapOrDrag): a press that lifts without
- * moving sideways is a tap (run with the press it began on); sideways past
- * [slop] and dominating vertical claims the drag; a mostly-vertical press is
- * left to scrolling and nothing runs.
- */
-private suspend fun AwaitPointerEventScope.awaitTapOrHorizontalDrag(
-    down: PointerInputChange,
-    slop: Float,
-    onTap: (PointerInputChange) -> Unit,
-    onDragStart: (PointerInputChange) -> Unit,
-    onDrag: (PointerInputChange) -> Unit,
-    onDragEnd: () -> Unit,
-) {
-    var claimed = false
-    var lift: PointerInputChange? = null
-    while (true) {
-        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-        if (!change.pressed) {
-            lift = change
-            break
-        }
-        if (!claimed) {
-            val dx = abs(change.position.x - down.position.x)
-            val dy = abs(change.position.y - down.position.y)
-            when {
-                dx > slop && dx >= dy -> {
-                    claimed = true
-                    change.consume()
-                    onDragStart(change)
-                }
-                dy > slop -> return
-            }
-        } else if (change.positionChanged()) {
-            change.consume()
-            onDrag(change)
-        }
-    }
-    when {
-        claimed -> onDragEnd()
-        lift != null -> {
-            lift.consume()
-            onTap(down)
-        }
-    }
-}
-
-/**
- * What each end of a slider means, under it (BLOO SliderEnds, condensed: plain
- * single-line Text instead of RevealText). A null end fades away and the other
- * keeps its place via the weighted spacer. Under reduced motion there is no
- * fade - labels simply are or are not there.
- */
 @Composable
-fun SliderEnds(start: String?, end: String?, modifier: Modifier = Modifier) {
+fun SliderEndsBackend(start: String?, end: String?, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodySmall
     Row(modifier.fillMaxWidth()) {

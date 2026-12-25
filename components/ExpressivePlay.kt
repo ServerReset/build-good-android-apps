@@ -75,28 +75,7 @@ fun burstPiece(index: Int, count: Int, t: Float): Triple<Float, Float, Float> {
 
 /** Expressive shapes thrown outwards from the middle when [state] fires. Draws nothing at rest or with motion reduced. */
 @Composable
-fun ShapeBurst(state: BurstState, modifier: Modifier = Modifier, pieces: Int = 28, reach: Dp = 150.dp) {
-    val c = MaterialTheme.colorScheme
-    val calm = LocalReduceMotion.current
-    val t = remember { Animatable(1f) }
-    LaunchedEffect(state.shots) { if (state.shots > 0 && !calm) { t.snapTo(0f); t.animateTo(1f, tween(Timing.BEAT, easing = LinearEasing)) } }
-    val shapes = listOf(MaterialShapes.Cookie7Sided, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Heart, MaterialShapes.Pill).map { it.toPath() }
-    val inks = listOf(c.primary, c.tertiary, c.primaryContainer, c.tertiaryContainer, c.error)
-    Canvas(modifier) {
-        val p = t.value
-        if (p >= 1f) return@Canvas
-        val r = reach.toPx()
-        repeat(pieces) { i ->
-            val (x, y, turn) = burstPiece(i, pieces, p)
-            val d = r * (0.09f + 0.07f * (i % 3)) * (1f - p * 0.5f)
-            withTransform({
-                translate(center.x + x * r - d / 2, center.y + y * r - d / 2)
-                rotate(turn, Offset(d / 2, d / 2))
-                scale(d, d, Offset.Zero)
-            }) { drawPath(shapes[i % shapes.size], inks[i % inks.size], alpha = ((1f - p) * 2.5f).coerceAtMost(1f)) }
-        }
-    }
-}
+fun ShapeBurst(state: BurstState, modifier: Modifier = Modifier, pieces: Int = 28, reach: Dp = 150.dp) = ShapeBurstBackend(state = state, modifier = modifier, pieces = pieces, reach = reach)
 
 // ---- Big buttons -----------------------------------------------------------------
 
@@ -201,7 +180,151 @@ fun ReactionBar(
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
     reactions: List<EmojiChoice> = DefaultReactions,
+) = ReactionBarBackend(selected = selected, onSelect = onSelect, modifier = modifier, reactions = reactions)
+
+/** A score in shapes. Tap one or slide across; each chosen shape blooms a beat after the one before. */
+@Composable
+fun ShapeRating(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = Modifier, count: Int = 5, label: String = "Rating") = ShapeRatingBackend(value = value, onValueChange = onValueChange, modifier = modifier, count = count, label = label)
+
+private val Moods = listOf("Awful", "Not great", "Okay", "Good", "Brilliant")
+
+/** The word for a mood of 0..1. Pure, tested. */
+fun moodName(value: Float): String = Moods[(value.coerceIn(0f, 1f) * Moods.lastIndex).roundToInt()]
+
+/** How are you? A face that melts from a spiky frown to a sunny grin as you slide. Tap it and it giggles. */
+@Composable
+fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, question: String = "How do you feel?") = MoodPickerBackend(value = value, onValueChange = onValueChange, modifier = modifier, question = question)
+
+// ---- Rewards ---------------------------------------------------------------------
+
+/** Which of [count] equal slices sits under the pointer at the top after turning clockwise by [degrees]. Pure, tested. */
+fun wheelIndex(degrees: Float, count: Int): Int {
+    if (count <= 0) return -1
+    val back = ((360f - degrees % 360f) % 360f + 360f) % 360f
+    return (back / (360f / count)).toInt().coerceIn(0, count - 1)
+}
+
+/**
+ * A prize wheel. [draw] decides the winner (keep that on the server if it is
+ * worth anything); the wheel only acts it out. Reduced motion goes straight there.
+ */
+@Composable
+fun SpinWheel(
+    prizes: List<String>,
+    onResult: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    draw: () -> Int = { prizes.indices.random() },
+) = SpinWheelBackend(prizes = prizes, onResult = onResult, modifier = modifier, enabled = enabled, draw = draw)
+
+/** Which cells of a foil have been rubbed. Pure state, tested. */
+class ScratchGrid(private val columns: Int = 14, private val rows: Int = 8) {
+    private val rubbed = BooleanArray(columns * rows)
+    val share: Float get() = rubbed.count { it } / rubbed.size.toFloat()
+
+    /** Rubs a disc of [radius] around ([x], [y]), all as shares of the width; [aspect] is width over height. */
+    fun rub(x: Float, y: Float, radius: Float, aspect: Float) {
+        for (r in 0 until rows) for (k in 0 until columns) {
+            val dx = (k + 0.5f) / columns - x
+            val dy = ((r + 0.5f) / rows - y) / aspect
+            if (dx * dx + dy * dy <= radius * radius) rubbed[r * columns + k] = true
+        }
+    }
+}
+
+/** Foil over a secret. Rub it off with a finger; half gone is enough and the rest melts. TalkBack and keyboards get "Reveal". */
+@Composable
+fun ScratchCard(
+    revealed: Boolean,
+    onReveal: () -> Unit,
+    modifier: Modifier = Modifier,
+    hint: String = "Scratch here",
+    prize: @Composable BoxScope.() -> Unit,
+) = ScratchCardBackend(revealed = revealed, onReveal = onReveal, modifier = modifier, hint = hint, prize = prize)
+
+/** Where you are and how far to the next level. The level sits in a turning cookie; the bar is a wave. */
+@Composable
+fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier, title: String = "Level $level", unit: String = "points") = LevelCardBackend(level = level, points = points, goal = goal, modifier = modifier, title = title, unit = unit)
+
+/** A progress bar whose done part ripples, calming down as it reaches either end. */
+@Composable
+fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = null) = WavyBarBackend(progress = progress, modifier = modifier, label = label)
+
+// ---- Browsing --------------------------------------------------------------------
+
+private val CarouselShapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Arch, MaterialShapes.Cookie4Sided, MaterialShapes.Pill)
+
+/** Things to browse, each cut to its own shape. The one in the middle swells and straightens up; its neighbours lean away. */
+@Composable
+fun <T> ShapeCarousel(
+    items: List<T>,
+    label: (T) -> String,
+    onClick: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 168.dp,
+    picture: @Composable BoxScope.(T) -> Unit,
 ) {
+    val calm = LocalReduceMotion.current
+    val list = rememberLazyListState()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val side = ((maxWidth - size) / 2).coerceAtLeast(Space.None)
+        LazyRow(
+            state = list, contentPadding = PaddingValues(horizontal = minOf(side, Space.Loose)), horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
+            flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(list),
+        ) {
+            items(items.size) { i ->
+                val item = items[i]
+                val interaction = remember { MutableInteractionSource() }
+                val focused by interaction.collectIsFocusedAsState()
+                Column(
+                    Modifier.width(size).graphicsLayer {
+                        val info = list.layoutInfo
+                        val me = info.visibleItemsInfo.firstOrNull { it.index == i } ?: return@graphicsLayer
+                        val mid = (info.viewportStartOffset + info.viewportEndOffset) / 2f
+                        val off = ((me.offset + me.size / 2f - mid) / me.size).coerceIn(-1.5f, 1.5f)
+                        val s = 1f - 0.10f * abs(off)
+                        scaleX = s; scaleY = s
+                        if (!calm) rotationZ = off * if (rtl) -5f else 5f
+                    }.liquidPress(interaction, RoundedCornerShape(StudioShape.Huge)).clickable(interaction, null, role = Role.Button) { onClick(item) }.focusRing(focused, RoundedCornerShape(StudioShape.Huge)).padding(bottom = Space.Small),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.size(size).padding(Space.Snug).clip(CarouselShapes[i % CarouselShapes.size].toShape())) { picture(item) }
+                    Text(label(item), Modifier.padding(horizontal = Space.Medium, vertical = Space.Cozy), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ShapeBurstBackend(state: BurstState, modifier: Modifier, pieces: Int, reach: Dp) {
+    val c = MaterialTheme.colorScheme
+    val calm = LocalReduceMotion.current
+    val t = remember { Animatable(1f) }
+    LaunchedEffect(state.shots) { if (state.shots > 0 && !calm) { t.snapTo(0f); t.animateTo(1f, tween(Timing.BEAT, easing = LinearEasing)) } }
+    val shapes = listOf(MaterialShapes.Cookie7Sided, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Heart, MaterialShapes.Pill).map { it.toPath() }
+    val inks = listOf(c.primary, c.tertiary, c.primaryContainer, c.tertiaryContainer, c.error)
+    Canvas(modifier) {
+        val p = t.value
+        if (p >= 1f) return@Canvas
+        val r = reach.toPx()
+        repeat(pieces) { i ->
+            val (x, y, turn) = burstPiece(i, pieces, p)
+            val d = r * (0.09f + 0.07f * (i % 3)) * (1f - p * 0.5f)
+            withTransform({
+                translate(center.x + x * r - d / 2, center.y + y * r - d / 2)
+                rotate(turn, Offset(d / 2, d / 2))
+                scale(d, d, Offset.Zero)
+            }) { drawPath(shapes[i % shapes.size], inks[i % inks.size], alpha = ((1f - p) * 2.5f).coerceAtMost(1f)) }
+        }
+    }
+}
+
+@Composable
+fun ReactionBarBackend(selected: Int?, onSelect: (Int?) -> Unit, modifier: Modifier, reactions: List<EmojiChoice>) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -245,9 +368,8 @@ fun ReactionBar(
     }
 }
 
-/** A score in shapes. Tap one or slide across; each chosen shape blooms a beat after the one before. */
 @Composable
-fun ShapeRating(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = Modifier, count: Int = 5, label: String = "Rating") {
+fun ShapeRatingBackend(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier, count: Int, label: String) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -294,14 +416,8 @@ fun ShapeRating(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = M
     }
 }
 
-private val Moods = listOf("Awful", "Not great", "Okay", "Good", "Brilliant")
-
-/** The word for a mood of 0..1. Pure, tested. */
-fun moodName(value: Float): String = Moods[(value.coerceIn(0f, 1f) * Moods.lastIndex).roundToInt()]
-
-/** How are you? A face that melts from a spiky frown to a sunny grin as you slide. Tap it and it giggles. */
 @Composable
-fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, question: String = "How do you feel?") {
+fun MoodPickerBackend(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier, question: String) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val m by animateFloatAsState(value.coerceIn(0f, 1f), motion(Feel.EXPRESSIVE), label = "mood")
@@ -345,27 +461,8 @@ fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
     }
 }
 
-// ---- Rewards ---------------------------------------------------------------------
-
-/** Which of [count] equal slices sits under the pointer at the top after turning clockwise by [degrees]. Pure, tested. */
-fun wheelIndex(degrees: Float, count: Int): Int {
-    if (count <= 0) return -1
-    val back = ((360f - degrees % 360f) % 360f + 360f) % 360f
-    return (back / (360f / count)).toInt().coerceIn(0, count - 1)
-}
-
-/**
- * A prize wheel. [draw] decides the winner (keep that on the server if it is
- * worth anything); the wheel only acts it out. Reduced motion goes straight there.
- */
 @Composable
-fun SpinWheel(
-    prizes: List<String>,
-    onResult: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    draw: () -> Int = { prizes.indices.random() },
-) {
+fun SpinWheelBackend(prizes: List<String>, onResult: (Int) -> Unit, modifier: Modifier, enabled: Boolean, draw: () -> Int) {
     if (prizes.isEmpty()) return
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
@@ -429,30 +526,8 @@ fun SpinWheel(
     }
 }
 
-/** Which cells of a foil have been rubbed. Pure state, tested. */
-class ScratchGrid(private val columns: Int = 14, private val rows: Int = 8) {
-    private val rubbed = BooleanArray(columns * rows)
-    val share: Float get() = rubbed.count { it } / rubbed.size.toFloat()
-
-    /** Rubs a disc of [radius] around ([x], [y]), all as shares of the width; [aspect] is width over height. */
-    fun rub(x: Float, y: Float, radius: Float, aspect: Float) {
-        for (r in 0 until rows) for (k in 0 until columns) {
-            val dx = (k + 0.5f) / columns - x
-            val dy = ((r + 0.5f) / rows - y) / aspect
-            if (dx * dx + dy * dy <= radius * radius) rubbed[r * columns + k] = true
-        }
-    }
-}
-
-/** Foil over a secret. Rub it off with a finger; half gone is enough and the rest melts. TalkBack and keyboards get "Reveal". */
 @Composable
-fun ScratchCard(
-    revealed: Boolean,
-    onReveal: () -> Unit,
-    modifier: Modifier = Modifier,
-    hint: String = "Scratch here",
-    prize: @Composable BoxScope.() -> Unit,
-) {
+fun ScratchCardBackend(revealed: Boolean, onReveal: () -> Unit, modifier: Modifier, hint: String, prize: @Composable BoxScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
     val grid = remember { ScratchGrid() }
     val trail = remember { Path() }
@@ -509,9 +584,8 @@ fun ScratchCard(
     }
 }
 
-/** Where you are and how far to the next level. The level sits in a turning cookie; the bar is a wave. */
 @Composable
-fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier, title: String = "Level $level", unit: String = "points") {
+fun LevelCardBackend(level: Int, points: Int, goal: Int, modifier: Modifier, title: String, unit: String) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val turn = if (calm) null else rememberInfiniteTransition(label = "level").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN_SLOWER, easing = LinearEasing)), label = "levelTurn")
@@ -533,9 +607,8 @@ fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier,
     }
 }
 
-/** A progress bar whose done part ripples, calming down as it reaches either end. */
 @Composable
-fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = null) {
+fun WavyBarBackend(progress: Float, modifier: Modifier, label: String?) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
     val at by animateFloatAsState(progress.coerceIn(0f, 1f), motion(Feel.BROAD), label = "wavyAt")
@@ -558,52 +631,5 @@ fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = nul
             x += Space.Tiny.toPx()
         }
         drawPath(path, c.primary, style = Stroke(th, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
-}
-
-// ---- Browsing --------------------------------------------------------------------
-
-private val CarouselShapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Arch, MaterialShapes.Cookie4Sided, MaterialShapes.Pill)
-
-/** Things to browse, each cut to its own shape. The one in the middle swells and straightens up; its neighbours lean away. */
-@Composable
-fun <T> ShapeCarousel(
-    items: List<T>,
-    label: (T) -> String,
-    onClick: (T) -> Unit,
-    modifier: Modifier = Modifier,
-    size: Dp = 168.dp,
-    picture: @Composable BoxScope.(T) -> Unit,
-) {
-    val calm = LocalReduceMotion.current
-    val list = rememberLazyListState()
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val side = ((maxWidth - size) / 2).coerceAtLeast(Space.None)
-        LazyRow(
-            state = list, contentPadding = PaddingValues(horizontal = minOf(side, Space.Loose)), horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
-            flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(list),
-        ) {
-            items(items.size) { i ->
-                val item = items[i]
-                val interaction = remember { MutableInteractionSource() }
-                val focused by interaction.collectIsFocusedAsState()
-                Column(
-                    Modifier.width(size).graphicsLayer {
-                        val info = list.layoutInfo
-                        val me = info.visibleItemsInfo.firstOrNull { it.index == i } ?: return@graphicsLayer
-                        val mid = (info.viewportStartOffset + info.viewportEndOffset) / 2f
-                        val off = ((me.offset + me.size / 2f - mid) / me.size).coerceIn(-1.5f, 1.5f)
-                        val s = 1f - 0.10f * abs(off)
-                        scaleX = s; scaleY = s
-                        if (!calm) rotationZ = off * if (rtl) -5f else 5f
-                    }.liquidPress(interaction, RoundedCornerShape(StudioShape.Huge)).clickable(interaction, null, role = Role.Button) { onClick(item) }.focusRing(focused, RoundedCornerShape(StudioShape.Huge)).padding(bottom = Space.Small),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(Modifier.size(size).padding(Space.Snug).clip(CarouselShapes[i % CarouselShapes.size].toShape())) { picture(item) }
-                    Text(label(item), Modifier.padding(horizontal = Space.Medium, vertical = Space.Cozy), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
     }
 }

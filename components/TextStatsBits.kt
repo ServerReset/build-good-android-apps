@@ -67,7 +67,18 @@ fun doseHours(startHour: Int, timesPerDay: Int): List<Int> {
 }
 
 @Composable
-fun TextStatsCard(text: String, modifier: Modifier = Modifier) {
+fun TextStatsCard(text: String, modifier: Modifier = Modifier) = TextStatsCardBackend(text = text, modifier = modifier)
+
+@Composable
+fun RecipeCarbonCard(amount: Float, from: Int, to: Int, distanceKm: Float, mode: String, modifier: Modifier = Modifier) = RecipeCarbonCardBackend(amount = amount, from = from, to = to, distanceKm = distanceKm, mode = mode, modifier = modifier)
+
+@Composable
+fun TruncateDoseCard(text: String, startHour: Int, timesPerDay: Int, modifier: Modifier = Modifier) = TruncateDoseCardBackend(text = text, startHour = startHour, timesPerDay = timesPerDay, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TextStatsCardBackend(text: String, modifier: Modifier) {
     val s = textStats(text)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -80,7 +91,7 @@ fun TextStatsCard(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RecipeCarbonCard(amount: Float, from: Int, to: Int, distanceKm: Float, mode: String, modifier: Modifier = Modifier) {
+fun RecipeCarbonCardBackend(amount: Float, from: Int, to: Int, distanceKm: Float, mode: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -91,7 +102,7 @@ fun RecipeCarbonCard(amount: Float, from: Int, to: Int, distanceKm: Float, mode:
 }
 
 @Composable
-fun TruncateDoseCard(text: String, startHour: Int, timesPerDay: Int, modifier: Modifier = Modifier) {
+fun TruncateDoseCardBackend(text: String, startHour: Int, timesPerDay: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

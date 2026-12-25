@@ -68,7 +68,28 @@ fun timeSlotLabel(hour24: Int, minute: Int): String {
 
 /** Retry/backoff card. */
 @Composable
-fun RetryCard(attempt: Int, maxAttempts: Int, modifier: Modifier = Modifier) {
+fun RetryCard(attempt: Int, maxAttempts: Int, modifier: Modifier = Modifier) = RetryCardBackend(attempt = attempt, maxAttempts = maxAttempts, modifier = modifier)
+
+/** Connectivity banner. */
+@Composable
+fun ConnectivityBanner(state: ConnState, modifier: Modifier = Modifier) = ConnectivityBannerBackend(state = state, modifier = modifier)
+
+/** Login validation demo. */
+@Composable
+fun LoginValidationCard(email: String, password: String, modifier: Modifier = Modifier) = LoginValidationCardBackend(email = email, password = password, modifier = modifier)
+
+/** Changelog badge row. */
+@Composable
+fun VersionBumpRow(oldCode: Int, newCode: Int, modifier: Modifier = Modifier) = VersionBumpRowBackend(oldCode = oldCode, newCode = newCode, modifier = modifier)
+
+/** Time slot picker row. */
+@Composable
+fun TimeSlotRow(selectedHour: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = TimeSlotRowBackend(selectedHour = selectedHour, onSelect = onSelect, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RetryCardBackend(attempt: Int, maxAttempts: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val delay = backoffDelayMs(attempt)
     val can = shouldRetry(attempt, maxAttempts)
@@ -82,9 +103,8 @@ fun RetryCard(attempt: Int, maxAttempts: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Connectivity banner. */
 @Composable
-fun ConnectivityBanner(state: ConnState, modifier: Modifier = Modifier) {
+fun ConnectivityBannerBackend(state: ConnState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val (bg, fg) = when (state) {
         ConnState.ONLINE -> colors.primaryContainer to colors.onPrimaryContainer
@@ -98,9 +118,8 @@ fun ConnectivityBanner(state: ConnState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Login validation demo. */
 @Composable
-fun LoginValidationCard(email: String, password: String, modifier: Modifier = Modifier) {
+fun LoginValidationCardBackend(email: String, password: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val res = validateLogin(email, password)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -113,9 +132,8 @@ fun LoginValidationCard(email: String, password: String, modifier: Modifier = Mo
     }
 }
 
-/** Changelog badge row. */
 @Composable
-fun VersionBumpRow(oldCode: Int, newCode: Int, modifier: Modifier = Modifier) {
+fun VersionBumpRowBackend(oldCode: Int, newCode: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text("$oldCode → $newCode", style = MaterialTheme.typography.bodyMedium)
@@ -125,9 +143,8 @@ fun VersionBumpRow(oldCode: Int, newCode: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Time slot picker row. */
 @Composable
-fun TimeSlotRow(selectedHour: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun TimeSlotRowBackend(selectedHour: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         listOf(9, 12, 15, 18).forEach { h ->

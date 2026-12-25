@@ -47,7 +47,12 @@ fun TagEditor(
     onTagsChange: (List<String>) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "Add a tag",
-) {
+) = TagEditorBackend(tags = tags, onTagsChange = onTagsChange, modifier = modifier, placeholder = placeholder)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TagEditorBackend(tags: List<String>, onTagsChange: (List<String>) -> Unit, modifier: Modifier, placeholder: String) {
     var draft by remember { mutableStateOf("") }
     fun commit() {
         val next = normalizedTags(tags, draft)

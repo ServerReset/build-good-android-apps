@@ -56,7 +56,18 @@ fun linearEtaDays(done: Int, total: Int, ratePerDay: Float): Int {
 }
 
 @Composable
-fun GymCard(sets: Int, reps: Int, weightKg: Float, modifier: Modifier = Modifier) {
+fun GymCard(sets: Int, reps: Int, weightKg: Float, modifier: Modifier = Modifier) = GymCardBackend(sets = sets, reps = reps, weightKg = weightKg, modifier = modifier)
+
+@Composable
+fun EntropyRsvpCard(password: String, responses: List<String>, modifier: Modifier = Modifier) = EntropyRsvpCardBackend(password = password, responses = responses, modifier = modifier)
+
+@Composable
+fun UnitEtaCard(priceCents: Int, grams: Int, done: Int, total: Int, ratePerDay: Float, modifier: Modifier = Modifier) = UnitEtaCardBackend(priceCents = priceCents, grams = grams, done = done, total = total, ratePerDay = ratePerDay, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GymCardBackend(sets: Int, reps: Int, weightKg: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -68,7 +79,7 @@ fun GymCard(sets: Int, reps: Int, weightKg: Float, modifier: Modifier = Modifier
 }
 
 @Composable
-fun EntropyRsvpCard(password: String, responses: List<String>, modifier: Modifier = Modifier) {
+fun EntropyRsvpCardBackend(password: String, responses: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val t = rsvpTally(responses)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -81,7 +92,7 @@ fun EntropyRsvpCard(password: String, responses: List<String>, modifier: Modifie
 }
 
 @Composable
-fun UnitEtaCard(priceCents: Int, grams: Int, done: Int, total: Int, ratePerDay: Float, modifier: Modifier = Modifier) {
+fun UnitEtaCardBackend(priceCents: Int, grams: Int, done: Int, total: Int, ratePerDay: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val eta = linearEtaDays(done, total, ratePerDay)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

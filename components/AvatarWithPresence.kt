@@ -22,7 +22,12 @@ fun AvatarWithPresence(
     online: Boolean = false,
     size: Dp = Space.Gap,
     modifier: Modifier = Modifier,
-) {
+) = AvatarWithPresenceBackend(name = name, online = online, size = size, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun AvatarWithPresenceBackend(name: String, online: Boolean, size: Dp, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val initials = name.split(" ").filter { it.isNotBlank() }.take(2).map { it.first().uppercaseChar() }.joinToString("")
     Box(modifier) {

@@ -287,28 +287,11 @@ fun Modifier.liquidPress(
 
 /** The colours a tone resolves to in the current theme. */
 @Composable
-internal fun glassColors(tone: GlassTone): Pair<Color, Color> {
-    val c = MaterialTheme.colorScheme
-    return when (tone) {
-        GlassTone.PROMINENT -> c.primary to c.onPrimary
-        GlassTone.ACCENT -> c.tertiaryContainer to c.onTertiaryContainer
-        GlassTone.DANGER -> c.error to c.onError
-        // BLOO's glassTint: next to nothing, so what you see is the glass and not a tint.
-        else -> (if (isDarkSurface()) Color.White.copy(alpha = 0.02f) else c.surfaceContainer.copy(alpha = 0.06f)) to c.onSurface
-    }
-}
+internal fun glassColors(tone: GlassTone) : Pair<Color, Color> = glassColorsBackend(tone = tone)
 
 /** What a tone is in solid Material 3 Expressive: things you press are tonal, things that hold other things are surfaces. */
 @Composable
-internal fun expressiveColors(tone: GlassTone, tappable: Boolean, nested: Boolean): Pair<Color, Color> {
-    val c = MaterialTheme.colorScheme
-    return when {
-        tone == GlassTone.PROMINENT || tone == GlassTone.DANGER || tone == GlassTone.ACCENT -> glassColors(tone)
-        tappable -> c.secondaryContainer to c.onSecondaryContainer
-        nested -> c.surfaceContainerHighest to c.onSurface
-        else -> c.surfaceContainerHigh to c.onSurface
-    }
-}
+internal fun expressiveColors(tone: GlassTone, tappable: Boolean, nested: Boolean) : Pair<Color, Color> = expressiveColorsBackend(tone = tone, tappable = tappable, nested = nested)
 
 /**
  * The kit's one glass surface. Every bar, control, menu and sheet is this
@@ -389,7 +372,198 @@ fun GlassPanel(
     contentAlignment: Alignment = Alignment.Center,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable BoxScope.() -> Unit,
-) {
+) = GlassPanelBackend(modifier = modifier, shape = shape, tone = tone, elevation = elevation, onClick = onClick, enabled = enabled, role = role, contentDescription = contentDescription, contentAlignment = contentAlignment, interactionSource = interactionSource, content = content)
+
+/** Opaque colour a veil resolves to over [backdrop]: what text is actually read against. Pure, tested. */
+fun veilOver(veil: Color, backdrop: Color): Color = veil.compositeOver(backdrop)
+
+// ---- Host and overlays --------------------------------------------------------
+
+@Stable
+class GlassOverlayEntry internal constructor(internal val modal: Boolean) {
+    internal var content by mutableStateOf<@Composable BoxScope.() -> Unit>({})
+}
+
+/** What floats above the app: menus, sheets, banners, drawn in the app's own window so glass can bend it. */
+@Stable
+class GlassOverlayHostState {
+    internal val entries = mutableStateListOf<GlassOverlayEntry>()
+
+    /** True while something modal is up: the page behind then leaves the accessibility tree. */
+    val modalOpen: Boolean get() = entries.any { it.modal }
+}
+
+val LocalGlassOverlayHost = staticCompositionLocalOf<GlassOverlayHostState?> { null }
+
+/**
+ * The app root for glass. [content] is what gets refracted; [chrome] (bars,
+ * floating buttons) sits over it and refracts it; overlays go over both.
+ *
+ * Layers have rising haze z-indices, and Haze only lets a piece of glass
+ * sample sources BELOW the one it lives in, so glass used inside [content]
+ * bends the backdrop, chrome bends the content, and overlays bend everything.
+ */
+@Composable
+fun GlassHost(
+    modifier: Modifier = Modifier,
+    glassEnabled: Boolean = true,
+    settings: GlassSettings = GlassSettings(),
+    backdrop: @Composable () -> Unit = { AuroraBackdrop() },
+    chrome: @Composable BoxScope.() -> Unit = {},
+    content: @Composable BoxScope.() -> Unit,
+) = GlassHostBackend(modifier = modifier, glassEnabled = glassEnabled, settings = settings, backdrop = backdrop, chrome = chrome, content = content)
+
+/**
+ * Puts [content] in the overlay layer for as long as this call is composed.
+ * Without a [GlassHost] above it, it draws in place.
+ */
+@Composable
+fun GlassOverlay(modal: Boolean = false, content: @Composable BoxScope.() -> Unit) = GlassOverlayBackend(modal = modal, content = content)
+
+/**
+ * Keeps an overlay composed until its exit has played. [content] receives the
+ * 0..1 progress (it may pass 1 a little on the way in).
+ */
+@Composable
+fun GlassPresence(
+    visible: Boolean,
+    modal: Boolean = false,
+    enter: AnimationSpec<Float> = motion(Feel.STANDARD),
+    exit: AnimationSpec<Float> = motion(Feel.QUICK),
+    content: @Composable BoxScope.(progress: State<Float>) -> Unit,
+) = GlassPresenceBackend(visible = visible, modal = modal, enter = enter, exit = exit, content = content)
+
+/** Dims the page behind a modal and closes it on tap. */
+@Composable
+internal fun BoxScope.GlassScrim(progress: State<Float>, strength: Float = 0.32f, onDismiss: () -> Unit) {
+    val scrim = MaterialTheme.colorScheme.scrim
+    Box(
+        Modifier
+            .matchParentSize()
+            .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
+            .background(scrim.copy(alpha = strength))
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Close", onClick = onDismiss),
+    )
+}
+
+/** Colour fields and big soft shapes in the theme's own hues: something worth refracting behind a page. */
+@Composable
+fun AuroraBackdrop(modifier: Modifier = Modifier, strength: Float = 1f) = AuroraBackdropBackend(modifier = modifier, strength = strength)
+
+/** A hairline between glass rows. */
+@Composable
+internal fun GlassDivider(modifier: Modifier = Modifier) = GlassDividerBackend(modifier = modifier)
+
+/** Only used where a border is wanted on a solid surface beside glass. */
+@Composable
+internal fun Modifier.hairline(shape: Shape): Modifier =
+    border(Space.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
+
+/** The [HazeState] in scope, for callers mixing the kit with [LiquidGlassSurface]. */
+@Composable
+fun currentGlassHaze(): HazeState? = LocalGlassHazeState.current
+
+// ---- Large type ---------------------------------------------------------------
+
+/** Type at 150% or more: rows that pair a label with controls should stack. */
+@Composable
+fun isLargeType(): Boolean = LocalDensity.current.fontScale >= 1.5f
+
+/**
+ * Stops type growing past [max] inside a bar whose height is fixed. Only for
+ * labels that sit beside an icon and carry a spoken name; never for content.
+ */
+@Composable
+fun CappedType(max: Float = 1.3f, content: @Composable () -> Unit) = CappedTypeBackend(max = max, content = content)
+
+/** A label and its value at opposite ends; the value drops to its own line when both no longer fit. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SpreadRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) = FlowRow(
+    modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically, content = content,
+)
+
+/** Two or more buttons side by side, or stacked full width once type is large. */
+@Composable
+fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) = ButtonPairBackend(modifier = modifier, first = first, second = second)
+
+/**
+ * Softens the page into its own background behind bottom bars, so no slice of
+ * text shows between two pieces of glass. Put it first in [GlassHost]'s chrome.
+ */
+@Composable
+fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme.surface
+    // Solid on every page: nothing of the scrolled content shows between the bars.
+    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)))
+}
+
+// ---- Dragging -------------------------------------------------------------------
+
+/**
+ * A number a finger moves and a spring settles. Each drag step lands at once:
+ * an [Animatable] would need a coroutine per step, and a step that ran late
+ * would cancel the release animation, leaving the gesture half done.
+ */
+@Stable
+class DragSpring(initial: Float, private val scope: kotlinx.coroutines.CoroutineScope) {
+    var value by mutableFloatStateOf(initial)
+        private set
+    var velocity by mutableFloatStateOf(0f)
+        private set
+    var target by mutableFloatStateOf(initial)
+        private set
+    private var settling: kotlinx.coroutines.Job? = null
+
+    fun dragBy(delta: Float, min: Float = Float.NEGATIVE_INFINITY, max: Float = Float.POSITIVE_INFINITY) {
+        settling?.cancel()
+        velocity = 0f
+        value = (value + delta).coerceIn(min, max)
+        target = value
+    }
+
+    /** Springs to [to], then calls [after] unless another drag took over. */
+    fun settle(to: Float, spec: AnimationSpec<Float>, after: () -> Unit = {}) {
+        settling?.cancel()
+        target = to
+        settling = scope.launch {
+            animate(value, to, velocity, spec) { v, speed -> value = v; velocity = speed }
+            velocity = 0f
+            after()
+        }
+    }
+}
+
+@Composable
+fun rememberDragSpring(initial: Float, vararg keys: Any?) : DragSpring = rememberDragSpringBackend(initial = initial, *keys)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+internal fun glassColorsBackend(tone: GlassTone) : Pair<Color, Color> {
+    val c = MaterialTheme.colorScheme
+    return when (tone) {
+        GlassTone.PROMINENT -> c.primary to c.onPrimary
+        GlassTone.ACCENT -> c.tertiaryContainer to c.onTertiaryContainer
+        GlassTone.DANGER -> c.error to c.onError
+        // BLOO's glassTint: next to nothing, so what you see is the glass and not a tint.
+        else -> (if (isDarkSurface()) Color.White.copy(alpha = 0.02f) else c.surfaceContainer.copy(alpha = 0.06f)) to c.onSurface
+    }
+}
+
+@Composable
+internal fun expressiveColorsBackend(tone: GlassTone, tappable: Boolean, nested: Boolean) : Pair<Color, Color> {
+    val c = MaterialTheme.colorScheme
+    return when {
+        tone == GlassTone.PROMINENT || tone == GlassTone.DANGER || tone == GlassTone.ACCENT -> glassColors(tone)
+        tappable -> c.secondaryContainer to c.onSecondaryContainer
+        nested -> c.surfaceContainerHighest to c.onSurface
+        else -> c.surfaceContainerHigh to c.onSurface
+    }
+}
+
+@Composable
+fun GlassPanelBackend(modifier: Modifier, shape: RoundedCornerShape, tone: GlassTone, elevation: Dp, onClick: (() -> Unit)?, enabled: Boolean, role: Role, contentDescription: String?, contentAlignment: Alignment, interactionSource: MutableInteractionSource?, content: @Composable BoxScope.() -> Unit) {
     val dark = isDarkSurface()
     val nested = LocalInsideGlass.current
     val glass = glassOn()
@@ -467,44 +641,8 @@ fun GlassPanel(
     }
 }
 
-/** Opaque colour a veil resolves to over [backdrop]: what text is actually read against. Pure, tested. */
-fun veilOver(veil: Color, backdrop: Color): Color = veil.compositeOver(backdrop)
-
-// ---- Host and overlays --------------------------------------------------------
-
-@Stable
-class GlassOverlayEntry internal constructor(internal val modal: Boolean) {
-    internal var content by mutableStateOf<@Composable BoxScope.() -> Unit>({})
-}
-
-/** What floats above the app: menus, sheets, banners, drawn in the app's own window so glass can bend it. */
-@Stable
-class GlassOverlayHostState {
-    internal val entries = mutableStateListOf<GlassOverlayEntry>()
-
-    /** True while something modal is up: the page behind then leaves the accessibility tree. */
-    val modalOpen: Boolean get() = entries.any { it.modal }
-}
-
-val LocalGlassOverlayHost = staticCompositionLocalOf<GlassOverlayHostState?> { null }
-
-/**
- * The app root for glass. [content] is what gets refracted; [chrome] (bars,
- * floating buttons) sits over it and refracts it; overlays go over both.
- *
- * Layers have rising haze z-indices, and Haze only lets a piece of glass
- * sample sources BELOW the one it lives in, so glass used inside [content]
- * bends the backdrop, chrome bends the content, and overlays bend everything.
- */
 @Composable
-fun GlassHost(
-    modifier: Modifier = Modifier,
-    glassEnabled: Boolean = true,
-    settings: GlassSettings = GlassSettings(),
-    backdrop: @Composable () -> Unit = { AuroraBackdrop() },
-    chrome: @Composable BoxScope.() -> Unit = {},
-    content: @Composable BoxScope.() -> Unit,
-) {
+fun GlassHostBackend(modifier: Modifier, glassEnabled: Boolean, settings: GlassSettings, backdrop: @Composable () -> Unit, chrome: @Composable BoxScope.() -> Unit, content: @Composable BoxScope.() -> Unit) {
     val haze = rememberHazeState()
     val overlays = remember { GlassOverlayHostState() }
     CompositionLocalProvider(
@@ -532,12 +670,8 @@ fun GlassHost(
     }
 }
 
-/**
- * Puts [content] in the overlay layer for as long as this call is composed.
- * Without a [GlassHost] above it, it draws in place.
- */
 @Composable
-fun GlassOverlay(modal: Boolean = false, content: @Composable BoxScope.() -> Unit) {
+fun GlassOverlayBackend(modal: Boolean, content: @Composable BoxScope.() -> Unit) {
     val host = LocalGlassOverlayHost.current
     if (host == null) {
         Box { content() }
@@ -551,18 +685,8 @@ fun GlassOverlay(modal: Boolean = false, content: @Composable BoxScope.() -> Uni
     }
 }
 
-/**
- * Keeps an overlay composed until its exit has played. [content] receives the
- * 0..1 progress (it may pass 1 a little on the way in).
- */
 @Composable
-fun GlassPresence(
-    visible: Boolean,
-    modal: Boolean = false,
-    enter: AnimationSpec<Float> = motion(Feel.STANDARD),
-    exit: AnimationSpec<Float> = motion(Feel.QUICK),
-    content: @Composable BoxScope.(progress: State<Float>) -> Unit,
-) {
+fun GlassPresenceBackend(visible: Boolean, modal: Boolean, enter: AnimationSpec<Float>, exit: AnimationSpec<Float>, content: @Composable BoxScope.(progress: State<Float>) -> Unit) {
     val progress = remember { Animatable(0f) }
     var present by remember { mutableStateOf(visible) }
     LaunchedEffect(visible) {
@@ -577,22 +701,8 @@ fun GlassPresence(
     if (present) GlassOverlay(modal) { content(progress.asState()) }
 }
 
-/** Dims the page behind a modal and closes it on tap. */
 @Composable
-internal fun BoxScope.GlassScrim(progress: State<Float>, strength: Float = 0.32f, onDismiss: () -> Unit) {
-    val scrim = MaterialTheme.colorScheme.scrim
-    Box(
-        Modifier
-            .matchParentSize()
-            .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
-            .background(scrim.copy(alpha = strength))
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Close", onClick = onDismiss),
-    )
-}
-
-/** Colour fields and big soft shapes in the theme's own hues: something worth refracting behind a page. */
-@Composable
-fun AuroraBackdrop(modifier: Modifier = Modifier, strength: Float = 1f) {
+fun AuroraBackdropBackend(modifier: Modifier, strength: Float) {
     val c = MaterialTheme.colorScheme
     val dark = isDarkSurface()
     val a = (if (dark) 0.34f else 0.85f) * strength
@@ -628,103 +738,28 @@ fun AuroraBackdrop(modifier: Modifier = Modifier, strength: Float = 1f) {
     )
 }
 
-/** A hairline between glass rows. */
 @Composable
-internal fun GlassDivider(modifier: Modifier = Modifier) {
+internal fun GlassDividerBackend(modifier: Modifier) {
     Box(
         modifier
             .background(LocalContentColor.current.copy(alpha = 0.12f)),
     )
 }
 
-/** Only used where a border is wanted on a solid surface beside glass. */
 @Composable
-internal fun Modifier.hairline(shape: Shape): Modifier =
-    border(Space.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
-
-/** The [HazeState] in scope, for callers mixing the kit with [LiquidGlassSurface]. */
-@Composable
-fun currentGlassHaze(): HazeState? = LocalGlassHazeState.current
-
-// ---- Large type ---------------------------------------------------------------
-
-/** Type at 150% or more: rows that pair a label with controls should stack. */
-@Composable
-fun isLargeType(): Boolean = LocalDensity.current.fontScale >= 1.5f
-
-/**
- * Stops type growing past [max] inside a bar whose height is fixed. Only for
- * labels that sit beside an icon and carry a spoken name; never for content.
- */
-@Composable
-fun CappedType(max: Float = 1.3f, content: @Composable () -> Unit) {
+fun CappedTypeBackend(max: Float, content: @Composable () -> Unit) {
     val d = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(max)), content = content)
 }
 
-/** A label and its value at opposite ends; the value drops to its own line when both no longer fit. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SpreadRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) = FlowRow(
-    modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically, content = content,
-)
-
-/** Two or more buttons side by side, or stacked full width once type is large. */
-@Composable
-fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
+fun ButtonPairBackend(modifier: Modifier, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
     if (isLargeType()) Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) { first(Modifier.fillMaxWidth()); second(Modifier.fillMaxWidth()) }
     else Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) { first(Modifier.weight(1f)); second(Modifier.weight(1f)) }
 }
 
-/**
- * Softens the page into its own background behind bottom bars, so no slice of
- * text shows between two pieces of glass. Put it first in [GlassHost]'s chrome.
- */
 @Composable
-fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme.surface
-    // Solid on every page: nothing of the scrolled content shows between the bars.
-    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)))
-}
-
-// ---- Dragging -------------------------------------------------------------------
-
-/**
- * A number a finger moves and a spring settles. Each drag step lands at once:
- * an [Animatable] would need a coroutine per step, and a step that ran late
- * would cancel the release animation, leaving the gesture half done.
- */
-@Stable
-class DragSpring(initial: Float, private val scope: kotlinx.coroutines.CoroutineScope) {
-    var value by mutableFloatStateOf(initial)
-        private set
-    var velocity by mutableFloatStateOf(0f)
-        private set
-    var target by mutableFloatStateOf(initial)
-        private set
-    private var settling: kotlinx.coroutines.Job? = null
-
-    fun dragBy(delta: Float, min: Float = Float.NEGATIVE_INFINITY, max: Float = Float.POSITIVE_INFINITY) {
-        settling?.cancel()
-        velocity = 0f
-        value = (value + delta).coerceIn(min, max)
-        target = value
-    }
-
-    /** Springs to [to], then calls [after] unless another drag took over. */
-    fun settle(to: Float, spec: AnimationSpec<Float>, after: () -> Unit = {}) {
-        settling?.cancel()
-        target = to
-        settling = scope.launch {
-            animate(value, to, velocity, spec) { v, speed -> value = v; velocity = speed }
-            velocity = 0f
-            after()
-        }
-    }
-}
-
-@Composable
-fun rememberDragSpring(initial: Float, vararg keys: Any?): DragSpring {
+fun rememberDragSpringBackend(initial: Float, vararg keys: Any?) : DragSpring {
     val scope = rememberCoroutineScope()
     return remember(*keys) { DragSpring(initial, scope) }
 }

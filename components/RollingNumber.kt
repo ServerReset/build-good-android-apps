@@ -25,7 +25,12 @@ fun RollingNumber(
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
-) {
+) = RollingNumberBackend(value = value, style = style, color = color, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RollingNumberBackend(value: String, style: TextStyle, color: Color, modifier: Modifier) {
     if (LocalReduceMotion.current) {
         Text(text = value, style = style, color = color, maxLines = 1, softWrap = false, modifier = modifier)
         return

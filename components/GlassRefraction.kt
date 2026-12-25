@@ -281,7 +281,20 @@ fun Modifier.glassShadow(shape: Shape, color: Color, blur: Dp, dropY: Dp): Modif
  * control it is part of.
  */
 @Composable
-internal fun LiquidDrop(over: HazeState, modifier: Modifier = Modifier) {
+internal fun LiquidDrop(over: HazeState, modifier: Modifier = Modifier) = LiquidDropBackend(over = over, modifier = modifier)
+
+/** The kit's text styles with BLOO's halo: a blurred copy of the surface behind each glyph, so words lift off whatever is under clear glass. */
+@Composable
+internal fun rememberHaloType() : androidx.compose.material3.Typography = rememberHaloTypeBackend()
+
+internal val LocalHaloType = compositionLocalOf<androidx.compose.material3.Typography?> { null }
+/** Text on a solid button needs no halo. */
+internal fun androidx.compose.ui.text.TextStyle.solid() = copy(shadow = null)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+internal fun LiquidDropBackend(over: HazeState, modifier: Modifier) {
     val shade = Color.Black.copy(alpha = if (isDarkSurface()) 0.38f else 0.20f)
     Box(
         modifier.glassShadow(GlassPill, shade, Space.Small, Space.Tiny).clip(GlassPill)
@@ -289,9 +302,8 @@ internal fun LiquidDrop(over: HazeState, modifier: Modifier = Modifier) {
     )
 }
 
-/** The kit's text styles with BLOO's halo: a blurred copy of the surface behind each glyph, so words lift off whatever is under clear glass. */
 @Composable
-internal fun rememberHaloType(): androidx.compose.material3.Typography {
+internal fun rememberHaloTypeBackend() : androidx.compose.material3.Typography {
     val t = MaterialTheme.typography
     val halo = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
     return remember(t, halo) {
@@ -303,7 +315,3 @@ internal fun rememberHaloType(): androidx.compose.material3.Typography {
         )
     }
 }
-
-internal val LocalHaloType = compositionLocalOf<androidx.compose.material3.Typography?> { null }
-/** Text on a solid button needs no halo. */
-internal fun androidx.compose.ui.text.TextStyle.solid() = copy(shadow = null)

@@ -60,7 +60,28 @@ fun durationLabel(minutes: Int): String {
 
 /** Milestone checklist card. */
 @Composable
-fun MilestoneCard(title: String, items: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun MilestoneCard(title: String, items: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier = Modifier) = MilestoneCardBackend(title = title, items = items, onToggle = onToggle, modifier = modifier)
+
+/** Severity banner. */
+@Composable
+fun SeverityBanner(code: Int, message: String, modifier: Modifier = Modifier) = SeverityBannerBackend(code = code, message = message, modifier = modifier)
+
+/** Storage breakdown card. */
+@Composable
+fun StorageBreakdown(slices: List<StorageSlice>, modifier: Modifier = Modifier) = StorageBreakdownBackend(slices = slices, modifier = modifier)
+
+/** Meeting agenda. */
+@Composable
+fun AgendaCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) = AgendaCardBackend(items = items, modifier = modifier)
+
+/** Empty/search state card. */
+@Composable
+fun EmptyStateCard(title: String, body: String, action: String, modifier: Modifier = Modifier) = EmptyStateCardBackend(title = title, body = body, action = action, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MilestoneCardBackend(title: String, items: List<Pair<String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val done = items.count { it.second }
     val pct = milestonePercent(done, items.size)
@@ -83,9 +104,8 @@ fun MilestoneCard(title: String, items: List<Pair<String, Boolean>>, onToggle: (
     }
 }
 
-/** Severity banner. */
 @Composable
-fun SeverityBanner(code: Int, message: String, modifier: Modifier = Modifier) {
+fun SeverityBannerBackend(code: Int, message: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val sev = severityFromCode(code)
     val (bg, fg, label) = when (sev) {
@@ -102,9 +122,8 @@ fun SeverityBanner(code: Int, message: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Storage breakdown card. */
 @Composable
-fun StorageBreakdown(slices: List<StorageSlice>, modifier: Modifier = Modifier) {
+fun StorageBreakdownBackend(slices: List<StorageSlice>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val total = slices.sumOf { max(0L, it.bytes) }.coerceAtLeast(1L)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -124,9 +143,8 @@ fun StorageBreakdown(slices: List<StorageSlice>, modifier: Modifier = Modifier) 
     }
 }
 
-/** Meeting agenda. */
 @Composable
-fun AgendaCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
+fun AgendaCardBackend(items: List<Pair<String, Int>>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -144,9 +162,8 @@ fun AgendaCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Empty/search state card. */
 @Composable
-fun EmptyStateCard(title: String, body: String, action: String, modifier: Modifier = Modifier) {
+fun EmptyStateCardBackend(title: String, body: String, action: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Wide), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -207,11 +207,7 @@ fun liquidGlassCapable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES
  * the optics and the glass reads as a flat tinted pill.
  */
 @Composable
-fun glassVeilTint(): Color {
-    val colors = MaterialTheme.colorScheme
-    return if (colors.surface.luminance() < 0.5f) Color.White.copy(alpha = 0.02f)
-    else colors.surfaceContainer.copy(alpha = 0.06f)
-}
+fun glassVeilTint() : Color = glassVeilTintBackend()
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable
@@ -286,24 +282,7 @@ internal fun Modifier.glassLens(
 
 /** Tint veil with BLOO's sheen stops (white light from the top-left), composited as one fill. */
 @Composable
-private fun veilWithSheen(veil: Color): Brush {
-    fun over(sheenAlpha: Float): Color {
-        val av = veil.alpha
-        val a = sheenAlpha + av * (1f - sheenAlpha)
-        if (a <= 0f) return Color.Transparent
-        fun ch(v: Float) = (sheenAlpha * 1f + v * av * (1f - sheenAlpha)) / a
-        return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a)
-    }
-    return remember(veil) {
-        Brush.linearGradient(
-            0f to over(0.035f),
-            0.45f to over(0.005f),
-            1f to over(0.015f),
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        )
-    }
-}
+private fun veilWithSheen(veil: Color) : Brush = veilWithSheenBackend(veil = veil)
 
 /** A soft slanted band of light, [halfWidth] either side of [centre] along the sweep (BLOO sheenBrush). */
 private fun sheenBrush(size: Size, centre: Float, halfWidth: Float, peak: Float, light: Color): Brush {
@@ -377,7 +356,105 @@ fun LiquidGlassSurface(
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
     content: @Composable BoxScope.() -> Unit,
-) {
+) = LiquidGlassSurfaceBackend(shape = shape, modifier = modifier, hazeState = hazeState, liquid = liquid, tint = tint, contentColor = contentColor, onClick = onClick, contentDescription = contentDescription, content = content)
+
+/**
+ * The app backdrop (BLOO `AppBackdrop` pattern): a full-window surface
+ * gradient with two soft theme glows, marked as a Haze source under
+ * everything. Floating glass primarily samples the real pixels behind it
+ * via the platform backdrop ([HazeInput.Backdrop]); this layer is the
+ * automatic fallback wherever that is unavailable. Its own offscreen
+ * layer keeps the gradient painted once, not every frame.
+ */
+@Composable
+fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) = GlassBackdropBackend(hazeState = hazeState, modifier = modifier)
+
+
+/** Corner target in dp: the card corner (24) while expanded OR while the header is held; the collapsed pill corner otherwise. Pure, tested. */
+fun cardCornerTargetDp(collapsed: Boolean, headerPressed: Boolean, collapsedCornerDp: Float): Float =
+    if (!collapsed || headerPressed) 24f else collapsedCornerDp
+
+/** Collapsed corner radius in dp: half the header row's height (true pill), or the 28dp pre-measure fallback. Pure, tested. */
+fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =
+    if (headerHeightPx > 0 && pxPerDp > 0f) (headerHeightPx / 2f) / pxPerDp else 28f
+
+/**
+ * A rounded rectangle whose corner is read when the outline is drawn, not when
+ * it is composed, so an animated corner reshapes the clip without recomposing
+ * the card that wears it (BLOO AnimatedCornerShape). One-entry outline cache:
+ * several consumers ask for the same outline in the same frame.
+ */
+class AnimatedCornerShape(private val corner: androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>) :
+    androidx.compose.ui.graphics.Shape {
+    private var atSize: androidx.compose.ui.geometry.Size? = null
+    private var atCorner: androidx.compose.ui.unit.Dp? = null
+    private var cached: androidx.compose.ui.graphics.Outline? = null
+
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density,
+    ): androidx.compose.ui.graphics.Outline {
+        val c = corner.value
+        val hit = cached
+        if (hit != null && atSize == size && atCorner == c) return hit
+        val fresh = RoundedCornerShape(c).createOutline(size, layoutDirection, density)
+        atSize = size
+        atCorner = c
+        cached = fresh
+        return fresh
+    }
+}
+
+/**
+ * Shared glass-card shell for plain content cards (BLOO PebbleShell/GlassSurface
+ * pattern as used by LogCard/chart heroes): the card's container colour at 50%
+ * over the platform backdrop (full liquid refraction, power-tier aware), with
+ * an opaque [androidx.compose.material3.Surface] fallback at the same shape
+ * when glass is off, unavailable, or drawn flat by the power tier. Content
+ * stays sharp on top; nested controls keep working. Use for calm content
+ * cards, never for alert/code surfaces that need full opacity.
+ */
+@Composable
+fun GlassCardShell(
+    shape: Shape,
+    containerColor: Color,
+    modifier: Modifier = Modifier,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    content: @Composable () -> Unit,
+) = GlassCardShellBackend(shape = shape, containerColor = containerColor, modifier = modifier, contentColor = contentColor, content = content)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun glassVeilTintBackend() : Color {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.surface.luminance() < 0.5f) Color.White.copy(alpha = 0.02f)
+    else colors.surfaceContainer.copy(alpha = 0.06f)
+}
+
+@Composable
+private fun veilWithSheenBackend(veil: Color) : Brush {
+    fun over(sheenAlpha: Float): Color {
+        val av = veil.alpha
+        val a = sheenAlpha + av * (1f - sheenAlpha)
+        if (a <= 0f) return Color.Transparent
+        fun ch(v: Float) = (sheenAlpha * 1f + v * av * (1f - sheenAlpha)) / a
+        return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a)
+    }
+    return remember(veil) {
+        Brush.linearGradient(
+            0f to over(0.035f),
+            0.45f to over(0.005f),
+            1f to over(0.015f),
+            start = Offset.Zero,
+            end = Offset.Infinite,
+        )
+    }
+}
+
+@Composable
+fun LiquidGlassSurfaceBackend(shape: Shape, modifier: Modifier, hazeState: HazeState?, liquid: Boolean, tint: Color, contentColor: Color, onClick: (() -> Unit)?, contentDescription: String?, content: @Composable BoxScope.() -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val darkTheme = scheme.surface.luminance() < 0.5f
     // BLOO glassEdge rim: frosted rim tinted from onSurface (adapts to light
@@ -474,16 +551,8 @@ fun LiquidGlassSurface(
     }
 }
 
-/**
- * The app backdrop (BLOO `AppBackdrop` pattern): a full-window surface
- * gradient with two soft theme glows, marked as a Haze source under
- * everything. Floating glass primarily samples the real pixels behind it
- * via the platform backdrop ([HazeInput.Backdrop]); this layer is the
- * automatic fallback wherever that is unavailable. Its own offscreen
- * layer keeps the gradient painted once, not every frame.
- */
 @Composable
-fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
+fun GlassBackdropBackend(hazeState: HazeState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
@@ -524,60 +593,8 @@ fun GlassBackdrop(hazeState: HazeState, modifier: Modifier = Modifier) {
     }
 }
 
-
-/** Corner target in dp: the card corner (24) while expanded OR while the header is held; the collapsed pill corner otherwise. Pure, tested. */
-fun cardCornerTargetDp(collapsed: Boolean, headerPressed: Boolean, collapsedCornerDp: Float): Float =
-    if (!collapsed || headerPressed) 24f else collapsedCornerDp
-
-/** Collapsed corner radius in dp: half the header row's height (true pill), or the 28dp pre-measure fallback. Pure, tested. */
-fun collapsedCornerDp(headerHeightPx: Int, pxPerDp: Float): Float =
-    if (headerHeightPx > 0 && pxPerDp > 0f) (headerHeightPx / 2f) / pxPerDp else 28f
-
-/**
- * A rounded rectangle whose corner is read when the outline is drawn, not when
- * it is composed, so an animated corner reshapes the clip without recomposing
- * the card that wears it (BLOO AnimatedCornerShape). One-entry outline cache:
- * several consumers ask for the same outline in the same frame.
- */
-class AnimatedCornerShape(private val corner: androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>) :
-    androidx.compose.ui.graphics.Shape {
-    private var atSize: androidx.compose.ui.geometry.Size? = null
-    private var atCorner: androidx.compose.ui.unit.Dp? = null
-    private var cached: androidx.compose.ui.graphics.Outline? = null
-
-    override fun createOutline(
-        size: androidx.compose.ui.geometry.Size,
-        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
-        density: androidx.compose.ui.unit.Density,
-    ): androidx.compose.ui.graphics.Outline {
-        val c = corner.value
-        val hit = cached
-        if (hit != null && atSize == size && atCorner == c) return hit
-        val fresh = RoundedCornerShape(c).createOutline(size, layoutDirection, density)
-        atSize = size
-        atCorner = c
-        cached = fresh
-        return fresh
-    }
-}
-
-/**
- * Shared glass-card shell for plain content cards (BLOO PebbleShell/GlassSurface
- * pattern as used by LogCard/chart heroes): the card's container colour at 50%
- * over the platform backdrop (full liquid refraction, power-tier aware), with
- * an opaque [androidx.compose.material3.Surface] fallback at the same shape
- * when glass is off, unavailable, or drawn flat by the power tier. Content
- * stays sharp on top; nested controls keep working. Use for calm content
- * cards, never for alert/code surfaces that need full opacity.
- */
 @Composable
-fun GlassCardShell(
-    shape: Shape,
-    containerColor: Color,
-    modifier: Modifier = Modifier,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    content: @Composable () -> Unit,
-) {
+fun GlassCardShellBackend(shape: Shape, containerColor: Color, modifier: Modifier, contentColor: Color, content: @Composable () -> Unit) {
     // Material always (owner direction): liquid glass touches only the FAB.
     androidx.compose.material3.Surface(
         shape = shape,

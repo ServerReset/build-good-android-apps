@@ -43,7 +43,29 @@ fun VoteRow(
     myVote: Int,
     onVote: (Int) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = VoteRowBackend(up = up, down = down, myVote = myVote, onVote = onVote, modifier = modifier)
+
+/** A row of share targets: round icon buttons with small captions. */
+@Composable
+fun ShareRow(
+    targets: List<Pair<Int, String>>,
+    onShare: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = ShareRowBackend(targets = targets, onShare = onShare, modifier = modifier)
+
+/** A label + value that copies itself when tapped - the "API key / address" row. */
+@Composable
+fun CopyableValue(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    onCopy: (String) -> Unit = {},
+) = CopyableValueBackend(label = label, value = value, modifier = modifier, onCopy = onCopy)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun VoteRowBackend(up: Int, down: Int, myVote: Int, onVote: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         MorphIconButton(onClick = { onVote(if (myVote == 1) 0 else 1) }, description = "Upvote", filled = myVote == 1) {
@@ -56,13 +78,8 @@ fun VoteRow(
     }
 }
 
-/** A row of share targets: round icon buttons with small captions. */
 @Composable
-fun ShareRow(
-    targets: List<Pair<Int, String>>,
-    onShare: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ShareRowBackend(targets: List<Pair<Int, String>>, onShare: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Trim)) {
         targets.forEach { (icon, label) ->
@@ -79,14 +96,8 @@ fun ShareRow(
     }
 }
 
-/** A label + value that copies itself when tapped - the "API key / address" row. */
 @Composable
-fun CopyableValue(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    onCopy: (String) -> Unit = {},
-) {
+fun CopyableValueBackend(label: String, value: String, modifier: Modifier, onCopy: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().clickable { onCopy(value) }.padding(vertical = Space.Small),

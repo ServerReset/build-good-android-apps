@@ -75,7 +75,21 @@ fun httpStatusLabel(code: Int): String = when (code) {
 }
 
 @Composable
-fun IdCard(id: String, modifier: Modifier = Modifier) {
+fun IdCard(id: String, modifier: Modifier = Modifier) = IdCardBackend(id = id, modifier = modifier)
+
+@Composable
+fun PaceCard(distanceKm: Float, durationMinutes: Int, modifier: Modifier = Modifier) = PaceCardBackend(distanceKm = distanceKm, durationMinutes = durationMinutes, modifier = modifier)
+
+@Composable
+fun SavingsCard(originalCents: Int, saleCents: Int, modifier: Modifier = Modifier) = SavingsCardBackend(originalCents = originalCents, saleCents = saleCents, modifier = modifier)
+
+@Composable
+fun HttpStatusCard(codes: List<Int>, modifier: Modifier = Modifier) = HttpStatusCardBackend(codes = codes, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun IdCardBackend(id: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -87,7 +101,7 @@ fun IdCard(id: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PaceCard(distanceKm: Float, durationMinutes: Int, modifier: Modifier = Modifier) {
+fun PaceCardBackend(distanceKm: Float, durationMinutes: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -98,7 +112,7 @@ fun PaceCard(distanceKm: Float, durationMinutes: Int, modifier: Modifier = Modif
 }
 
 @Composable
-fun SavingsCard(originalCents: Int, saleCents: Int, modifier: Modifier = Modifier) {
+fun SavingsCardBackend(originalCents: Int, saleCents: Int, modifier: Modifier) {
     val s = calcSavings(originalCents, saleCents)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -110,7 +124,7 @@ fun SavingsCard(originalCents: Int, saleCents: Int, modifier: Modifier = Modifie
 }
 
 @Composable
-fun HttpStatusCard(codes: List<Int>, modifier: Modifier = Modifier) {
+fun HttpStatusCardBackend(codes: List<Int>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {

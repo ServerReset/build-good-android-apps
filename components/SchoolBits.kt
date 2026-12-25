@@ -64,7 +64,18 @@ fun shiftHex(hex: String, fraction: Float): String {
 }
 
 @Composable
-fun GpaInterestCard(points: List<Float>, credits: List<Int>, principalCents: Int, rate: Float, years: Int, modifier: Modifier = Modifier) {
+fun GpaInterestCard(points: List<Float>, credits: List<Int>, principalCents: Int, rate: Float, years: Int, modifier: Modifier = Modifier) = GpaInterestCardBackend(points = points, credits = credits, principalCents = principalCents, rate = rate, years = years, modifier = modifier)
+
+@Composable
+fun UsernameColorCard(name: String, hex: String, modifier: Modifier = Modifier) = UsernameColorCardBackend(name = name, hex = hex, modifier = modifier)
+
+@Composable
+fun CategorySumCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) = CategorySumCardBackend(items = items, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GpaInterestCardBackend(points: List<Float>, credits: List<Int>, principalCents: Int, rate: Float, years: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -75,7 +86,7 @@ fun GpaInterestCard(points: List<Float>, credits: List<Int>, principalCents: Int
 }
 
 @Composable
-fun UsernameColorCard(name: String, hex: String, modifier: Modifier = Modifier) {
+fun UsernameColorCardBackend(name: String, hex: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val issues = usernameIssues(name)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -89,7 +100,7 @@ fun UsernameColorCard(name: String, hex: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-fun CategorySumCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
+fun CategorySumCardBackend(items: List<Pair<String, Int>>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val sums = categorySums(items)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

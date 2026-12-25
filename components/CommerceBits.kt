@@ -44,7 +44,16 @@ fun PlanCard(
     onChoose: () -> Unit,
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
-) {
+) = PlanCardBackend(title = title, price = price, period = period, features = features, onChoose = onChoose, modifier = modifier, highlighted = highlighted)
+
+/** Line items with a divider and the total - the checkout block. */
+@Composable
+fun OrderSummary(lines: List<OrderLine>, modifier: Modifier = Modifier, taxCents: Long = 0) = OrderSummaryBackend(lines = lines, modifier = modifier, taxCents = taxCents)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PlanCardBackend(title: String, price: String, period: String, features: List<String>, onChoose: () -> Unit, modifier: Modifier, highlighted: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.largeIncreased,
@@ -84,9 +93,8 @@ fun PlanCard(
     }
 }
 
-/** Line items with a divider and the total - the checkout block. */
 @Composable
-fun OrderSummary(lines: List<OrderLine>, modifier: Modifier = Modifier, taxCents: Long = 0) {
+fun OrderSummaryBackend(lines: List<OrderLine>, modifier: Modifier, taxCents: Long) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

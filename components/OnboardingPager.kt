@@ -37,7 +37,12 @@ fun OnboardingPager(
     pages: List<OnboardingPage>,
     modifier: Modifier = Modifier,
     onDone: () -> Unit = {},
-) {
+) = OnboardingPagerBackend(pages = pages, modifier = modifier, onDone = onDone)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun OnboardingPagerBackend(pages: List<OnboardingPage>, modifier: Modifier, onDone: () -> Unit) {
     if (pages.isEmpty()) return
     val colors = MaterialTheme.colorScheme
     val pagerState = rememberPagerState { pages.size }

@@ -92,7 +92,45 @@ fun DeviceSheet(
     onDisconnect: () -> Unit,
     attachedUsbDevices: () -> List<UsbDevice> = { emptyList() },
     onConnectUsb: (UsbDevice) -> Unit = {},
-) {
+) = DeviceSheetBackend(ui = ui, onDismiss = onDismiss, onStartScan = onStartScan, onStopScan = onStopScan, onConnect = onConnect, onConnectDemo = onConnectDemo, onDisconnect = onDisconnect, attachedUsbDevices = attachedUsbDevices, onConnectUsb = onConnectUsb)
+
+@Composable
+private fun ConnectedCard(ui: MeterUiState, onDisconnect: () -> Unit, onDismiss: () -> Unit) = ConnectedCardBackend(ui = ui, onDisconnect = onDisconnect, onDismiss = onDismiss)
+
+@Composable
+private fun PermissionCard(title: String, message: String, actionLabel: String, onAction: () -> Unit) = PermissionCardBackend(title = title, message = message, actionLabel = actionLabel, onAction = onAction)
+
+@Composable
+private fun ScanHint(scanning: Boolean) = ScanHintBackend(scanning = scanning)
+
+@Composable
+private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) = DeviceRowBackend(device = device, onConnect = onConnect)
+
+@Composable
+private fun UsbDevicesCard(
+    attachedUsbDevices: () -> List<UsbDevice>,
+    onConnectUsb: (UsbDevice) -> Unit,
+) = UsbDevicesCardBackend(attachedUsbDevices = attachedUsbDevices, onConnectUsb = onConnectUsb)
+
+@Composable
+private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) = DemoCardBackend(onConnectDemo = onConnectDemo, connectedAsDemo = connectedAsDemo)
+
+/** Case-insensitive substring filter over device name + address; blank query returns all. */
+internal fun filterDevices(devices: List<DiscoveredDevice>, query: String): List<DiscoveredDevice> {
+    val q = query.trim()
+    if (q.isEmpty()) return devices
+    return devices.filter {
+        it.name.contains(q, ignoreCase = true) || it.address.contains(q, ignoreCase = true)
+    }
+}
+
+@Composable
+private fun NoDevicesMatch(query: String, onClear: () -> Unit) = NoDevicesMatchBackend(query = query, onClear = onClear)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun DeviceSheetBackend(ui: MeterUiState, onDismiss: () -> Unit, onStartScan: () -> Unit, onStopScan: () -> Unit, onConnect: (String, String) -> Unit, onConnectDemo: () -> Unit, onDisconnect: () -> Unit, attachedUsbDevices: () -> List<UsbDevice>, onConnectUsb: (UsbDevice) -> Unit) {
     val dialogHost = LocalDialogHost.current
     DisposableEffect(dialogHost) {
         if (dialogHost != null) dialogHost.sheetWindowsOpen++
@@ -331,7 +369,7 @@ fun DeviceSheet(
 }
 
 @Composable
-private fun ConnectedCard(ui: MeterUiState, onDisconnect: () -> Unit, onDismiss: () -> Unit) {
+private fun ConnectedCardBackend(ui: MeterUiState, onDisconnect: () -> Unit, onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -364,7 +402,7 @@ private fun ConnectedCard(ui: MeterUiState, onDisconnect: () -> Unit, onDismiss:
 }
 
 @Composable
-private fun PermissionCard(title: String, message: String, actionLabel: String, onAction: () -> Unit) {
+private fun PermissionCardBackend(title: String, message: String, actionLabel: String, onAction: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.surfaceContainerHigh) {
         Column(Modifier.padding(18.dp)) {
@@ -380,7 +418,7 @@ private fun PermissionCard(title: String, message: String, actionLabel: String, 
 }
 
 @Composable
-private fun ScanHint(scanning: Boolean) {
+private fun ScanHintBackend(scanning: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.surfaceContainerLowest) {
         Column(Modifier.fillMaxWidth().padding(Space.Wide), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -414,7 +452,7 @@ private fun ScanHint(scanning: Boolean) {
 }
 
 @Composable
-private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) {
+private fun DeviceRowBackend(device: DiscoveredDevice, onConnect: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     // BLOO list-row press feedback: shape/color morph on press (corners
     // tighten 16dp -> 12dp, fill deepens toward primaryContainer).
@@ -466,10 +504,7 @@ private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) {
 }
 
 @Composable
-private fun UsbDevicesCard(
-    attachedUsbDevices: () -> List<UsbDevice>,
-    onConnectUsb: (UsbDevice) -> Unit,
-) {
+private fun UsbDevicesCardBackend(attachedUsbDevices: () -> List<UsbDevice>, onConnectUsb: (UsbDevice) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var refreshTick by remember { mutableStateOf(0) }
     val devices = remember(refreshTick) { runCatching { attachedUsbDevices() }.getOrDefault(emptyList()) }
@@ -540,7 +575,7 @@ private fun UsbDevicesCard(
 }
 
 @Composable
-private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) {
+private fun DemoCardBackend(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = HeroShape, color = colors.tertiaryContainer, contentColor = colors.onTertiaryContainer) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
@@ -568,17 +603,8 @@ private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) {
     }
 }
 
-/** Case-insensitive substring filter over device name + address; blank query returns all. */
-internal fun filterDevices(devices: List<DiscoveredDevice>, query: String): List<DiscoveredDevice> {
-    val q = query.trim()
-    if (q.isEmpty()) return devices
-    return devices.filter {
-        it.name.contains(q, ignoreCase = true) || it.address.contains(q, ignoreCase = true)
-    }
-}
-
 @Composable
-private fun NoDevicesMatch(query: String, onClear: () -> Unit) {
+private fun NoDevicesMatchBackend(query: String, onClear: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.surfaceContainerLowest) {
         Column(Modifier.fillMaxWidth().padding(Space.Wide), horizontalAlignment = Alignment.CenterHorizontally) {

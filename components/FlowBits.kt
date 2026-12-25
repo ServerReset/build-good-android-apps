@@ -62,7 +62,35 @@ fun SearchHighlightText(
     query: String,
     modifier: Modifier = Modifier,
     color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
-) {
+) = SearchHighlightTextBackend(text = text, query = query, modifier = modifier, color = color)
+
+/** Tabs and their pages swipe together: the tab row follows the pager. */
+@Composable
+fun SwipeTabs(labels: List<String>, modifier: Modifier = Modifier) = SwipeTabsBackend(labels = labels, modifier = modifier)
+
+/** A blocking progress dialog with an optional cancel - for work the user must wait on. */
+@Composable
+fun ProgressDialog(
+    visible: Boolean,
+    message: String,
+    progress: Float? = null,
+    onCancel: (() -> Unit)? = null,
+) = ProgressDialogBackend(visible = visible, message = message, progress = progress, onCancel = onCancel)
+
+/** An "update available" card: version, notes and an install action. */
+@Composable
+fun UpdateCard(
+    version: String,
+    notes: String,
+    onInstall: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDismiss: (() -> Unit)? = null,
+) = UpdateCardBackend(version = version, notes = notes, onInstall = onInstall, modifier = modifier, onDismiss = onDismiss)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SearchHighlightTextBackend(text: String, query: String, modifier: Modifier, color: androidx.compose.ui.graphics.Color) {
     Text(
         highlighted(text, query, SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)),
         modifier = modifier,
@@ -71,9 +99,8 @@ fun SearchHighlightText(
     )
 }
 
-/** Tabs and their pages swipe together: the tab row follows the pager. */
 @Composable
-fun SwipeTabs(labels: List<String>, modifier: Modifier = Modifier) {
+fun SwipeTabsBackend(labels: List<String>, modifier: Modifier) {
     val pager = rememberPagerState { labels.size }
     val scope = rememberCoroutineScope()
     Column(modifier.fillMaxWidth()) {
@@ -94,14 +121,8 @@ fun SwipeTabs(labels: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** A blocking progress dialog with an optional cancel - for work the user must wait on. */
 @Composable
-fun ProgressDialog(
-    visible: Boolean,
-    message: String,
-    progress: Float? = null,
-    onCancel: (() -> Unit)? = null,
-) {
+fun ProgressDialogBackend(visible: Boolean, message: String, progress: Float?, onCancel: (() -> Unit)?) {
     if (!visible) return
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { onCancel?.invoke() },
@@ -127,15 +148,8 @@ fun ProgressDialog(
     )
 }
 
-/** An "update available" card: version, notes and an install action. */
 @Composable
-fun UpdateCard(
-    version: String,
-    notes: String,
-    onInstall: () -> Unit,
-    modifier: Modifier = Modifier,
-    onDismiss: (() -> Unit)? = null,
-) {
+fun UpdateCardBackend(version: String, notes: String, onInstall: () -> Unit, modifier: Modifier, onDismiss: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

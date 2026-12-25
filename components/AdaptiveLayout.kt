@@ -64,7 +64,12 @@ fun contentMaxWidthForWidth(widthDp: Float): Dp = when {
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun rememberAdaptiveState(): AdaptiveState {
+fun rememberAdaptiveState() : AdaptiveState = rememberAdaptiveStateBackend()
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberAdaptiveStateBackend() : AdaptiveState {
     val info = LocalWindowInfo.current
     val density = LocalDensity.current
     val posture: Posture = currentWindowAdaptiveInfoV2().windowPosture

@@ -167,7 +167,12 @@ fun MeterChartCard(
     relativeLabels: Boolean = true,
     initialWindowMs: Long? = 120_000L,
     initialMetric: ChartMetric = ChartMetric.POWER,
-) {
+) = MeterChartCardBackend(samples = samples, modifier = modifier, title = title, relativeLabels = relativeLabels, initialWindowMs = initialWindowMs, initialMetric = initialMetric)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MeterChartCardBackend(samples: List<Sample>, modifier: Modifier, title: String, relativeLabels: Boolean, initialWindowMs: Long?, initialMetric: ChartMetric) {
     val colors = MaterialTheme.colorScheme
     var metric by remember { mutableStateOf(initialMetric) }
     var windowMs by remember { mutableStateOf(initialWindowMs) }

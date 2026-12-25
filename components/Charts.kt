@@ -52,7 +52,23 @@ fun DonutChart(
     modifier: Modifier = Modifier,
     centerLabel: String? = null,
     size: Dp = 140.dp,
-) {
+) = DonutChartBackend(values = values, modifier = modifier, centerLabel = centerLabel, size = size)
+
+/**
+ * A simple column chart: equal-width bars, heights normalized to the tallest,
+ * rounded at the top only, with optional labels underneath.
+ */
+@Composable
+fun BarChart(
+    values: List<Float>,
+    modifier: Modifier = Modifier,
+    labels: List<String> = emptyList(),
+) = BarChartBackend(values = values, modifier = modifier, labels = labels)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun DonutChartBackend(values: List<Float>, modifier: Modifier, centerLabel: String?, size: Dp) {
     val scheme = MaterialTheme.colorScheme
     val palette = listOf(scheme.primary, scheme.secondary, scheme.tertiary, scheme.error, scheme.primaryContainer)
     val arcs = remember(values) { donutArcs(values) }
@@ -81,16 +97,8 @@ fun DonutChart(
     }
 }
 
-/**
- * A simple column chart: equal-width bars, heights normalized to the tallest,
- * rounded at the top only, with optional labels underneath.
- */
 @Composable
-fun BarChart(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    labels: List<String> = emptyList(),
-) {
+fun BarChartBackend(values: List<Float>, modifier: Modifier, labels: List<String>) {
     val colors = MaterialTheme.colorScheme
     val fractions = remember(values) { barFractions(values) }
     Row(

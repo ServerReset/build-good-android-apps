@@ -43,7 +43,36 @@ fun ActivityRings(
     modifier: Modifier = Modifier,
     labels: List<String> = listOf("Move", "Exercise", "Stand"),
     showLegend: Boolean = true,
-) {
+) = ActivityRingsBackend(values = values, modifier = modifier, labels = labels, showLegend = showLegend)
+
+/** One row of a [ProgressList]. */
+data class ProgressRow(val label: String, val value: Float, val caption: String = "")
+
+/** Several labeled progress bars - storage, quotas, categories. */
+@Composable
+fun ProgressList(rows: List<ProgressRow>, modifier: Modifier = Modifier) = ProgressListBackend(rows = rows, modifier = modifier)
+
+/**
+ * A wizard: the step indicator, the current step's content and Back/Next.
+ * Step changes are clamped by [clampStep], so the caller never sees -1 or past
+ * the end.
+ */
+@Composable
+fun WizardCard(
+    steps: List<String>,
+    current: Int,
+    onStepChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    canAdvance: (Int) -> Boolean = { true },
+    finishLabel: String = "Finish",
+    onFinish: () -> Unit = {},
+    content: @Composable (Int) -> Unit,
+) = WizardCardBackend(steps = steps, current = current, onStepChange = onStepChange, modifier = modifier, canAdvance = canAdvance, finishLabel = finishLabel, onFinish = onFinish, content = content)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ActivityRingsBackend(values: List<Float>, modifier: Modifier, labels: List<String>, showLegend: Boolean) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error)
     // animate each ring's fraction; the states are read in the draw scope only
@@ -102,12 +131,8 @@ fun ActivityRings(
     }
 }
 
-/** One row of a [ProgressList]. */
-data class ProgressRow(val label: String, val value: Float, val caption: String = "")
-
-/** Several labeled progress bars - storage, quotas, categories. */
 @Composable
-fun ProgressList(rows: List<ProgressRow>, modifier: Modifier = Modifier) {
+fun ProgressListBackend(rows: List<ProgressRow>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
         rows.forEach { row ->
@@ -124,22 +149,8 @@ fun ProgressList(rows: List<ProgressRow>, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * A wizard: the step indicator, the current step's content and Back/Next.
- * Step changes are clamped by [clampStep], so the caller never sees -1 or past
- * the end.
- */
 @Composable
-fun WizardCard(
-    steps: List<String>,
-    current: Int,
-    onStepChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    canAdvance: (Int) -> Boolean = { true },
-    finishLabel: String = "Finish",
-    onFinish: () -> Unit = {},
-    content: @Composable (Int) -> Unit,
-) {
+fun WizardCardBackend(steps: List<String>, current: Int, onStepChange: (Int) -> Unit, modifier: Modifier, canAdvance: (Int) -> Boolean, finishLabel: String, onFinish: () -> Unit, content: @Composable (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

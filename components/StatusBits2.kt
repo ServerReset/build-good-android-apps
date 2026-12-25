@@ -70,7 +70,45 @@ fun levelBars(amplitude: Float, bars: Int = 8): Int {
 fun UptimeBars(
     samples: List<Boolean>,
     modifier: Modifier = Modifier,
-) {
+) = UptimeBarsBackend(samples = samples, modifier = modifier)
+
+/** Macro summary. */
+@Composable
+fun MacroSummary(
+    split: MacroSplit,
+    modifier: Modifier = Modifier,
+) = MacroSummaryBackend(split = split, modifier = modifier)
+
+/** Seat picker. */
+@Composable
+fun SeatPicker(
+    rows: Int = 3,
+    cols: Int = 6,
+    state: Map<String, SeatState>,
+    onToggle: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = SeatPickerBackend(rows = rows, cols = cols, state = state, onToggle = onToggle, modifier = modifier)
+
+/** Kanban lane summary. */
+@Composable
+fun KanbanSummary(
+    lanes: List<String>,
+    counts: Map<String, Int>,
+    modifier: Modifier = Modifier,
+) = KanbanSummaryBackend(lanes = lanes, counts = counts, modifier = modifier)
+
+/** Audio level meter. */
+@Composable
+fun AudioLevelMeter(
+    amplitude: Float,
+    bars: Int = 10,
+    modifier: Modifier = Modifier,
+) = AudioLevelMeterBackend(amplitude = amplitude, bars = bars, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun UptimeBarsBackend(samples: List<Boolean>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val pct = uptimePercent(samples)
     Column(modifier.fillMaxWidth()) {
@@ -87,12 +125,8 @@ fun UptimeBars(
     }
 }
 
-/** Macro summary. */
 @Composable
-fun MacroSummary(
-    split: MacroSplit,
-    modifier: Modifier = Modifier,
-) {
+fun MacroSummaryBackend(split: MacroSplit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val fracs = macroFractions(split)
     val labels = listOf("Carbs", "Protein", "Fat")
@@ -114,15 +148,8 @@ fun MacroSummary(
     }
 }
 
-/** Seat picker. */
 @Composable
-fun SeatPicker(
-    rows: Int = 3,
-    cols: Int = 6,
-    state: Map<String, SeatState>,
-    onToggle: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SeatPickerBackend(rows: Int, cols: Int, state: Map<String, SeatState>, onToggle: (String) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
         repeat(rows) { r ->
@@ -146,13 +173,8 @@ fun SeatPicker(
     }
 }
 
-/** Kanban lane summary. */
 @Composable
-fun KanbanSummary(
-    lanes: List<String>,
-    counts: Map<String, Int>,
-    modifier: Modifier = Modifier,
-) {
+fun KanbanSummaryBackend(lanes: List<String>, counts: Map<String, Int>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         lanes.forEach { lane ->
@@ -166,13 +188,8 @@ fun KanbanSummary(
     }
 }
 
-/** Audio level meter. */
 @Composable
-fun AudioLevelMeter(
-    amplitude: Float,
-    bars: Int = 10,
-    modifier: Modifier = Modifier,
-) {
+fun AudioLevelMeterBackend(amplitude: Float, bars: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val active = levelBars(amplitude, bars)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {

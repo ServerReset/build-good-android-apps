@@ -86,7 +86,24 @@ fun statusTone(text: String): String = when (text.lowercase().trim()) {
 
 /** Cycle/ETA card. */
 @Composable
-fun CycleEtaCard(cycles: Int, remainingBytes: Long, bytesPerSecond: Long, modifier: Modifier = Modifier) {
+fun CycleEtaCard(cycles: Int, remainingBytes: Long, bytesPerSecond: Long, modifier: Modifier = Modifier) = CycleEtaCardBackend(cycles = cycles, remainingBytes = remainingBytes, bytesPerSecond = bytesPerSecond, modifier = modifier)
+
+/** Agenda list. */
+@Composable
+fun AgendaList(events: List<AgendaEvent>, modifier: Modifier = Modifier) = AgendaListBackend(events = events, modifier = modifier)
+
+/** Recent searches card. */
+@Composable
+fun RecentSearches(items: List<String>, modifier: Modifier = Modifier) = RecentSearchesBackend(items = items, modifier = modifier)
+
+/** Status tone row. */
+@Composable
+fun StatusToneRow(statuses: List<String>, modifier: Modifier = Modifier) = StatusToneRowBackend(statuses = statuses, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CycleEtaCardBackend(cycles: Int, remainingBytes: Long, bytesPerSecond: Long, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val c = cycleEstimate(cycles)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -99,9 +116,8 @@ fun CycleEtaCard(cycles: Int, remainingBytes: Long, bytesPerSecond: Long, modifi
     }
 }
 
-/** Agenda list. */
 @Composable
-fun AgendaList(events: List<AgendaEvent>, modifier: Modifier = Modifier) {
+fun AgendaListBackend(events: List<AgendaEvent>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -120,9 +136,8 @@ fun AgendaList(events: List<AgendaEvent>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Recent searches card. */
 @Composable
-fun RecentSearches(items: List<String>, modifier: Modifier = Modifier) {
+fun RecentSearchesBackend(items: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val clean = dedupeRecent(items)
     Column(modifier.fillMaxWidth()) {
@@ -136,9 +151,8 @@ fun RecentSearches(items: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Status tone row. */
 @Composable
-fun StatusToneRow(statuses: List<String>, modifier: Modifier = Modifier) {
+fun StatusToneRowBackend(statuses: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         statuses.forEach { s ->

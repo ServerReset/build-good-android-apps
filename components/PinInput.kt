@@ -38,7 +38,12 @@ fun PinInput(
     modifier: Modifier = Modifier,
     length: Int = 6,
     onComplete: (String) -> Unit = {},
-) {
+) = PinInputBackend(modifier = modifier, length = length, onComplete = onComplete)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PinInputBackend(modifier: Modifier, length: Int, onComplete: (String) -> Unit) {
     var pin by remember { mutableStateOf("") }
     val colors = MaterialTheme.colorScheme
     Box(modifier) {

@@ -34,7 +34,12 @@ fun relativeLabel(nowMs: Long, thenMs: Long?): String {
  * timestamp is recorded.
  */
 @Composable
-fun rememberRelativeTime(millis: Long?): String? {
+fun rememberRelativeTime(millis: Long?) : String? = rememberRelativeTimeBackend(millis = millis)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberRelativeTimeBackend(millis: Long?) : String? {
     if (millis == null) return null
     var label by remember(millis) { mutableStateOf(relativeLabel(System.currentTimeMillis(), millis)) }
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current

@@ -42,7 +42,44 @@ fun SelectionActionBar(
     modifier: Modifier = Modifier,
     onClose: () -> Unit = {},
     onAction: (Int) -> Unit = {},
-) {
+) = SelectionActionBarBackend(count = count, actions = actions, modifier = modifier, onClose = onClose, onAction = onAction)
+
+/**
+ * A media grid: square rounded tiles in rows of [columns], each tappable, with
+ * an index badge. Placeholder tones stand in for photos.
+ */
+@Composable
+fun PhotoGrid(
+    count: Int,
+    modifier: Modifier = Modifier,
+    columns: Int = 3,
+    onOpen: (Int) -> Unit = {},
+) = PhotoGridBackend(count = count, modifier = modifier, columns = columns, onOpen = onOpen)
+
+/** The call controls: mute, camera and the red end button, as round actions. */
+@Composable
+fun CallControls(
+    muted: Boolean,
+    cameraOn: Boolean,
+    onToggleMute: () -> Unit,
+    onToggleCamera: () -> Unit,
+    onEnd: () -> Unit,
+    modifier: Modifier = Modifier,
+) = CallControlsBackend(muted = muted, cameraOn = cameraOn, onToggleMute = onToggleMute, onToggleCamera = onToggleCamera, onEnd = onEnd, modifier = modifier)
+
+/** A ticket / receipt card: header, dashed tear line, and a monospace code row. */
+@Composable
+fun TicketCard(
+    title: String,
+    subtitle: String,
+    code: String,
+    modifier: Modifier = Modifier,
+) = TicketCardBackend(title = title, subtitle = subtitle, code = code, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SelectionActionBarBackend(count: Int, actions: List<Pair<Int, String>>, modifier: Modifier, onClose: () -> Unit, onAction: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = CircleShape, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = Space.Cozy, vertical = Space.Tiny), verticalAlignment = Alignment.CenterVertically) {
@@ -59,17 +96,8 @@ fun SelectionActionBar(
     }
 }
 
-/**
- * A media grid: square rounded tiles in rows of [columns], each tappable, with
- * an index badge. Placeholder tones stand in for photos.
- */
 @Composable
-fun PhotoGrid(
-    count: Int,
-    modifier: Modifier = Modifier,
-    columns: Int = 3,
-    onOpen: (Int) -> Unit = {},
-) {
+fun PhotoGridBackend(count: Int, modifier: Modifier, columns: Int, onOpen: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.surfaceContainerHighest)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
@@ -99,16 +127,8 @@ fun PhotoGrid(
     }
 }
 
-/** The call controls: mute, camera and the red end button, as round actions. */
 @Composable
-fun CallControls(
-    muted: Boolean,
-    cameraOn: Boolean,
-    onToggleMute: () -> Unit,
-    onToggleCamera: () -> Unit,
-    onEnd: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun CallControlsBackend(muted: Boolean, cameraOn: Boolean, onToggleMute: () -> Unit, onToggleCamera: () -> Unit, onEnd: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     @Composable
     fun round(description: String, active: Boolean, container: androidx.compose.ui.graphics.Color, onClick: () -> Unit, icon: Int) {
@@ -135,14 +155,8 @@ fun CallControls(
     }
 }
 
-/** A ticket / receipt card: header, dashed tear line, and a monospace code row. */
 @Composable
-fun TicketCard(
-    title: String,
-    subtitle: String,
-    code: String,
-    modifier: Modifier = Modifier,
-) {
+fun TicketCardBackend(title: String, subtitle: String, code: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

@@ -28,7 +28,12 @@ fun ConnectionCard(
     charging: Boolean,
     onDisconnect: () -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = ConnectionCardBackend(name = name, transport = transport, rssi = rssi, battery = battery, charging = charging, onDisconnect = onDisconnect, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ConnectionCardBackend(name: String, transport: String, rssi: Int, battery: Float, charging: Boolean, onDisconnect: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

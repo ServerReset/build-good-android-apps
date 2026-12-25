@@ -56,7 +56,24 @@ fun kmToMiles(km: Float): Float = km * 0.621371f
 fun milesToKm(miles: Float): Float = miles * 1.60934f
 
 @Composable
-fun TipCard(billCents: Int, tipPercent: Int, people: Int, modifier: Modifier = Modifier) {
+fun TipCard(billCents: Int, tipPercent: Int, people: Int, modifier: Modifier = Modifier) = TipCardBackend(billCents = billCents, tipPercent = tipPercent, people = people, modifier = modifier)
+
+@Composable
+fun PassFailCard(score: Int, threshold: Int = 60, modifier: Modifier = Modifier) = PassFailCardBackend(score = score, threshold = threshold, modifier = modifier)
+
+@Composable
+fun FileKindCard(names: List<String>, modifier: Modifier = Modifier) = FileKindCardBackend(names = names, modifier = modifier)
+
+@Composable
+fun AvailabilityCard(slots: List<Boolean>, modifier: Modifier = Modifier) = AvailabilityCardBackend(slots = slots, modifier = modifier)
+
+@Composable
+fun DistanceCard(km: Float, modifier: Modifier = Modifier) = DistanceCardBackend(km = km, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun TipCardBackend(billCents: Int, tipPercent: Int, people: Int, modifier: Modifier) {
     val r = calcTip(billCents, tipPercent, people)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -70,7 +87,7 @@ fun TipCard(billCents: Int, tipPercent: Int, people: Int, modifier: Modifier = M
 }
 
 @Composable
-fun PassFailCard(score: Int, threshold: Int = 60, modifier: Modifier = Modifier) {
+fun PassFailCardBackend(score: Int, threshold: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val pass = passFail(score, threshold) == "Pass"
     Surface(shape = MaterialTheme.shapes.large, color = if (pass) colors.primaryContainer else colors.errorContainer, modifier = modifier.fillMaxWidth()) {
@@ -85,7 +102,7 @@ fun PassFailCard(score: Int, threshold: Int = 60, modifier: Modifier = Modifier)
 }
 
 @Composable
-fun FileKindCard(names: List<String>, modifier: Modifier = Modifier) {
+fun FileKindCardBackend(names: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
@@ -95,7 +112,7 @@ fun FileKindCard(names: List<String>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AvailabilityCard(slots: List<Boolean>, modifier: Modifier = Modifier) {
+fun AvailabilityCardBackend(slots: List<Boolean>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val open = availableSlots(slots)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -107,7 +124,7 @@ fun AvailabilityCard(slots: List<Boolean>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun DistanceCard(km: Float, modifier: Modifier = Modifier) {
+fun DistanceCardBackend(km: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {

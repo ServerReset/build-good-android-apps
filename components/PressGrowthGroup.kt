@@ -67,68 +67,7 @@ private val GlyphLabelGap = Space.Small
  * boolean) so a quick tap still runs the push to completion before release.
  */
 @Composable
-fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boolean): State<Float> {
-    val anim = remember { Animatable(0f) }
-    val isPressed = remember { mutableStateOf(false) }
-    val isSettling = remember { mutableStateOf(false) }
-    val tierNow = androidx.compose.runtime.rememberUpdatedState(LocalPowerTier.current)
-    val reduceNow = androidx.compose.runtime.rememberUpdatedState(LocalReduceMotion.current)
-    // Motion scheme specs are @Composable: hoist them out of the effect.
-    val pressSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val finishMotionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    LaunchedEffect(interactionSource) {
-        // Under the flat tier or reduced motion springs become plain tweens (BLOO gates).
-        val calm = tierNow.value == PowerTier.FLAT || reduceNow.value
-        val spec: androidx.compose.animation.core.AnimationSpec<Float> =
-            if (calm) androidx.compose.animation.core.tween(Timing.PRESS) else pressSpec
-        val finishSpec: androidx.compose.animation.core.AnimationSpec<Float> =
-            if (calm) androidx.compose.animation.core.tween(Timing.PRESS) else finishMotionSpec
-        val held = mutableSetOf<PressInteraction.Press>()
-        var leg: Job? = null
-        fun runTo(target: Float, finishPushFirst: Boolean) {
-            leg?.cancel()
-            leg = launch {
-                if (target == 0f) isSettling.value = true
-                try {
-                    if (finishPushFirst && anim.value < 1f) {
-                        anim.animateTo(1f, finishSpec)
-                    }
-                    anim.animateTo(target, spec)
-                } finally {
-                    if (target == 0f) isSettling.value = false
-                }
-            }
-        }
-        interactionSource.interactions.collect { interaction ->
-            when (interaction) {
-                is PressInteraction.Press -> {
-                    held += interaction
-                    isPressed.value = true
-                    runTo(1f, finishPushFirst = false)
-                }
-                is PressInteraction.Release -> {
-                    held -= interaction.press
-                    if (held.isEmpty()) {
-                        isPressed.value = false
-                        runTo(0f, finishPushFirst = true)
-                    }
-                }
-                is PressInteraction.Cancel -> {
-                    held -= interaction.press
-                    if (held.isEmpty()) {
-                        isPressed.value = false
-                        runTo(0f, finishPushFirst = true)
-                    }
-                }
-                else -> {}
-            }
-        }
-    }
-    LaunchedEffect(enabled) {
-        if (!enabled && !isPressed.value && !isSettling.value) anim.snapTo(0f)
-    }
-    return anim.asState()
-}
+fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boolean) : State<Float> = expressivePressFractionBackend(interactionSource = interactionSource, enabled = enabled)
 
 /** Carries a child's live press fraction + fill weight to the group's measure policy. */
 data class PressGrowthData(
@@ -176,67 +115,7 @@ class PressGrowthGroupScope {
  * (which reads min intrinsics) and this layout agree on compact widths.
  */
 @Composable
-private fun MorphLabel(icon: @Composable () -> Unit, label: String) {
-    val gap = GlyphLabelGap
-    Layout(
-        content = {
-            icon()
-            val glyphColor = LocalContentColor.current
-            Text(
-                label,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
-                color = glyphColor,
-            )
-        },
-        measurePolicy = remember(gap) {
-            object : MeasurePolicy {
-                override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
-                    val gapPx = gap.roundToPx()
-                    val free = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity, minHeight = 0)
-                    val glyph = measurables[0].measure(free)
-                    val text = measurables[1].measure(free)
-                    if (constraints.maxWidth < glyph.width + gapPx + text.width) {
-                        val w = glyph.width.coerceAtMost(constraints.maxWidth)
-                        val h = maxOf(glyph.height, text.height)
-                        return layout(w, h) {
-                            glyph.place((w - glyph.width) / 2, (h - glyph.height) / 2)
-                        }
-                    }
-                    val w = glyph.width + gapPx + text.width
-                    val h = maxOf(glyph.height, text.height)
-                    return layout(w, h) {
-                        glyph.place(0, (h - glyph.height) / 2)
-                        text.place(glyph.width + gapPx, (h - text.height) / 2)
-                    }
-                }
-
-                override fun IntrinsicMeasureScope.minIntrinsicWidth(
-                    measurables: List<IntrinsicMeasurable>,
-                    height: Int,
-                ): Int = measurables[0].maxIntrinsicWidth(height)
-
-                override fun IntrinsicMeasureScope.maxIntrinsicWidth(
-                    measurables: List<IntrinsicMeasurable>,
-                    height: Int,
-                ): Int = measurables[0].maxIntrinsicWidth(height) +
-                    gap.roundToPx() +
-                    measurables[1].maxIntrinsicWidth(height)
-
-                override fun IntrinsicMeasureScope.minIntrinsicHeight(
-                    measurables: List<IntrinsicMeasurable>,
-                    width: Int,
-                ): Int = measurables.maxOf { it.minIntrinsicHeight(width) }
-
-                override fun IntrinsicMeasureScope.maxIntrinsicHeight(
-                    measurables: List<IntrinsicMeasurable>,
-                    width: Int,
-                ): Int = measurables.maxOf { it.maxIntrinsicHeight(width) }
-            }
-        },
-    )
-}
+private fun MorphLabel(icon: @Composable () -> Unit, label: String) = MorphLabelBackend(icon = icon, label = label)
 
 private class PressGroupCache {
     var lines: List<IntArray>? = null
@@ -511,4 +390,133 @@ internal fun balancedLineBreaks(widths: IntArray, gap: Int, maxWidth: Int): List
         if (breakInto(mid).size <= greedy.size) hi = mid else lo = mid + 1
     }
     return breakInto(lo)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun expressivePressFractionBackend(interactionSource: InteractionSource, enabled: Boolean) : State<Float> {
+    val anim = remember { Animatable(0f) }
+    val isPressed = remember { mutableStateOf(false) }
+    val isSettling = remember { mutableStateOf(false) }
+    val tierNow = androidx.compose.runtime.rememberUpdatedState(LocalPowerTier.current)
+    val reduceNow = androidx.compose.runtime.rememberUpdatedState(LocalReduceMotion.current)
+    // Motion scheme specs are @Composable: hoist them out of the effect.
+    val pressSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val finishMotionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    LaunchedEffect(interactionSource) {
+        // Under the flat tier or reduced motion springs become plain tweens (BLOO gates).
+        val calm = tierNow.value == PowerTier.FLAT || reduceNow.value
+        val spec: androidx.compose.animation.core.AnimationSpec<Float> =
+            if (calm) androidx.compose.animation.core.tween(Timing.PRESS) else pressSpec
+        val finishSpec: androidx.compose.animation.core.AnimationSpec<Float> =
+            if (calm) androidx.compose.animation.core.tween(Timing.PRESS) else finishMotionSpec
+        val held = mutableSetOf<PressInteraction.Press>()
+        var leg: Job? = null
+        fun runTo(target: Float, finishPushFirst: Boolean) {
+            leg?.cancel()
+            leg = launch {
+                if (target == 0f) isSettling.value = true
+                try {
+                    if (finishPushFirst && anim.value < 1f) {
+                        anim.animateTo(1f, finishSpec)
+                    }
+                    anim.animateTo(target, spec)
+                } finally {
+                    if (target == 0f) isSettling.value = false
+                }
+            }
+        }
+        interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    held += interaction
+                    isPressed.value = true
+                    runTo(1f, finishPushFirst = false)
+                }
+                is PressInteraction.Release -> {
+                    held -= interaction.press
+                    if (held.isEmpty()) {
+                        isPressed.value = false
+                        runTo(0f, finishPushFirst = true)
+                    }
+                }
+                is PressInteraction.Cancel -> {
+                    held -= interaction.press
+                    if (held.isEmpty()) {
+                        isPressed.value = false
+                        runTo(0f, finishPushFirst = true)
+                    }
+                }
+                else -> {}
+            }
+        }
+    }
+    LaunchedEffect(enabled) {
+        if (!enabled && !isPressed.value && !isSettling.value) anim.snapTo(0f)
+    }
+    return anim.asState()
+}
+
+@Composable
+private fun MorphLabelBackend(icon: @Composable () -> Unit, label: String) {
+    val gap = GlyphLabelGap
+    Layout(
+        content = {
+            icon()
+            val glyphColor = LocalContentColor.current
+            Text(
+                label,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                color = glyphColor,
+            )
+        },
+        measurePolicy = remember(gap) {
+            object : MeasurePolicy {
+                override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+                    val gapPx = gap.roundToPx()
+                    val free = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity, minHeight = 0)
+                    val glyph = measurables[0].measure(free)
+                    val text = measurables[1].measure(free)
+                    if (constraints.maxWidth < glyph.width + gapPx + text.width) {
+                        val w = glyph.width.coerceAtMost(constraints.maxWidth)
+                        val h = maxOf(glyph.height, text.height)
+                        return layout(w, h) {
+                            glyph.place((w - glyph.width) / 2, (h - glyph.height) / 2)
+                        }
+                    }
+                    val w = glyph.width + gapPx + text.width
+                    val h = maxOf(glyph.height, text.height)
+                    return layout(w, h) {
+                        glyph.place(0, (h - glyph.height) / 2)
+                        text.place(glyph.width + gapPx, (h - text.height) / 2)
+                    }
+                }
+
+                override fun IntrinsicMeasureScope.minIntrinsicWidth(
+                    measurables: List<IntrinsicMeasurable>,
+                    height: Int,
+                ): Int = measurables[0].maxIntrinsicWidth(height)
+
+                override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+                    measurables: List<IntrinsicMeasurable>,
+                    height: Int,
+                ): Int = measurables[0].maxIntrinsicWidth(height) +
+                    gap.roundToPx() +
+                    measurables[1].maxIntrinsicWidth(height)
+
+                override fun IntrinsicMeasureScope.minIntrinsicHeight(
+                    measurables: List<IntrinsicMeasurable>,
+                    width: Int,
+                ): Int = measurables.maxOf { it.minIntrinsicHeight(width) }
+
+                override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+                    measurables: List<IntrinsicMeasurable>,
+                    width: Int,
+                ): Int = measurables.maxOf { it.maxIntrinsicHeight(width) }
+            }
+        },
+    )
 }

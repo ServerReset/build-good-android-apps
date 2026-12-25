@@ -42,7 +42,69 @@ fun shortestTurn(from: Float, to: Float): Float = ((to - from) % 360f + 540f) % 
 
 /** A compass that always turns the short way round: 350 to 10 is 20 degrees, not 340. */
 @Composable
-fun Compass(heading: Float, modifier: Modifier = Modifier, size: Dp = 112.dp) {
+fun Compass(heading: Float, modifier: Modifier = Modifier, size: Dp = 112.dp) = CompassBackend(heading = heading, modifier = modifier, size = size)
+
+/** Battery as a filling pill with its number. Low is an error colour AND a changed word for screen readers. */
+@Composable
+fun BatteryChip(level: Float, charging: Boolean, modifier: Modifier = Modifier) = BatteryChipBackend(level = level, charging = charging, modifier = modifier)
+
+/** Bars lit for a signal strength in dBm, 1 to 4. Pure, tested. */
+fun signalLevel(rssi: Int): Int = when {
+    rssi >= -60 -> 4
+    rssi >= -70 -> 3
+    rssi >= -80 -> 2
+    else -> 1
+}
+
+/** Four bars for a radio's strength. */
+@Composable
+fun SignalBars(rssi: Int, modifier: Modifier = Modifier) = SignalBarsBackend(rssi = rssi, modifier = modifier)
+
+/** Today's weather in one line of a dashboard. [WeatherNow] is the full screen's version. */
+@Composable
+fun WeatherCard(
+    location: String,
+    temperature: Int,
+    condition: String,
+    high: Int,
+    low: Int,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int = R.drawable.ic_sunny,
+) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(Space.Wide)
+            .semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
+    ) {
+        ShapeBadge(icon, shape = MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = Space.Vast)
+        Column(Modifier.weight(1f)) {
+            Text(location, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(condition, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Text("High $high°, low $low°", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+        }
+        Text("$temperature°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** A square of artwork with its title. The whole tile plays. */
+@Composable
+fun AlbumTile(
+    title: String,
+    artist: String,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+    artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) },
+) = AlbumTileBackend(title = title, artist = artist, onPlay = onPlay, modifier = modifier, artwork = artwork)
+
+/** Where a player stands: the level in a shape, and how far the next one is. */
+@Composable
+fun QuestCard(level: Int, xp: Int, xpToNext: Int, modifier: Modifier = Modifier) = QuestCardBackend(level = level, xp = xp, xpToNext = xpToNext, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CompassBackend(heading: Float, modifier: Modifier, size: Dp) {
     val c = MaterialTheme.colorScheme
     val reduce = LocalReduceMotion.current
     val turn = remember { Animatable(heading) }
@@ -83,9 +145,8 @@ fun Compass(heading: Float, modifier: Modifier = Modifier, size: Dp = 112.dp) {
     }
 }
 
-/** Battery as a filling pill with its number. Low is an error colour AND a changed word for screen readers. */
 @Composable
-fun BatteryChip(level: Float, charging: Boolean, modifier: Modifier = Modifier) {
+fun BatteryChipBackend(level: Float, charging: Boolean, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val part = level.coerceIn(0f, 1f)
     val low = part <= 0.2f && !charging
@@ -104,17 +165,8 @@ fun BatteryChip(level: Float, charging: Boolean, modifier: Modifier = Modifier) 
     }
 }
 
-/** Bars lit for a signal strength in dBm, 1 to 4. Pure, tested. */
-fun signalLevel(rssi: Int): Int = when {
-    rssi >= -60 -> 4
-    rssi >= -70 -> 3
-    rssi >= -80 -> 2
-    else -> 1
-}
-
-/** Four bars for a radio's strength. */
 @Composable
-fun SignalBars(rssi: Int, modifier: Modifier = Modifier) {
+fun SignalBarsBackend(rssi: Int, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val lit = signalLevel(rssi)
     Row(
@@ -125,42 +177,8 @@ fun SignalBars(rssi: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Today's weather in one line of a dashboard. [WeatherNow] is the full screen's version. */
 @Composable
-fun WeatherCard(
-    location: String,
-    temperature: Int,
-    condition: String,
-    high: Int,
-    low: Int,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int = R.drawable.ic_sunny,
-) {
-    val c = MaterialTheme.colorScheme
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(Space.Wide)
-            .semantics(mergeDescendants = true) { },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
-    ) {
-        ShapeBadge(icon, shape = MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = Space.Vast)
-        Column(Modifier.weight(1f)) {
-            Text(location, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(condition, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-            Text("High $high°, low $low°", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-        }
-        Text("$temperature°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-    }
-}
-
-/** A square of artwork with its title. The whole tile plays. */
-@Composable
-fun AlbumTile(
-    title: String,
-    artist: String,
-    onPlay: () -> Unit,
-    modifier: Modifier = Modifier,
-    artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) },
-) {
+fun AlbumTileBackend(title: String, artist: String, onPlay: () -> Unit, modifier: Modifier, artwork: @Composable BoxScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(modifier.clip(RoundedCornerShape(StudioShape.Dialog)).clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay).padding(bottom = Space.Small)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Dialog))) {
@@ -172,9 +190,8 @@ fun AlbumTile(
     }
 }
 
-/** Where a player stands: the level in a shape, and how far the next one is. */
 @Composable
-fun QuestCard(level: Int, xp: Int, xpToNext: Int, modifier: Modifier = Modifier) {
+fun QuestCardBackend(level: Int, xp: Int, xpToNext: Int, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val part = if (xpToNext <= 0) 1f else (xp.toFloat() / xpToNext).coerceIn(0f, 1f)
     Row(

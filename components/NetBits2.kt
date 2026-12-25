@@ -54,7 +54,18 @@ fun initialsFromEmail(email: String): String {
 }
 
 @Composable
-fun LatencyChunksCard(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modifier = Modifier) {
+fun LatencyChunksCard(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modifier = Modifier) = LatencyChunksCardBackend(ms = ms, totalBytes = totalBytes, chunkBytes = chunkBytes, modifier = modifier)
+
+@Composable
+fun SolarMilestoneCard(solarKwh: Float, usedKwh: Float, done: Int, total: Int, modifier: Modifier = Modifier) = SolarMilestoneCardBackend(solarKwh = solarKwh, usedKwh = usedKwh, done = done, total = total, modifier = modifier)
+
+@Composable
+fun InitialsCard(emails: List<String>, modifier: Modifier = Modifier) = InitialsCardBackend(emails = emails, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LatencyChunksCardBackend(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -65,7 +76,7 @@ fun LatencyChunksCard(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modi
 }
 
 @Composable
-fun SolarMilestoneCard(solarKwh: Float, usedKwh: Float, done: Int, total: Int, modifier: Modifier = Modifier) {
+fun SolarMilestoneCardBackend(solarKwh: Float, usedKwh: Float, done: Int, total: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -76,7 +87,7 @@ fun SolarMilestoneCard(solarKwh: Float, usedKwh: Float, done: Int, total: Int, m
 }
 
 @Composable
-fun InitialsCard(emails: List<String>, modifier: Modifier = Modifier) {
+fun InitialsCardBackend(emails: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {

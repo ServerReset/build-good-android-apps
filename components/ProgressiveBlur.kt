@@ -45,7 +45,12 @@ fun ProgressiveBlur(
     shape: Shape = RectangleShape,
     blur: Dp = Space.Small,
     fuzzSides: Boolean = false,
-) {
+) = ProgressiveBlurBackend(hazeState = hazeState, edge = edge, modifier = modifier, shape = shape, blur = blur, fuzzSides = fuzzSides)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ProgressiveBlurBackend(hazeState: HazeState, edge: BlurEdge, modifier: Modifier, shape: Shape, blur: Dp, fuzzSides: Boolean) {
     BoxWithConstraints(
         modifier.clip(shape),
         contentAlignment = if (edge == BlurEdge.TOP) Alignment.TopCenter else Alignment.BottomCenter,

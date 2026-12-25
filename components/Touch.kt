@@ -30,7 +30,12 @@ val LocalHaptics = compositionLocalOf { true }
 
 /** Plays [Touch]s through the platform's haptics, when the setting allows. */
 @Composable
-fun rememberTouch(): (Touch) -> Unit {
+fun rememberTouch() : (Touch) -> Unit = rememberTouchBackend()
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun rememberTouchBackend() : (Touch) -> Unit {
     val haptic = LocalHapticFeedback.current
     val on = LocalHaptics.current
     return remember(haptic, on) { { touch -> if (on) haptic.performHapticFeedback(touch.feel) } }

@@ -39,7 +39,12 @@ fun FloatingToolbarShell(
     fabIcon: ImageVector,
     onFabClick: () -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = FloatingToolbarShellBackend(destinations = destinations, fabLabel = fabLabel, fabIcon = fabIcon, onFabClick = onFabClick, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun FloatingToolbarShellBackend(destinations: List<FloatingDestination>, fabLabel: String, fabIcon: ImageVector, onFabClick: () -> Unit, modifier: Modifier) {
     HorizontalFloatingToolbar(
         expanded = true,
         modifier = modifier.padding(bottom = Space.Medium),

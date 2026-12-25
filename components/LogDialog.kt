@@ -55,7 +55,12 @@ private enum class LogFilter(val label: String) {
  * companion to `adb logcat -s GlassWidgets`.
  */
 @Composable
-fun LogDialog(visible: Boolean, onDismiss: () -> Unit) {
+fun LogDialog(visible: Boolean, onDismiss: () -> Unit) = LogDialogBackend(visible = visible, onDismiss = onDismiss)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LogDialogBackend(visible: Boolean, onDismiss: () -> Unit) {
     val entries by AppLog.entries.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current

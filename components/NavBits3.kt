@@ -36,7 +36,21 @@ fun VerticalStepper(
     current: Int,
     modifier: Modifier = Modifier,
     details: List<String?> = emptyList(),
-) {
+) = VerticalStepperBackend(steps = steps, current = current, modifier = modifier, details = details)
+
+/** A table of contents: numbered entries, the active one marked. */
+@Composable
+fun TableOfContents(
+    entries: List<String>,
+    active: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = TableOfContentsBackend(entries = entries, active = active, onSelect = onSelect, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun VerticalStepperBackend(steps: List<String>, current: Int, modifier: Modifier, details: List<String?>) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         steps.forEachIndexed { index, label ->
@@ -85,14 +99,8 @@ fun VerticalStepper(
     }
 }
 
-/** A table of contents: numbered entries, the active one marked. */
 @Composable
-fun TableOfContents(
-    entries: List<String>,
-    active: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun TableOfContentsBackend(entries: List<String>, active: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         entries.forEachIndexed { index, entry ->

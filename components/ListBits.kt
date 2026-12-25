@@ -39,7 +39,24 @@ fun StickyHeaderList(
     groups: List<Pair<String, List<String>>>,
     modifier: Modifier = Modifier,
     onItemClick: (String) -> Unit = {},
-) {
+) = StickyHeaderListBackend(groups = groups, modifier = modifier, onItemClick = onItemClick)
+
+/**
+ * A side panel that collapses to a rail: the width animates, its content fades
+ * out, and the chevron turns. The content beside it keeps the rest of the room.
+ */
+@Composable
+fun CollapsiblePanel(
+    title: String,
+    modifier: Modifier = Modifier,
+    defaultOpen: Boolean = true,
+    content: @Composable () -> Unit,
+) = CollapsiblePanelBackend(title = title, modifier = modifier, defaultOpen = defaultOpen, content = content)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StickyHeaderListBackend(groups: List<Pair<String, List<String>>>, modifier: Modifier, onItemClick: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     LazyColumn(modifier) {
         groups.forEach { (header, entries) ->
@@ -67,17 +84,8 @@ fun StickyHeaderList(
     }
 }
 
-/**
- * A side panel that collapses to a rail: the width animates, its content fades
- * out, and the chevron turns. The content beside it keeps the rest of the room.
- */
 @Composable
-fun CollapsiblePanel(
-    title: String,
-    modifier: Modifier = Modifier,
-    defaultOpen: Boolean = true,
-    content: @Composable () -> Unit,
-) {
+fun CollapsiblePanelBackend(title: String, modifier: Modifier, defaultOpen: Boolean, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(defaultOpen) }
     val reduce = LocalReduceMotion.current

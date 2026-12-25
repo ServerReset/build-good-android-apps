@@ -28,7 +28,12 @@ fun QuantityStepper(
     min: Int = 0,
     max: Int = 99,
     step: Int = 1,
-) {
+) = QuantityStepperBackend(value = value, onValueChange = onValueChange, modifier = modifier, min = min, max = max, step = step)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun QuantityStepperBackend(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier, min: Int, max: Int, step: Int) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         MorphIconButton(
             onClick = { onValueChange(clampQuantity(value - step, min, max)) },

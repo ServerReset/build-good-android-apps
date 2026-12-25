@@ -48,7 +48,24 @@ fun SpeedTestCard(
     uploadMbps: Float,
     pingMs: Int,
     modifier: Modifier = Modifier,
-) {
+) = SpeedTestCardBackend(downloadMbps = downloadMbps, uploadMbps = uploadMbps, pingMs = pingMs, modifier = modifier)
+
+/** A launch view: app mark, name and a calm breathing dot row. */
+@Composable
+fun SplashView(appName: String, modifier: Modifier = Modifier) = SplashViewBackend(appName = appName, modifier = modifier)
+
+/** A reserved ad slot, clearly labelled - the strip a free app shows. */
+@Composable
+fun AdBanner(modifier: Modifier = Modifier) = AdBannerBackend(modifier = modifier)
+
+/** A coin count pill, for credits or points. */
+@Composable
+fun CreditsChip(amount: Int, modifier: Modifier = Modifier) = CreditsChipBackend(amount = amount, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SpeedTestCardBackend(downloadMbps: Float, uploadMbps: Float, pingMs: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -78,9 +95,8 @@ fun SpeedTestCard(
     }
 }
 
-/** A launch view: app mark, name and a calm breathing dot row. */
 @Composable
-fun SplashView(appName: String, modifier: Modifier = Modifier) {
+fun SplashViewBackend(appName: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val reduce = LocalReduceMotion.current
     val phase = if (!reduce) {
@@ -117,9 +133,8 @@ fun SplashView(appName: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** A reserved ad slot, clearly labelled - the strip a free app shows. */
 @Composable
-fun AdBanner(modifier: Modifier = Modifier) {
+fun AdBannerBackend(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
@@ -133,9 +148,8 @@ fun AdBanner(modifier: Modifier = Modifier) {
     }
 }
 
-/** A coin count pill, for credits or points. */
 @Composable
-fun CreditsChip(amount: Int, modifier: Modifier = Modifier) {
+fun CreditsChipBackend(amount: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier

@@ -65,22 +65,7 @@ fun ContrastChecker(
     foreground: Color,
     background: Color,
     modifier: Modifier = Modifier,
-) {
-    val ratio = contrastRatio(foreground, background)
-    val grade = contrastGrade(ratio)
-    Surface(shape = MaterialTheme.shapes.largeIncreased, color = background, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Space.Roomy)) {
-            Text("The quick brown fox", color = foreground, style = MaterialTheme.typography.titleMedium)
-            Text("jumps over the lazy dog", color = foreground, style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(Space.Compact))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(Space.Wide).height(Space.Wide).background(foreground))
-                Spacer(Modifier.width(Space.Cozy))
-                Text("ratio %.2f:1 · %s".format(ratio, grade), color = foreground, style = MaterialTheme.typography.labelMedium)
-            }
-        }
-    }
-}
+) = ContrastCheckerBackend(foreground = foreground, background = background, modifier = modifier)
 
 /** One unit of a [UnitConverter]: its label and how many base units it is. */
 data class UnitOption(val label: String, val factor: Float)
@@ -97,7 +82,43 @@ fun convertUnits(value: Float, from: UnitOption, to: UnitOption): Float =
 fun UnitConverter(
     groups: List<UnitGroup>,
     modifier: Modifier = Modifier,
-) {
+) = UnitConverterBackend(groups = groups, modifier = modifier)
+
+/**
+ * Before/after comparison: two full-bleed panes with a draggable divider. The
+ * fraction is clamped by [splitFraction], so neither side can vanish.
+ */
+@Composable
+fun BeforeAfterSlider(
+    modifier: Modifier = Modifier,
+    beforeColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    afterColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
+    beforeLabel: String = "Before",
+    afterLabel: String = "After",
+) = BeforeAfterSliderBackend(modifier = modifier, beforeColor = beforeColor, afterColor = afterColor, beforeLabel = beforeLabel, afterLabel = afterLabel)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ContrastCheckerBackend(foreground: Color, background: Color, modifier: Modifier) {
+    val ratio = contrastRatio(foreground, background)
+    val grade = contrastGrade(ratio)
+    Surface(shape = MaterialTheme.shapes.largeIncreased, color = background, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Space.Roomy)) {
+            Text("The quick brown fox", color = foreground, style = MaterialTheme.typography.titleMedium)
+            Text("jumps over the lazy dog", color = foreground, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(Space.Compact))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(Space.Wide).height(Space.Wide).background(foreground))
+                Spacer(Modifier.width(Space.Cozy))
+                Text("ratio %.2f:1 · %s".format(ratio, grade), color = foreground, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
+fun UnitConverterBackend(groups: List<UnitGroup>, modifier: Modifier) {
     val group = groups.firstOrNull() ?: return
     var raw by remember { mutableStateOf("1") }
     var from by remember { mutableStateOf(group.units.first()) }
@@ -140,18 +161,8 @@ fun UnitConverter(
     }
 }
 
-/**
- * Before/after comparison: two full-bleed panes with a draggable divider. The
- * fraction is clamped by [splitFraction], so neither side can vanish.
- */
 @Composable
-fun BeforeAfterSlider(
-    modifier: Modifier = Modifier,
-    beforeColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    afterColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
-    beforeLabel: String = "Before",
-    afterLabel: String = "After",
-) {
+fun BeforeAfterSliderBackend(modifier: Modifier, beforeColor: Color, afterColor: Color, beforeLabel: String, afterLabel: String) {
     val colors = MaterialTheme.colorScheme
     var fraction by remember { mutableFloatStateOf(0.5f) }
     var widthPx by remember { mutableFloatStateOf(1f) }

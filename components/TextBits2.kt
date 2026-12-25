@@ -18,7 +18,19 @@ import androidx.compose.ui.unit.dp
 fun MarqueeText(
     text: String,
     modifier: Modifier = Modifier,
-) {
+) = MarqueeTextBackend(text = text, modifier = modifier)
+
+/** A horizontal divider with a centered label. */
+@Composable
+fun DividerWithLabel(
+    label: String,
+    modifier: Modifier = Modifier,
+) = DividerWithLabelBackend(label = label, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MarqueeTextBackend(text: String, modifier: Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
@@ -27,12 +39,8 @@ fun MarqueeText(
     )
 }
 
-/** A horizontal divider with a centered label. */
 @Composable
-fun DividerWithLabel(
-    label: String,
-    modifier: Modifier = Modifier,
-) {
+fun DividerWithLabelBackend(label: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         HorizontalDivider(modifier = Modifier.weight(1f))

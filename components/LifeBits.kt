@@ -54,7 +54,21 @@ fun decimalSize(bytes: Long): String {
 }
 
 @Composable
-fun LeaseCard(allowed: Int, driven: Int, centsPerMile: Int, modifier: Modifier = Modifier) {
+fun LeaseCard(allowed: Int, driven: Int, centsPerMile: Int, modifier: Modifier = Modifier) = LeaseCardBackend(allowed = allowed, driven = driven, centsPerMile = centsPerMile, modifier = modifier)
+
+@Composable
+fun GroceryCard(subtotalCents: Int, taxPercent: Float, modifier: Modifier = Modifier) = GroceryCardBackend(subtotalCents = subtotalCents, taxPercent = taxPercent, modifier = modifier)
+
+@Composable
+fun WaterScoreCard(mlDrunk: Int, goalMl: Int, home: Int, away: Int, modifier: Modifier = Modifier) = WaterScoreCardBackend(mlDrunk = mlDrunk, goalMl = goalMl, home = home, away = away, modifier = modifier)
+
+@Composable
+fun SizeCard(bytes: Long, modifier: Modifier = Modifier) = SizeCardBackend(bytes = bytes, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LeaseCardBackend(allowed: Int, driven: Int, centsPerMile: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val over = mileageOverageCents(allowed, driven, centsPerMile)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -67,7 +81,7 @@ fun LeaseCard(allowed: Int, driven: Int, centsPerMile: Int, modifier: Modifier =
 }
 
 @Composable
-fun GroceryCard(subtotalCents: Int, taxPercent: Float, modifier: Modifier = Modifier) {
+fun GroceryCardBackend(subtotalCents: Int, taxPercent: Float, modifier: Modifier) {
     val t = groceryTotal(subtotalCents, taxPercent)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -80,7 +94,7 @@ fun GroceryCard(subtotalCents: Int, taxPercent: Float, modifier: Modifier = Modi
 }
 
 @Composable
-fun WaterScoreCard(mlDrunk: Int, goalMl: Int, home: Int, away: Int, modifier: Modifier = Modifier) {
+fun WaterScoreCardBackend(mlDrunk: Int, goalMl: Int, home: Int, away: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -91,7 +105,7 @@ fun WaterScoreCard(mlDrunk: Int, goalMl: Int, home: Int, away: Int, modifier: Mo
 }
 
 @Composable
-fun SizeCard(bytes: Long, modifier: Modifier = Modifier) {
+fun SizeCardBackend(bytes: Long, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {

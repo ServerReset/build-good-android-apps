@@ -43,7 +43,12 @@ fun InlineSearchField(
     focusRequester: FocusRequester? = null,
     onFocusChanged: (Boolean) -> Unit = {},
     trailingIcon: (@Composable () -> Unit)? = null,
-) {
+) = InlineSearchFieldBackend(query = query, onQueryChange = onQueryChange, onSearch = onSearch, placeholder = placeholder, modifier = modifier, focusRequester = focusRequester, onFocusChanged = onFocusChanged, trailingIcon = trailingIcon)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun InlineSearchFieldBackend(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, placeholder: String, modifier: Modifier, focusRequester: FocusRequester?, onFocusChanged: (Boolean) -> Unit, trailingIcon: (@Composable () -> Unit)?) {
     SearchBar(
         inputField = {
             SearchBarDefaults.InputField(

@@ -40,7 +40,30 @@ fun MediaThumbnailStrip(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = MediaThumbnailStripBackend(count = count, selected = selected, onSelect = onSelect, modifier = modifier)
+
+/** Wrapping tag cloud: each tag a pill, sizes stepping down so a big set still reads. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TagCloud(
+    tags: List<String>,
+    modifier: Modifier = Modifier,
+    onTagClick: (String) -> Unit = {},
+) = TagCloudBackend(tags = tags, modifier = modifier, onTagClick = onTagClick)
+
+/** An avatar with a camera badge: tap to pick a new photo. */
+@Composable
+fun AvatarUpload(
+    name: String,
+    onPick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 72.dp,
+) = AvatarUploadBackend(name = name, onPick = onPick, modifier = modifier, size = size)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MediaThumbnailStripBackend(count: Int, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
     LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -66,14 +89,8 @@ fun MediaThumbnailStrip(
     }
 }
 
-/** Wrapping tag cloud: each tag a pill, sizes stepping down so a big set still reads. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TagCloud(
-    tags: List<String>,
-    modifier: Modifier = Modifier,
-    onTagClick: (String) -> Unit = {},
-) {
+fun TagCloudBackend(tags: List<String>, modifier: Modifier, onTagClick: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     FlowRow(
         modifier,
@@ -98,14 +115,8 @@ fun TagCloud(
     }
 }
 
-/** An avatar with a camera badge: tap to pick a new photo. */
 @Composable
-fun AvatarUpload(
-    name: String,
-    onPick: () -> Unit,
-    modifier: Modifier = Modifier,
-    size: androidx.compose.ui.unit.Dp = 72.dp,
-) {
+fun AvatarUploadBackend(name: String, onPick: () -> Unit, modifier: Modifier, size: androidx.compose.ui.unit.Dp) {
     val colors = MaterialTheme.colorScheme
     Box(modifier.size(size)) {
         Box(

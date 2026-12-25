@@ -85,7 +85,12 @@ fun RevealText(
     maxLines: Int = Int.MAX_VALUE,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
-) {
+) = RevealTextBackend(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, softWrap = softWrap, maxLines = maxLines, onTextLayout = onTextLayout, style = style)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RevealTextBackend(text: String, modifier: Modifier, color: Color, textAlign: TextAlign, overflow: TextOverflow, softWrap: Boolean, maxLines: Int, onTextLayout: ((TextLayoutResult) -> Unit)?, style: TextStyle) {
     // Draw settled, with no reveal machinery at all, when the entrance is
     // off or the text is too long to animate cheaply.
     if (!textRevealAllowed() || text.length > MaxRevealChars) {

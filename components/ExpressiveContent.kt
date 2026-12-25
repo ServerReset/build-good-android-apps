@@ -55,17 +55,7 @@ enum class ShapeTone { PRIMARY, SECONDARY, TERTIARY, ERROR, NEUTRAL, /** The acc
 
 /** Container and ink of a [ShapeTone]. */
 @Composable
-fun toneColors(tone: ShapeTone): Pair<Color, Color> {
-    val c = MaterialTheme.colorScheme
-    return when (tone) {
-        ShapeTone.VIVID -> c.primary to c.onPrimary
-        ShapeTone.PRIMARY -> c.primaryContainer to c.onPrimaryContainer
-        ShapeTone.SECONDARY -> c.secondaryContainer to c.onSecondaryContainer
-        ShapeTone.TERTIARY -> c.tertiaryContainer to c.onTertiaryContainer
-        ShapeTone.ERROR -> c.errorContainer to c.onErrorContainer
-        ShapeTone.NEUTRAL -> c.surfaceContainerHigh to c.onSurface
-    }
-}
+fun toneColors(tone: ShapeTone) : Pair<Color, Color> = toneColorsBackend(tone = tone)
 
 /** A shape part way between two others, turned by [degrees]. [progress] may overshoot: that is the fun part. */
 class MorphShape(private val morph: Morph, private val progress: Float, private val degrees: Float = 0f) : Shape {
@@ -106,20 +96,7 @@ fun ShapeBadge(
 
 /** A person as initials in a shape that is theirs: the same name always gets the same shape and tone. */
 @Composable
-fun ShapeAvatar(name: String, modifier: Modifier = Modifier, size: Dp = Space.Broad) {
-    val h = abs(name.hashCode())
-    val shapes = listOf(MaterialShapes.Circle, MaterialShapes.Cookie7Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Pill, MaterialShapes.Cookie4Sided)
-    val (fill, ink) = toneColors(ShapeTone.entries[h % 3])
-    Box(
-        modifier.size(size).clip(shapes[h % shapes.size].toShape()).background(fill).semantics { contentDescription = name },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            avatarInitials(name).ifEmpty { "?" }, Modifier.clearAndSetSemantics { }, color = ink, fontWeight = FontWeight.Bold,
-            fontSize = with(LocalDensity.current) { (size * 0.34f).toSp() }, lineHeight = with(LocalDensity.current) { (size * 0.5f).toSp() }, maxLines = 1, softWrap = false,
-        )
-    }
-}
+fun ShapeAvatar(name: String, modifier: Modifier = Modifier, size: Dp = Space.Broad) = ShapeAvatarBackend(name = name, modifier = modifier, size = size)
 
 /** The screen's opening statement: one number or phrase, one action, a big soft shape turning slowly behind. */
 @Composable
@@ -132,42 +109,7 @@ fun ExpressiveHero(
     motif: RoundedPolygon = MaterialShapes.Cookie12Sided,
     friend: RoundedPolygon = MaterialShapes.Clover4Leaf,
     action: (@Composable () -> Unit)? = null,
-) {
-    val (fill, ink) = toneColors(tone)
-    val calm = LocalReduceMotion.current
-    val turn = if (calm) null else rememberInfiniteTransition(label = "hero").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(Timing.TURN_SLOW, easing = LinearEasing)), label = "heroTurn",
-    )
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(fill)) {
-        // matchParentSize: the shape bleeds off the card and never makes it taller.
-        Box(Modifier.matchParentSize()) { Box(
-            Modifier.align(Alignment.TopEnd).offset(x = 70.dp, y = (-64).dp).requiredSize(220.dp)
-                .graphicsLayer { rotationZ = turn?.value ?: 0f }
-                .clip(motif.toShape()).background(ink.copy(alpha = 0.12f)),
-        )
-        Box(
-            Modifier.align(Alignment.BottomEnd).offset(x = Space.Small, y = 44.dp).requiredSize(120.dp)
-                .graphicsLayer { rotationZ = -2f * (turn?.value ?: 0f) }
-                .clip(friend.toShape()).background(ink.copy(alpha = 0.10f)),
-        ) }
-        Column(Modifier.padding(Space.Deep).fillMaxWidth(0.88f), verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
-            Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = ink.copy(alpha = 0.86f))
-            // A word is never broken in two: if the longest does not fit, all the letters shrink until it does.
-            val big = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold)
-            val measurer = rememberTextMeasurer()
-            BoxWithConstraints {
-                val room = constraints.maxWidth
-                val fit = remember(headline, big, room, LocalDensity.current) {
-                    val widest = headline.split(' ', '\n').maxOf { measurer.measure(it, big, softWrap = false, maxLines = 1).size.width }
-                    if (widest <= room) 1f else room.toFloat() / widest * 0.98f
-                }
-                Text(headline, Modifier.semantics { heading() }, style = big.copy(fontSize = big.fontSize * fit, lineHeight = big.lineHeight * fit), color = ink)
-            }
-            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyLarge, color = ink.copy(alpha = 0.86f))
-            if (action != null) Box(Modifier.padding(top = Space.Medium)) { action() }
-        }
-    }
-}
+) = ExpressiveHeroBackend(eyebrow = eyebrow, headline = headline, modifier = modifier, supporting = supporting, tone = tone, motif = motif, friend = friend, action = action)
 
 /**
  * Corners of row [index] in a connected group of [count]: big on the outside,
@@ -192,49 +134,7 @@ private val RowShapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clove
 
 /** Connected rows, each its own surface: the pressed row rounds off and lifts out of the group. */
 @Composable
-fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: String? = null) {
-    val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
-        if (title != null) {
-            Text(title, Modifier.padding(start = Space.Roomy, bottom = Space.Small).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.onSurface)
-        }
-        rows.forEachIndexed { i, row ->
-            val interaction = remember { MutableInteractionSource() }
-            val pressed by interaction.collectIsPressedAsState()
-            val focused by interaction.collectIsFocusedAsState()
-            val (t, b) = groupCorners(i, rows.size)
-            val top by animateDpAsState(if (pressed) 38.dp else t.dp, motion(Feel.EXPRESSIVE), label = "rowTop")
-            val bottom by animateDpAsState(if (pressed) 38.dp else b.dp, motion(Feel.EXPRESSIVE), label = "rowBottom")
-            // A held row (or a switched-on one) wakes its badge up.
-            val excite by animateFloatAsState(if (pressed) 1f else if (row.checked == true) 0.6f else 0f, motion(Feel.EXPRESSIVE), label = "rowExcite")
-            val shape = RoundedCornerShape(top.coerceAtLeast(Space.None), top.coerceAtLeast(Space.None), bottom.coerceAtLeast(Space.None), bottom.coerceAtLeast(Space.None))
-            val tap = when {
-                row.checked != null && row.onCheckedChange != null ->
-                    Modifier.toggleable(row.checked, interaction, null, true, Role.Switch, row.onCheckedChange)
-                row.onClick != null -> Modifier.clickable(interaction, null, role = Role.Button, onClick = row.onClick)
-                else -> Modifier
-            }
-            Row(
-                Modifier.fillMaxWidth().clip(shape).background(if (pressed) c.surfaceContainerHighest else c.surfaceContainer)
-                    .then(tap).focusRing(focused, shape).heightIn(min = 76.dp).padding(horizontal = 18.dp, vertical = Space.Trim),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (row.icon != null) { ShapeBadge(row.icon, shape = RowShapes[i % RowShapes.size], tone = row.tone, size = 46.dp, excite = excite); Spacer(Modifier.width(if (isLargeType()) Space.Medium else Space.Roomy)) }
-                SpreadRow(Modifier.weight(1f)) {
-                Column {
-                    Text(row.title, style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto))
-                    if (row.subtitle != null) Text(row.subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                }
-                if (row.value != null) Text(row.value, style = MaterialTheme.typography.labelLarge, color = c.primary)
-                }
-                when {
-                    row.checked != null -> SwitchFace(row.checked, Modifier.padding(start = Space.Medium))
-                    row.onClick != null && row.value == null -> Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.padding(start = Space.Small), tint = c.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
+fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: String? = null) = ExpressiveGroupBackend(rows = rows, modifier = modifier, title = title)
 
 /** A number with a shape, a name and where it is heading. */
 @Composable
@@ -311,44 +211,7 @@ fun ShapeGoal(
     modifier: Modifier = Modifier,
     size: Dp = 132.dp,
     shape: RoundedPolygon = MaterialShapes.Cookie7Sided,
-) {
-    val c = MaterialTheme.colorScheme
-    val f = progress.coerceIn(0f, 1f)
-    val level by animateFloatAsState(f, motion(Feel.BROAD), label = "goalLevel")
-    val calm = LocalReduceMotion.current
-    val wave = if (calm || f >= 1f) null else rememberInfiniteTransition(label = "goal").animateFloat(
-        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(Timing.WAVE_SLOW, easing = LinearEasing)), label = "goalWave",
-    )
-    Box(
-        modifier.size(size).clip(shape.toShape()).background(c.primaryContainer)
-            .semantics(mergeDescendants = true) { contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(f, 0f..1f) }
-            .drawBehind {
-                val phase = wave?.value ?: 0f
-                val top = this.size.height * (1f - level)
-                val amp = if (level <= 0.01f || level >= 0.99f) 0f else Space.Snug.toPx()
-                val p = Path().apply {
-                    moveTo(0f, this@drawBehind.size.height)
-                    var x = 0f
-                    while (x <= this@drawBehind.size.width + 4f) {
-                        lineTo(x, top + amp * sin(phase + x / this@drawBehind.size.width * 2f * PI.toFloat()))
-                        x += 4f
-                    }
-                    lineTo(this@drawBehind.size.width, this@drawBehind.size.height)
-                    close()
-                }
-                drawPath(p, c.primary)
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        // The label sits on its own disc: it must read over both the water and the air.
-        Column(
-            Modifier.clip(GlassPill).background(c.surface.copy(alpha = 0.92f)).padding(horizontal = Space.Trim, vertical = Space.Cozy).clearAndSetSemantics { },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text("${(f * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge, color = c.onSurface)
-        }
-    }
-}
+) = ShapeGoalBackend(progress = progress, label = label, modifier = modifier, size = size, shape = shape)
 
 /** A question on one side, the answer on the other. Tap to turn. */
 @Composable
@@ -358,47 +221,7 @@ fun FlipCard(
     modifier: Modifier = Modifier,
     front: @Composable BoxScope.() -> Unit,
     back: @Composable BoxScope.() -> Unit,
-) {
-    val c = MaterialTheme.colorScheme
-    val turn by animateFloatAsState(if (flipped) 180f else 0f, motion(Feel.BROAD), label = "flip")
-    val showBack = turn > 90f
-    // Each side has its own pattern, like the back of a playing card.
-    val print = (if (showBack) MaterialShapes.Sunny else MaterialShapes.Clover4Leaf).toShape()
-    val ink = if (showBack) c.onTertiaryContainer else c.onPrimaryContainer
-    Box(
-        modifier.fillMaxWidth().heightIn(min = 180.dp)
-            .graphicsLayer { rotationY = turn; cameraDistance = 14f * density; val lift = 1f - 0.1f * sin(turn / 180f * PI.toFloat()); scaleX = lift; scaleY = lift }
-            .clip(RoundedCornerShape(StudioShape.Huge))
-            .background(if (showBack) c.tertiaryContainer else c.primaryContainer)
-            .drawBehind {
-                val d = 26.dp.toPx(); val step = 54.dp.toPx(); val o = print.createOutline(Size(d, d), layoutDirection, this)
-                var row = 0
-                var y = -d / 2
-                while (y < size.height) {
-                    var x = if (row % 2 == 0) -d / 2 else step / 2 - d / 2
-                    while (x < size.width) {
-                        // Fades towards the middle, where the words are.
-                        val off = Offset((x + d / 2 - center.x) / center.x, (y + d / 2 - center.y) / center.y).getDistance()
-                        val a = ((off - 0.55f) * 0.32f).coerceIn(0f, 0.2f)
-                        if (a > 0f) translate(x, y) { drawOutline(o, ink, alpha = a) }
-                        x += step
-                    }
-                    y += step * 0.8f; row++
-                }
-                // Light runs across the face as it turns.
-                val shine = sin(turn / 180f * PI.toFloat())
-                if (shine > 0.02f) { val at = size.width * turn / 180f; drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.42f * shine), Color.Transparent), Offset(at - 90.dp.toPx(), 0f), Offset(at + 90.dp.toPx(), size.height * 0.5f))) }
-            }
-            .clickable(onClickLabel = "Flip", role = Role.Button, onClick = onFlip),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides if (showBack) c.onTertiaryContainer else c.onPrimaryContainer) {
-            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }.padding(Space.Loose), contentAlignment = Alignment.Center) {
-                if (showBack) back() else front()
-            }
-        }
-    }
-}
+) = FlipCardBackend(flipped = flipped, onFlip = onFlip, modifier = modifier, front = front, back = back)
 
 /** Something earned. Locked badges keep their shape but lose their colour, and say so. */
 @Composable
@@ -440,7 +263,225 @@ internal fun Modifier.wiggle(): Modifier {
 
 /** Days in a row: a flame, the number, and the week as filled dots. */
 @Composable
-fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
+fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) = StreakCardBackend(days = days, week = week, modifier = modifier)
+
+/** A small golden crown with a jewel on each point. */
+@Composable
+private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = Space.Tiny).size(44.dp, 30.dp)) {
+    val w = size.width; val h = size.height; val r = 3.dp.toPx()
+    val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
+    val gold = Brush.verticalGradient(Art.Gold)
+    drawPath(p, gold); drawPath(p, gold, style = Stroke(Space.Snug.toPx(), join = StrokeJoin.Round))
+    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Art.Ray, r, it) }
+}
+
+/** First, second and third as steps, winner in the middle. */
+@Composable
+fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modifier) = PodiumBackend(names = names, scores = scores, modifier = modifier)
+
+/** One question, tappable answers; after answering, right and wrong carry an icon as well as a colour. */
+@Composable
+fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?, onPick: (Int) -> Unit, modifier: Modifier = Modifier) = QuizCardBackend(question = question, answers = answers, correct = correct, picked = picked, onPick = onPick, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun toneColorsBackend(tone: ShapeTone) : Pair<Color, Color> {
+    val c = MaterialTheme.colorScheme
+    return when (tone) {
+        ShapeTone.VIVID -> c.primary to c.onPrimary
+        ShapeTone.PRIMARY -> c.primaryContainer to c.onPrimaryContainer
+        ShapeTone.SECONDARY -> c.secondaryContainer to c.onSecondaryContainer
+        ShapeTone.TERTIARY -> c.tertiaryContainer to c.onTertiaryContainer
+        ShapeTone.ERROR -> c.errorContainer to c.onErrorContainer
+        ShapeTone.NEUTRAL -> c.surfaceContainerHigh to c.onSurface
+    }
+}
+
+@Composable
+fun ShapeAvatarBackend(name: String, modifier: Modifier, size: Dp) {
+    val h = abs(name.hashCode())
+    val shapes = listOf(MaterialShapes.Circle, MaterialShapes.Cookie7Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Pill, MaterialShapes.Cookie4Sided)
+    val (fill, ink) = toneColors(ShapeTone.entries[h % 3])
+    Box(
+        modifier.size(size).clip(shapes[h % shapes.size].toShape()).background(fill).semantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            avatarInitials(name).ifEmpty { "?" }, Modifier.clearAndSetSemantics { }, color = ink, fontWeight = FontWeight.Bold,
+            fontSize = with(LocalDensity.current) { (size * 0.34f).toSp() }, lineHeight = with(LocalDensity.current) { (size * 0.5f).toSp() }, maxLines = 1, softWrap = false,
+        )
+    }
+}
+
+@Composable
+fun ExpressiveHeroBackend(eyebrow: String, headline: String, modifier: Modifier, supporting: String?, tone: ShapeTone, motif: RoundedPolygon, friend: RoundedPolygon, action: (@Composable () -> Unit)?) {
+    val (fill, ink) = toneColors(tone)
+    val calm = LocalReduceMotion.current
+    val turn = if (calm) null else rememberInfiniteTransition(label = "hero").animateFloat(
+        0f, 360f, infiniteRepeatable(tween(Timing.TURN_SLOW, easing = LinearEasing)), label = "heroTurn",
+    )
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(fill)) {
+        // matchParentSize: the shape bleeds off the card and never makes it taller.
+        Box(Modifier.matchParentSize()) { Box(
+            Modifier.align(Alignment.TopEnd).offset(x = 70.dp, y = (-64).dp).requiredSize(220.dp)
+                .graphicsLayer { rotationZ = turn?.value ?: 0f }
+                .clip(motif.toShape()).background(ink.copy(alpha = 0.12f)),
+        )
+        Box(
+            Modifier.align(Alignment.BottomEnd).offset(x = Space.Small, y = 44.dp).requiredSize(120.dp)
+                .graphicsLayer { rotationZ = -2f * (turn?.value ?: 0f) }
+                .clip(friend.toShape()).background(ink.copy(alpha = 0.10f)),
+        ) }
+        Column(Modifier.padding(Space.Deep).fillMaxWidth(0.88f), verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
+            Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = ink.copy(alpha = 0.86f))
+            // A word is never broken in two: if the longest does not fit, all the letters shrink until it does.
+            val big = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold)
+            val measurer = rememberTextMeasurer()
+            BoxWithConstraints {
+                val room = constraints.maxWidth
+                val fit = remember(headline, big, room, LocalDensity.current) {
+                    val widest = headline.split(' ', '\n').maxOf { measurer.measure(it, big, softWrap = false, maxLines = 1).size.width }
+                    if (widest <= room) 1f else room.toFloat() / widest * 0.98f
+                }
+                Text(headline, Modifier.semantics { heading() }, style = big.copy(fontSize = big.fontSize * fit, lineHeight = big.lineHeight * fit), color = ink)
+            }
+            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyLarge, color = ink.copy(alpha = 0.86f))
+            if (action != null) Box(Modifier.padding(top = Space.Medium)) { action() }
+        }
+    }
+}
+
+@Composable
+fun ExpressiveGroupBackend(rows: List<GroupRow>, modifier: Modifier, title: String?) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
+        if (title != null) {
+            Text(title, Modifier.padding(start = Space.Roomy, bottom = Space.Small).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.onSurface)
+        }
+        rows.forEachIndexed { i, row ->
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            val focused by interaction.collectIsFocusedAsState()
+            val (t, b) = groupCorners(i, rows.size)
+            val top by animateDpAsState(if (pressed) 38.dp else t.dp, motion(Feel.EXPRESSIVE), label = "rowTop")
+            val bottom by animateDpAsState(if (pressed) 38.dp else b.dp, motion(Feel.EXPRESSIVE), label = "rowBottom")
+            // A held row (or a switched-on one) wakes its badge up.
+            val excite by animateFloatAsState(if (pressed) 1f else if (row.checked == true) 0.6f else 0f, motion(Feel.EXPRESSIVE), label = "rowExcite")
+            val shape = RoundedCornerShape(top.coerceAtLeast(Space.None), top.coerceAtLeast(Space.None), bottom.coerceAtLeast(Space.None), bottom.coerceAtLeast(Space.None))
+            val tap = when {
+                row.checked != null && row.onCheckedChange != null ->
+                    Modifier.toggleable(row.checked, interaction, null, true, Role.Switch, row.onCheckedChange)
+                row.onClick != null -> Modifier.clickable(interaction, null, role = Role.Button, onClick = row.onClick)
+                else -> Modifier
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(shape).background(if (pressed) c.surfaceContainerHighest else c.surfaceContainer)
+                    .then(tap).focusRing(focused, shape).heightIn(min = 76.dp).padding(horizontal = 18.dp, vertical = Space.Trim),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (row.icon != null) { ShapeBadge(row.icon, shape = RowShapes[i % RowShapes.size], tone = row.tone, size = 46.dp, excite = excite); Spacer(Modifier.width(if (isLargeType()) Space.Medium else Space.Roomy)) }
+                SpreadRow(Modifier.weight(1f)) {
+                Column {
+                    Text(row.title, style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto))
+                    if (row.subtitle != null) Text(row.subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+                if (row.value != null) Text(row.value, style = MaterialTheme.typography.labelLarge, color = c.primary)
+                }
+                when {
+                    row.checked != null -> SwitchFace(row.checked, Modifier.padding(start = Space.Medium))
+                    row.onClick != null && row.value == null -> Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.padding(start = Space.Small), tint = c.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ShapeGoalBackend(progress: Float, label: String, modifier: Modifier, size: Dp, shape: RoundedPolygon) {
+    val c = MaterialTheme.colorScheme
+    val f = progress.coerceIn(0f, 1f)
+    val level by animateFloatAsState(f, motion(Feel.BROAD), label = "goalLevel")
+    val calm = LocalReduceMotion.current
+    val wave = if (calm || f >= 1f) null else rememberInfiniteTransition(label = "goal").animateFloat(
+        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(Timing.WAVE_SLOW, easing = LinearEasing)), label = "goalWave",
+    )
+    Box(
+        modifier.size(size).clip(shape.toShape()).background(c.primaryContainer)
+            .semantics(mergeDescendants = true) { contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(f, 0f..1f) }
+            .drawBehind {
+                val phase = wave?.value ?: 0f
+                val top = this.size.height * (1f - level)
+                val amp = if (level <= 0.01f || level >= 0.99f) 0f else Space.Snug.toPx()
+                val p = Path().apply {
+                    moveTo(0f, this@drawBehind.size.height)
+                    var x = 0f
+                    while (x <= this@drawBehind.size.width + 4f) {
+                        lineTo(x, top + amp * sin(phase + x / this@drawBehind.size.width * 2f * PI.toFloat()))
+                        x += 4f
+                    }
+                    lineTo(this@drawBehind.size.width, this@drawBehind.size.height)
+                    close()
+                }
+                drawPath(p, c.primary)
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        // The label sits on its own disc: it must read over both the water and the air.
+        Column(
+            Modifier.clip(GlassPill).background(c.surface.copy(alpha = 0.92f)).padding(horizontal = Space.Trim, vertical = Space.Cozy).clearAndSetSemantics { },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("${(f * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge, color = c.onSurface)
+        }
+    }
+}
+
+@Composable
+fun FlipCardBackend(flipped: Boolean, onFlip: () -> Unit, modifier: Modifier, front: @Composable BoxScope.() -> Unit, back: @Composable BoxScope.() -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val turn by animateFloatAsState(if (flipped) 180f else 0f, motion(Feel.BROAD), label = "flip")
+    val showBack = turn > 90f
+    // Each side has its own pattern, like the back of a playing card.
+    val print = (if (showBack) MaterialShapes.Sunny else MaterialShapes.Clover4Leaf).toShape()
+    val ink = if (showBack) c.onTertiaryContainer else c.onPrimaryContainer
+    Box(
+        modifier.fillMaxWidth().heightIn(min = 180.dp)
+            .graphicsLayer { rotationY = turn; cameraDistance = 14f * density; val lift = 1f - 0.1f * sin(turn / 180f * PI.toFloat()); scaleX = lift; scaleY = lift }
+            .clip(RoundedCornerShape(StudioShape.Huge))
+            .background(if (showBack) c.tertiaryContainer else c.primaryContainer)
+            .drawBehind {
+                val d = 26.dp.toPx(); val step = 54.dp.toPx(); val o = print.createOutline(Size(d, d), layoutDirection, this)
+                var row = 0
+                var y = -d / 2
+                while (y < size.height) {
+                    var x = if (row % 2 == 0) -d / 2 else step / 2 - d / 2
+                    while (x < size.width) {
+                        // Fades towards the middle, where the words are.
+                        val off = Offset((x + d / 2 - center.x) / center.x, (y + d / 2 - center.y) / center.y).getDistance()
+                        val a = ((off - 0.55f) * 0.32f).coerceIn(0f, 0.2f)
+                        if (a > 0f) translate(x, y) { drawOutline(o, ink, alpha = a) }
+                        x += step
+                    }
+                    y += step * 0.8f; row++
+                }
+                // Light runs across the face as it turns.
+                val shine = sin(turn / 180f * PI.toFloat())
+                if (shine > 0.02f) { val at = size.width * turn / 180f; drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.42f * shine), Color.Transparent), Offset(at - 90.dp.toPx(), 0f), Offset(at + 90.dp.toPx(), size.height * 0.5f))) }
+            }
+            .clickable(onClickLabel = "Flip", role = Role.Button, onClick = onFlip),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (showBack) c.onTertiaryContainer else c.onPrimaryContainer) {
+            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }.padding(Space.Loose), contentAlignment = Alignment.Center) {
+                if (showBack) back() else front()
+            }
+        }
+    }
+}
+
+@Composable
+fun StreakCardBackend(days: Int, week: List<Boolean>, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Sheet)).background(c.tertiaryContainer).padding(18.dp),
@@ -463,19 +504,8 @@ fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
     }
 }
 
-/** A small golden crown with a jewel on each point. */
 @Composable
-private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = Space.Tiny).size(44.dp, 30.dp)) {
-    val w = size.width; val h = size.height; val r = 3.dp.toPx()
-    val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
-    val gold = Brush.verticalGradient(Art.Gold)
-    drawPath(p, gold); drawPath(p, gold, style = Stroke(Space.Snug.toPx(), join = StrokeJoin.Round))
-    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Art.Ray, r, it) }
-}
-
-/** First, second and third as steps, winner in the middle. */
-@Composable
-fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modifier) {
+fun PodiumBackend(names: List<String>, scores: List<String>, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Cozy), verticalAlignment = Alignment.Bottom) {
         listOf(1, 0, 2).forEach { i ->
@@ -500,9 +530,8 @@ fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modif
     }
 }
 
-/** One question, tappable answers; after answering, right and wrong carry an icon as well as a colour. */
 @Composable
-fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun QuizCardBackend(question: String, answers: List<String>, correct: Int, picked: Int?, onPick: (Int) -> Unit, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val burst = remember { BurstState() }
     var before by remember { mutableStateOf(picked) }

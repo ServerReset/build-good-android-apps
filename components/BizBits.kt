@@ -73,7 +73,41 @@ fun InvoiceCard(
     taxRatePercent: Float,
     discountCents: Int = 0,
     modifier: Modifier = Modifier,
-) {
+) = InvoiceCardBackend(subtotalCents = subtotalCents, taxRatePercent = taxRatePercent, discountCents = discountCents, modifier = modifier)
+
+/** Bandwidth meter. */
+@Composable
+fun BandwidthMeter(
+    usedMbps: Float,
+    limitMbps: Float,
+    modifier: Modifier = Modifier,
+) = BandwidthMeterBackend(usedMbps = usedMbps, limitMbps = limitMbps, modifier = modifier)
+
+/** Price badge. */
+@Composable
+fun PriceBadge(
+    priceCents: Int,
+    compareAtCents: Int,
+    modifier: Modifier = Modifier,
+) = PriceBadgeBackend(priceCents = priceCents, compareAtCents = compareAtCents, modifier = modifier)
+
+/** Simple wizard. */
+@Composable
+fun MiniWizard(
+    modifier: Modifier = Modifier,
+) = MiniWizardBackend(modifier = modifier)
+
+/** Collapsible comment thread. */
+@Composable
+fun CommentThread(
+    node: CommentNode,
+    modifier: Modifier = Modifier,
+) = CommentThreadBackend(node = node, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun InvoiceCardBackend(subtotalCents: Int, taxRatePercent: Float, discountCents: Int, modifier: Modifier) {
     val t = calcInvoice(subtotalCents, taxRatePercent, discountCents)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -89,13 +123,8 @@ fun InvoiceCard(
     }
 }
 
-/** Bandwidth meter. */
 @Composable
-fun BandwidthMeter(
-    usedMbps: Float,
-    limitMbps: Float,
-    modifier: Modifier = Modifier,
-) {
+fun BandwidthMeterBackend(usedMbps: Float, limitMbps: Float, modifier: Modifier) {
     val state = bandwidthState(usedMbps, limitMbps)
     val colors = MaterialTheme.colorScheme
     val color = if (state.overLimit) colors.error else colors.primary
@@ -111,13 +140,8 @@ fun BandwidthMeter(
     }
 }
 
-/** Price badge. */
 @Composable
-fun PriceBadge(
-    priceCents: Int,
-    compareAtCents: Int,
-    modifier: Modifier = Modifier,
-) {
+fun PriceBadgeBackend(priceCents: Int, compareAtCents: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val badge = promoBadge(priceCents, compareAtCents)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -135,11 +159,8 @@ fun PriceBadge(
     }
 }
 
-/** Simple wizard. */
 @Composable
-fun MiniWizard(
-    modifier: Modifier = Modifier,
-) {
+fun MiniWizardBackend(modifier: Modifier) {
     val steps = listOf("Account", "Plan", "Confirm")
     var step by remember { mutableStateOf(0) }
     val valid = true
@@ -160,12 +181,8 @@ fun MiniWizard(
     }
 }
 
-/** Collapsible comment thread. */
 @Composable
-fun CommentThread(
-    node: CommentNode,
-    modifier: Modifier = Modifier,
-) {
+fun CommentThreadBackend(node: CommentNode, modifier: Modifier) {
     var expanded by remember { mutableStateOf(true) }
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {

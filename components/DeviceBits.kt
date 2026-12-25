@@ -65,7 +65,28 @@ data class Tier(val name: String, val price: String, val features: List<String>,
 
 /** Battery health card. */
 @Composable
-fun BatteryHealthCard(designMah: Int, currentMah: Int, modifier: Modifier = Modifier) {
+fun BatteryHealthCard(designMah: Int, currentMah: Int, modifier: Modifier = Modifier) = BatteryHealthCardBackend(designMah = designMah, currentMah = currentMah, modifier = modifier)
+
+/** Wi-Fi signal card. */
+@Composable
+fun WifiSignalCard(ssid: String, dbm: Int, modifier: Modifier = Modifier) = WifiSignalCardBackend(ssid = ssid, dbm = dbm, modifier = modifier)
+
+/** Serial/QR display. */
+@Composable
+fun SerialCard(label: String, raw: String, modifier: Modifier = Modifier) = SerialCardBackend(label = label, raw = raw, modifier = modifier)
+
+/** CSV preview table. */
+@Composable
+fun CsvPreview(csv: String, modifier: Modifier = Modifier) = CsvPreviewBackend(csv = csv, modifier = modifier)
+
+/** Subscription tier comparison. */
+@Composable
+fun TierComparison(tiers: List<Tier>, modifier: Modifier = Modifier) = TierComparisonBackend(tiers = tiers, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun BatteryHealthCardBackend(designMah: Int, currentMah: Int, modifier: Modifier) {
     val h = batteryHealth(designMah, currentMah)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -78,9 +99,8 @@ fun BatteryHealthCard(designMah: Int, currentMah: Int, modifier: Modifier = Modi
     }
 }
 
-/** Wi-Fi signal card. */
 @Composable
-fun WifiSignalCard(ssid: String, dbm: Int, modifier: Modifier = Modifier) {
+fun WifiSignalCardBackend(ssid: String, dbm: Int, modifier: Modifier) {
     val bars = wifiBars(dbm)
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().padding(vertical = Space.Snug), verticalAlignment = Alignment.CenterVertically) {
@@ -98,9 +118,8 @@ fun WifiSignalCard(ssid: String, dbm: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Serial/QR display. */
 @Composable
-fun SerialCard(label: String, raw: String, modifier: Modifier = Modifier) {
+fun SerialCardBackend(label: String, raw: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Trim)) {
@@ -112,9 +131,8 @@ fun SerialCard(label: String, raw: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** CSV preview table. */
 @Composable
-fun CsvPreview(csv: String, modifier: Modifier = Modifier) {
+fun CsvPreviewBackend(csv: String, modifier: Modifier) {
     val rows = parseCsvPreview(csv, maxRows = 4)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -131,9 +149,8 @@ fun CsvPreview(csv: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Subscription tier comparison. */
 @Composable
-fun TierComparison(tiers: List<Tier>, modifier: Modifier = Modifier) {
+fun TierComparisonBackend(tiers: List<Tier>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         tiers.forEach { tier ->

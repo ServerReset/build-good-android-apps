@@ -47,7 +47,37 @@ fun NotificationRow(
     icon: Int = R.drawable.ic_bolt,
     unread: Boolean = true,
     onDismiss: (() -> Unit)? = null,
-) {
+) = NotificationRowBackend(title = title, body = body, time = time, modifier = modifier, icon = icon, unread = unread, onDismiss = onDismiss)
+
+/** A commerce row: thumbnail, title/subtitle, price and a trailing slot. */
+@Composable
+fun ProductRow(
+    title: String,
+    subtitle: String,
+    price: String,
+    modifier: Modifier = Modifier,
+    icon: Int = R.drawable.ic_usb,
+    trailing: @Composable (() -> Unit)? = null,
+) = ProductRowBackend(title = title, subtitle = subtitle, price = price, modifier = modifier, icon = icon, trailing = trailing)
+
+/** A poll answer: the label with its share as a background fill and the percentage. */
+@Composable
+fun PollOption(
+    label: String,
+    fraction: Float,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) = PollOptionBackend(label = label, fraction = fraction, modifier = modifier, selected = selected, onClick = onClick)
+
+/** A row of big numbers with small captions - a profile or dashboard header. */
+@Composable
+fun ProfileStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) = ProfileStatsBackend(stats = stats, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun NotificationRowBackend(title: String, body: String, time: String, modifier: Modifier, icon: Int, unread: Boolean, onDismiss: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().padding(vertical = Space.Compact),
@@ -80,16 +110,8 @@ fun NotificationRow(
     }
 }
 
-/** A commerce row: thumbnail, title/subtitle, price and a trailing slot. */
 @Composable
-fun ProductRow(
-    title: String,
-    subtitle: String,
-    price: String,
-    modifier: Modifier = Modifier,
-    icon: Int = R.drawable.ic_usb,
-    trailing: @Composable (() -> Unit)? = null,
-) {
+fun ProductRowBackend(title: String, subtitle: String, price: String, modifier: Modifier, icon: Int, trailing: @Composable (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().padding(vertical = Space.Small), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -108,15 +130,8 @@ fun ProductRow(
     }
 }
 
-/** A poll answer: the label with its share as a background fill and the percentage. */
 @Composable
-fun PollOption(
-    label: String,
-    fraction: Float,
-    modifier: Modifier = Modifier,
-    selected: Boolean = false,
-    onClick: (() -> Unit)? = null,
-) {
+fun PollOptionBackend(label: String, fraction: Float, modifier: Modifier, selected: Boolean, onClick: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -149,9 +164,8 @@ fun PollOption(
     }
 }
 
-/** A row of big numbers with small captions - a profile or dashboard header. */
 @Composable
-fun ProfileStats(stats: List<Pair<String, String>>, modifier: Modifier = Modifier) {
+fun ProfileStatsBackend(stats: List<Pair<String, String>>, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         stats.forEach { (count, label) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

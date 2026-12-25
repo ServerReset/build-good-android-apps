@@ -53,7 +53,18 @@ fun headroomPercent(used: Int, capacity: Int): Int {
 }
 
 @Composable
-fun CurveCard(score: Int, curve: Int, modifier: Modifier = Modifier) {
+fun CurveCard(score: Int, curve: Int, modifier: Modifier = Modifier) = CurveCardBackend(score = score, curve = curve, modifier = modifier)
+
+@Composable
+fun RenewalDiffCard(nowDay: Long, renewalDay: Long, old: List<String>, new: List<String>, modifier: Modifier = Modifier) = RenewalDiffCardBackend(nowDay = nowDay, renewalDay = renewalDay, old = old, new = new, modifier = modifier)
+
+@Composable
+fun UrlHeadroomCard(url: String, used: Int, capacity: Int, modifier: Modifier = Modifier) = UrlHeadroomCardBackend(url = url, used = used, capacity = capacity, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CurveCardBackend(score: Int, curve: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -64,7 +75,7 @@ fun CurveCard(score: Int, curve: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RenewalDiffCard(nowDay: Long, renewalDay: Long, old: List<String>, new: List<String>, modifier: Modifier = Modifier) {
+fun RenewalDiffCardBackend(nowDay: Long, renewalDay: Long, old: List<String>, new: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val d = daysRemaining(nowDay, renewalDay)
     val ds = diffStats(old, new)
@@ -78,7 +89,7 @@ fun RenewalDiffCard(nowDay: Long, renewalDay: Long, old: List<String>, new: List
 }
 
 @Composable
-fun UrlHeadroomCard(url: String, used: Int, capacity: Int, modifier: Modifier = Modifier) {
+fun UrlHeadroomCardBackend(url: String, used: Int, capacity: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val hr = headroomPercent(used, capacity)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

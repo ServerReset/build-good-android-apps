@@ -49,7 +49,12 @@ fun SeekSlider(
     onScrubEnd: () -> Unit,
     modifier: Modifier = Modifier,
     positionText: String = "",
-) {
+) = SeekSliderBackend(fraction = fraction, durationText = durationText, positionDescription = positionDescription, enabled = enabled, onScrubStart = onScrubStart, onScrub = onScrub, onScrubEnd = onScrubEnd, modifier = modifier, positionText = positionText)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SeekSliderBackend(fraction: Float, durationText: String, positionDescription: String, enabled: Boolean, onScrubStart: () -> Unit, onScrub: (Float) -> Unit, onScrubEnd: () -> Unit, modifier: Modifier, positionText: String) {
     var scrub by remember { mutableStateOf<Float?>(null) }
     var width by remember { mutableStateOf(0f) }
     val held = scrub != null

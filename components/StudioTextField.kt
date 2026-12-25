@@ -25,7 +25,12 @@ fun StudioTextField(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     trailingIcon: (@Composable () -> Unit)? = null,
-) {
+) = StudioTextFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, singleLine = singleLine, enabled = enabled, trailingIcon = trailingIcon)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StudioTextFieldBackend(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier, placeholder: String?, singleLine: Boolean, enabled: Boolean, trailingIcon: (@Composable () -> Unit)?) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,

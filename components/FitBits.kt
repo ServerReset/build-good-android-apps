@@ -50,7 +50,18 @@ fun chargeMinutesRemaining(currentPercent: Int, targetPercent: Int, percentPerHo
 fun waitlistCount(signups: Int, capacity: Int): Int = max(0, signups - max(0, capacity))
 
 @Composable
-fun OneRmCard(weightKg: Float, reps: Int, modifier: Modifier = Modifier) {
+fun OneRmCard(weightKg: Float, reps: Int, modifier: Modifier = Modifier) = OneRmCardBackend(weightKg = weightKg, reps = reps, modifier = modifier)
+
+@Composable
+fun SubscriptionTagsCard(monthlyCents: Int, yearlyCents: Int, text: String, modifier: Modifier = Modifier) = SubscriptionTagsCardBackend(monthlyCents = monthlyCents, yearlyCents = yearlyCents, text = text, modifier = modifier)
+
+@Composable
+fun ChargeWaitCard(currentPercent: Int, targetPercent: Int, percentPerHour: Float, signups: Int, capacity: Int, modifier: Modifier = Modifier) = ChargeWaitCardBackend(currentPercent = currentPercent, targetPercent = targetPercent, percentPerHour = percentPerHour, signups = signups, capacity = capacity, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun OneRmCardBackend(weightKg: Float, reps: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -62,7 +73,7 @@ fun OneRmCard(weightKg: Float, reps: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SubscriptionTagsCard(monthlyCents: Int, yearlyCents: Int, text: String, modifier: Modifier = Modifier) {
+fun SubscriptionTagsCardBackend(monthlyCents: Int, yearlyCents: Int, text: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val save = yearlySavingsCents(monthlyCents, yearlyCents)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -74,7 +85,7 @@ fun SubscriptionTagsCard(monthlyCents: Int, yearlyCents: Int, text: String, modi
 }
 
 @Composable
-fun ChargeWaitCard(currentPercent: Int, targetPercent: Int, percentPerHour: Float, signups: Int, capacity: Int, modifier: Modifier = Modifier) {
+fun ChargeWaitCardBackend(currentPercent: Int, targetPercent: Int, percentPerHour: Float, signups: Int, capacity: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val mins = chargeMinutesRemaining(currentPercent, targetPercent, percentPerHour)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

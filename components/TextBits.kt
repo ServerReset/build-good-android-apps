@@ -69,7 +69,20 @@ fun gradeLabel(score: Int): String {
 
 /** Redaction demo card. */
 @Composable
-fun RedactionCard(email: String, modifier: Modifier = Modifier) {
+fun RedactionCard(email: String, modifier: Modifier = Modifier) = RedactionCardBackend(email = email, modifier = modifier)
+
+/** Reading stats card. */
+@Composable
+fun ReadingStatsCard(text: String, modifier: Modifier = Modifier) = ReadingStatsCardBackend(text = text, modifier = modifier)
+
+/** WIP/grade/unit-price card. */
+@Composable
+fun OpsCard(wipCount: Int, wipLimit: Int, score: Int, totalCents: Int, qty: Float, modifier: Modifier = Modifier) = OpsCardBackend(wipCount = wipCount, wipLimit = wipLimit, score = score, totalCents = totalCents, qty = qty, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun RedactionCardBackend(email: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -79,9 +92,8 @@ fun RedactionCard(email: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Reading stats card. */
 @Composable
-fun ReadingStatsCard(text: String, modifier: Modifier = Modifier) {
+fun ReadingStatsCardBackend(text: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -91,9 +103,8 @@ fun ReadingStatsCard(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** WIP/grade/unit-price card. */
 @Composable
-fun OpsCard(wipCount: Int, wipLimit: Int, score: Int, totalCents: Int, qty: Float, modifier: Modifier = Modifier) {
+fun OpsCardBackend(wipCount: Int, wipLimit: Int, score: Int, totalCents: Int, qty: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val wip = wipStatus(wipCount, wipLimit)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

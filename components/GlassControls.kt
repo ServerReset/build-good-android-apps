@@ -141,15 +141,7 @@ fun trackFraction(value: Float, range: ClosedFloatingPointRange<Float>): Float {
 
 /** A tone as a solid button: these sit ON glass, so they are never glass themselves. */
 @Composable
-private fun buttonColors(tone: GlassTone): Pair<Color, Color> {
-    val c = MaterialTheme.colorScheme
-    return when (tone) {
-        GlassTone.PROMINENT -> c.primary to c.onPrimary
-        GlassTone.DANGER -> c.errorContainer to c.onErrorContainer
-        GlassTone.ACCENT -> c.tertiaryContainer to c.onTertiaryContainer
-        else -> c.secondaryContainer to c.onSecondaryContainer
-    }
-}
+private fun buttonColors(tone: GlassTone) : Pair<Color, Color> = buttonColorsBackend(tone = tone)
 
 /**
  * The button. One look everywhere: tonal, a pill at rest, a rounded box under
@@ -217,51 +209,14 @@ fun GlassIconButton(
 
 /** The count bubble that rides on glass controls. */
 @Composable
-internal fun GlassBadge(count: Int?, modifier: Modifier = Modifier) {
-    if (count == null || count <= 0) return
-    Box(
-        modifier
-            .defaultMinSize(18.dp, 18.dp)
-            .background(MaterialTheme.colorScheme.error, GlassPill)
-            .padding(horizontal = 5.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        CappedType { Text("\u200E" + badgeText(count), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onError, maxLines = 1) }
-    }
-}
+internal fun GlassBadge(count: Int?, modifier: Modifier = Modifier) = GlassBadgeBackend(count = count, modifier = modifier)
 
 /** Several related actions sharing one piece of glass, split by hairlines of space rather than borders. */
 @Composable
-fun GlassButtonCluster(actions: List<GlassAction>, modifier: Modifier = Modifier, tone: GlassTone = GlassTone.REGULAR) {
-    GlassPanel(style = glass(GlassPill, tone), modifier = modifier) {
-        Row(Modifier.padding(horizontal = Space.Snug)) {
-            actions.forEach { GlassClusterItem(it) }
-        }
-    }
-}
+fun GlassButtonCluster(actions: List<GlassAction>, modifier: Modifier = Modifier, tone: GlassTone = GlassTone.REGULAR) = GlassButtonClusterBackend(actions = actions, modifier = modifier, tone = tone)
 
 @Composable
-internal fun GlassClusterItem(action: GlassAction, modifier: Modifier = Modifier) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val pressed by interaction.collectIsPressedAsState()
-    // The held one takes a little room from the others, as in an M3 Expressive button group.
-    val wide by animateDpAsState(if (pressed) 60.dp else GlassMetrics.Control, motion(Feel.QUICK), label = "clusterWide")
-    Box(
-        modifier
-            .size(wide.coerceAtLeast(GlassMetrics.Control), GlassMetrics.Control)
-            .liquidPress(interaction, GlassPill, grow = 0.10f)
-            .selectableAction(action, interaction)
-            .focusRing(focused, GlassPill),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(action.icon), null, Modifier.size(22.dp),
-            tint = LocalContentColor.current.copy(alpha = if (action.enabled) 1f else 0.38f),
-        )
-        GlassBadge(action.badge, Modifier.align(Alignment.TopEnd).padding(Space.Snug))
-    }
-}
+internal fun GlassClusterItem(action: GlassAction, modifier: Modifier = Modifier) = GlassClusterItemBackend(action = action, modifier = modifier)
 
 @Composable
 private fun Modifier.selectableAction(action: GlassAction, interaction: MutableInteractionSource): Modifier =
@@ -578,50 +533,11 @@ fun GlassSwitch(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val focused by interaction.collectIsFocusedAsState()
-    val touch = rememberTouch()
-    Box(
-        modifier
-            .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
-            .toggleable(checked, interaction, null, enabled, Role.Switch) { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) }
-            .semantics { contentDescription = label }
-            .defaultMinSize(GlassMetrics.Control, GlassMetrics.Control),
-        contentAlignment = Alignment.Center,
-    ) { SwitchFace(checked, Modifier.focusRing(focused, GlassPill), pressed) }
-}
+) = GlassSwitchBackend(checked = checked, onCheckedChange = onCheckedChange, label = label, modifier = modifier, enabled = enabled)
 
 /** The switch as a picture, for a row that is itself the control. */
 @Composable
-internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed: Boolean = false) {
-    val c = MaterialTheme.colorScheme
-    val at by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "switchAt")
-    val wide by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.QUICK), label = "switchWide")
-    val track by animateColorAsState(if (checked) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "switchTrack")
-    val thumb by animateColorAsState(if (checked) c.onPrimary else c.onSurfaceVariant, motion(Feel.FADE), label = "switchThumb")
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val morph = rememberMorph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Cookie7Sided)
-    val tick = remember { androidx.compose.ui.graphics.Path() }
-    Box(
-        modifier.size(52.dp, Space.Airy).clip(GlassPill).background(track).border(Space.Hairline, c.outline.copy(alpha = if (checked) 0.18f else 0.5f), GlassPill).drawBehind {
-            val f = at.coerceIn(0f, 1.15f)
-            // The dot rolls across and blooms on the way; pressing swells it.
-            val d = 18.dp.toPx() + Space.Small.toPx() * f + 3.dp.toPx() * wide
-            val from = Space.Roomy.toPx(); val to = size.width - Space.Roomy.toPx()
-            val x = (from + (to - from) * at.coerceIn(-0.06f, 1.06f)).let { if (rtl) size.width - it else it }
-            translate(x - d / 2, size.height / 2 - d / 2) {
-                drawOutline(MorphShape(morph, f, 150f * at * if (rtl) -1f else 1f).createOutline(Size(d, d), layoutDirection, this), thumb)
-                val t = ((f - 0.45f) / 0.55f).coerceIn(0f, 1f)
-                if (t > 0f) {
-                    tick.rewind(); tick.moveTo(d * 0.31f, d * 0.52f); tick.lineTo(d * 0.45f, d * 0.65f); tick.lineTo(d * 0.45f + d * 0.25f * t, d * 0.65f - d * 0.29f * t)
-                    drawPath(tick, track.copy(alpha = t), style = Stroke(d * 0.10f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                }
-            }
-        },
-    )
-}
+internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed: Boolean = false) = SwitchFaceBackend(checked = checked, modifier = modifier, pressed = pressed)
 
 /** A small count with minus and plus on one pill. Ends disable themselves. */
 @Composable
@@ -631,31 +547,7 @@ fun GlassStepper(
     label: String,
     modifier: Modifier = Modifier,
     range: IntRange = 0..99,
-) {
-    GlassPanel(style = GlassRole.PILL, modifier = modifier, elevation = 3.dp) {
-        Row(
-            Modifier.padding(horizontal = Space.Snug).semantics { stateDescription = "$label $value" },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GlassClusterItem(
-                GlassAction(R.drawable.ic_remove, "Decrease $label", value > range.first) {
-                    onValueChange((value - 1).coerceIn(range))
-                },
-            )
-            RollingNumber(
-                value = value.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                color = LocalContentColor.current,
-                modifier = Modifier.widthIn(min = Space.Airy),
-            )
-            GlassClusterItem(
-                GlassAction(R.drawable.ic_add, "Increase $label", value < range.last) {
-                    onValueChange((value + 1).coerceIn(range))
-                },
-            )
-        }
-    }
-}
+) = GlassStepperBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, range = range)
 
 /** Shared slider behaviour: tap, drag, arrow keys and TalkBack all move the same value. */
 @Composable
@@ -895,3 +787,134 @@ fun GlassLookPicker(glass: Boolean, onGlassChange: (Boolean) -> Unit, modifier: 
     GlassSegmented(listOf(if (isLargeType()) "Glass" else "Liquid glass", "Material"), if (glass) 0 else 1, { onGlassChange(it == 0) }, modifier,
         // At large type the words need the room the icons take.
         icons = if (isLargeType()) emptyList() else listOf(R.drawable.ic_liquid_glass, R.drawable.ic_auto_awesome))
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun buttonColorsBackend(tone: GlassTone) : Pair<Color, Color> {
+    val c = MaterialTheme.colorScheme
+    return when (tone) {
+        GlassTone.PROMINENT -> c.primary to c.onPrimary
+        GlassTone.DANGER -> c.errorContainer to c.onErrorContainer
+        GlassTone.ACCENT -> c.tertiaryContainer to c.onTertiaryContainer
+        else -> c.secondaryContainer to c.onSecondaryContainer
+    }
+}
+
+@Composable
+internal fun GlassBadgeBackend(count: Int?, modifier: Modifier) {
+    if (count == null || count <= 0) return
+    Box(
+        modifier
+            .defaultMinSize(18.dp, 18.dp)
+            .background(MaterialTheme.colorScheme.error, GlassPill)
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        CappedType { Text("\u200E" + badgeText(count), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onError, maxLines = 1) }
+    }
+}
+
+@Composable
+fun GlassButtonClusterBackend(actions: List<GlassAction>, modifier: Modifier, tone: GlassTone) {
+    GlassPanel(style = glass(GlassPill, tone), modifier = modifier) {
+        Row(Modifier.padding(horizontal = Space.Snug)) {
+            actions.forEach { GlassClusterItem(it) }
+        }
+    }
+}
+
+@Composable
+internal fun GlassClusterItemBackend(action: GlassAction, modifier: Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    // The held one takes a little room from the others, as in an M3 Expressive button group.
+    val wide by animateDpAsState(if (pressed) 60.dp else GlassMetrics.Control, motion(Feel.QUICK), label = "clusterWide")
+    Box(
+        modifier
+            .size(wide.coerceAtLeast(GlassMetrics.Control), GlassMetrics.Control)
+            .liquidPress(interaction, GlassPill, grow = 0.10f)
+            .selectableAction(action, interaction)
+            .focusRing(focused, GlassPill),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(action.icon), null, Modifier.size(22.dp),
+            tint = LocalContentColor.current.copy(alpha = if (action.enabled) 1f else 0.38f),
+        )
+        GlassBadge(action.badge, Modifier.align(Alignment.TopEnd).padding(Space.Snug))
+    }
+}
+
+@Composable
+fun GlassSwitchBackend(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String, modifier: Modifier, enabled: Boolean) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val touch = rememberTouch()
+    Box(
+        modifier
+            .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
+            .toggleable(checked, interaction, null, enabled, Role.Switch) { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) }
+            .semantics { contentDescription = label }
+            .defaultMinSize(GlassMetrics.Control, GlassMetrics.Control),
+        contentAlignment = Alignment.Center,
+    ) { SwitchFace(checked, Modifier.focusRing(focused, GlassPill), pressed) }
+}
+
+@Composable
+internal fun SwitchFaceBackend(checked: Boolean, modifier: Modifier, pressed: Boolean) {
+    val c = MaterialTheme.colorScheme
+    val at by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "switchAt")
+    val wide by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.QUICK), label = "switchWide")
+    val track by animateColorAsState(if (checked) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "switchTrack")
+    val thumb by animateColorAsState(if (checked) c.onPrimary else c.onSurfaceVariant, motion(Feel.FADE), label = "switchThumb")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val morph = rememberMorph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Cookie7Sided)
+    val tick = remember { androidx.compose.ui.graphics.Path() }
+    Box(
+        modifier.size(52.dp, Space.Airy).clip(GlassPill).background(track).border(Space.Hairline, c.outline.copy(alpha = if (checked) 0.18f else 0.5f), GlassPill).drawBehind {
+            val f = at.coerceIn(0f, 1.15f)
+            // The dot rolls across and blooms on the way; pressing swells it.
+            val d = 18.dp.toPx() + Space.Small.toPx() * f + 3.dp.toPx() * wide
+            val from = Space.Roomy.toPx(); val to = size.width - Space.Roomy.toPx()
+            val x = (from + (to - from) * at.coerceIn(-0.06f, 1.06f)).let { if (rtl) size.width - it else it }
+            translate(x - d / 2, size.height / 2 - d / 2) {
+                drawOutline(MorphShape(morph, f, 150f * at * if (rtl) -1f else 1f).createOutline(Size(d, d), layoutDirection, this), thumb)
+                val t = ((f - 0.45f) / 0.55f).coerceIn(0f, 1f)
+                if (t > 0f) {
+                    tick.rewind(); tick.moveTo(d * 0.31f, d * 0.52f); tick.lineTo(d * 0.45f, d * 0.65f); tick.lineTo(d * 0.45f + d * 0.25f * t, d * 0.65f - d * 0.29f * t)
+                    drawPath(tick, track.copy(alpha = t), style = Stroke(d * 0.10f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+fun GlassStepperBackend(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier, range: IntRange) {
+    GlassPanel(style = GlassRole.PILL, modifier = modifier, elevation = 3.dp) {
+        Row(
+            Modifier.padding(horizontal = Space.Snug).semantics { stateDescription = "$label $value" },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlassClusterItem(
+                GlassAction(R.drawable.ic_remove, "Decrease $label", value > range.first) {
+                    onValueChange((value - 1).coerceIn(range))
+                },
+            )
+            RollingNumber(
+                value = value.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                color = LocalContentColor.current,
+                modifier = Modifier.widthIn(min = Space.Airy),
+            )
+            GlassClusterItem(
+                GlassAction(R.drawable.ic_add, "Increase $label", value < range.last) {
+                    onValueChange((value + 1).coerceIn(range))
+                },
+            )
+        }
+    }
+}

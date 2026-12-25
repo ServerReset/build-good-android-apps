@@ -61,7 +61,35 @@ fun PasswordStrength(
     onPasswordChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Password",
-) {
+) = PasswordStrengthBackend(password = password, onPasswordChange = onPasswordChange, modifier = modifier, label = label)
+
+/** A chat composer: growing message field plus the send FAB (disabled while empty). */
+@Composable
+fun ChatInputBar(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onSend: () -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "Message",
+) = ChatInputBarBackend(value = value, onValueChange = onValueChange, onSend = onSend, modifier = modifier, placeholder = placeholder)
+
+/**
+ * A card that expands to show its content: the chevron turns on the expressive
+ * spring and the content grows in. Collapsed by default so a long page of them
+ * is a scannable stack.
+ */
+@Composable
+fun ExpandableCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    initiallyExpanded: Boolean = false,
+    content: @Composable () -> Unit,
+) = ExpandableCardBackend(title = title, modifier = modifier, initiallyExpanded = initiallyExpanded, content = content)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PasswordStrengthBackend(password: String, onPasswordChange: (String) -> Unit, modifier: Modifier, label: String) {
     val colors = MaterialTheme.colorScheme
     val score = passwordScore(password)
     val tone = when (score) {
@@ -95,15 +123,8 @@ fun PasswordStrength(
     }
 }
 
-/** A chat composer: growing message field plus the send FAB (disabled while empty). */
 @Composable
-fun ChatInputBar(
-    value: String,
-    onValueChange: (String) -> Unit,
-    onSend: () -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String = "Message",
-) {
+fun ChatInputBarBackend(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit, modifier: Modifier, placeholder: String) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         OutlinedTextField(
             value = value,
@@ -125,18 +146,8 @@ fun ChatInputBar(
     }
 }
 
-/**
- * A card that expands to show its content: the chevron turns on the expressive
- * spring and the content grows in. Collapsed by default so a long page of them
- * is a scannable stack.
- */
 @Composable
-fun ExpandableCard(
-    title: String,
-    modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false,
-    content: @Composable () -> Unit,
-) {
+fun ExpandableCardBackend(title: String, modifier: Modifier, initiallyExpanded: Boolean, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     var expanded by remember { mutableStateOf(initiallyExpanded) }
     val reduce = LocalReduceMotion.current

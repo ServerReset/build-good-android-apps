@@ -83,41 +83,7 @@ fun GlassAlertDialog(
     buttons: @Composable ColumnScope.() -> Unit,
     icon: (@Composable () -> Unit)? = null,
     titleTrailing: (@Composable () -> Unit)? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    val card: @Composable () -> Unit = {
-        DialogCardContent(icon = icon, title = title, titleTrailing = titleTrailing, text = text, buttons = buttons)
-    }
-    // BLOO dialog layer: when the app root provides a host, this dialog is
-    // drawn by DialogLayer in the app's own window (pop in/out, scrim,
-    // back, focus), not a platform window. The platform Dialog below is
-    // the no-host fallback (previews, secondary windows).
-    val host = LocalDialogHost.current
-    if (host != null && host.sheetWindowsOpen == 0) {
-        val entry = remember { DialogEntry() }
-        SideEffect {
-            entry.onDismiss = onDismissRequest
-            entry.content = card
-        }
-        DisposableEffect(entry) {
-            host.entries.add(entry)
-            onDispose { entry.leaving = true }
-        }
-        return
-    }
-    Dialog(
-        onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        val shellModifier = Modifier.padding(horizontal = Space.Roomy).widthIn(max = 640.dp).fillMaxWidth()
-        // Material always (owner direction): liquid glass touches only the FAB.
-        androidx.compose.material3.Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = colors.surfaceContainerHigh,
-            modifier = shellModifier,
-        ) { card() }
-    }
-}
+) = GlassAlertDialogBackend(onDismissRequest = onDismissRequest, title = title, text = text, buttons = buttons, icon = icon, titleTrailing = titleTrailing)
 
 @Composable
 private fun DialogCardContent(
@@ -126,41 +92,7 @@ private fun DialogCardContent(
     titleTrailing: (@Composable () -> Unit)?,
     text: @Composable ColumnScope.() -> Unit,
     buttons: @Composable ColumnScope.() -> Unit,
-) {
-    val screenHDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val bodyScroll = rememberScrollState()
-    Column(
-        Modifier
-            .animateContentSize(
-                if (LocalReduceMotion.current) androidx.compose.animation.core.tween(Timing.INSTANT)
-                else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>(),
-            )
-            .heightIn(max = screenHDp * 0.9f)
-            .padding(Space.Loose),
-    ) {
-        if (icon != null) {
-            icon()
-            Spacer(Modifier.height(Space.Roomy))
-        }
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(
-                title,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f),
-            )
-            titleTrailing?.invoke()
-        }
-        Spacer(Modifier.height(Space.Small))
-        Column(
-            // fill = false: wrap the body while it fits, take only the leftover (and scroll) once capped.
-            Modifier.weight(1f, fill = false).verticalScroll(bodyScroll).dialogScrollbar(bodyScroll),
-            verticalArrangement = Arrangement.spacedBy(Space.Medium),
-            content = text,
-        )
-        Spacer(Modifier.height(Space.Roomy))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug), content = buttons)
-    }
-}
+) = DialogCardContentBackend(icon = icon, title = title, titleTrailing = titleTrailing, text = text, buttons = buttons)
 
 /** A thin scrollbar on a dialog body, shown only while there is more to scroll (BLOO). */
 @Composable
@@ -198,17 +130,7 @@ fun GlassSheetShell(
     fallbackColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
-        topStart = Space.Deep, topEnd = Space.Deep, bottomStart = Space.None, bottomEnd = Space.None,
-    )
-    // Material always (owner direction): liquid glass touches only the FAB.
-    // hazeState parameter retained for call-site compatibility; unused.
-    androidx.compose.material3.Surface(shape = shape, color = fallbackColor, modifier = modifier) {
-        content()
-    }
-}
+) = GlassSheetShellBackend(hazeState = hazeState, fallbackColor = fallbackColor, modifier = modifier, content = content)
 
 // --- BLOO dialog layer (DialogMotion.kt): every dialog drawn by one host in
 // the app's own window, with the app's one pop motion in and out. ---
@@ -245,7 +167,139 @@ val LocalDialogHost = staticCompositionLocalOf<DialogHost?> { null }
 
 /** Draws every open dialog, oldest first. Put it last in the app's root so it covers everything. */
 @Composable
-fun DialogLayer(host: DialogHost) {
+fun DialogLayer(host: DialogHost) = DialogLayerBackend(host = host)
+
+@Composable
+private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean) = DialogEntryViewBackend(host = host, entry = entry, isTop = isTop)
+
+// --- BLOO pop motion (PopMotion.kt): the app's one enter/exit for surfaces
+// over everything. Enter: floatingSpring (damping 0.6, stiffness 200);
+// exit: anticipatory lift to 1.06, then retreat on a gentle spring.
+// Reduced motion: snap straight to each end state. ---
+
+private val PopEnterSpec = spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
+private val PopLiftSpec = spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
+private val PopExitSpec = spring<Float>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+
+@Composable
+private fun rememberPop(leaving: Boolean, onGone: () -> Unit) : Animatable<Float, AnimationVector1D> = rememberPopBackend(leaving = leaving, onGone = onGone)
+
+/** Scale at pop [progress]: grows from [minScale] to 1 over the first stretch (pure, tested). */
+internal fun popScaleFor(progress: Float, minScale: Float = 0.94f): Float =
+    minScale + (1f - minScale) * progress.coerceIn(0f, 1f)
+
+/** Alpha at pop [progress]: fades in [alphaGain] times faster than the travel (pure, tested). */
+internal fun popAlphaFor(progress: Float, alphaGain: Float = 4f): Float =
+    (progress * alphaGain).coerceIn(0f, 1f)
+
+/**
+ * Draws a surface at pop [progress]: it travels from [fromY] px away (below
+ * the screen) to its own place, grows from 0.94 and fades in quickly. All
+ * read in the layer block, so the animation never recomposes anything.
+ */
+private fun Modifier.popGraphics(
+    progress: () -> Float,
+    fromY: () -> Float,
+): Modifier = graphicsLayer {
+    val p = progress()
+    translationY = fromY() * (1f - p)
+    val s = popScaleFor(p)
+    scaleX = s
+    scaleY = s
+    alpha = popAlphaFor(p)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GlassAlertDialogBackend(onDismissRequest: () -> Unit, title: String, text: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit, icon: (@Composable () -> Unit)?, titleTrailing: (@Composable () -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    val card: @Composable () -> Unit = {
+        DialogCardContent(icon = icon, title = title, titleTrailing = titleTrailing, text = text, buttons = buttons)
+    }
+    // BLOO dialog layer: when the app root provides a host, this dialog is
+    // drawn by DialogLayer in the app's own window (pop in/out, scrim,
+    // back, focus), not a platform window. The platform Dialog below is
+    // the no-host fallback (previews, secondary windows).
+    val host = LocalDialogHost.current
+    if (host != null && host.sheetWindowsOpen == 0) {
+        val entry = remember { DialogEntry() }
+        SideEffect {
+            entry.onDismiss = onDismissRequest
+            entry.content = card
+        }
+        DisposableEffect(entry) {
+            host.entries.add(entry)
+            onDispose { entry.leaving = true }
+        }
+        return
+    }
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        val shellModifier = Modifier.padding(horizontal = Space.Roomy).widthIn(max = 640.dp).fillMaxWidth()
+        // Material always (owner direction): liquid glass touches only the FAB.
+        androidx.compose.material3.Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colors.surfaceContainerHigh,
+            modifier = shellModifier,
+        ) { card() }
+    }
+}
+
+@Composable
+private fun DialogCardContentBackend(icon: (@Composable () -> Unit)?, title: String, titleTrailing: (@Composable () -> Unit)?, text: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit) {
+    val screenHDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val bodyScroll = rememberScrollState()
+    Column(
+        Modifier
+            .animateContentSize(
+                if (LocalReduceMotion.current) androidx.compose.animation.core.tween(Timing.INSTANT)
+                else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>(),
+            )
+            .heightIn(max = screenHDp * 0.9f)
+            .padding(Space.Loose),
+    ) {
+        if (icon != null) {
+            icon()
+            Spacer(Modifier.height(Space.Roomy))
+        }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f),
+            )
+            titleTrailing?.invoke()
+        }
+        Spacer(Modifier.height(Space.Small))
+        Column(
+            // fill = false: wrap the body while it fits, take only the leftover (and scroll) once capped.
+            Modifier.weight(1f, fill = false).verticalScroll(bodyScroll).dialogScrollbar(bodyScroll),
+            verticalArrangement = Arrangement.spacedBy(Space.Medium),
+            content = text,
+        )
+        Spacer(Modifier.height(Space.Roomy))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug), content = buttons)
+    }
+}
+
+@Composable
+fun GlassSheetShellBackend(hazeState: dev.chrisbanes.haze.HazeState?, fallbackColor: androidx.compose.ui.graphics.Color, modifier: Modifier, content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
+        topStart = Space.Deep, topEnd = Space.Deep, bottomStart = Space.None, bottomEnd = Space.None,
+    )
+    // Material always (owner direction): liquid glass touches only the FAB.
+    // hazeState parameter retained for call-site compatibility; unused.
+    androidx.compose.material3.Surface(shape = shape, color = fallbackColor, modifier = modifier) {
+        content()
+    }
+}
+
+@Composable
+fun DialogLayerBackend(host: DialogHost) {
     host.entries.forEachIndexed { index, entry ->
         key(entry) {
             DialogEntryView(host, entry, isTop = index == host.entries.lastIndex)
@@ -254,7 +308,7 @@ fun DialogLayer(host: DialogHost) {
 }
 
 @Composable
-private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean) {
+private fun DialogEntryViewBackend(host: DialogHost, entry: DialogEntry, isTop: Boolean) {
     val progress = rememberPop(entry.leaving) { host.entries.remove(entry) }
     BackHandler(enabled = isTop && !entry.leaving) { entry.onDismiss() }
 
@@ -310,17 +364,8 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
     }
 }
 
-// --- BLOO pop motion (PopMotion.kt): the app's one enter/exit for surfaces
-// over everything. Enter: floatingSpring (damping 0.6, stiffness 200);
-// exit: anticipatory lift to 1.06, then retreat on a gentle spring.
-// Reduced motion: snap straight to each end state. ---
-
-private val PopEnterSpec = spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
-private val PopLiftSpec = spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
-private val PopExitSpec = spring<Float>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
-
 @Composable
-private fun rememberPop(leaving: Boolean, onGone: () -> Unit): Animatable<Float, AnimationVector1D> {
+private fun rememberPopBackend(leaving: Boolean, onGone: () -> Unit) : Animatable<Float, AnimationVector1D> {
     val progress = remember { Animatable(0f) }
     val gone by rememberUpdatedState(onGone)
     val reduce by rememberUpdatedState(LocalReduceMotion.current)
@@ -338,29 +383,4 @@ private fun rememberPop(leaving: Boolean, onGone: () -> Unit): Animatable<Float,
         gone()
     }
     return progress
-}
-
-/** Scale at pop [progress]: grows from [minScale] to 1 over the first stretch (pure, tested). */
-internal fun popScaleFor(progress: Float, minScale: Float = 0.94f): Float =
-    minScale + (1f - minScale) * progress.coerceIn(0f, 1f)
-
-/** Alpha at pop [progress]: fades in [alphaGain] times faster than the travel (pure, tested). */
-internal fun popAlphaFor(progress: Float, alphaGain: Float = 4f): Float =
-    (progress * alphaGain).coerceIn(0f, 1f)
-
-/**
- * Draws a surface at pop [progress]: it travels from [fromY] px away (below
- * the screen) to its own place, grows from 0.94 and fades in quickly. All
- * read in the layer block, so the animation never recomposes anything.
- */
-private fun Modifier.popGraphics(
-    progress: () -> Float,
-    fromY: () -> Float,
-): Modifier = graphicsLayer {
-    val p = progress()
-    translationY = fromY() * (1f - p)
-    val s = popScaleFor(p)
-    scaleX = s
-    scaleY = s
-    alpha = popAlphaFor(p)
 }

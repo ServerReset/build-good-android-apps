@@ -12,7 +12,12 @@ fun StudioTopBar(
     title: String,
     subtitle: String,
     actions: @Composable RowScope.() -> Unit = {},
-) {
+) = StudioTopBarBackend(title = title, subtitle = subtitle, actions = actions)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StudioTopBarBackend(title: String, subtitle: String, actions: @Composable RowScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
     // Material always (owner direction): liquid glass touches only the FAB.
     MediumFlexibleTopAppBar(

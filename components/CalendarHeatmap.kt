@@ -36,7 +36,12 @@ fun CalendarHeatmap(
     counts: List<Int>,
     modifier: Modifier = Modifier,
     weeks: Int = 10,
-) {
+) = CalendarHeatmapBackend(counts = counts, modifier = modifier, weeks = weeks)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun CalendarHeatmapBackend(counts: List<Int>, modifier: Modifier, weeks: Int) {
     val colors = MaterialTheme.colorScheme
     val max = counts.maxOrNull() ?: 0
     val cellShape = RoundedCornerShape(StudioShape.Hairline)

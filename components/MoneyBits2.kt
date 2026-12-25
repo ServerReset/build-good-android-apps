@@ -56,7 +56,18 @@ fun readabilityLabel(words: Int, sentences: Int, syllables: Int): String {
 }
 
 @Composable
-fun LtvMajorityCard(loanCents: Int, valueCents: Int, modifier: Modifier = Modifier) {
+fun LtvMajorityCard(loanCents: Int, valueCents: Int, modifier: Modifier = Modifier) = LtvMajorityCardBackend(loanCents = loanCents, valueCents = valueCents, modifier = modifier)
+
+@Composable
+fun OverlapVolumeCard(startA: Int, durA: Int, startB: Int, durB: Int, l: Float, w: Float, h: Float, modifier: Modifier = Modifier) = OverlapVolumeCardBackend(startA = startA, durA = durA, startB = startB, durB = durB, l = l, w = w, h = h, modifier = modifier)
+
+@Composable
+fun ReadabilityCard(words: Int, sentences: Int, syllables: Int, votes: List<Int>, modifier: Modifier = Modifier) = ReadabilityCardBackend(words = words, sentences = sentences, syllables = syllables, votes = votes, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun LtvMajorityCardBackend(loanCents: Int, valueCents: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -67,7 +78,7 @@ fun LtvMajorityCard(loanCents: Int, valueCents: Int, modifier: Modifier = Modifi
 }
 
 @Composable
-fun OverlapVolumeCard(startA: Int, durA: Int, startB: Int, durB: Int, l: Float, w: Float, h: Float, modifier: Modifier = Modifier) {
+fun OverlapVolumeCardBackend(startA: Int, durA: Int, startB: Int, durB: Int, l: Float, w: Float, h: Float, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -78,7 +89,7 @@ fun OverlapVolumeCard(startA: Int, durA: Int, startB: Int, durB: Int, l: Float, 
 }
 
 @Composable
-fun ReadabilityCard(words: Int, sentences: Int, syllables: Int, votes: List<Int>, modifier: Modifier = Modifier) {
+fun ReadabilityCardBackend(words: Int, sentences: Int, syllables: Int, votes: List<Int>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val maj = majorityIndex(votes)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
