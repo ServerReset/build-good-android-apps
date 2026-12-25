@@ -321,10 +321,17 @@ internal fun expressiveColors(tone: GlassTone, tappable: Boolean, nested: Boolea
  * says the job ("a thick pill") and the look comes from here.
  */
 enum class GlassRole(val shape: RoundedCornerShape, val tone: GlassTone) {
+    /** A pill: the default floating control, a tab, a chip, a small action. */
     PILL(GlassPill, GlassTone.REGULAR),
     PILL_THICK(GlassPill, GlassTone.THICK),
+    PILL_PROMINENT(GlassPill, GlassTone.PROMINENT),
+    PILL_ACCENT(GlassPill, GlassTone.ACCENT),
+    PILL_DANGER(GlassPill, GlassTone.DANGER),
+    PILL_CLEAR(GlassPill, GlassTone.CLEAR),
+    /** A panel: a card-sized glass surface, such as a sheet or a tile. */
     PANEL(GlassPanelShape, GlassTone.REGULAR),
     PANEL_THICK(GlassPanelShape, GlassTone.THICK),
+    PANEL_PROMINENT(GlassPanelShape, GlassTone.PROMINENT),
 }
 
 /** A glass surface for a [GlassRole]. */
