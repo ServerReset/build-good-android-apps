@@ -47,7 +47,7 @@ fun CameraViewfinder(
             .fillMaxWidth()
             .aspectRatio(3f / 4f)
             .clip(MaterialTheme.shapes.largeIncreased)
-            .background(Color(0xFF101014))
+            .background(Art.Night)
             .drawBehind {
                 val len = 28.dp.toPx()
                 val inset = 16.dp.toPx()

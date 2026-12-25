@@ -245,10 +245,10 @@ fun Modifier.liquidPress(
                     back?.cancel()
                     at = it.pressPosition
                     // Finishes even when the finger is already gone, so a quick tap still shows.
-                    if (calm) press.snapTo(1f) else press.animateTo(1f, spring(0.7f, 1100f))
+                    if (calm) press.snapTo(1f) else press.animateTo(1f, Feel.QUICK.spring())
                 }
                 is PressInteraction.Release, is PressInteraction.Cancel ->
-                    back = launch { if (calm) press.snapTo(0f) else press.animateTo(0f, spring(0.32f, 420f)) }
+                    back = launch { if (calm) press.snapTo(0f) else press.animateTo(0f, Feel.EXPRESSIVE.spring()) }
             }
         }
     }

@@ -342,7 +342,6 @@ private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () ->
 
 // ---- The hero --------------------------------------------------------------------
 
-private val LevelGreen = Color(0xFF12A05C) to Color(0xFF3FD977)
 
 /**
  * A level in three parts: what you have, what is still coming, and what lies
@@ -355,7 +354,7 @@ fun LevelBar(
     limit: Float? = null,
     live: Boolean = false,
     height: Dp = 18.dp,
-    fill: Pair<Color, Color> = LevelGreen,
+    fill: Pair<Color, Color> = Art.LevelGreen,
     track: Color = LocalContentColor.current.copy(alpha = 0.36f),
     label: String = "Level",
 ) {
@@ -385,7 +384,7 @@ fun LevelBar(
                     if (live) {
                         // It fizzes while it fills: bubbles run to the end, and the end glows.
                         val t = flow?.value ?: 0.35f
-                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFD6FF7A).copy(alpha = 0.75f)), done.width - h * 4f, done.width))
+                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Art.PebbleGlow.copy(alpha = 0.75f)), done.width - h * 4f, done.width))
                         for (i in 0 until 14) {
                             val f = (t * (1 + i % 2) + i * 0.381f) % 1f
                             val y = h * (0.5f + 0.30f * kotlin.math.sin(i * 2.4f + f * 9f))
@@ -514,8 +513,6 @@ fun BigValue(
     }
 }
 
-private val Cool = Color(0xFF0A84FF)
-private val Warm = Color(0xFFE5484D)
 
 /** Text in a tint must still read on the surface it sits on. */
 @Composable
@@ -526,7 +523,7 @@ private fun readable(tint: Color): Color = lerp(tint, MaterialTheme.colorScheme.
 fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier = Modifier, most: Int = 3) {
     val words = listOf("Low", "Medium", "High")
     val text = if (value == 0) "Off" else (words.getOrNull(kotlin.math.abs(value) - 1) ?: "${kotlin.math.abs(value)}") + if (value < 0) " cool" else " heat"
-    val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Cool else Warm, motion(Feel.FADE), label = "warmCool")
+    val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Art.Cool else Art.Warm, motion(Feel.FADE), label = "warmCool")
     val surface = MaterialTheme.colorScheme.onSurface
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(surface.copy(alpha = 0.05f)).padding(12.dp)) {
         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -536,7 +533,7 @@ fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modi
         Spacer(Modifier.height(4.dp))
         StepSlider(
             value.toFloat(), { onValueChange(it.roundToInt()) }, label, -most.toFloat()..most.toFloat(), 2 * most - 1, valueText = text, accent = tint, fillFrom = 0f,
-            laneBrush = Brush.horizontalGradient(listOf(Cool.copy(alpha = 0.34f), surface.copy(alpha = 0.10f), Warm.copy(alpha = 0.34f))),
+            laneBrush = Brush.horizontalGradient(listOf(Art.Cool.copy(alpha = 0.34f), surface.copy(alpha = 0.10f), Art.Warm.copy(alpha = 0.34f))),
         )
     }
 }

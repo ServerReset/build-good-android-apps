@@ -175,6 +175,6 @@ fun QrCode(text: String, label: String, modifier: Modifier = Modifier) {
             .semantics { contentDescription = label },
     ) {
         val s = size.width / m.size
-        m.forEachIndexed { r, row -> row.forEachIndexed { c, on -> if (on) drawRect(Color(0xFF111111), Offset(c * s, r * s), Size(s + 0.5f, s + 0.5f)) } }
+        m.forEachIndexed { r, row -> row.forEachIndexed { c, on -> if (on) drawRect(Art.QrInk, Offset(c * s, r * s), Size(s + 0.5f, s + 0.5f)) } }
     }
 }

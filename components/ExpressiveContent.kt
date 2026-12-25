@@ -466,9 +466,9 @@ fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
 private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = 2.dp).size(44.dp, 30.dp)) {
     val w = size.width; val h = size.height; val r = 3.dp.toPx()
     val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
-    val gold = Brush.verticalGradient(listOf(Color(0xFFFFD84D), Color(0xFFF29A1F)))
+    val gold = Brush.verticalGradient(Art.Gold)
     drawPath(p, gold); drawPath(p, gold, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
-    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Color(0xFFFF5D73), r, it) }
+    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Art.Ray, r, it) }
 }
 
 /** First, second and third as steps, winner in the middle. */

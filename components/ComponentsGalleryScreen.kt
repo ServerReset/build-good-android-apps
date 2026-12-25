@@ -137,6 +137,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Card
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.SuggestionChip
+import com.lordreset.fnb58.ui.components.Art
 import com.lordreset.fnb58.ui.components.PaletteSource
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -3656,7 +3657,7 @@ fun ComponentsGalleryScreen(
         }
 
         gallerySection("Swatches + segments (BLOO)") {
-            val swatches = listOf(Color(0xFFE57373), Color(0xFFFFB74D), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8))
+            val swatches = Art.Swatches
             SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
             Spacer(Modifier.height(10.dp))
             SegmentedProgress(

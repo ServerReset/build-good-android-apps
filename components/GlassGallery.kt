@@ -319,7 +319,7 @@ private fun DemoClimate(d: DemoState) = Pebble(
 ) {
     // The number, the slider and the car's windows all take the colour of the air.
     val heat = (d.warmth - 16f) / 12f
-    BigValue(d.warmth, { d.warmth = it }, "Inside", 16f..28f, 11, valueText = "${d.warmth.roundToInt()}°", accent = if (isDarkSurface()) lerp(Color(0xFF7CC8FF), Color(0xFFFF9D7A), heat) else lerp(Color(0xFF0B62C4), Color(0xFFC2331F), heat))
+    BigValue(d.warmth, { d.warmth = it }, "Inside", 16f..28f, 11, valueText = "${d.warmth.roundToInt()}°", accent = (if (isDarkSurface()) Art.WarmthOnDark else Art.WarmthOnLight).let { lerp(it.first, it.second, heat) })
     listOf("Morning" to "21°", "Frosty" to "25°").forEachIndexed { i, (name, at) ->
         ButtonCluster(listOf(ClusterButton(name, if (i == 0) R.drawable.ic_sunny else R.drawable.ic_waves, value = at, weight = 1f, active = d.preset == i) { d.preset = i }, ClusterButton(icon = R.drawable.ic_edit, description = "Edit $name") {}), Modifier.fillMaxWidth())
     }
@@ -356,12 +356,12 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
     DemoColumn(pad) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                GlowLamp(d.lamp, { d.lamp = it }, LampTints[d.tint].second, Modifier.size(300.dp), "Aurora lamp")
+                GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(300.dp), "Aurora lamp")
                 GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(40.dp)) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Aurora lamp", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
                         Text(if (d.lamp) "Moths included" else "Tap to wake it up", style = MaterialTheme.typography.titleMedium)
-                        BloomSwatches(LampTints, d.tint, { d.tint = it; d.lamp = true }, Modifier.padding(top = 8.dp))
+                        BloomSwatches(Art.LampTints, d.tint, { d.tint = it; d.lamp = true }, Modifier.padding(top = 8.dp))
                     }
                 }
             }
@@ -379,7 +379,6 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
     }
 }
 
-private val LampTints = listOf("Amber" to Color(0xFFFF9A2E), "Coral" to Color(0xFFFF5470), "Lagoon" to Color(0xFF12B5A6), "Iris" to Color(0xFF7A5CFF), "Sky" to Color(0xFF2F95FF))
 
 /** One catalogue entry. [title] names it for tests and screenshots; the gallery does not show it. */
 class GlassPart(val title: String, val content: @Composable () -> Unit)
@@ -401,7 +400,7 @@ private fun Flow(content: @Composable () -> Unit) = FlowRow(horizontalArrangemen
 /** Every kit component, live, with state that works. The screenshot tests walk this same list. */
 fun glassParts(): List<GlassPart> = listOf(
     GlassPart("Hero pebble") { DemoHero(rememberDemoState()) },
-    GlassPart("Glow lamp") { val d = rememberDemoState(); Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { GlowLamp(d.lamp, { d.lamp = it }, LampTints[d.tint].second, Modifier.size(260.dp)); BloomSwatches(LampTints, d.tint, { d.tint = it }) } },
+    GlassPart("Glow lamp") { val d = rememberDemoState(); Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(260.dp)); BloomSwatches(Art.LampTints, d.tint, { d.tint = it }) } },
     GlassPart("Pebble row") { DemoLock(rememberDemoState()) },
     GlassPart("Pebble open") { DemoCharge(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "charge" } }) },
     GlassPart("Pebble climate") { DemoClimate(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "climate" } }) },
