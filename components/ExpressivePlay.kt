@@ -271,7 +271,7 @@ fun ShapeRating(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = M
                 val f = remember { Animatable(if (on) 1f else 0f) }
                 LaunchedEffect(on) {
                     if (calm) return@LaunchedEffect f.snapTo(if (on) 1f else 0f)
-                    if (on) delay(45L * i)
+                    if (on) delay(Timing.STAGGER * i)
                     f.animateTo(if (on) 1f else 0f, Feel.EXPRESSIVE.spring())
                 }
                 val interaction = remember { MutableInteractionSource() }

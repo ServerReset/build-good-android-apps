@@ -540,7 +540,7 @@ private fun ToastCard(
                     }
                     copied = true
                     scope.launch {
-                        delay(1_400L)
+                        delay(Timing.REFRESH)
                         copied = false
                     }
                 },

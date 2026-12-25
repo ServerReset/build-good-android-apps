@@ -41,8 +41,8 @@ import kotlin.math.sin
  * real state (charge, locks, warmth, power), and each does something when poked.
  */
 
-private val Ink = Color(0xFF1C1226)
-private val Cream = Color(0xFFFFF3DC)
+private val Ink = LakeArt.Ink
+private val Cream = LakeArt.Cream
 
 /** A number that keeps counting while [on], for small loops. Still when the reader asked for calm. */
 @Composable
@@ -75,7 +75,7 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
         if (!calm) { hop.snapTo(0f); hop.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 9f) }
     }
     LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(Timing.TAP)); lamps.animateTo(0f, tween(Timing.FAST)) } }
-    val glassTint = lerp(Color(0xFF9FDCFF), Color(0xFFFFB37A), warmth.coerceIn(0f, 1f))
+    val glassTint = lerp(LakeArt.GlassCool, LakeArt.GlassWarm, warmth.coerceIn(0f, 1f))
     val path = remember { Path() }
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Canvas(
@@ -102,12 +102,12 @@ private fun DrawScope.car(paint: Color, trim: Color, soft: Color, level: Float, 
     for (i in 0..6) { val x = 14f + ((i * 52f - roll * 52f + 364f) % 364f) - 10f; drawRoundRect(Cream.copy(alpha = 0.85f), Offset(x.coerceIn(8f, 326f), 158.5f), Size(26f, 3.4f), CornerRadius(2f)) }
     // The charger, waving its cable.
     drawRoundRect(lerp(trim, Ink, 0.35f), Offset(6f, 66f), Size(24f, 86f), CornerRadius(9f)); drawRoundRect(lerp(trim, Color.White, 0.35f), Offset(6f, 66f), Size(18f, 86f), CornerRadius(9f))
-    drawRoundRect(Ink, Offset(9.5f, 74f), Size(11f, 16f), CornerRadius(4f)); drawCircle(if (plug > 0.5f) Color(0xFF59F29A) else Cream, 2.8f, Offset(15f, 82f))
+    drawRoundRect(Ink, Offset(9.5f, 74f), Size(11f, 16f), CornerRadius(4f)); drawCircle(if (plug > 0.5f) LakeArt.ChargeGreen else Cream, 2.8f, Offset(15f, 82f))
     val up = -abs(hop) * 60f
     val port = Offset(26f + 28f * plug, 100f + 4f * (1f - plug) + up * plug)
     val sag = 128f - 10f * plug + 2f * sin(turn)
     path.rewind(); path.moveTo(24f, 98f); path.cubicTo(38f, sag + 14f, 46f, sag + 10f, port.x, port.y); drawPath(path, Ink, style = Stroke(4.4f, cap = StrokeCap.Round))
-    if (plug > 0.6f) for (i in 0..2) { val t = (flow + i / 3f) % 1f; val q = 1f - t; val p = Offset(q * q * q * 24f + 3 * q * q * t * 38f + 3 * q * t * t * 46f + t * t * t * port.x, q * q * q * 98f + 3 * q * q * t * (sag + 14f) + 3 * q * t * t * (sag + 10f) + t * t * t * port.y); drawCircle(Color(0xFF59F29A), 3.4f, p); drawCircle(Color(0x5559F29A), 7f, p) }
+    if (plug > 0.6f) for (i in 0..2) { val t = (flow + i / 3f) % 1f; val q = 1f - t; val p = Offset(q * q * q * 24f + 3 * q * q * t * 38f + 3 * q * t * t * 46f + t * t * t * port.x, q * q * q * 98f + 3 * q * q * t * (sag + 14f) + 3 * q * t * t * (sag + 10f) + t * t * t * port.y); drawCircle(LakeArt.ChargeGreen, 3.4f, p); drawCircle(LakeArt.ChargeGlow, 7f, p) }
 
     drawOval(Color.Black.copy(alpha = 0.28f), Offset(62f - up * 0.2f, 145f), Size(276f + up * 0.4f, 11f))
     translate(42f, 26f + up + 0.7f * sin(turn)) {
@@ -115,17 +115,17 @@ private fun DrawScope.car(paint: Color, trim: Color, soft: Color, level: Float, 
             // Headlights first, so the car sits in front of its own light.
             if (lamps > 0.01f) {
                 path.rewind(); path.moveTo(300f, 66f); path.lineTo(420f, 34f); path.lineTo(420f, 124f); path.lineTo(300f, 80f); path.close()
-                drawPath(path, Brush.horizontalGradient(listOf(Color(0xFFFFF0A8).copy(alpha = 0.8f * lamps), Color.Transparent), 300f, 390f))
+                drawPath(path, Brush.horizontalGradient(listOf(LakeArt.LampLight.copy(alpha = 0.8f * lamps), Color.Transparent), 300f, 390f))
             }
             // On the roof: a kayak, and a bag that is mostly snacks.
             drawLine(Ink, Offset(90f, 15f), Offset(90f, 6f), 4f, StrokeCap.Round); drawLine(Ink, Offset(172f, 15f), Offset(172f, 6f), 4f, StrokeCap.Round)
-            path.rewind(); path.moveTo(38f, 0f); path.quadraticTo(130f, 22f, 226f, -2f); path.quadraticTo(130f, -14f, 38f, 0f); path.close(); drawPath(path, Color(0xFFFFC933)); drawOval(Ink, Offset(116f, -7f), Size(34f, 7f))
+            path.rewind(); path.moveTo(38f, 0f); path.quadraticTo(130f, 22f, 226f, -2f); path.quadraticTo(130f, -14f, 38f, 0f); path.close(); drawPath(path, LakeArt.Amber); drawOval(Ink, Offset(116f, -7f), Size(34f, 7f))
             drawLine(Cream, Offset(60f, 1f), Offset(104f, 1f), 2.4f, StrokeCap.Round); drawLine(Cream, Offset(162f, 0f), Offset(206f, -2f), 2.4f, StrokeCap.Round)
 
             fun body() { path.rewind(); path.moveTo(18f, 102f); path.lineTo(16f, 72f); path.quadraticTo(16f, 59f, 27f, 56f); path.lineTo(42f, 52f); path.lineTo(62f, 22f); path.quadraticTo(68f, 13f, 80f, 13f); path.lineTo(176f, 13f); path.quadraticTo(188f, 13f, 196f, 21f); path.lineTo(228f, 51f); path.lineTo(288f, 58f); path.quadraticTo(304f, 60f, 304f, 76f); path.lineTo(304f, 100f); path.quadraticTo(304f, 113f, 292f, 113f); path.lineTo(30f, 113f); path.quadraticTo(18f, 113f, 18f, 102f); path.close() }
             body(); drawPath(path, Brush.verticalGradient(0f to lerp(paint, Color.White, 0.34f), 0.42f to paint, 1f to lerp(paint, Ink, 0.30f), startY = 12f, endY = 113f))
             clipPath(path) {
-                drawRect(Cream, Offset(0f, 62f), Size(320f, 5f)); drawRect(Color(0xFFFFC933), Offset(0f, 69f), Size(320f, 4f)); drawRect(trim, Offset(0f, 75f), Size(320f, 4f))
+                drawRect(Cream, Offset(0f, 62f), Size(320f, 5f)); drawRect(LakeArt.Amber, Offset(0f, 69f), Size(320f, 4f)); drawRect(trim, Offset(0f, 75f), Size(320f, 4f))
                 drawRect(lerp(paint, Ink, 0.62f), Offset(0f, 105f), Size(320f, 10f))
                 drawCircle(Ink, 30f, Offset(74f, 113f)); drawCircle(Ink, 30f, Offset(246f, 113f))
             }
@@ -140,31 +140,31 @@ private fun DrawScope.car(paint: Color, trim: Color, soft: Color, level: Float, 
             drawLine(Ink.copy(alpha = 0.35f), Offset(124.5f, 24f), Offset(124.5f, 103f), 1.6f); drawRoundRect(Ink.copy(alpha = 0.55f), Offset(131f, 58f), Size(15f, 3.4f), CornerRadius(2f))
             // The battery, in the door, where you can see it.
             drawRoundRect(Ink.copy(alpha = 0.75f), Offset(112f, 83f), Size(98f, 17f), CornerRadius(8.5f))
-            val full = 92f * level; if (full > 1f) { drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF1FCB74), Color(0xFFB8FF6A)), 115f, 207f), Offset(115f, 86f), Size(maxOf(full, 11f), 11f), CornerRadius(5.5f)); if (plug > 0.6f) drawRoundRect(Color.White.copy(alpha = 0.5f), Offset(115f + (full - 12f).coerceAtLeast(0f) * flow, 86f), Size(12f, 11f), CornerRadius(5.5f)) }
+            val full = 92f * level; if (full > 1f) { drawRoundRect(Brush.horizontalGradient(listOf(LakeArt.MeterLow, LakeArt.MeterHigh), 115f, 207f), Offset(115f, 86f), Size(maxOf(full, 11f), 11f), CornerRadius(5.5f)); if (plug > 0.6f) drawRoundRect(Color.White.copy(alpha = 0.5f), Offset(115f + (full - 12f).coerceAtLeast(0f) * flow, 86f), Size(12f, 11f), CornerRadius(5.5f)) }
             // Lights, square as pixels.
-            val lit = lerp(Cream, Color(0xFFFFF27A), lamps); for (j in 0..1) for (i in 0..1) drawRoundRect(lit, Offset(289f + i * 7f, 82f + j * 7f), Size(5.6f, 5.6f), CornerRadius(1.4f)); for (j in 0..2) drawRoundRect(Color(0xFFFF4B5C), Offset(17.5f, 82f + j * 6f), Size(6f, 4.6f), CornerRadius(1.4f))
-            if (lamps > 0.01f) drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6B8).copy(alpha = 0.8f * lamps), Color.Transparent), Offset(296f, 88f), 26f), 26f, Offset(296f, 88f))
+            val lit = lerp(Cream, LakeArt.LampLit, lamps); for (j in 0..1) for (i in 0..1) drawRoundRect(lit, Offset(289f + i * 7f, 82f + j * 7f), Size(5.6f, 5.6f), CornerRadius(1.4f)); for (j in 0..2) drawRoundRect(LakeArt.RedBright, Offset(17.5f, 82f + j * 6f), Size(6f, 4.6f), CornerRadius(1.4f))
+            if (lamps > 0.01f) drawCircle(Brush.radialGradient(listOf(LakeArt.LampGlow.copy(alpha = 0.8f * lamps), Color.Transparent), Offset(296f, 88f), 26f), 26f, Offset(296f, 88f))
             wheel(Offset(74f, 114f), roll, soft, trim); wheel(Offset(246f, 114f), roll, soft, trim)
         }
     }
 }
 
 private fun DrawScope.wheel(at: Offset, roll: Float, soft: Color, trim: Color) {
-    drawCircle(Color(0xFF0E0915), 24f, at); drawCircle(Color(0xFF3B3148), 24f, at, style = Stroke(1.6f)); drawCircle(soft, 15.5f, at)
+    drawCircle(LakeArt.Tyre, 24f, at); drawCircle(LakeArt.TyreRim, 24f, at, style = Stroke(1.6f)); drawCircle(soft, 15.5f, at)
     for (i in 0 until 6) { val g = (i / 6f + roll) * 2f * PI.toFloat(); drawCircle(trim, 4.1f, at + Offset(cos(g) * 9.2f, sin(g) * 9.2f)) }
     drawCircle(Cream, 3.6f, at)
 }
 
 private fun DrawScope.bag(at: Offset) {
-    drawRoundRect(Color(0xFFE8475F), at + Offset(-14f, -20f), Size(30f, 24f), CornerRadius(6f)); drawRect(Cream, at + Offset(-14f, -11f), Size(30f, 3f))
-    drawRoundRect(Color(0xFF2C7BE5), at + Offset(14f, -14f), Size(18f, 20f), CornerRadius(5f))
+    drawRoundRect(LakeArt.Red, at + Offset(-14f, -20f), Size(30f, 24f), CornerRadius(6f)); drawRect(Cream, at + Offset(-14f, -11f), Size(30f, 3f))
+    drawRoundRect(LakeArt.CabinBlue, at + Offset(14f, -14f), Size(18f, 20f), CornerRadius(5f))
 }
 
 private fun DrawScope.dog(at: Offset, flap: Float, path: Path) {
-    val fur = Color(0xFFE9A65A); val deep = Color(0xFFA9622B)
-    drawRoundRect(fur, at + Offset(-10f, 4f), Size(20f, 24f), CornerRadius(8f)); drawRoundRect(Color(0xFFE8475F), at + Offset(-10f, 8.5f), Size(20f, 4f), CornerRadius(2f))
+    val fur = LakeArt.Fur; val deep = LakeArt.FurDeep
+    drawRoundRect(fur, at + Offset(-10f, 4f), Size(20f, 24f), CornerRadius(8f)); drawRoundRect(LakeArt.Red, at + Offset(-10f, 8.5f), Size(20f, 4f), CornerRadius(2f))
     drawCircle(fur, 11.5f, at); drawOval(lerp(fur, Color.White, 0.55f), at + Offset(3f, -1f), Size(17f, 10f)); drawOval(Ink, at + Offset(15.5f, -2f), Size(5.6f, 4.6f))
-    drawRoundRect(Color(0xFFFF7D96), at + Offset(8.5f, 7f), Size(5f, 6.5f), CornerRadius(2.5f))
+    drawRoundRect(LakeArt.Pink, at + Offset(8.5f, 7f), Size(5f, 6.5f), CornerRadius(2.5f))
     // Sunglasses. Obviously.
     drawRoundRect(Ink, at + Offset(1f, -7f), Size(12f, 6.6f), CornerRadius(3f)); drawLine(Ink, at + Offset(-9f, -5f), at + Offset(3f, -5f), 1.8f); drawLine(Color.White.copy(alpha = 0.8f), at + Offset(4f, -5.4f), at + Offset(7f, -5.4f), 1.4f, StrokeCap.Round)
     rotate(flap * 14f, at + Offset(-5f, -8f)) { path.rewind(); path.addOval(Rect(at + Offset(-15f, -9f), Size(10f, 18f))); drawPath(path, deep) }
@@ -190,7 +190,7 @@ fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Mo
         // The shade: a glass mushroom, lit from below.
         path.rewind(); path.moveTo(m.x - s * 0.33f, m.y + s * 0.07f); path.cubicTo(m.x - s * 0.36f, m.y - s * 0.30f, m.x + s * 0.36f, m.y - s * 0.30f, m.x + s * 0.33f, m.y + s * 0.07f); path.quadraticTo(m.x + s * 0.32f, m.y + s * 0.12f, m.x + s * 0.26f, m.y + s * 0.115f); path.quadraticTo(m.x, m.y + s * 0.065f, m.x - s * 0.26f, m.y + s * 0.115f); path.quadraticTo(m.x - s * 0.32f, m.y + s * 0.12f, m.x - s * 0.33f, m.y + s * 0.07f); path.close()
         val off = lerp(color, Ink, 0.22f); val f = g.coerceAtMost(1f)
-        drawPath(path, Brush.verticalGradient(listOf(lerp(lerp(color, Color.White, 0.25f), color, f), lerp(off, lerp(color, Color.White, 0.30f), f), lerp(lerp(color, Ink, 0.4f), Color(0xFFFFF7DF), f)), m.y - s * 0.21f, m.y + s * 0.12f))
+        drawPath(path, Brush.verticalGradient(listOf(lerp(lerp(color, Color.White, 0.25f), color, f), lerp(off, lerp(color, Color.White, 0.30f), f), lerp(lerp(color, Ink, 0.4f), LakeArt.Paper, f)), m.y - s * 0.21f, m.y + s * 0.12f))
         clipPath(path) { for (i in -2..2) drawArc(Color.White.copy(alpha = 0.20f), 180f, 180f, false, Offset(m.x - s * 0.33f * abs(i) / 2f - 1f, m.y - s * 0.22f), Size(s * 0.33f * abs(i) + 2f, s * 0.7f), style = Stroke(s * 0.007f)) }
         drawLine(Color.White.copy(alpha = 0.85f), m + Offset(-s * 0.21f, -s * 0.045f), m + Offset(-s * 0.13f, -s * 0.125f), s * 0.022f, StrokeCap.Round); drawCircle(Color.White.copy(alpha = 0.85f), s * 0.011f, m + Offset(-s * 0.232f, -s * 0.005f))
         if (f > 0.3f) {
@@ -235,4 +235,29 @@ fun TurningCover(playing: Boolean, modifier: Modifier = Modifier, size: Dp = 220
         Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = -angle.value * 0.6f; clip = true; shape = MorphShape(morph, 0f) }.background(Brush.sweepGradient(listOf(c.primary, c.tertiary, c.secondary, c.primary))))
         Box(Modifier.fillMaxSize().padding(size * 0.05f).graphicsLayer { clip = true; shape = MorphShape(morph, 0f, angle.value % 360f) }, content = art)
     }
+}
+
+/** The lake's own art colours, by role. The car, the cabin and the bear are drawn with these. */
+object LakeArt {
+    val Tyre = Color(0xFF0E0915)
+    val TyreRim = Color(0xFF3B3148)
+    val MeterLow = Color(0xFF1FCB74)
+    val MeterHigh = Color(0xFFB8FF6A)
+    val CabinBlue = Color(0xFF2C7BE5)
+    val FurDeep = Color(0xFFA9622B)
+    val Fur = Color(0xFFE9A65A)
+    val Red = Color(0xFFE8475F)
+    val RedBright = Color(0xFFFF4B5C)
+    val Pink = Color(0xFFFF7D96)
+    val GlassCool = Color(0xFF9FDCFF)
+    val GlassWarm = Color(0xFFFFB37A)
+    val Amber = Color(0xFFFFC933)
+    val LampLight = Color(0xFFFFF0A8)
+    val LampLit = Color(0xFFFFF27A)
+    val LampGlow = Color(0xFFFFF6B8)
+    val Paper = Color(0xFFFFF7DF)
+    val ChargeGlow = Color(0x5559F29A)
+    val ChargeGreen = Color(0xFF59F29A)
+    val Ink = Color(0xFF1C1226)
+    val Cream = Color(0xFFFFF3DC)
 }

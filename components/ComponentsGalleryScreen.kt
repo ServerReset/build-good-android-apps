@@ -1234,7 +1234,7 @@ fun ComponentsGalleryScreen(
             if (!heroReduce) {
                 LaunchedEffect(Unit) {
                     while (true) {
-                        delay(1400)
+                        delay(Timing.REFRESH)
                         heroIndex = (heroIndex + 1) % allShapes.size
                     }
                 }

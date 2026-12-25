@@ -68,4 +68,9 @@ object Timing {
     const val SPIN_SLOW = 16000
     const val SPIN_SLOWER = 24000
     const val TURN_SLOW = 60000
+    /** Pauses and ticks: the wait before a refresh ends, a clock step, a stagger between items. */
+    const val TICK_CLOCK = 100L
+    const val STAGGER = 45L
+    const val SECOND = 1000L
+    const val REFRESH = 1400L
 }

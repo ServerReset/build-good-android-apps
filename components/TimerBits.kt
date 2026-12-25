@@ -56,7 +56,7 @@ fun TimerDisplay(
     var elapsedMs by remember { mutableLongStateOf(0L) }
     LaunchedEffect(running) {
         while (running) {
-            delay(100)
+            delay(Timing.TICK_CLOCK)
             elapsedMs += 100
         }
     }

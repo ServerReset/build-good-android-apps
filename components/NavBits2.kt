@@ -146,7 +146,7 @@ fun CountdownChip(
     var remaining by remember(startSec) { mutableIntStateOf(startSec) }
     LaunchedEffect(startSec) {
         while (remaining > 0) {
-            delay(1000)
+            delay(Timing.SECOND)
             remaining -= 1
         }
     }

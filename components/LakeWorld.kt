@@ -202,7 +202,7 @@ fun LakeScene(hour: LakeHour, modifier: Modifier = Modifier, dark: Boolean = isD
     // Slow things (clouds, ripples, twinkles) need ten frames a second, not a hundred and twenty.
     var time by remember { mutableFloatStateOf(4f) }
     val live = alive && !calm && LocalPowerTier.current == PowerTier.LIQUID
-    LaunchedEffect(live) { while (live) { delay(100); time += 0.1f } }
+    LaunchedEffect(live) { while (live) { delay(Timing.TICK_CLOCK); time += 0.1f } }
     val path = remember { Path() }
     Canvas(modifier.fillMaxSize()) { drawLake(from.mix(to, turn.value).quieted(if (dark) (scroll() / 160.dp.toPx()).coerceIn(0f, 1f) else 0f), time, scroll(), dark, cabin, path) }
 }

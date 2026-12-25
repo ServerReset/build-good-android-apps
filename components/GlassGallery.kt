@@ -239,7 +239,7 @@ private fun DemoColumn(pad: PaddingValues, gap: androidx.compose.ui.unit.Dp = 16
 
 @Composable
 private fun HomeDemo(d: DemoState, pad: PaddingValues) {
-    LaunchedEffect(d.refreshing) { if (d.refreshing) { kotlinx.coroutines.delay(1400); d.refreshing = false } }
+    LaunchedEffect(d.refreshing) { if (d.refreshing) { kotlinx.coroutines.delay(Timing.REFRESH); d.refreshing = false } }
     GlassPullRefresh(d.refreshing, { d.refreshing = true }, Modifier.fillMaxSize(), pad.calculateTopPadding()) {
         DemoColumn(pad, 12.dp) {
             item { RoadTrip(d) }
