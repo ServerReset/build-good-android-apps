@@ -64,7 +64,18 @@ fun dedupeName(name: String, existing: Set<String>): String {
 }
 
 @Composable
-fun SubjectStepsCard(subject: String, steps: Int, goal: Int, modifier: Modifier = Modifier) {
+fun SubjectStepsCard(subject: String, steps: Int, goal: Int, modifier: Modifier = Modifier) = SubjectStepsCardBackend(subject = subject, steps = steps, goal = goal, modifier = modifier)
+
+@Composable
+fun ParkingSplitCard(minutes: Int, centsPerHour: Int, balanceCents: Int, monthlyRatePercent: Float, paymentCents: Int, modifier: Modifier = Modifier) = ParkingSplitCardBackend(minutes = minutes, centsPerHour = centsPerHour, balanceCents = balanceCents, monthlyRatePercent = monthlyRatePercent, paymentCents = paymentCents, modifier = modifier)
+
+@Composable
+fun DedupeCard(name: String, existing: List<String>, modifier: Modifier = Modifier) = DedupeCardBackend(name = name, existing = existing, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SubjectStepsCardBackend(subject: String, steps: Int, goal: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -76,7 +87,7 @@ fun SubjectStepsCard(subject: String, steps: Int, goal: Int, modifier: Modifier 
 }
 
 @Composable
-fun ParkingSplitCard(minutes: Int, centsPerHour: Int, balanceCents: Int, monthlyRatePercent: Float, paymentCents: Int, modifier: Modifier = Modifier) {
+fun ParkingSplitCardBackend(minutes: Int, centsPerHour: Int, balanceCents: Int, monthlyRatePercent: Float, paymentCents: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val split = paymentSplit(balanceCents, monthlyRatePercent, paymentCents)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -88,7 +99,7 @@ fun ParkingSplitCard(minutes: Int, centsPerHour: Int, balanceCents: Int, monthly
 }
 
 @Composable
-fun DedupeCard(name: String, existing: List<String>, modifier: Modifier = Modifier) {
+fun DedupeCardBackend(name: String, existing: List<String>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

@@ -45,47 +45,7 @@ import kotlin.math.*
 
 /** A quick-settings tile: a labelled toggle that fills with the accent when on. */
 @Composable
-fun GlassControlTile(
-    @DrawableRes icon: Int,
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    detail: String = if (checked) "On" else "Off",
-    enabled: Boolean = true,
-) {
-    val c = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val pressed by interaction.collectIsPressedAsState()
-    // On = rounder; the M3 Expressive shape change says "on" without relying on colour.
-    val radius by animateDpAsState(if (pressed) Space.Wide else if (checked) Space.Gap else 26.dp, motion(Feel.EXPRESSIVE), label = "tileRadius")
-    val shape = RoundedCornerShape(radius.coerceAtLeast(Space.None))
-    // The icon sits on a shape that blooms and turns as the tile comes on.
-    val bloom by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "tileBloom")
-    val face = MorphShape(rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided), bloom, 80f * bloom)
-    val disc by animateColorAsState(if (checked) c.onPrimary else c.onSurface.copy(alpha = 0.10f), motion(Feel.FADE), label = "tileDisc")
-    val glyph by animateColorAsState(if (checked) c.primary else c.onSurface, motion(Feel.FADE), label = "tileGlyph")
-    val badge: @Composable () -> Unit = { Box(Modifier.size(42.dp).clip(face).background(disc), contentAlignment = Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(Space.Loose), tint = glyph) } }
-    val fill by animateColorAsState(if (checked) c.primary else Color.Transparent, motion(Feel.FADE), label = "tileFill")
-    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSurface, motion(Feel.FADE), label = "tileInk")
-    GlassPanel(style = glass(shape, GlassTone.REGULAR), modifier = modifier
-            .heightIn(min = 72.dp)
-            .toggleable(checked, interaction, null, enabled, Role.Switch, onCheckedChange)
-            .focusRing(focused, shape), enabled = enabled, contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.matchParentSize().background(fill))
-        val words: @Composable () -> Unit = {
-            Text(label, color = ink, style = MaterialTheme.typography.titleSmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(detail, color = ink.copy(alpha = 0.82f), style = MaterialTheme.typography.bodySmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (isLargeType()) Column(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Trim)) {
-            badge(); words()
-        } else Row(Modifier.padding(horizontal = Space.Trim, vertical = Space.Trim), verticalAlignment = Alignment.CenterVertically) {
-            badge()
-            Column(Modifier.padding(start = Space.Medium)) { words() }
-        }
-    }
-}
+fun GlassControlTile(@DrawableRes icon: Int, label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, detail: String = if (checked) "On" else "Off", enabled: Boolean = true,) = GlassControlTileBackend(icon = icon, label = label, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, detail = detail, enabled = enabled)
 
 /** What a player shows. */
 data class NowPlaying(val title: String, val artist: String, val lengthMs: Long)
@@ -115,21 +75,7 @@ fun GlassMiniPlayer(track: NowPlaying, fraction: Float, playing: Boolean, onPlay
 fun GlassCallBar(muted: Boolean, onMuted: (Boolean) -> Unit, video: Boolean, onVideo: (Boolean) -> Unit, speaker: Boolean, onSpeaker: (Boolean) -> Unit, onEnd: () -> Unit, modifier: Modifier = Modifier) = GlassCallBarBackend(muted = muted, onMuted = onMuted, video = video, onVideo = onVideo, speaker = speaker, onSpeaker = onSpeaker, onEnd = onEnd, modifier = modifier)
 
 @Composable
-private fun CallToggle(@DrawableRes icon: Int, label: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val fill by animateColorAsState(if (on) c.inverseSurface else c.onSurface.copy(alpha = 0.10f), label = "callFill")
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    // On is a soft square, off is round.
-    val square by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "callShape")
-    val shape = GlassPill.towards(Space.Wide, square)
-    Box(
-        Modifier.size(60.dp).liquidPress(interaction, shape, 0.08f).background(fill)
-            .toggleable(on, interaction, null, true, Role.Switch, onChange)
-            .semantics { contentDescription = label }.focusRing(focused, shape),
-        contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(icon), null, Modifier.size(26.dp), tint = if (on) c.inverseOnSurface else c.onSurface) }
-}
+private fun CallToggle(@DrawableRes icon: Int, label: String, on: Boolean, onChange: (Boolean) -> Unit) = CallToggleBackend(icon = icon, label = label, on = on, onChange = onChange)
 
 /** Glass over a photo: caption and actions on one lens that keeps the picture visible. */
 @Composable
@@ -316,4 +262,58 @@ fun GlassLoupeBackend(modifier: Modifier, size: Dp, content: @Composable BoxScop
             ) { }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GlassControlTileBackend(icon: Int, label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier, detail: String, enabled: Boolean) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    // On = rounder; the M3 Expressive shape change says "on" without relying on colour.
+    val radius by animateDpAsState(if (pressed) Space.Wide else if (checked) Space.Gap else 26.dp, motion(Feel.EXPRESSIVE), label = "tileRadius")
+    val shape = RoundedCornerShape(radius.coerceAtLeast(Space.None))
+    // The icon sits on a shape that blooms and turns as the tile comes on.
+    val bloom by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "tileBloom")
+    val face = MorphShape(rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided), bloom, 80f * bloom)
+    val disc by animateColorAsState(if (checked) c.onPrimary else c.onSurface.copy(alpha = 0.10f), motion(Feel.FADE), label = "tileDisc")
+    val glyph by animateColorAsState(if (checked) c.primary else c.onSurface, motion(Feel.FADE), label = "tileGlyph")
+    val badge: @Composable () -> Unit = { Box(Modifier.size(42.dp).clip(face).background(disc), contentAlignment = Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(Space.Loose), tint = glyph) } }
+    val fill by animateColorAsState(if (checked) c.primary else Color.Transparent, motion(Feel.FADE), label = "tileFill")
+    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSurface, motion(Feel.FADE), label = "tileInk")
+    GlassPanel(style = glass(shape, GlassTone.REGULAR), modifier = modifier
+            .heightIn(min = 72.dp)
+            .toggleable(checked, interaction, null, enabled, Role.Switch, onCheckedChange)
+            .focusRing(focused, shape), enabled = enabled, contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.matchParentSize().background(fill))
+        val words: @Composable () -> Unit = {
+            Text(label, color = ink, style = MaterialTheme.typography.titleSmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, color = ink.copy(alpha = 0.82f), style = MaterialTheme.typography.bodySmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (isLargeType()) Column(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Trim)) {
+            badge(); words()
+        } else Row(Modifier.padding(horizontal = Space.Trim, vertical = Space.Trim), verticalAlignment = Alignment.CenterVertically) {
+            badge()
+            Column(Modifier.padding(start = Space.Medium)) { words() }
+        }
+    }
+}
+
+@Composable
+private fun CallToggleBackend(icon: Int, label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (on) c.inverseSurface else c.onSurface.copy(alpha = 0.10f), label = "callFill")
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    // On is a soft square, off is round.
+    val square by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "callShape")
+    val shape = GlassPill.towards(Space.Wide, square)
+    Box(
+        Modifier.size(60.dp).liquidPress(interaction, shape, 0.08f).background(fill)
+            .toggleable(on, interaction, null, true, Role.Switch, onChange)
+            .semantics { contentDescription = label }.focusRing(focused, shape),
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), null, Modifier.size(26.dp), tint = if (on) c.inverseOnSurface else c.onSurface) }
 }

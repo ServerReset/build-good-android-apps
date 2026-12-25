@@ -87,11 +87,20 @@ fun isCouponValid(code: String): Boolean {
 
 /** A password field with strength meter. */
 @Composable
-fun PasswordStrengthField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun PasswordStrengthField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier,) = PasswordStrengthFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier)
+
+/** Expiry + IBAN fields. */
+@Composable
+fun PaymentFields(expiry: String, onExpiryChange: (String) -> Unit, iban: String, onIbanChange: (String) -> Unit, modifier: Modifier = Modifier,) = PaymentFieldsBackend(expiry = expiry, onExpiryChange = onExpiryChange, iban = iban, onIbanChange = onIbanChange, modifier = modifier)
+
+/** Coupon code row. */
+@Composable
+fun CouponField(value: String, onValueChange: (String) -> Unit, onApply: () -> Unit, modifier: Modifier = Modifier,) = CouponFieldBackend(value = value, onValueChange = onValueChange, onApply = onApply, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PasswordStrengthFieldBackend(value: String, onValueChange: (String) -> Unit, modifier: Modifier) {
     var visible by remember { mutableStateOf(false) }
     val strength = passwordStrength(value)
     val colors = MaterialTheme.colorScheme
@@ -122,15 +131,8 @@ fun PasswordStrengthField(
     }
 }
 
-/** Expiry + IBAN fields. */
 @Composable
-fun PaymentFields(
-    expiry: String,
-    onExpiryChange: (String) -> Unit,
-    iban: String,
-    onIbanChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun PaymentFieldsBackend(expiry: String, onExpiryChange: (String) -> Unit, iban: String, onIbanChange: (String) -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = expiry,
@@ -152,14 +154,8 @@ fun PaymentFields(
     }
 }
 
-/** Coupon code row. */
 @Composable
-fun CouponField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    onApply: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun CouponFieldBackend(value: String, onValueChange: (String) -> Unit, onApply: () -> Unit, modifier: Modifier) {
     val normalized = normalizeCoupon(value)
     val valid = isCouponValid(normalized)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {

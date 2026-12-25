@@ -77,22 +77,7 @@ fun rememberMorph(from: RoundedPolygon, to: RoundedPolygon): Morph = remember(fr
 
 /** An icon in one of the expressive shapes. Raise [excite] towards 1 and it bursts into [into], turning as it goes. */
 @Composable
-fun ShapeBadge(
-    @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-    shape: RoundedPolygon = MaterialShapes.Cookie9Sided,
-    tone: ShapeTone = ShapeTone.PRIMARY,
-    size: Dp = Space.Broad,
-    contentDescription: String? = null,
-    into: RoundedPolygon = MaterialShapes.SoftBurst,
-    excite: Float = 0f,
-) {
-    val (fill, ink) = toneColors(tone)
-    val outline = if (excite == 0f) shape.toShape() else MorphShape(rememberMorph(shape, into), excite, 60f * excite)
-    Box(modifier.size(size).graphicsLayer { scaleX = 1f + 0.12f * excite; scaleY = 1f + 0.12f * excite }.clip(outline).background(fill), contentAlignment = Alignment.Center) {
-        Icon(painterResource(icon), contentDescription, Modifier.size(size * 0.48f), tint = ink)
-    }
-}
+fun ShapeBadge(@DrawableRes icon: Int, modifier: Modifier = Modifier, shape: RoundedPolygon = MaterialShapes.Cookie9Sided, tone: ShapeTone = ShapeTone.PRIMARY, size: Dp = Space.Broad, contentDescription: String? = null, into: RoundedPolygon = MaterialShapes.SoftBurst, excite: Float = 0f,) = ShapeBadgeBackend(icon = icon, modifier = modifier, shape = shape, tone = tone, size = size, contentDescription = contentDescription, into = into, excite = excite)
 
 /** A person as initials in a shape that is theirs: the same name always gets the same shape and tone. */
 @Composable
@@ -129,70 +114,11 @@ fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: 
 
 /** A number with a shape, a name and where it is heading. */
 @Composable
-fun ShapeStat(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
-    change: String? = null,
-    good: Boolean = true,
-    tone: ShapeTone = ShapeTone.NEUTRAL,
-) {
-    val (fill, ink) = toneColors(tone)
-    // The badge's own shape again, huge, bleeding off the corner.
-    val motif = (if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided).toShape()
-    Column(
-        modifier.clip(RoundedCornerShape(StudioShape.Sheet)).background(fill).drawWithCache {
-            val big = 150.dp.toPx(); val outline = motif.createOutline(Size(big, big), layoutDirection, this)
-            onDrawBehind { withTransform({ translate(size.width - big * 0.62f, -big * 0.34f); rotate(14f, Offset(big / 2, big / 2)) }) { drawOutline(outline, ink.copy(alpha = 0.10f)) } }
-        }.padding(18.dp).semantics(mergeDescendants = true) { },
-        verticalArrangement = Arrangement.spacedBy(Space.Snug),
-    ) {
-        if (icon != null) ShapeBadge(icon, Modifier.padding(bottom = Space.Cozy), if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided, if (tone == ShapeTone.NEUTRAL) ShapeTone.PRIMARY else ShapeTone.NEUTRAL, 52.dp)
-        Text(value, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = ink, maxLines = 1,
-            // A number is never cut: it shrinks to fit instead.
-            autoSize = TextAutoSize.StepBased(16.sp, MaterialTheme.typography.displaySmall.fontSize, 1.sp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = 0.84f))
-        if (change != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
-                Icon(painterResource(if (good) R.drawable.ic_north_east else R.drawable.ic_south_east), if (good) "Better" else "Worse", Modifier.size(Space.Roomy), tint = ink)
-                Text(change, style = MaterialTheme.typography.labelLarge, color = ink)
-            }
-        }
-    }
-}
+fun ShapeStat(value: String, label: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, change: String? = null, good: Boolean = true, tone: ShapeTone = ShapeTone.NEUTRAL,) = ShapeStatBackend(value = value, label = label, modifier = modifier, icon = icon, change = change, good = good, tone = tone)
 
 /** Nothing here yet, said with a shape and the one thing to do about it. */
 @Composable
-fun ExpressiveEmpty(
-    @DrawableRes icon: Int,
-    title: String,
-    text: String,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-) {
-    Column(modifier.fillMaxWidth().padding(Space.Loose), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Small)) {
-        val calm = LocalReduceMotion.current
-        val breathe = if (calm) null else rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.WAVE, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "emptyBreathe")
-        val t = breathe?.value ?: 0f
-        val moon = MaterialTheme.colorScheme
-        // Little company while there is nothing else: three shapes going round.
-        val round = if (calm) null else rememberInfiniteTransition(label = "orbit").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN_SLOW, easing = LinearEasing)), label = "orbitAt")
-        val bits = listOf(MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Heart).map { it.toShape() }
-        Box(Modifier.padding(bottom = Space.Small).drawBehind {
-            bits.forEachIndexed { i, s ->
-                val g = Math.toRadians(((round?.value ?: 0f) + 25f + 120f * i).toDouble()); val d = (34 - 6 * i).dp.toPx(); val far = 94.dp.toPx()
-                val at = center + Offset((kotlin.math.cos(g) * far).toFloat(), (kotlin.math.sin(g) * far * 0.72f).toFloat())
-                withTransform({ translate(at.x - d / 2, at.y - d / 2) }) { drawOutline(s.createOutline(Size(d, d), layoutDirection, this), listOf(moon.tertiary, moon.primary, moon.secondary)[i]) }
-            }
-        }.padding(vertical = Space.Compact).size(136.dp).clip(MorphShape(rememberMorph(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided), t, 40f * t)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), null, Modifier.size(60.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
-        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(text, Modifier.widthIn(max = 360.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (action != null) Box(Modifier.padding(top = Space.Medium)) { action() }
-    }
-}
+fun ExpressiveEmpty(@DrawableRes icon: Int, title: String, text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null,) = ExpressiveEmptyBackend(icon = icon, title = title, text = text, modifier = modifier, action = action)
 
 /** A goal as a filled shape: it fills from the foot like water and bursts into a badge at 100%. */
 @Composable
@@ -204,22 +130,7 @@ fun FlipCard(flipped: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier
 
 /** Something earned. Locked badges keep their shape but lose their colour, and say so. */
 @Composable
-fun AchievementBadge(
-    title: String,
-    modifier: Modifier = Modifier,
-    unlocked: Boolean = true,
-    @DrawableRes icon: Int = R.drawable.ic_trophy,
-    shape: RoundedPolygon = MaterialShapes.SoftBurst,
-) {
-    val c = MaterialTheme.colorScheme
-    Column(
-        modifier.width(104.dp).semantics(mergeDescendants = true) { stateDescription = if (unlocked) "Earned" else "Locked" },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        ShapeBadge(if (unlocked) icon else R.drawable.ic_lock, Modifier.popIn(unlocked), shape = shape, tone = if (unlocked) ShapeTone.TERTIARY else ShapeTone.NEUTRAL, size = 84.dp)
-        Text(title, Modifier.padding(top = Space.Small), style = MaterialTheme.typography.labelLarge, color = if (unlocked) c.onSurface else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
+fun AchievementBadge(title: String, modifier: Modifier = Modifier, unlocked: Boolean = true, @DrawableRes icon: Int = R.drawable.ic_trophy, shape: RoundedPolygon = MaterialShapes.SoftBurst,) = AchievementBadgeBackend(title = title, modifier = modifier, unlocked = unlocked, icon = icon, shape = shape)
 
 /** Arrives with a bounce, once, whenever [key] changes. */
 @Composable
@@ -552,5 +463,79 @@ fun QuizCardBackend(question: String, answers: List<String>, correct: Int, picke
         }
     }
     ShapeBurst(burst, Modifier.matchParentSize(), reach = 200.dp)
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ShapeBadgeBackend(icon: Int, modifier: Modifier, shape: RoundedPolygon, tone: ShapeTone, size: Dp, contentDescription: String?, into: RoundedPolygon, excite: Float) {
+    val (fill, ink) = toneColors(tone)
+    val outline = if (excite == 0f) shape.toShape() else MorphShape(rememberMorph(shape, into), excite, 60f * excite)
+    Box(modifier.size(size).graphicsLayer { scaleX = 1f + 0.12f * excite; scaleY = 1f + 0.12f * excite }.clip(outline).background(fill), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), contentDescription, Modifier.size(size * 0.48f), tint = ink)
+    }
+}
+
+@Composable
+fun ShapeStatBackend(value: String, label: String, modifier: Modifier, icon: Int?, change: String?, good: Boolean, tone: ShapeTone) {
+    val (fill, ink) = toneColors(tone)
+    // The badge's own shape again, huge, bleeding off the corner.
+    val motif = (if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided).toShape()
+    Column(
+        modifier.clip(RoundedCornerShape(StudioShape.Sheet)).background(fill).drawWithCache {
+            val big = 150.dp.toPx(); val outline = motif.createOutline(Size(big, big), layoutDirection, this)
+            onDrawBehind { withTransform({ translate(size.width - big * 0.62f, -big * 0.34f); rotate(14f, Offset(big / 2, big / 2)) }) { drawOutline(outline, ink.copy(alpha = 0.10f)) } }
+        }.padding(18.dp).semantics(mergeDescendants = true) { },
+        verticalArrangement = Arrangement.spacedBy(Space.Snug),
+    ) {
+        if (icon != null) ShapeBadge(icon, Modifier.padding(bottom = Space.Cozy), if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided, if (tone == ShapeTone.NEUTRAL) ShapeTone.PRIMARY else ShapeTone.NEUTRAL, 52.dp)
+        Text(value, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = ink, maxLines = 1,
+            // A number is never cut: it shrinks to fit instead.
+            autoSize = TextAutoSize.StepBased(16.sp, MaterialTheme.typography.displaySmall.fontSize, 1.sp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = 0.84f))
+        if (change != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
+                Icon(painterResource(if (good) R.drawable.ic_north_east else R.drawable.ic_south_east), if (good) "Better" else "Worse", Modifier.size(Space.Roomy), tint = ink)
+                Text(change, style = MaterialTheme.typography.labelLarge, color = ink)
+            }
+        }
+    }
+}
+
+@Composable
+fun ExpressiveEmptyBackend(icon: Int, title: String, text: String, modifier: Modifier, action: (@Composable () -> Unit)?) {
+    Column(modifier.fillMaxWidth().padding(Space.Loose), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+        val calm = LocalReduceMotion.current
+        val breathe = if (calm) null else rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.WAVE, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "emptyBreathe")
+        val t = breathe?.value ?: 0f
+        val moon = MaterialTheme.colorScheme
+        // Little company while there is nothing else: three shapes going round.
+        val round = if (calm) null else rememberInfiniteTransition(label = "orbit").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN_SLOW, easing = LinearEasing)), label = "orbitAt")
+        val bits = listOf(MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Heart).map { it.toShape() }
+        Box(Modifier.padding(bottom = Space.Small).drawBehind {
+            bits.forEachIndexed { i, s ->
+                val g = Math.toRadians(((round?.value ?: 0f) + 25f + 120f * i).toDouble()); val d = (34 - 6 * i).dp.toPx(); val far = 94.dp.toPx()
+                val at = center + Offset((kotlin.math.cos(g) * far).toFloat(), (kotlin.math.sin(g) * far * 0.72f).toFloat())
+                withTransform({ translate(at.x - d / 2, at.y - d / 2) }) { drawOutline(s.createOutline(Size(d, d), layoutDirection, this), listOf(moon.tertiary, moon.primary, moon.secondary)[i]) }
+            }
+        }.padding(vertical = Space.Compact).size(136.dp).clip(MorphShape(rememberMorph(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided), t, 40f * t)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, Modifier.size(60.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(text, Modifier.widthIn(max = 360.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (action != null) Box(Modifier.padding(top = Space.Medium)) { action() }
+    }
+}
+
+@Composable
+fun AchievementBadgeBackend(title: String, modifier: Modifier, unlocked: Boolean, icon: Int, shape: RoundedPolygon) {
+    val c = MaterialTheme.colorScheme
+    Column(
+        modifier.width(104.dp).semantics(mergeDescendants = true) { stateDescription = if (unlocked) "Earned" else "Locked" },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ShapeBadge(if (unlocked) icon else R.drawable.ic_lock, Modifier.popIn(unlocked), shape = shape, tone = if (unlocked) ShapeTone.TERTIARY else ShapeTone.NEUTRAL, size = 84.dp)
+        Text(title, Modifier.padding(top = Space.Small), style = MaterialTheme.typography.labelLarge, color = if (unlocked) c.onSurface else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

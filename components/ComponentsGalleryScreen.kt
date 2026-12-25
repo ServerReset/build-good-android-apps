@@ -655,13 +655,1366 @@ import dev.chrisbanes.haze.HazeState
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class, ExperimentalHazeApi::class)
 @Composable
-fun ComponentsGalleryScreen(
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    onToast: (String) -> Unit = {},
-    settings: AppSettings = AppSettings(),
-    onSettingsChange: (AppSettings) -> Unit = {},
-) {
+fun ComponentsGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onToast: (String) -> Unit = {}, settings: AppSettings = AppSettings(), onSettingsChange: (AppSettings) -> Unit = {},) = ComponentsGalleryScreenBackend(onBack = onBack, modifier = modifier, onToast = onToast, settings = settings, onSettingsChange = onSettingsChange)
+
+/**
+ * One gallery section as a lazy item: keyed by its title so scrolling back
+ * keeps its state, and animated in on first composition (which is exactly
+ * when it scrolls into view - that is what laziness buys).
+ */
+
+/** One segment of the app's FAB: which slice of the component set to show. */
+enum class GalleryView(val label: String, val icon: Int) {
+    ALL("All", R.drawable.ic_auto_awesome),
+    STOCK("Stock", R.drawable.ic_science),
+    CUSTOM("Custom", R.drawable.ic_flash_on),
+    SETTINGS("Settings", R.drawable.ic_settings),
+}
+
+/** What a gallery section demonstrates: a stock material3 component or a first-party one. */
+enum class SectionStyle { STOCK, CUSTOM }
+
+/** The first-party set is marked (BLOO) in its titles; everything else demos stock. Pure, tested. */
+fun sectionStyle(title: String): SectionStyle =
+    if (title.contains("(BLOO")) SectionStyle.CUSTOM else SectionStyle.STOCK
+
+@Composable
+private fun GallerySettingsPage(settings: AppSettings, onChange: (AppSettings) -> Unit, adaptive: com.lordreset.fnb58.ui.components.AdaptiveState,) = GallerySettingsPageBackend(settings = settings, onChange = onChange, adaptive = adaptive)
+
+@Composable
+private fun GallerySection(title: String, content: @Composable () -> Unit) = GallerySectionBackend(title = title, content = content)
+
+@Composable
+private fun ButtonsSection() = ButtonsSectionBackend()
+
+@Composable
+private fun ProgressSection() = ProgressSectionBackend()
+
+@Composable
+private fun SkeletonLoadingSection() = SkeletonLoadingSectionBackend()
+
+@Composable
+private fun TooltipStockSection() = TooltipStockSectionBackend()
+
+@Composable
+private fun LoadingIndicatorsExpressiveSection() = LoadingIndicatorsExpressiveSectionBackend()
+
+@Composable
+private fun ExpressiveShapesMaterialshapesSection() = ExpressiveShapesMaterialshapesSectionBackend()
+
+@Composable
+private fun ColorRolesMaterialYouSection() = ColorRolesMaterialYouSectionBackend()
+
+@Composable
+private fun SnackbarStockSection() = SnackbarStockSectionBackend()
+
+@Composable
+private fun SwipeToDismissStockSection() = SwipeToDismissStockSectionBackend()
+
+@Composable
+private fun IconButtonsStockSection() = IconButtonsStockSectionBackend()
+
+@Composable
+private fun BadgesStockSection() = BadgesStockSectionBackend()
+
+@Composable
+private fun ButtonsStockSection() = ButtonsStockSectionBackend()
+
+@Composable
+private fun DividersStockSection() = DividersStockSectionBackend()
+
+@Composable
+private fun ExtendedFabStockSection() = ExtendedFabStockSectionBackend()
+
+@Composable
+private fun PressGrowBoxBlooSection() = PressGrowBoxBlooSectionBackend()
+
+@Composable
+private fun RelativeTimeUpdateBadgeBlooSection() = RelativeTimeUpdateBadgeBlooSectionBackend()
+
+@Composable
+private fun MeterChartBlooSection() = MeterChartBlooSectionBackend()
+
+@Composable
+private fun TopBarBlooSection() = TopBarBlooSectionBackend()
+
+@Composable
+private fun AccessibilityBlooSection() = AccessibilityBlooSectionBackend()
+
+@Composable
+private fun BottomAppBarStockSection() = BottomAppBarStockSectionBackend()
+
+@Composable
+private fun FloatingToolbarStockSection() = FloatingToolbarStockSectionBackend()
+
+@Composable
+private fun FabSizesStockSection() = FabSizesStockSectionBackend()
+
+@Composable
+private fun ChipMatrixStockSection() = ChipMatrixStockSectionBackend()
+
+@Composable
+private fun TopAppBarsStockVariantsSection() = TopAppBarsStockVariantsSectionBackend()
+
+@Composable
+private fun DrawerVariantsStockSection() = DrawerVariantsStockSectionBackend()
+
+@Composable
+private fun TriStateDragHandleStockSection() = TriStateDragHandleStockSectionBackend()
+
+@Composable
+private fun SearchBarFamilyStockSection() = SearchBarFamilyStockSectionBackend()
+
+@Composable
+private fun LoadingIndicatorsStockSection() = LoadingIndicatorsStockSectionBackend()
+
+@Composable
+private fun SecureTextFieldStockSection() = SecureTextFieldStockSectionBackend()
+
+@Composable
+private fun VerticalSliderStockSection() = VerticalSliderStockSectionBackend()
+
+@Composable
+private fun ModalWideNavigationRailStockSection() = ModalWideNavigationRailStockSectionBackend()
+
+@Composable
+private fun BottomSheetScaffoldStockSection() = BottomSheetScaffoldStockSectionBackend()
+
+@Composable
+private fun FlexibleBottomAppBarStockSection() = FlexibleBottomAppBarStockSectionBackend()
+
+@Composable
+private fun DateRangePickerStockSection() = DateRangePickerStockSectionBackend()
+
+@Composable
+private fun SegmentedListItemsStockSection() = SegmentedListItemsStockSectionBackend()
+
+@Composable
+private fun ExpandedSearchBarStockSection() = ExpandedSearchBarStockSectionBackend()
+
+@Composable
+private fun DataTableBlooSection() = DataTableBlooSectionBackend()
+
+@Composable
+private fun WizardStepperBlooSection() = WizardStepperBlooSectionBackend()
+
+@Composable
+private fun GaugeSparklineBlooSection() = GaugeSparklineBlooSectionBackend()
+
+@Composable
+private fun TimelineBlooSection() = TimelineBlooSectionBackend()
+
+@Composable
+private fun CalendarHeatmapBlooSection() = CalendarHeatmapBlooSectionBackend()
+
+@Composable
+private fun ChartsBlooSection() = ChartsBlooSectionBackend()
+
+@Composable
+private fun ExpandableCardBlooSection() = ExpandableCardBlooSectionBackend()
+
+@Composable
+private fun LiveIndicatorsBlooSection() = LiveIndicatorsBlooSectionBackend()
+
+@Composable
+private fun TicketSegmentedProgressBlooSection() = TicketSegmentedProgressBlooSectionBackend()
+
+@Composable
+private fun ComparisonTableBlooSection() = ComparisonTableBlooSectionBackend()
+
+@Composable
+private fun PresenceAvatarsBlooSection() = PresenceAvatarsBlooSectionBackend()
+
+@Composable
+private fun SwipeTabsBlooSection() = SwipeTabsBlooSectionBackend()
+
+@Composable
+private fun ChatRowsBlooSection() = ChatRowsBlooSectionBackend()
+
+@Composable
+private fun PullQuoteBlooSection() = PullQuoteBlooSectionBackend()
+
+@Composable
+private fun SearchableSettingsBlooSection() = SearchableSettingsBlooSectionBackend()
+
+@Composable
+private fun BannerCarouselBlooSection() = BannerCarouselBlooSectionBackend()
+
+@Composable
+private fun DiffBlockBlooSection() = DiffBlockBlooSectionBackend()
+
+@Composable
+private fun RatingSummaryRingBlooSection() = RatingSummaryRingBlooSectionBackend()
+
+@Composable
+private fun WaveDividerBlooSection() = WaveDividerBlooSectionBackend()
+
+@Composable
+private fun ImagePagerBlooSection() = ImagePagerBlooSectionBackend()
+
+@Composable
+private fun ConfettiBlooSection() = ConfettiBlooSectionBackend()
+
+@Composable
+private fun AchievementsQuestBlooSection() = AchievementsQuestBlooSectionBackend()
+
+@Composable
+private fun ChatSeparatorsEventsBlooSection() = ChatSeparatorsEventsBlooSectionBackend()
+
+@Composable
+private fun ActivityRingsProgressBlooSection() = ActivityRingsProgressBlooSectionBackend()
+
+@Composable
+private fun SurfaceLevelsBlooSection() = SurfaceLevelsBlooSectionBackend()
+
+@Composable
+private fun MusicQueueBlooSection() = MusicQueueBlooSectionBackend()
+
+@Composable
+private fun ZoomableImageBlooSection() = ZoomableImageBlooSectionBackend()
+
+@Composable
+private fun SpeedTestCreditsBlooSection() = SpeedTestCreditsBlooSectionBackend()
+
+@Composable
+private fun SplashViewBlooSection() = SplashViewBlooSectionBackend()
+
+@Composable
+private fun AdBannerBlooSection() = AdBannerBlooSectionBackend()
+
+@Composable
+private fun ContrastCheckerBlooSection() = ContrastCheckerBlooSectionBackend()
+
+@Composable
+private fun UnitConverterBlooSection() = UnitConverterBlooSectionBackend()
+
+@Composable
+private fun BeforeAfterSliderBlooSection() = BeforeAfterSliderBlooSectionBackend()
+
+@Composable
+private fun RatingBreakdownBlooSection() = RatingBreakdownBlooSectionBackend()
+
+@Composable
+private fun VerticalTimelineBlooSection() = VerticalTimelineBlooSectionBackend()
+
+@Composable
+private fun StopwatchTransferBlooSection() = StopwatchTransferBlooSectionBackend()
+
+@Composable
+private fun AvatarsBreadcrumbsBlooSection() = AvatarsBreadcrumbsBlooSectionBackend()
+
+@Composable
+private fun CountdownBlooSection() = CountdownBlooSectionBackend()
+
+@Composable
+private fun SparkBarsFileRowBlooSection() = SparkBarsFileRowBlooSectionBackend()
+
+@Composable
+private fun StackedBarBlooSection() = StackedBarBlooSectionBackend()
+
+@Composable
+private fun SkeletonListBlooSection() = SkeletonListBlooSectionBackend()
+
+@Composable
+private fun ReceiptBlooSection() = ReceiptBlooSectionBackend()
+
+@Composable
+private fun QuotaTimeAgoBlooSection() = QuotaTimeAgoBlooSectionBackend()
+
+@Composable
+private fun CheckoutSummaryBlooSection() = CheckoutSummaryBlooSectionBackend()
+
+@Composable
+private fun SegmentedGaugeBlooSection() = SegmentedGaugeBlooSectionBackend()
+
+@Composable
+private fun PromoCarouselBlooSection() = PromoCarouselBlooSectionBackend()
+
+@Composable
+private fun OrderTrackingBlooSection() = OrderTrackingBlooSectionBackend()
+
+@Composable
+private fun InvoiceBlooSection() = InvoiceBlooSectionBackend()
+
+@Composable
+private fun BandwidthPriceBadgeBlooSection() = BandwidthPriceBadgeBlooSectionBackend()
+
+@Composable
+private fun MiniWizardBlooSection() = MiniWizardBlooSectionBackend()
+
+@Composable
+private fun CommentThreadBlooSection() = CommentThreadBlooSectionBackend()
+
+@Composable
+private fun UptimeBarsBlooSection() = UptimeBarsBlooSectionBackend()
+
+@Composable
+private fun MacroSummaryBlooSection() = MacroSummaryBlooSectionBackend()
+
+@Composable
+private fun KanbanAudioBlooSection() = KanbanAudioBlooSectionBackend()
+
+@Composable
+private fun BmiEtaBlooSection() = BmiEtaBlooSectionBackend()
+
+@Composable
+private fun PollResultsBlooSection() = PollResultsBlooSectionBackend()
+
+@Composable
+private fun BatteryWiFiBlooSection() = BatteryWiFiBlooSectionBackend()
+
+@Composable
+private fun SerialCsvBlooSection() = SerialCsvBlooSectionBackend()
+
+@Composable
+private fun TierComparisonBlooSection() = TierComparisonBlooSectionBackend()
+
+@Composable
+private fun DownloadsBlooSection() = DownloadsBlooSectionBackend()
+
+@Composable
+private fun PermissionSpeedTestBlooSection() = PermissionSpeedTestBlooSectionBackend()
+
+@Composable
+private fun ReleaseNotesLogsBlooSection() = ReleaseNotesLogsBlooSectionBackend()
+
+@Composable
+private fun RetryConnectivityBlooSection() = RetryConnectivityBlooSectionBackend()
+
+@Composable
+private fun ValidationVersionBumpBlooSection() = ValidationVersionBumpBlooSectionBackend()
+
+@Composable
+private fun SeverityBannersBlooSection() = SeverityBannersBlooSectionBackend()
+
+@Composable
+private fun StorageAgendaBlooSection() = StorageAgendaBlooSectionBackend()
+
+@Composable
+private fun CycleEtaBlooSection() = CycleEtaBlooSectionBackend()
+
+@Composable
+private fun AgendaBlooSection() = AgendaBlooSectionBackend()
+
+@Composable
+private fun RecentStatusTonesBlooSection() = RecentStatusTonesBlooSectionBackend()
+
+@Composable
+private fun RiskSplitBlooSection() = RiskSplitBlooSectionBackend()
+
+@Composable
+private fun PromoCompatibilityBlooSection() = PromoCompatibilityBlooSectionBackend()
+
+@Composable
+private fun WeightedChecklistBlooSection() = WeightedChecklistBlooSectionBackend()
+
+@Composable
+private fun TipPassFailBlooSection() = TipPassFailBlooSectionBackend()
+
+@Composable
+private fun FilesAvailabilityBlooSection() = FilesAvailabilityBlooSectionBackend()
+
+@Composable
+private fun DistanceBlooSection() = DistanceBlooSectionBackend()
+
+@Composable
+private fun LoanSlugBlooSection() = LoanSlugBlooSectionBackend()
+
+@Composable
+private fun StockAgeSpeedBlooSection() = StockAgeSpeedBlooSectionBackend()
+
+@Composable
+private fun RomanTempBlooSection() = RomanTempBlooSectionBackend()
+
+@Composable
+private fun IdPaceBlooSection() = IdPaceBlooSectionBackend()
+
+@Composable
+private fun SavingsHttpBlooSection() = SavingsHttpBlooSectionBackend()
+
+@Composable
+private fun FuelDataCapBlooSection() = FuelDataCapBlooSectionBackend()
+
+@Composable
+private fun PriorityNamesBlooSection() = PriorityNamesBlooSectionBackend()
+
+@Composable
+private fun ShippingWeightBlooSection() = ShippingWeightBlooSectionBackend()
+
+@Composable
+private fun DiscountReadingBlooSection() = DiscountReadingBlooSectionBackend()
+
+@Composable
+private fun CurveRenewalBlooSection() = CurveRenewalBlooSectionBackend()
+
+@Composable
+private fun UrlHeadroomBlooSection() = UrlHeadroomBlooSectionBackend()
+
+@Composable
+private fun CostPerDayBulkBlooSection() = CostPerDayBulkBlooSectionBackend()
+
+@Composable
+private fun ShelfProgressBlooSection() = ShelfProgressBlooSectionBackend()
+
+@Composable
+private fun GymVolumeBlooSection() = GymVolumeBlooSectionBackend()
+
+@Composable
+private fun EntropyRsvpBlooSection() = EntropyRsvpBlooSectionBackend()
+
+@Composable
+private fun UnitPriceEtaBlooSection() = UnitPriceEtaBlooSectionBackend()
+
+@Composable
+private fun LeaseGroceryBlooSection() = LeaseGroceryBlooSectionBackend()
+
+@Composable
+private fun WaterScoreSizeBlooSection() = WaterScoreSizeBlooSectionBackend()
+
+@Composable
+private fun OccupancyBatteryEtaBlooSection() = OccupancyBatteryEtaBlooSectionBackend()
+
+@Composable
+private fun IsbnCouponTrackingBlooSection() = IsbnCouponTrackingBlooSectionBackend()
+
+@Composable
+private fun HrZoneBlooSection() = HrZoneBlooSectionBackend()
+
+@Composable
+private fun RoiWpmBlooSection() = RoiWpmBlooSectionBackend()
+
+@Composable
+private fun MimeGuessBlooSection() = MimeGuessBlooSectionBackend()
+
+@Composable
+private fun LtvBlooSection() = LtvBlooSectionBackend()
+
+@Composable
+private fun OverlapVolumeBlooSection() = OverlapVolumeBlooSectionBackend()
+
+@Composable
+private fun ReadabilityMajorityBlooSection() = ReadabilityMajorityBlooSectionBackend()
+
+@Composable
+private fun RateLimitBlooSection() = RateLimitBlooSectionBackend()
+
+@Composable
+private fun EmailComfortBlooSection() = EmailComfortBlooSectionBackend()
+
+@Composable
+private fun BurnRateSeatBlooSection() = BurnRateSeatBlooSectionBackend()
+
+@Composable
+private fun RmBlooSection() = RmBlooSectionBackend()
+
+@Composable
+private fun ChargeWaitlistBlooSection() = ChargeWaitlistBlooSectionBackend()
+
+@Composable
+private fun GpaInterestBlooSection() = GpaInterestBlooSectionBackend()
+
+@Composable
+private fun UsernameColorBlooSection() = UsernameColorBlooSectionBackend()
+
+@Composable
+private fun CategorySumsBlooSection() = CategorySumsBlooSectionBackend()
+
+@Composable
+private fun RecipeCarbonBlooSection() = RecipeCarbonBlooSectionBackend()
+
+@Composable
+private fun LatencyChunksBlooSection() = LatencyChunksBlooSectionBackend()
+
+@Composable
+private fun SolarMilestonesBlooSection() = SolarMilestonesBlooSectionBackend()
+
+@Composable
+private fun InitialsBlooSection() = InitialsBlooSectionBackend()
+
+@Composable
+private fun SubjectStepsBlooSection() = SubjectStepsBlooSectionBackend()
+
+@Composable
+private fun ParkingSplitBlooSection() = ParkingSplitBlooSectionBackend()
+
+@Composable
+private fun DedupeNameBlooSection() = DedupeNameBlooSectionBackend()
+
+@Composable
+private fun ChipsTagsSection() = ChipsTagsSectionBackend()
+
+@Composable
+private fun ShortNavigationBarStockSection() = ShortNavigationBarStockSectionBackend()
+
+@Composable
+private fun TagEditorBlooSection() = TagEditorBlooSectionBackend()
+
+@Composable
+private fun RatingBlooSection() = RatingBlooSectionBackend()
+
+@Composable
+private fun MapPopupBlooSection() = MapPopupBlooSectionBackend()
+
+@Composable
+private fun DateNavigatorBlooSection() = DateNavigatorBlooSectionBackend()
+
+@Composable
+private fun NumberPadSwatchesBlooSection() = NumberPadSwatchesBlooSectionBackend()
+
+@Composable
+private fun LanguageRowsBlooSection() = LanguageRowsBlooSectionBackend()
+
+@Composable
+private fun InlineEditBlooSection() = InlineEditBlooSectionBackend()
+
+@Composable
+private fun EmojiPickerBlooSection() = EmojiPickerBlooSectionBackend()
+
+@Composable
+private fun VerticalStepperContentsBlooSection() = VerticalStepperContentsBlooSectionBackend()
+
+@Composable
+private fun WeekStripHabitsBlooSection() = WeekStripHabitsBlooSectionBackend()
+
+@Composable
+private fun MonthCalendarBlooSection() = MonthCalendarBlooSectionBackend()
+
+@Composable
+private fun CompassBatteryBlooSection() = CompassBatteryBlooSectionBackend()
+
+@Composable
+private fun ReorderableListBlooSection() = ReorderableListBlooSectionBackend()
+
+@Composable
+private fun SignaturePadBlooSection() = SignaturePadBlooSectionBackend()
+
+@Composable
+private fun SurveyBlooSection() = SurveyBlooSectionBackend()
+
+@Composable
+private fun TrimBarBlooSection() = TrimBarBlooSectionBackend()
+
+@Composable
+private fun HueSliderWeatherStripBlooSection() = HueSliderWeatherStripBlooSectionBackend()
+
+@Composable
+private fun FieldsBlooSection() = FieldsBlooSectionBackend()
+
+@Composable
+private fun SelectionListBlooSection() = SelectionListBlooSectionBackend()
+
+@Composable
+private fun SortableTableBlooSection() = SortableTableBlooSectionBackend()
+
+@Composable
+private fun SwatchesSegmentsBlooSection() = SwatchesSegmentsBlooSectionBackend()
+
+@Composable
+private fun TagsBlooSection() = TagsBlooSectionBackend()
+
+@Composable
+private fun PasswordStrengthBlooSection() = PasswordStrengthBlooSectionBackend()
+
+@Composable
+private fun RatingInputBlooSection() = RatingInputBlooSectionBackend()
+
+@Composable
+private fun AddressFormBlooSection() = AddressFormBlooSectionBackend()
+
+@Composable
+private fun MaskedInputsBlooSection() = MaskedInputsBlooSectionBackend()
+
+@Composable
+private fun SettingsMatrixBlooSection() = SettingsMatrixBlooSectionBackend()
+
+@Composable
+private fun SeatPickerBlooSection() = SeatPickerBlooSectionBackend()
+
+@Composable
+private fun HeatmapFlagsBlooSection() = HeatmapFlagsBlooSectionBackend()
+
+@Composable
+private fun TimeSlotsBlooSection() = TimeSlotsBlooSectionBackend()
+
+@Stable
+class GalleryState {
+    var nps by mutableStateOf<Int?>(null)
+    var myReaction by mutableStateOf<String?>(null)
+    var glassOn by mutableStateOf(true)
+    var fabState by mutableIntStateOf(0)
+    var switchA by mutableStateOf(true)
+    var switchB by mutableStateOf(false)
+    var volts by mutableFloatStateOf(20f)
+    var text by mutableStateOf("")
+    var seg by mutableIntStateOf(1)
+    var splitResult by mutableStateOf("nothing tapped yet")
+    var menuOpen by mutableStateOf(false)
+    var tabIndex by mutableIntStateOf(0)
+    var range by mutableStateOf(10f..30f)
+    var showDialog by mutableStateOf(false)
+    var showSheet by mutableStateOf(false)
+    var checked by mutableStateOf(true)
+    var radio by mutableIntStateOf(0)
+    var showDate by mutableStateOf(false)
+    var showTime by mutableStateOf(false)
+    var showDrawer by mutableStateOf(false)
+    var fabMenuOpen by mutableStateOf(false)
+    var standaloneMenu by mutableStateOf(false)
+    var listRows by mutableStateOf(listOf("Charger A", "Charger B", "Charger C", "Charger D"))
+    var rollCount by mutableIntStateOf(7)
+    var toggleA by mutableStateOf(true)
+    var toggleB by mutableStateOf(false)
+    var dropdownOpen by mutableStateOf(false)
+    var dropdownValue by mutableStateOf("FNB58")
+    var showStockDialog by mutableStateOf(false)
+    var showBasicDialog by mutableStateOf(false)
+    var wideRailIndex by mutableIntStateOf(0)
+    var segSingle by mutableIntStateOf(0)
+    var segMulti by mutableStateOf(setOf(0))
+    var inputSelected by mutableStateOf(false)
+    var railIndex by mutableIntStateOf(0)
+    var showShortcuts by mutableStateOf(false)
+    var barTab by mutableIntStateOf(0)
+    var entranceCycle by mutableIntStateOf(0)
+    var showDeviceSheet by mutableStateOf(false)
+    var quantity by mutableIntStateOf(2)
+    var playing by mutableStateOf(false)
+    var chatText by mutableStateOf("")
+    var passwordText by mutableStateOf("")
+    var checks by mutableStateOf(setOf(0))
+    var view by mutableStateOf(GalleryView.ALL)
+    var styleMenuOpen by mutableStateOf(false)
+    var paletteOpen by mutableStateOf(false)
+    var timerRunning by mutableStateOf(false)
+    var muted by mutableStateOf(false)
+    var cameraOn by mutableStateOf(true)
+    var checkedIn by mutableStateOf(false)
+    var myVote by mutableIntStateOf(1)
+    var savingDemo by mutableStateOf(false)
+    var showProgress by mutableStateOf(false)
+    var pillTab by mutableIntStateOf(0)
+    var heroCollapse by mutableFloatStateOf(0f)
+    var page by mutableIntStateOf(3)
+    var toggleItems by mutableStateOf(listOf("Wifi only" to true, "Auto sync" to false, "Haptics" to true))
+    var thumbSel by mutableIntStateOf(0)
+    var history by mutableStateOf(listOf("charger 65w", "usb meter"))
+    var wizardStep by mutableIntStateOf(0)
+    var themeSel by mutableIntStateOf(0)
+    var recording by mutableStateOf(false)
+    var playing2 by mutableStateOf(false)
+    var playerPos by mutableIntStateOf(34)
+    var otpCode by mutableStateOf("42")
+    var expiry by mutableStateOf("")
+    var iban by mutableStateOf("")
+    var coupon by mutableStateOf("")
+    var qty by mutableIntStateOf(2)
+    var filters by mutableStateOf(setOf("USB-C"))
+    var milestones by mutableStateOf(listOf("Design" to true, "Build" to true, "Test" to false, "Ship" to false))
+}
+
+@Composable
+fun rememberGalleryState(): GalleryState = remember { GalleryState() }
+
+@Composable
+private fun FabsTapTheFabToCyclePairRecordStopSection(g: GalleryState) = FabsTapTheFabToCyclePairRecordStopSectionBackend(g = g)
+
+@Composable
+private fun SwitchesSliderSection(g: GalleryState, modifier: Modifier) = SwitchesSliderSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun TextFieldSection(g: GalleryState, modifier: Modifier) = TextFieldSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun SegmentedPressgrowthgroupSection(g: GalleryState) = SegmentedPressgrowthgroupSectionBackend(g = g)
+
+@Composable
+private fun SplitButtonMenuSection(g: GalleryState) = SplitButtonMenuSectionBackend(g = g)
+
+@Composable
+private fun TabsStockInPageSubNavigationSection(g: GalleryState) = TabsStockInPageSubNavigationSectionBackend(g = g)
+
+@Composable
+private fun RangeSliderStockSection(g: GalleryState, modifier: Modifier) = RangeSliderStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun DialogSheetSection(g: GalleryState) = DialogSheetSectionBackend(g = g)
+
+@Composable
+private fun SelectionStockCheckboxRadioSection(g: GalleryState) = SelectionStockCheckboxRadioSectionBackend(g = g)
+
+@Composable
+private fun ToastAppToaststateSection(g: GalleryState, onToast: (String) -> Unit) = ToastAppToaststateSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun FabMenuCustomPatternSection(g: GalleryState, onToast: (String) -> Unit) = FabMenuCustomPatternSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun StandaloneMenuSection(g: GalleryState, onToast: (String) -> Unit) = StandaloneMenuSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun NavigationDrawerStockSection(g: GalleryState) = NavigationDrawerStockSectionBackend(g = g)
+
+@Composable
+private fun ListItemsAnimatedDeleteSection(g: GalleryState, modifier: Modifier) = ListItemsAnimatedDeleteSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun RollingNumberRevealTextSection(g: GalleryState) = RollingNumberRevealTextSectionBackend(g = g)
+
+@Composable
+private fun GlassCardShellSection(g: GalleryState, modifier: Modifier) = GlassCardShellSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun AppBarsStockSection(g: GalleryState) = AppBarsStockSectionBackend(g = g)
+
+@Composable
+private fun SearchBarStockSection(g: GalleryState, modifier: Modifier) = SearchBarStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun ToggleButtonGroupExpressiveSection(g: GalleryState) = ToggleButtonGroupExpressiveSectionBackend(g = g)
+
+@Composable
+private fun ExposedDropdownStockSection(g: GalleryState, modifier: Modifier) = ExposedDropdownStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun DialogVariantsStockSection(g: GalleryState) = DialogVariantsStockSectionBackend(g = g)
+
+@Composable
+private fun RichTooltipStockSection(g: GalleryState) = RichTooltipStockSectionBackend(g = g)
+
+@Composable
+private fun SegmentedButtonsStockSection(g: GalleryState) = SegmentedButtonsStockSectionBackend(g = g)
+
+@Composable
+private fun ChipsStockMoreSection(g: GalleryState, modifier: Modifier) = ChipsStockMoreSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun ProgressStockSection(g: GalleryState, modifier: Modifier) = ProgressStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun NavigationRailStockSection(g: GalleryState, modifier: Modifier) = NavigationRailStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun CardsStockSection(g: GalleryState, modifier: Modifier) = CardsStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun BasicAlertDialogStockSection(g: GalleryState) = BasicAlertDialogStockSectionBackend(g = g)
+
+@Composable
+private fun LegibleTextOnGlassBlooSection(g: GalleryState, modifier: Modifier) = LegibleTextOnGlassBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun KeyboardShortcutsBlooSection(g: GalleryState) = KeyboardShortcutsBlooSectionBackend(g = g)
+
+@Composable
+private fun MotionEntranceBlooSection(g: GalleryState, modifier: Modifier) = MotionEntranceBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun TiltBlooSection(g: GalleryState, modifier: Modifier) = TiltBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun ToastsPileBlooSection(g: GalleryState, onToast: (String) -> Unit) = ToastsPileBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun DeviceSheetBlooSection(g: GalleryState) = DeviceSheetBlooSectionBackend(g = g)
+
+@Composable
+private fun LiquidGlassSurfaceBlooSection(g: GalleryState, modifier: Modifier) = LiquidGlassSurfaceBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun IconButtonMatrixStockSection(g: GalleryState) = IconButtonMatrixStockSectionBackend(g = g)
+
+@Composable
+private fun ToggleButtonsStockSection(g: GalleryState) = ToggleButtonsStockSectionBackend(g = g)
+
+@Composable
+private fun TabsStockVariantsSection(g: GalleryState) = TabsStockVariantsSectionBackend(g = g)
+
+@Composable
+private fun TextFieldsStockSection(g: GalleryState, modifier: Modifier) = TextFieldsStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun MenuItemVariantsStockSection(g: GalleryState) = MenuItemVariantsStockSectionBackend(g = g)
+
+@Composable
+private fun ScrollableTabRowsStockSection(g: GalleryState) = ScrollableTabRowsStockSectionBackend(g = g)
+
+@Composable
+private fun FabMenuToggleStockExpressiveSection(g: GalleryState) = FabMenuToggleStockExpressiveSectionBackend(g = g)
+
+@Composable
+private fun ScrimStockSection(g: GalleryState, modifier: Modifier) = ScrimStockSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun AppBarRowColumnExpressiveSection(g: GalleryState) = AppBarRowColumnExpressiveSectionBackend(g = g)
+
+@Composable
+private fun EmptyErrorStatesBlooSection(g: GalleryState, onToast: (String) -> Unit) = EmptyErrorStatesBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun SettingsGroupBlooSection(g: GalleryState, onToast: (String) -> Unit) = SettingsGroupBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun ChatBubblesBlooSection(g: GalleryState) = ChatBubblesBlooSectionBackend(g = g)
+
+@Composable
+private fun NoticesBlooSection(g: GalleryState, onToast: (String) -> Unit) = NoticesBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun StatCardsBlooSection(g: GalleryState, modifier: Modifier) = StatCardsBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun QuantityStepperBlooSection(g: GalleryState) = QuantityStepperBlooSectionBackend(g = g)
+
+@Composable
+private fun PinInputBlooSection(g: GalleryState, onToast: (String) -> Unit) = PinInputBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun MediaPlayerBlooSection(g: GalleryState) = MediaPlayerBlooSectionBackend(g = g)
+
+@Composable
+private fun OnboardingPagerBlooSection(g: GalleryState, onToast: (String) -> Unit) = OnboardingPagerBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun CodeBlockBlooSection(g: GalleryState, onToast: (String) -> Unit) = CodeBlockBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun AvatarHeaderBlooSection(g: GalleryState, onToast: (String) -> Unit) = AvatarHeaderBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun AvatarStackFileRowBlooSection(g: GalleryState, onToast: (String) -> Unit) = AvatarStackFileRowBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun DetailRowsBreadcrumbsBlooSection(g: GalleryState, onToast: (String) -> Unit) = DetailRowsBreadcrumbsBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun ChecklistBlooSection(g: GalleryState) = ChecklistBlooSectionBackend(g = g)
+
+@Composable
+private fun PasswordChatInputBlooSection(g: GalleryState, onToast: (String) -> Unit) = PasswordChatInputBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun FeedRowsBlooSection(g: GalleryState, onToast: (String) -> Unit) = FeedRowsBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun PollBlooSection(g: GalleryState, onToast: (String) -> Unit) = PollBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun CommandPaletteBlooSection(g: GalleryState) = CommandPaletteBlooSectionBackend(g = g)
+
+@Composable
+private fun PlansOrderBlooSection(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) = PlansOrderBlooSectionBackend(g = g, modifier = modifier, onToast = onToast)
+
+@Composable
+private fun SignInPermissionBlooSection(g: GalleryState, onToast: (String) -> Unit) = SignInPermissionBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun TimerCarouselBlooSection(g: GalleryState, modifier: Modifier) = TimerCarouselBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun HoldToConfirmSuccessBlooSection(g: GalleryState, onToast: (String) -> Unit) = HoldToConfirmSuccessBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun SelectionBarPhotoGridBlooSection(g: GalleryState, onToast: (String) -> Unit) = SelectionBarPhotoGridBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun CallControlsBlooSection(g: GalleryState, onToast: (String) -> Unit) = CallControlsBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun StickyHeadersCollapsingPanelBlooSection(g: GalleryState, onToast: (String) -> Unit) = StickyHeadersCollapsingPanelBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun VoteShareBlooSection(g: GalleryState, onToast: (String) -> Unit) = VoteShareBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun CopyableTypingLoadingBlooSection(g: GalleryState, onToast: (String) -> Unit) = CopyableTypingLoadingBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun ProgressDialogUpdateBlooSection(g: GalleryState, onToast: (String) -> Unit) = ProgressDialogUpdateBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun SearchHighlightBlooSection(g: GalleryState) = SearchHighlightBlooSectionBackend(g = g)
+
+@Composable
+private fun TransfersBlooSection(g: GalleryState, onToast: (String) -> Unit) = TransfersBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun StoriesPillTabsBlooSection(g: GalleryState, onToast: (String) -> Unit) = StoriesPillTabsBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun CollapsingHeroCountdownBlooSection(g: GalleryState) = CollapsingHeroCountdownBlooSectionBackend(g = g)
+
+@Composable
+private fun CameraViewfinderBlooSection(g: GalleryState, onToast: (String) -> Unit) = CameraViewfinderBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun MediaAudioVideoBlooSection(g: GalleryState, onToast: (String) -> Unit) = MediaAudioVideoBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun PaginationBlooSection(g: GalleryState) = PaginationBlooSectionBackend(g = g)
+
+@Composable
+private fun ToggleGroupBlooSection(g: GalleryState) = ToggleGroupBlooSectionBackend(g = g)
+
+@Composable
+private fun ThumbnailsTagCloudAvatarBlooSection(g: GalleryState, onToast: (String) -> Unit) = ThumbnailsTagCloudAvatarBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun SearchHistoryBlooSection(g: GalleryState, onToast: (String) -> Unit) = SearchHistoryBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun SuccessScreenBlooSection(g: GalleryState, onToast: (String) -> Unit) = SuccessScreenBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun WalletCardBlooSection(g: GalleryState) = WalletCardBlooSectionBackend(g = g)
+
+@Composable
+private fun ConnectionCardBlooSection(g: GalleryState, onToast: (String) -> Unit) = ConnectionCardBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun WeatherAlbumBlooSection(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) = WeatherAlbumBlooSectionBackend(g = g, modifier = modifier, onToast = onToast)
+
+@Composable
+private fun KanbanBoardBlooSection(g: GalleryState, onToast: (String) -> Unit) = KanbanBoardBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun ProfileCoverThemesBlooSection(g: GalleryState, onToast: (String) -> Unit) = ProfileCoverThemesBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun WizardCardBlooSection(g: GalleryState, onToast: (String) -> Unit) = WizardCardBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun TypographySpecimenBlooSection(g: GalleryState) = TypographySpecimenBlooSectionBackend(g = g)
+
+@Composable
+private fun IconGridBlooSection(g: GalleryState, modifier: Modifier) = IconGridBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun MarqueeDividerBlooSection(g: GalleryState) = MarqueeDividerBlooSectionBackend(g = g)
+
+@Composable
+private fun CallGridBlooSection(g: GalleryState) = CallGridBlooSectionBackend(g = g)
+
+@Composable
+private fun SplitPaneBlooSection(g: GalleryState, modifier: Modifier) = SplitPaneBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun TrendRecorderBlooSection(g: GalleryState) = TrendRecorderBlooSectionBackend(g = g)
+
+@Composable
+private fun PlayerBlooSection(g: GalleryState) = PlayerBlooSectionBackend(g = g)
+
+@Composable
+private fun OtpInboxBlooSection(g: GalleryState, modifier: Modifier) = OtpInboxBlooSectionBackend(g = g, modifier = modifier)
+
+@Composable
+private fun FaqMetricsBlooSection(g: GalleryState) = FaqMetricsBlooSectionBackend(g = g)
+
+@Composable
+private fun CreditCardBlooSection(g: GalleryState) = CreditCardBlooSectionBackend(g = g)
+
+@Composable
+private fun PaginationPageNumbersBlooSection(g: GalleryState) = PaginationPageNumbersBlooSectionBackend(g = g)
+
+@Composable
+private fun PaymentFieldsBlooSection(g: GalleryState) = PaymentFieldsBlooSectionBackend(g = g)
+
+@Composable
+private fun CouponBlooSection(g: GalleryState) = CouponBlooSectionBackend(g = g)
+
+@Composable
+private fun NumericStepperBlooSection(g: GalleryState) = NumericStepperBlooSectionBackend(g = g)
+
+@Composable
+private fun FilterChipsBlooSection(g: GalleryState) = FilterChipsBlooSectionBackend(g = g)
+
+@Composable
+private fun MilestonesBlooSection(g: GalleryState) = MilestonesBlooSectionBackend(g = g)
+
+@Composable
+private fun EmptyStateBlooSection(g: GalleryState) = EmptyStateBlooSectionBackend(g = g)
+
+@Composable
+private fun RedactionReadingBlooSection(g: GalleryState) = RedactionReadingBlooSectionBackend(g = g)
+
+@Composable
+private fun OpsSummaryBlooSection(g: GalleryState) = OpsSummaryBlooSectionBackend(g = g)
+
+@Composable
+private fun EllipsisRankBlooSection(g: GalleryState) = EllipsisRankBlooSectionBackend(g = g)
+
+@Composable
+private fun SubscriptionTagsBlooSection(g: GalleryState) = SubscriptionTagsBlooSectionBackend(g = g)
+
+@Composable
+private fun TextStatsBlooSection(g: GalleryState) = TextStatsBlooSectionBackend(g = g)
+
+@Composable
+private fun TruncateDoseBlooSection(g: GalleryState) = TruncateDoseBlooSectionBackend(g = g)
+
+@Composable
+private fun FabsTapTheFabToCyclePairRecordStopSection2(g: GalleryState) = FabsTapTheFabToCyclePairRecordStopSection2Backend(g = g)
+
+@Composable
+private fun SwitchesSliderSection2(g: GalleryState, modifier: Modifier) = SwitchesSliderSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun TextFieldSection2(g: GalleryState, modifier: Modifier) = TextFieldSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun SegmentedPressgrowthgroupSection2(g: GalleryState) = SegmentedPressgrowthgroupSection2Backend(g = g)
+
+@Composable
+private fun SplitButtonMenuSection2(g: GalleryState) = SplitButtonMenuSection2Backend(g = g)
+
+@Composable
+private fun TabsStockInPageSubNavigationSection2(g: GalleryState) = TabsStockInPageSubNavigationSection2Backend(g = g)
+
+@Composable
+private fun RangeSliderStockSection2(g: GalleryState, modifier: Modifier) = RangeSliderStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun DialogSheetSection2(g: GalleryState) = DialogSheetSection2Backend(g = g)
+
+@Composable
+private fun SelectionStockCheckboxRadioSection2(g: GalleryState) = SelectionStockCheckboxRadioSection2Backend(g = g)
+
+@Composable
+private fun PickersStockDateTimeSection(g: GalleryState, dateState: DatePickerState, timeState: TimePickerState) = PickersStockDateTimeSectionBackend(g = g, dateState = dateState, timeState = timeState)
+
+@Composable
+private fun ToastAppToaststateSection2(g: GalleryState, onToast: (String) -> Unit) = ToastAppToaststateSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun FabMenuCustomPatternSection2(g: GalleryState, onToast: (String) -> Unit) = FabMenuCustomPatternSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun StandaloneMenuSection2(g: GalleryState, onToast: (String) -> Unit) = StandaloneMenuSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun NavigationDrawerStockSection2(g: GalleryState) = NavigationDrawerStockSection2Backend(g = g)
+
+@Composable
+private fun ListItemsAnimatedDeleteSection2(g: GalleryState, modifier: Modifier) = ListItemsAnimatedDeleteSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun RollingNumberRevealTextSection2(g: GalleryState) = RollingNumberRevealTextSection2Backend(g = g)
+
+@Composable
+private fun GlassCardShellSection2(g: GalleryState, modifier: Modifier) = GlassCardShellSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun AppBarsStockSection2(g: GalleryState) = AppBarsStockSection2Backend(g = g)
+
+@Composable
+private fun SearchBarStockSection2(g: GalleryState, modifier: Modifier) = SearchBarStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun ToggleButtonGroupExpressiveSection2(g: GalleryState) = ToggleButtonGroupExpressiveSection2Backend(g = g)
+
+@Composable
+private fun ExposedDropdownStockSection2(g: GalleryState, modifier: Modifier) = ExposedDropdownStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun DialogVariantsStockSection2(g: GalleryState) = DialogVariantsStockSection2Backend(g = g)
+
+@Composable
+private fun RichTooltipStockSection2(g: GalleryState) = RichTooltipStockSection2Backend(g = g)
+
+@Composable
+private fun SegmentedButtonsStockSection2(g: GalleryState) = SegmentedButtonsStockSection2Backend(g = g)
+
+@Composable
+private fun ChipsStockMoreSection2(g: GalleryState, modifier: Modifier) = ChipsStockMoreSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun ProgressStockSection2(g: GalleryState, modifier: Modifier) = ProgressStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun NavigationRailStockSection2(g: GalleryState, modifier: Modifier) = NavigationRailStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun CardsStockSection2(g: GalleryState, modifier: Modifier) = CardsStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun WideNavigationRailStockSection(g: GalleryState, modifier: Modifier, wideRailState: WideNavigationRailState) = WideNavigationRailStockSectionBackend(g = g, modifier = modifier, wideRailState = wideRailState)
+
+@Composable
+private fun BasicAlertDialogStockSection2(g: GalleryState) = BasicAlertDialogStockSection2Backend(g = g)
+
+@Composable
+private fun LegibleTextOnGlassBlooSection2(g: GalleryState, modifier: Modifier) = LegibleTextOnGlassBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun KeyboardShortcutsBlooSection2(g: GalleryState) = KeyboardShortcutsBlooSection2Backend(g = g)
+
+@Composable
+private fun MotionEntranceBlooSection2(g: GalleryState, modifier: Modifier) = MotionEntranceBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun TiltBlooSection2(g: GalleryState, modifier: Modifier) = TiltBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun ToastsPileBlooSection2(g: GalleryState, onToast: (String) -> Unit) = ToastsPileBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun DeviceSheetBlooSection2(g: GalleryState) = DeviceSheetBlooSection2Backend(g = g)
+
+@Composable
+private fun LiquidGlassSurfaceBlooSection2(g: GalleryState, modifier: Modifier) = LiquidGlassSurfaceBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun IconButtonMatrixStockSection2(g: GalleryState) = IconButtonMatrixStockSection2Backend(g = g)
+
+@Composable
+private fun ToggleButtonsStockSection2(g: GalleryState) = ToggleButtonsStockSection2Backend(g = g)
+
+@Composable
+private fun TabsStockVariantsSection2(g: GalleryState) = TabsStockVariantsSection2Backend(g = g)
+
+@Composable
+private fun TextFieldsStockSection2(g: GalleryState, modifier: Modifier) = TextFieldsStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun MenuItemVariantsStockSection2(g: GalleryState) = MenuItemVariantsStockSection2Backend(g = g)
+
+@Composable
+private fun ScrollableTabRowsStockSection2(g: GalleryState) = ScrollableTabRowsStockSection2Backend(g = g)
+
+@Composable
+private fun FabMenuToggleStockExpressiveSection2(g: GalleryState) = FabMenuToggleStockExpressiveSection2Backend(g = g)
+
+@Composable
+private fun ScrimStockSection2(g: GalleryState, modifier: Modifier) = ScrimStockSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun AppBarRowColumnExpressiveSection2(g: GalleryState) = AppBarRowColumnExpressiveSection2Backend(g = g)
+
+@Composable
+private fun EmptyErrorStatesBlooSection2(g: GalleryState, onToast: (String) -> Unit) = EmptyErrorStatesBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun SettingsGroupBlooSection2(g: GalleryState, onToast: (String) -> Unit) = SettingsGroupBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun ChatBubblesBlooSection2(g: GalleryState) = ChatBubblesBlooSection2Backend(g = g)
+
+@Composable
+private fun NoticesBlooSection2(g: GalleryState, onToast: (String) -> Unit) = NoticesBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun StatCardsBlooSection2(g: GalleryState, modifier: Modifier) = StatCardsBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun QuantityStepperBlooSection2(g: GalleryState) = QuantityStepperBlooSection2Backend(g = g)
+
+@Composable
+private fun PinInputBlooSection2(g: GalleryState, onToast: (String) -> Unit) = PinInputBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun MediaPlayerBlooSection2(g: GalleryState) = MediaPlayerBlooSection2Backend(g = g)
+
+@Composable
+private fun OnboardingPagerBlooSection2(g: GalleryState, onToast: (String) -> Unit) = OnboardingPagerBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun CodeBlockBlooSection2(g: GalleryState, onToast: (String) -> Unit) = CodeBlockBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun AvatarHeaderBlooSection2(g: GalleryState, onToast: (String) -> Unit) = AvatarHeaderBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun AvatarStackFileRowBlooSection2(g: GalleryState, onToast: (String) -> Unit) = AvatarStackFileRowBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun DetailRowsBreadcrumbsBlooSection2(g: GalleryState, onToast: (String) -> Unit) = DetailRowsBreadcrumbsBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun ChecklistBlooSection2(g: GalleryState) = ChecklistBlooSection2Backend(g = g)
+
+@Composable
+private fun PasswordChatInputBlooSection2(g: GalleryState, onToast: (String) -> Unit) = PasswordChatInputBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun FeedRowsBlooSection2(g: GalleryState, onToast: (String) -> Unit) = FeedRowsBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun PollBlooSection2(g: GalleryState, onToast: (String) -> Unit) = PollBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun CommandPaletteBlooSection2(g: GalleryState) = CommandPaletteBlooSection2Backend(g = g)
+
+@Composable
+private fun PlansOrderBlooSection2(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) = PlansOrderBlooSection2Backend(g = g, modifier = modifier, onToast = onToast)
+
+@Composable
+private fun SignInPermissionBlooSection2(g: GalleryState, onToast: (String) -> Unit) = SignInPermissionBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun TimerCarouselBlooSection2(g: GalleryState, modifier: Modifier) = TimerCarouselBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun HoldToConfirmSuccessBlooSection2(g: GalleryState, onToast: (String) -> Unit) = HoldToConfirmSuccessBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun SelectionBarPhotoGridBlooSection2(g: GalleryState, onToast: (String) -> Unit) = SelectionBarPhotoGridBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun CallControlsBlooSection2(g: GalleryState, onToast: (String) -> Unit) = CallControlsBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun StickyHeadersCollapsingPanelBlooSection2(g: GalleryState, onToast: (String) -> Unit) = StickyHeadersCollapsingPanelBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun VoteShareBlooSection2(g: GalleryState, onToast: (String) -> Unit) = VoteShareBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun CopyableTypingLoadingBlooSection2(g: GalleryState, onToast: (String) -> Unit) = CopyableTypingLoadingBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun ProgressDialogUpdateBlooSection2(g: GalleryState, onToast: (String) -> Unit) = ProgressDialogUpdateBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun SearchHighlightBlooSection2(g: GalleryState) = SearchHighlightBlooSection2Backend(g = g)
+
+@Composable
+private fun TransfersBlooSection2(g: GalleryState, onToast: (String) -> Unit) = TransfersBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun StoriesPillTabsBlooSection2(g: GalleryState, onToast: (String) -> Unit) = StoriesPillTabsBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun CollapsingHeroCountdownBlooSection2(g: GalleryState) = CollapsingHeroCountdownBlooSection2Backend(g = g)
+
+@Composable
+private fun CameraViewfinderBlooSection2(g: GalleryState, onToast: (String) -> Unit) = CameraViewfinderBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun MediaAudioVideoBlooSection2(g: GalleryState, onToast: (String) -> Unit) = MediaAudioVideoBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun PaginationBlooSection2(g: GalleryState) = PaginationBlooSection2Backend(g = g)
+
+@Composable
+private fun ToggleGroupBlooSection2(g: GalleryState) = ToggleGroupBlooSection2Backend(g = g)
+
+@Composable
+private fun ThumbnailsTagCloudAvatarBlooSection2(g: GalleryState, onToast: (String) -> Unit) = ThumbnailsTagCloudAvatarBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun SearchHistoryBlooSection2(g: GalleryState, onToast: (String) -> Unit) = SearchHistoryBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun SuccessScreenBlooSection2(g: GalleryState, onToast: (String) -> Unit) = SuccessScreenBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun WalletCardBlooSection2(g: GalleryState) = WalletCardBlooSection2Backend(g = g)
+
+@Composable
+private fun ConnectionCardBlooSection2(g: GalleryState, onToast: (String) -> Unit) = ConnectionCardBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun WeatherAlbumBlooSection2(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) = WeatherAlbumBlooSection2Backend(g = g, modifier = modifier, onToast = onToast)
+
+@Composable
+private fun KanbanBoardBlooSection2(g: GalleryState, onToast: (String) -> Unit) = KanbanBoardBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun ProfileCoverThemesBlooSection2(g: GalleryState, onToast: (String) -> Unit) = ProfileCoverThemesBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun WizardCardBlooSection2(g: GalleryState, onToast: (String) -> Unit) = WizardCardBlooSection2Backend(g = g, onToast = onToast)
+
+@Composable
+private fun TypographySpecimenBlooSection2(g: GalleryState) = TypographySpecimenBlooSection2Backend(g = g)
+
+@Composable
+private fun IconGridBlooSection2(g: GalleryState, modifier: Modifier) = IconGridBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun MarqueeDividerBlooSection2(g: GalleryState) = MarqueeDividerBlooSection2Backend(g = g)
+
+@Composable
+private fun CallGridBlooSection2(g: GalleryState) = CallGridBlooSection2Backend(g = g)
+
+@Composable
+private fun SplitPaneBlooSection2(g: GalleryState, modifier: Modifier) = SplitPaneBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun TrendRecorderBlooSection2(g: GalleryState) = TrendRecorderBlooSection2Backend(g = g)
+
+@Composable
+private fun PlayerBlooSection2(g: GalleryState) = PlayerBlooSection2Backend(g = g)
+
+@Composable
+private fun OtpInboxBlooSection2(g: GalleryState, modifier: Modifier) = OtpInboxBlooSection2Backend(g = g, modifier = modifier)
+
+@Composable
+private fun FaqMetricsBlooSection2(g: GalleryState) = FaqMetricsBlooSection2Backend(g = g)
+
+@Composable
+private fun CreditCardBlooSection2(g: GalleryState) = CreditCardBlooSection2Backend(g = g)
+
+@Composable
+private fun PaginationPageNumbersBlooSection2(g: GalleryState) = PaginationPageNumbersBlooSection2Backend(g = g)
+
+@Composable
+private fun PaymentFieldsBlooSection2(g: GalleryState) = PaymentFieldsBlooSection2Backend(g = g)
+
+@Composable
+private fun CouponBlooSection2(g: GalleryState) = CouponBlooSection2Backend(g = g)
+
+@Composable
+private fun NumericStepperBlooSection2(g: GalleryState) = NumericStepperBlooSection2Backend(g = g)
+
+@Composable
+private fun FilterChipsBlooSection2(g: GalleryState) = FilterChipsBlooSection2Backend(g = g)
+
+@Composable
+private fun MilestonesBlooSection2(g: GalleryState) = MilestonesBlooSection2Backend(g = g)
+
+@Composable
+private fun EmptyStateBlooSection2(g: GalleryState) = EmptyStateBlooSection2Backend(g = g)
+
+@Composable
+private fun RedactionReadingBlooSection2(g: GalleryState) = RedactionReadingBlooSection2Backend(g = g)
+
+@Composable
+private fun OpsSummaryBlooSection2(g: GalleryState) = OpsSummaryBlooSection2Backend(g = g)
+
+@Composable
+private fun EllipsisRankBlooSection2(g: GalleryState) = EllipsisRankBlooSection2Backend(g = g)
+
+@Composable
+private fun SubscriptionTagsBlooSection2(g: GalleryState) = SubscriptionTagsBlooSection2Backend(g = g)
+
+@Composable
+private fun TextStatsBlooSection2(g: GalleryState) = TextStatsBlooSection2Backend(g = g)
+
+@Composable
+private fun TruncateDoseBlooSection2(g: GalleryState) = TruncateDoseBlooSection2Backend(g = g)
+
+@Composable
+private fun AdaptiveLayoutBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) = AdaptiveLayoutBlooSectionBackend(g = g, modifier = modifier, adaptive = adaptive)
+
+@Composable
+private fun MetricTilesBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) = MetricTilesBlooSectionBackend(g = g, modifier = modifier, adaptive = adaptive)
+
+@Composable
+private fun FloatingBarBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) = FloatingBarBlooSectionBackend(g = g, modifier = modifier, adaptive = adaptive)
+
+@Composable
+private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgress: Animatable<Float, AnimationVector1D>, cascadeScope: CoroutineScope) = CascadeBlooSectionBackend(g = g, modifier = modifier, cascadeProgress = cascadeProgress, cascadeScope = cascadeScope)
+
+@Composable
+private fun SectionHeaderReactionsBlooSection(g: GalleryState, onToast: (String) -> Unit) = SectionHeaderReactionsBlooSectionBackend(g = g, onToast = onToast)
+
+@Composable
+private fun CoachMarkNpsBlooSection(g: GalleryState, onToast: (String) -> Unit) = CoachMarkNpsBlooSectionBackend(g = g, onToast = onToast)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ComponentsGalleryScreenBackend(onBack: () -> Unit, modifier: Modifier, onToast: (String) -> Unit, settings: AppSettings, onSettingsChange: (AppSettings) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val g = rememberGalleryState()
     val hazeState = LocalGlassHazeState.current
@@ -1944,33 +3297,8 @@ fun ComponentsGalleryScreen(
     }
 }
 
-/**
- * One gallery section as a lazy item: keyed by its title so scrolling back
- * keeps its state, and animated in on first composition (which is exactly
- * when it scrolls into view - that is what laziness buys).
- */
-
-/** One segment of the app's FAB: which slice of the component set to show. */
-enum class GalleryView(val label: String, val icon: Int) {
-    ALL("All", R.drawable.ic_auto_awesome),
-    STOCK("Stock", R.drawable.ic_science),
-    CUSTOM("Custom", R.drawable.ic_flash_on),
-    SETTINGS("Settings", R.drawable.ic_settings),
-}
-
-/** What a gallery section demonstrates: a stock material3 component or a first-party one. */
-enum class SectionStyle { STOCK, CUSTOM }
-
-/** The first-party set is marked (BLOO) in its titles; everything else demos stock. Pure, tested. */
-fun sectionStyle(title: String): SectionStyle =
-    if (title.contains("(BLOO")) SectionStyle.CUSTOM else SectionStyle.STOCK
-
 @Composable
-private fun GallerySettingsPage(
-    settings: AppSettings,
-    onChange: (AppSettings) -> Unit,
-    adaptive: com.lordreset.fnb58.ui.components.AdaptiveState,
-) {
+private fun GallerySettingsPageBackend(settings: AppSettings, onChange: (AppSettings) -> Unit, adaptive: com.lordreset.fnb58.ui.components.AdaptiveState) {
     val colors = MaterialTheme.colorScheme
     Text("Settings", style = MaterialTheme.typography.headlineSmall)
     Text(
@@ -2046,7 +3374,7 @@ private fun GallerySettingsPage(
 }
 
 @Composable
-private fun GallerySection(title: String, content: @Composable () -> Unit) {
+private fun GallerySectionBackend(title: String, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fadeSlideEntrance(entranceKey = "gallery:" + title)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
@@ -2060,7 +3388,7 @@ private fun GallerySection(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ButtonsSection() {
+private fun ButtonsSectionBackend() {
         val colors = MaterialTheme.colorScheme
             MorphButton(onClick = {}) { Text("Filled") }
             MorphButton(
@@ -2096,7 +3424,7 @@ private fun ButtonsSection() {
 }
 
 @Composable
-private fun ProgressSection() {
+private fun ProgressSectionBackend() {
         val colors = MaterialTheme.colorScheme
             LinearWavyProgressIndicator(Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
@@ -2107,7 +3435,7 @@ private fun ProgressSection() {
 }
 
 @Composable
-private fun SkeletonLoadingSection() {
+private fun SkeletonLoadingSectionBackend() {
             SkeletonBox(Modifier.fillMaxWidth().height(Space.Wide))
             SkeletonBox(Modifier.fillMaxWidth(0.7f).height(Space.Wide))
             SkeletonBox(Modifier.fillMaxWidth().height(72.dp))
@@ -2115,7 +3443,7 @@ private fun SkeletonLoadingSection() {
 }
 
 @Composable
-private fun TooltipStockSection() {
+private fun TooltipStockSectionBackend() {
             TooltipBox(
                 positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                 tooltip = { PlainTooltip { Text("Tooltips say more") } },
@@ -2127,7 +3455,7 @@ private fun TooltipStockSection() {
 }
 
 @Composable
-private fun LoadingIndicatorsExpressiveSection() {
+private fun LoadingIndicatorsExpressiveSectionBackend() {
         val colors = MaterialTheme.colorScheme
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Wide)) {
                 LoadingIndicator()
@@ -2138,7 +3466,7 @@ private fun LoadingIndicatorsExpressiveSection() {
 }
 
 @Composable
-private fun ExpressiveShapesMaterialshapesSection() {
+private fun ExpressiveShapesMaterialshapesSectionBackend() {
         val colors = MaterialTheme.colorScheme
             val allShapes = listOf(
                 "Circle" to MaterialShapes.Circle, "Square" to MaterialShapes.Square,
@@ -2229,7 +3557,7 @@ private fun ExpressiveShapesMaterialshapesSection() {
 }
 
 @Composable
-private fun ColorRolesMaterialYouSection() {
+private fun ColorRolesMaterialYouSectionBackend() {
         val colors = MaterialTheme.colorScheme
             val roles = listOf(
                 "primary" to colors.primary, "onPrimary" to colors.onPrimary,
@@ -2279,7 +3607,7 @@ private fun ColorRolesMaterialYouSection() {
 }
 
 @Composable
-private fun SnackbarStockSection() {
+private fun SnackbarStockSectionBackend() {
             val snackbarHostState = remember { SnackbarHostState() }
             val scope = rememberCoroutineScope()
             SnackbarHost(hostState = snackbarHostState)
@@ -2290,7 +3618,7 @@ private fun SnackbarStockSection() {
 }
 
 @Composable
-private fun SwipeToDismissStockSection() {
+private fun SwipeToDismissStockSectionBackend() {
         val colors = MaterialTheme.colorScheme
             var dismissed by remember { mutableIntStateOf(0) }
             key(dismissed) {
@@ -2319,7 +3647,7 @@ private fun SwipeToDismissStockSection() {
 }
 
 @Composable
-private fun IconButtonsStockSection() {
+private fun IconButtonsStockSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), "Add") }
                 FilledIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_bolt), "Bolt") }
@@ -2330,7 +3658,7 @@ private fun IconButtonsStockSection() {
 }
 
 @Composable
-private fun BadgesStockSection() {
+private fun BadgesStockSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Wide), verticalAlignment = Alignment.CenterVertically) {
                 BadgedBox(badge = { Badge { Text("3") } }) {
                     Icon(painterResource(R.drawable.ic_bluetooth), "Bluetooth")
@@ -2346,7 +3674,7 @@ private fun BadgesStockSection() {
 }
 
 @Composable
-private fun ButtonsStockSection() {
+private fun ButtonsStockSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 Button(onClick = {}) { Text("Button") }
                 FilledTonalButton(onClick = {}) { Text("Tonal") }
@@ -2361,7 +3689,7 @@ private fun ButtonsStockSection() {
 }
 
 @Composable
-private fun DividersStockSection() {
+private fun DividersStockSectionBackend() {
             Text("Above the divider", style = MaterialTheme.typography.bodyMedium)
             HorizontalDivider()
             Text("Between the dividers", style = MaterialTheme.typography.bodyMedium)
@@ -2375,7 +3703,7 @@ private fun DividersStockSection() {
 }
 
 @Composable
-private fun ExtendedFabStockSection() {
+private fun ExtendedFabStockSectionBackend() {
             ExtendedFloatingActionButton(onClick = {}) {
                 Icon(painterResource(R.drawable.ic_bluetooth_searching), null)
                 Spacer(Modifier.width(Space.Small))
@@ -2385,7 +3713,7 @@ private fun ExtendedFabStockSection() {
 }
 
 @Composable
-private fun PressGrowBoxBlooSection() {
+private fun PressGrowBoxBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             val growSource = rememberPressGrowInteraction()
             PressGrowBox(interactionSource = growSource) {
@@ -2399,7 +3727,7 @@ private fun PressGrowBoxBlooSection() {
 }
 
 @Composable
-private fun RelativeTimeUpdateBadgeBlooSection() {
+private fun RelativeTimeUpdateBadgeBlooSectionBackend() {
             val now = System.currentTimeMillis()
             listOf(30_000L, 5 * 60_000L, 3 * 3_600_000L, 2 * 86_400_000L).forEach { ago ->
                 Text(
@@ -2417,7 +3745,7 @@ private fun RelativeTimeUpdateBadgeBlooSection() {
 }
 
 @Composable
-private fun MeterChartBlooSection() {
+private fun MeterChartBlooSectionBackend() {
             val demoSamples = remember {
                 val base = System.currentTimeMillis()
                 List(240) { i ->
@@ -2437,7 +3765,7 @@ private fun MeterChartBlooSection() {
 }
 
 @Composable
-private fun TopBarBlooSection() {
+private fun TopBarBlooSectionBackend() {
             StudioTopBar(
                 title = "Meter",
                 subtitle = "Live readout",
@@ -2451,7 +3779,7 @@ private fun TopBarBlooSection() {
 }
 
 @Composable
-private fun AccessibilityBlooSection() {
+private fun AccessibilityBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             val touchExploration = rememberTouchExplorationEnabled()
             Text(
@@ -2467,7 +3795,7 @@ private fun AccessibilityBlooSection() {
 }
 
 @Composable
-private fun BottomAppBarStockSection() {
+private fun BottomAppBarStockSectionBackend() {
             BottomAppBar(
                 actions = {
                     MorphIconButton(onClick = {}, description = "Search") {
@@ -2487,7 +3815,7 @@ private fun BottomAppBarStockSection() {
 }
 
 @Composable
-private fun FloatingToolbarStockSection() {
+private fun FloatingToolbarStockSectionBackend() {
             HorizontalFloatingToolbar(expanded = true) {
                 MorphIconButton(onClick = {}, description = "Bold") { Text("B", fontWeight = FontWeight.Bold) }
                 MorphIconButton(onClick = {}, description = "Italic") { Text("I", fontWeight = FontWeight.Bold) }
@@ -2507,7 +3835,7 @@ private fun FloatingToolbarStockSection() {
 }
 
 @Composable
-private fun FabSizesStockSection() {
+private fun FabSizesStockSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
                 SmallFloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
                 FloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
@@ -2518,7 +3846,7 @@ private fun FabSizesStockSection() {
 }
 
 @Composable
-private fun ChipMatrixStockSection() {
+private fun ChipMatrixStockSectionBackend() {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                 AssistChip(onClick = {}, label = { Text("Assist") })
                 ElevatedAssistChip(onClick = {}, label = { Text("Elevated assist") })
@@ -2534,7 +3862,7 @@ private fun ChipMatrixStockSection() {
 }
 
 @Composable
-private fun TopAppBarsStockVariantsSection() {
+private fun TopAppBarsStockVariantsSectionBackend() {
             CenterAlignedTopAppBar(title = { Text("CenterAligned") })
             MediumTopAppBar(title = { Text("Medium") })
             LargeTopAppBar(title = { Text("Large") })
@@ -2543,7 +3871,7 @@ private fun TopAppBarsStockVariantsSection() {
 }
 
 @Composable
-private fun DrawerVariantsStockSection() {
+private fun DrawerVariantsStockSectionBackend() {
             Box(Modifier.height(240.dp)) {
                 PermanentNavigationDrawer(
                     drawerContent = {
@@ -2578,7 +3906,7 @@ private fun DrawerVariantsStockSection() {
 }
 
 @Composable
-private fun TriStateDragHandleStockSection() {
+private fun TriStateDragHandleStockSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 TriStateCheckbox(state = ToggleableState.On, onClick = {})
                 TriStateCheckbox(state = ToggleableState.Off, onClick = {})
@@ -2589,7 +3917,7 @@ private fun TriStateDragHandleStockSection() {
 }
 
 @Composable
-private fun SearchBarFamilyStockSection() {
+private fun SearchBarFamilyStockSectionBackend() {
             var query by remember { mutableStateOf("") }
             val inputField = @Composable {
                 SearchBarDefaults.InputField(
@@ -2608,7 +3936,7 @@ private fun SearchBarFamilyStockSection() {
 }
 
 @Composable
-private fun LoadingIndicatorsStockSection() {
+private fun LoadingIndicatorsStockSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                 LoadingIndicator()
                 LoadingIndicator(progress = { 0.65f })
@@ -2618,14 +3946,14 @@ private fun LoadingIndicatorsStockSection() {
 }
 
 @Composable
-private fun SecureTextFieldStockSection() {
+private fun SecureTextFieldStockSectionBackend() {
             val pinState = rememberTextFieldState("1234")
             SecureTextField(state = pinState, label = { Text("PIN") })
        
 }
 
 @Composable
-private fun VerticalSliderStockSection() {
+private fun VerticalSliderStockSectionBackend() {
             val vState = remember { androidx.compose.material3.SliderState(value = 0.45f) }
             Box(Modifier.height(160.dp)) {
                 VerticalSlider(state = vState, onValueChange = {})
@@ -2634,7 +3962,7 @@ private fun VerticalSliderStockSection() {
 }
 
 @Composable
-private fun ModalWideNavigationRailStockSection() {
+private fun ModalWideNavigationRailStockSectionBackend() {
             Box(Modifier.height(320.dp)) {
                 ModalWideNavigationRail {
                     listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
@@ -2653,7 +3981,7 @@ private fun ModalWideNavigationRailStockSection() {
 }
 
 @Composable
-private fun BottomSheetScaffoldStockSection() {
+private fun BottomSheetScaffoldStockSectionBackend() {
             Box(Modifier.height(300.dp)) {
                 BottomSheetScaffold(
                     sheetContent = {
@@ -2670,7 +3998,7 @@ private fun BottomSheetScaffoldStockSection() {
 }
 
 @Composable
-private fun FlexibleBottomAppBarStockSection() {
+private fun FlexibleBottomAppBarStockSectionBackend() {
             FlexibleBottomAppBar {
                 MorphIconButton(onClick = {}, description = "Search") {
                     Icon(painterResource(R.drawable.ic_search), null)
@@ -2686,7 +4014,7 @@ private fun FlexibleBottomAppBarStockSection() {
 }
 
 @Composable
-private fun DateRangePickerStockSection() {
+private fun DateRangePickerStockSectionBackend() {
             // Bounded: the picker embeds a lazy grid, which cannot measure
             // inside an unbounded scroll column.
             Box(Modifier.height(520.dp)) {
@@ -2696,7 +4024,7 @@ private fun DateRangePickerStockSection() {
 }
 
 @Composable
-private fun SegmentedListItemsStockSection() {
+private fun SegmentedListItemsStockSectionBackend() {
             val shapes = ListItemDefaults.shapes()
             SegmentedListItem(
                 onClick = {},
@@ -2707,7 +4035,7 @@ private fun SegmentedListItemsStockSection() {
 }
 
 @Composable
-private fun ExpandedSearchBarStockSection() {
+private fun ExpandedSearchBarStockSectionBackend() {
             var fullSearch by remember { mutableStateOf(false) }
             MorphButton(onClick = { fullSearch = true }) { Text("Open full-screen search") }
             if (fullSearch) {
@@ -2737,7 +4065,7 @@ private fun ExpandedSearchBarStockSection() {
 }
 
 @Composable
-private fun DataTableBlooSection() {
+private fun DataTableBlooSectionBackend() {
             StudioTable(
                 columns = listOf(TableColumn("Samples"), TableColumn("Avg V", numeric = true), TableColumn("Peak W", numeric = true)),
                 rows = listOf(
@@ -2751,7 +4079,7 @@ private fun DataTableBlooSection() {
 }
 
 @Composable
-private fun WizardStepperBlooSection() {
+private fun WizardStepperBlooSectionBackend() {
             StepIndicator(steps = listOf("Pair", "Calibrate", "Log"), current = 1)
             Spacer(Modifier.height(Space.Small))
             StepIndicator(steps = listOf("Pair", "Calibrate", "Log"), current = 2)
@@ -2759,14 +4087,14 @@ private fun WizardStepperBlooSection() {
 }
 
 @Composable
-private fun GaugeSparklineBlooSection() {
+private fun GaugeSparklineBlooSectionBackend() {
             Gauge(value = 0.65f, label = "Capacity")
             Sparkline(values = listOf(0.4f, 0.7f, 0.5f, 0.9f, 0.6f, 1.0f, 0.8f))
        
 }
 
 @Composable
-private fun TimelineBlooSection() {
+private fun TimelineBlooSectionBackend() {
             Timeline(
                 listOf(
                     TimelineEntry("Session started", "09:41", detail = "FNB58 paired over Bluetooth LE", icon = R.drawable.ic_bluetooth),
@@ -2779,7 +4107,7 @@ private fun TimelineBlooSection() {
 }
 
 @Composable
-private fun CalendarHeatmapBlooSection() {
+private fun CalendarHeatmapBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             CalendarHeatmap(counts = remember { List(70) { (it * 7) % 11 } })
             Text("Cells shade by activity: from empty to the busiest day.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -2787,7 +4115,7 @@ private fun CalendarHeatmapBlooSection() {
 }
 
 @Composable
-private fun ChartsBlooSection() {
+private fun ChartsBlooSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                 DonutChart(values = listOf(3f, 2f, 1f, 1f), centerLabel = "4.2 h")
                 Column(Modifier.weight(1f)) {
@@ -2801,7 +4129,7 @@ private fun ChartsBlooSection() {
 }
 
 @Composable
-private fun ExpandableCardBlooSection() {
+private fun ExpandableCardBlooSectionBackend() {
             ExpandableCard(title = "Session details", initiallyExpanded = true) {
                 DetailRows(listOf("Avg V" to "19.87", "Peak W" to "41.8"))
             }
@@ -2812,7 +4140,7 @@ private fun ExpandableCardBlooSection() {
 }
 
 @Composable
-private fun LiveIndicatorsBlooSection() {
+private fun LiveIndicatorsBlooSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
                 LiveDot(label = "Live")
                 LiveDot(label = "Offline", live = false)
@@ -2822,7 +4150,7 @@ private fun LiveIndicatorsBlooSection() {
 }
 
 @Composable
-private fun TicketSegmentedProgressBlooSection() {
+private fun TicketSegmentedProgressBlooSectionBackend() {
             TicketCard(title = "Session pass", subtitle = "FNB Studio · 65 W charger", code = "FNB-42-1204")
             Spacer(Modifier.height(Space.Compact))
             SegmentedProgress(values = listOf(3f, 2f, 1f, 1f))
@@ -2832,7 +4160,7 @@ private fun TicketSegmentedProgressBlooSection() {
 }
 
 @Composable
-private fun ComparisonTableBlooSection() {
+private fun ComparisonTableBlooSectionBackend() {
             ComparisonTable(
                 plans = listOf("Basic", "Pro"),
                 rows = listOf(
@@ -2845,7 +4173,7 @@ private fun ComparisonTableBlooSection() {
 }
 
 @Composable
-private fun PresenceAvatarsBlooSection() {
+private fun PresenceAvatarsBlooSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
                 AvatarWithPresence(name = "Adi Perets", online = true)
                 AvatarWithPresence(name = "Maya Cohen", online = false)
@@ -2855,13 +4183,13 @@ private fun PresenceAvatarsBlooSection() {
 }
 
 @Composable
-private fun SwipeTabsBlooSection() {
+private fun SwipeTabsBlooSectionBackend() {
             SwipeTabs(labels = listOf("Overview", "Readings", "Events"))
        
 }
 
 @Composable
-private fun ChatRowsBlooSection() {
+private fun ChatRowsBlooSectionBackend() {
             ChatListRow(name = "Maya Cohen", snippet = "See you at the lab!", time = "12:04", unread = 3, online = true)
             ChatListRow(name = "Tom Levi", snippet = "Exported the CSV", time = "11:30", unread = 120, online = false)
             Spacer(Modifier.height(Space.Cozy))
@@ -2870,13 +4198,13 @@ private fun ChatRowsBlooSection() {
 }
 
 @Composable
-private fun PullQuoteBlooSection() {
+private fun PullQuoteBlooSectionBackend() {
             PullQuote(quote = "The meter never dropped a sample in twelve hours.", author = "Adi Perets")
        
 }
 
 @Composable
-private fun SearchableSettingsBlooSection() {
+private fun SearchableSettingsBlooSectionBackend() {
             SearchableSettings(
                 entries = listOf(
                     SettingsEntry("Appearance", "Theme, font, color", R.drawable.ic_dark_mode),
@@ -2889,7 +4217,7 @@ private fun SearchableSettingsBlooSection() {
 }
 
 @Composable
-private fun BannerCarouselBlooSection() {
+private fun BannerCarouselBlooSectionBackend() {
             BannerCarousel(
                 items = listOf(
                     BannerItem("New: expressive components", "150 live demos in one gallery", R.drawable.ic_auto_awesome),
@@ -2901,7 +4229,7 @@ private fun BannerCarouselBlooSection() {
 }
 
 @Composable
-private fun DiffBlockBlooSection() {
+private fun DiffBlockBlooSectionBackend() {
             DiffBlock(
                 lines = listOf(
                     DiffLine(DiffKind.CONTEXT, "fun voltage(raw: Int) ="),
@@ -2913,7 +4241,7 @@ private fun DiffBlockBlooSection() {
 }
 
 @Composable
-private fun RatingSummaryRingBlooSection() {
+private fun RatingSummaryRingBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             RatingSummary(average = 4.3f, distribution = listOf(3, 1, 2, 4, 10))
             Spacer(Modifier.height(Space.Compact))
@@ -2927,7 +4255,7 @@ private fun RatingSummaryRingBlooSection() {
 }
 
 @Composable
-private fun WaveDividerBlooSection() {
+private fun WaveDividerBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             WaveDivider()
             WaveDivider(color = colors.tertiaryContainer)
@@ -2935,19 +4263,19 @@ private fun WaveDividerBlooSection() {
 }
 
 @Composable
-private fun ImagePagerBlooSection() {
+private fun ImagePagerBlooSectionBackend() {
             ImagePager(count = 4)
        
 }
 
 @Composable
-private fun ConfettiBlooSection() {
+private fun ConfettiBlooSectionBackend() {
             Confetti()
        
 }
 
 @Composable
-private fun AchievementsQuestBlooSection() {
+private fun AchievementsQuestBlooSectionBackend() {
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 AchievementBadge(title = "First log", unlocked = true)
                 AchievementBadge(title = "10k samples", unlocked = true, icon = R.drawable.ic_speed)
@@ -2959,7 +4287,7 @@ private fun AchievementsQuestBlooSection() {
 }
 
 @Composable
-private fun ChatSeparatorsEventsBlooSection() {
+private fun ChatSeparatorsEventsBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             ChatSeparator("Today")
             ChatSeparator("New messages", unread = true)
@@ -2969,7 +4297,7 @@ private fun ChatSeparatorsEventsBlooSection() {
 }
 
 @Composable
-private fun ActivityRingsProgressBlooSection() {
+private fun ActivityRingsProgressBlooSectionBackend() {
             ActivityRings(values = listOf(0.8f, 0.45f, 0.6f, 0.3f), labels = listOf("Move", "Exercise", "Stand", "Focus"))
             Spacer(Modifier.height(Space.Compact))
             ProgressList(
@@ -2983,7 +4311,7 @@ private fun ActivityRingsProgressBlooSection() {
 }
 
 @Composable
-private fun SurfaceLevelsBlooSection() {
+private fun SurfaceLevelsBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             listOf(
                 "surfaceContainerLowest" to colors.surfaceContainerLowest,
@@ -3007,7 +4335,7 @@ private fun SurfaceLevelsBlooSection() {
 }
 
 @Composable
-private fun MusicQueueBlooSection() {
+private fun MusicQueueBlooSectionBackend() {
             MusicQueue(
                 nowPlaying = "Charging curve",
                 artist = "FNB sessions",
@@ -3017,13 +4345,13 @@ private fun MusicQueueBlooSection() {
 }
 
 @Composable
-private fun ZoomableImageBlooSection() {
+private fun ZoomableImageBlooSectionBackend() {
             ZoomableImage()
        
 }
 
 @Composable
-private fun SpeedTestCreditsBlooSection() {
+private fun SpeedTestCreditsBlooSectionBackend() {
             SpeedTestCard(downloadMbps = 92.4f, uploadMbps = 18.7f, pingMs = 14)
             Spacer(Modifier.height(Space.Small))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -3034,7 +4362,7 @@ private fun SpeedTestCreditsBlooSection() {
 }
 
 @Composable
-private fun SplashViewBlooSection() {
+private fun SplashViewBlooSectionBackend() {
             Box(Modifier.fillMaxWidth().height(220.dp)) {
                 SplashView(appName = "FNB Studio")
             }
@@ -3042,13 +4370,13 @@ private fun SplashViewBlooSection() {
 }
 
 @Composable
-private fun AdBannerBlooSection() {
+private fun AdBannerBlooSectionBackend() {
             AdBanner()
        
 }
 
 @Composable
-private fun ContrastCheckerBlooSection() {
+private fun ContrastCheckerBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             ContrastChecker(foreground = colors.onSurface, background = colors.surfaceContainerLow)
             Spacer(Modifier.height(Space.Small))
@@ -3057,7 +4385,7 @@ private fun ContrastCheckerBlooSection() {
 }
 
 @Composable
-private fun UnitConverterBlooSection() {
+private fun UnitConverterBlooSectionBackend() {
             UnitConverter(
                 groups = listOf(
                     UnitGroup(
@@ -3075,19 +4403,19 @@ private fun UnitConverterBlooSection() {
 }
 
 @Composable
-private fun BeforeAfterSliderBlooSection() {
+private fun BeforeAfterSliderBlooSectionBackend() {
             BeforeAfterSlider()
        
 }
 
 @Composable
-private fun RatingBreakdownBlooSection() {
+private fun RatingBreakdownBlooSectionBackend() {
             RatingBreakdown(countsByStar = mapOf(5 to 128, 4 to 42, 3 to 12, 2 to 5, 1 to 3))
        
 }
 
 @Composable
-private fun VerticalTimelineBlooSection() {
+private fun VerticalTimelineBlooSectionBackend() {
             VerticalTimeline(
                 steps = listOf("Order placed", "Packed", "Shipped", "Out for delivery", "Delivered"),
                 currentIndex = 2,
@@ -3096,7 +4424,7 @@ private fun VerticalTimelineBlooSection() {
 }
 
 @Composable
-private fun StopwatchTransferBlooSection() {
+private fun StopwatchTransferBlooSectionBackend() {
             StopwatchCard(elapsedMs = 83_420, laps = listOf(31_200L, 58_900L, 83_420L), running = true)
             Spacer(Modifier.height(Space.Small))
             TransferStatsCard(bytes = 1_536_000, bitrate = 2_500_000)
@@ -3104,7 +4432,7 @@ private fun StopwatchTransferBlooSection() {
 }
 
 @Composable
-private fun AvatarsBreadcrumbsBlooSection() {
+private fun AvatarsBreadcrumbsBlooSectionBackend() {
             AvatarGroup(names = listOf("Adi Perets", "Gemini AI", "Claude Code", "Pixel User", "Extra Person"))
             Spacer(Modifier.height(Space.Compact))
             BreadcrumbBar(items = listOf("Home", "Projects", "FNB58", "Core", "Components"))
@@ -3112,7 +4440,7 @@ private fun AvatarsBreadcrumbsBlooSection() {
 }
 
 @Composable
-private fun CountdownBlooSection() {
+private fun CountdownBlooSectionBackend() {
             CountdownCard(remainingMs = 90_000, label = "Flash sale ends in")
             Spacer(Modifier.height(Space.Small))
             CountdownCard(remainingMs = 0, label = "Offer")
@@ -3120,7 +4448,7 @@ private fun CountdownBlooSection() {
 }
 
 @Composable
-private fun SparkBarsFileRowBlooSection() {
+private fun SparkBarsFileRowBlooSectionBackend() {
             SparkBarChart(values = listOf(12f, 18f, 9f, 24f, 16f, 30f, 22f), labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
             Spacer(Modifier.height(Space.Compact))
             FileRow(name = "session-2026-12-23.csv", meta = "Exported 2m ago", size = "48 KB")
@@ -3128,7 +4456,7 @@ private fun SparkBarsFileRowBlooSection() {
 }
 
 @Composable
-private fun StackedBarBlooSection() {
+private fun StackedBarBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             StackedBar(
                 segments = listOf(
@@ -3142,13 +4470,13 @@ private fun StackedBarBlooSection() {
 }
 
 @Composable
-private fun SkeletonListBlooSection() {
+private fun SkeletonListBlooSectionBackend() {
             SkeletonList(rows = 3)
        
 }
 
 @Composable
-private fun ReceiptBlooSection() {
+private fun ReceiptBlooSectionBackend() {
             ReceiptCard(
                 lines = listOf(
                     ReceiptLine("FNB58 USB Tester", 5999),
@@ -3161,7 +4489,7 @@ private fun ReceiptBlooSection() {
 }
 
 @Composable
-private fun QuotaTimeAgoBlooSection() {
+private fun QuotaTimeAgoBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
             QuotaBar(usedBytes = 7_500L * 1024 * 1024 * 1024, totalBytes = 10L * 1024 * 1024 * 1024)
             Spacer(Modifier.height(Space.Small))
@@ -3170,7 +4498,7 @@ private fun QuotaTimeAgoBlooSection() {
 }
 
 @Composable
-private fun CheckoutSummaryBlooSection() {
+private fun CheckoutSummaryBlooSectionBackend() {
             CheckoutSummary(
                 items = listOf("Items (2)" to "$72.98", "Shipping" to "Free", "Tax" to "$5.84"),
                 total = "$78.82",
@@ -3179,7 +4507,7 @@ private fun CheckoutSummaryBlooSection() {
 }
 
 @Composable
-private fun SegmentedGaugeBlooSection() {
+private fun SegmentedGaugeBlooSectionBackend() {
             SegmentedGauge(label = "Battery health", value = 72f, minValue = 0f, maxValue = 100f, segments = 12)
             Spacer(Modifier.height(Space.Small))
             SegmentedGauge(label = "Thermal", value = 91f, minValue = 0f, maxValue = 100f, segments = 12)
@@ -3187,7 +4515,7 @@ private fun SegmentedGaugeBlooSection() {
 }
 
 @Composable
-private fun PromoCarouselBlooSection() {
+private fun PromoCarouselBlooSectionBackend() {
             PromoCarousel(
                 banners = listOf(
                     "Fast charging" to "Use a PD cable for best results.",
@@ -3199,7 +4527,7 @@ private fun PromoCarouselBlooSection() {
 }
 
 @Composable
-private fun OrderTrackingBlooSection() {
+private fun OrderTrackingBlooSectionBackend() {
             OrderTracking(
                 steps = buildTrackSteps(
                     listOf("Order placed", "Packed", "Shipped", "Delivered"),
@@ -3211,13 +4539,13 @@ private fun OrderTrackingBlooSection() {
 }
 
 @Composable
-private fun InvoiceBlooSection() {
+private fun InvoiceBlooSectionBackend() {
             InvoiceCard(subtotalCents = 12999, taxRatePercent = 8.25f, discountCents = 1500)
        
 }
 
 @Composable
-private fun BandwidthPriceBadgeBlooSection() {
+private fun BandwidthPriceBadgeBlooSectionBackend() {
             BandwidthMeter(usedMbps = 72.5f, limitMbps = 100f)
             Spacer(Modifier.height(Space.Compact))
             BandwidthMeter(usedMbps = 120f, limitMbps = 100f)
@@ -3227,13 +4555,13 @@ private fun BandwidthPriceBadgeBlooSection() {
 }
 
 @Composable
-private fun MiniWizardBlooSection() {
+private fun MiniWizardBlooSectionBackend() {
             MiniWizard()
        
 }
 
 @Composable
-private fun CommentThreadBlooSection() {
+private fun CommentThreadBlooSectionBackend() {
             CommentThread(
                 node = CommentNode(
                     "1", "Adi", "This component library is getting huge.",
@@ -3247,19 +4575,19 @@ private fun CommentThreadBlooSection() {
 }
 
 @Composable
-private fun UptimeBarsBlooSection() {
+private fun UptimeBarsBlooSectionBackend() {
             UptimeBars(samples = listOf(true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,true))
        
 }
 
 @Composable
-private fun MacroSummaryBlooSection() {
+private fun MacroSummaryBlooSectionBackend() {
             MacroSummary(split = MacroSplit(carbs = 45f, protein = 30f, fat = 25f))
        
 }
 
 @Composable
-private fun KanbanAudioBlooSection() {
+private fun KanbanAudioBlooSectionBackend() {
             val lanes = listOf("Todo", "Doing", "Done")
             val cards = listOf("a" to "Todo", "b" to "Doing", "c" to "Todo", "d" to "Done")
             KanbanSummary(lanes = lanes, counts = laneCounts(cards, lanes))
@@ -3269,7 +4597,7 @@ private fun KanbanAudioBlooSection() {
 }
 
 @Composable
-private fun BmiEtaBlooSection() {
+private fun BmiEtaBlooSectionBackend() {
             BmiCard(weightKg = 72f, heightCm = 178f)
             Spacer(Modifier.height(Space.Small))
             ShippingEtaCard(status = "Out for delivery", hoursRemaining = 5)
@@ -3277,13 +4605,13 @@ private fun BmiEtaBlooSection() {
 }
 
 @Composable
-private fun PollResultsBlooSection() {
+private fun PollResultsBlooSectionBackend() {
             PollResults(question = "Favorite port?", options = listOf("USB-C" to 62, "USB-A" to 18, "Lightning" to 10))
        
 }
 
 @Composable
-private fun BatteryWiFiBlooSection() {
+private fun BatteryWiFiBlooSectionBackend() {
             BatteryHealthCard(designMah = 5000, currentMah = 4320)
             Spacer(Modifier.height(Space.Small))
             WifiSignalCard(ssid = "Home Wi-Fi", dbm = -58)
@@ -3291,7 +4619,7 @@ private fun BatteryWiFiBlooSection() {
 }
 
 @Composable
-private fun SerialCsvBlooSection() {
+private fun SerialCsvBlooSectionBackend() {
             SerialCard(label = "Device serial", raw = "fnb58usbc20261223")
             Spacer(Modifier.height(Space.Small))
             CsvPreview(csv = "time,voltage,current\n0.1,5.01,1.2\n0.2,5.00,1.3\n0.3,4.99,1.4\n")
@@ -3299,7 +4627,7 @@ private fun SerialCsvBlooSection() {
 }
 
 @Composable
-private fun TierComparisonBlooSection() {
+private fun TierComparisonBlooSectionBackend() {
             TierComparison(tiers = listOf(
                 Tier("Free", "$0", listOf("Basic charts", "1 device"), false),
                 Tier("Pro", "$4/mo", listOf("All charts", "Export", "No ads"), true),
@@ -3308,7 +4636,7 @@ private fun TierComparisonBlooSection() {
 }
 
 @Composable
-private fun DownloadsBlooSection() {
+private fun DownloadsBlooSectionBackend() {
             val states = listOf(DownloadState.DONE, DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.FAILED)
             QueueSummaryCard(summary = summarizeQueue(states))
             Spacer(Modifier.height(Space.Small))
@@ -3318,7 +4646,7 @@ private fun DownloadsBlooSection() {
 }
 
 @Composable
-private fun PermissionSpeedTestBlooSection() {
+private fun PermissionSpeedTestBlooSectionBackend() {
             PermissionRationale(title = "Allow Bluetooth", reason = "Needed to connect to your FNB58 meter and read live measurements.", onAllow = {}, onDeny = {})
             Spacer(Modifier.height(Space.Small))
             SpeedTestCard(downloadMbps = 245.6f, uploadMbps = 22.3f, pingMs = 12)
@@ -3326,7 +4654,7 @@ private fun PermissionSpeedTestBlooSection() {
 }
 
 @Composable
-private fun ReleaseNotesLogsBlooSection() {
+private fun ReleaseNotesLogsBlooSectionBackend() {
             ReleaseNoteCard(version = "2.1.150", notes = listOf("More components", "More tests", "Better gallery"))
             Spacer(Modifier.height(Space.Small))
             val logs = listOf("DEBUG" to "scan started", "INFO" to "device found", "WARN" to "slow response", "ERROR" to "timeout")
@@ -3335,7 +4663,7 @@ private fun ReleaseNotesLogsBlooSection() {
 }
 
 @Composable
-private fun RetryConnectivityBlooSection() {
+private fun RetryConnectivityBlooSectionBackend() {
             RetryCard(attempt = 2, maxAttempts = 5)
             Spacer(Modifier.height(Space.Small))
             ConnectivityBanner(state = ConnState.DEGRADED)
@@ -3343,7 +4671,7 @@ private fun RetryConnectivityBlooSection() {
 }
 
 @Composable
-private fun ValidationVersionBumpBlooSection() {
+private fun ValidationVersionBumpBlooSectionBackend() {
             LoginValidationCard(email = "adi@example.com", password = "short")
             Spacer(Modifier.height(Space.Small))
             VersionBumpRow(oldCode = 153, newCode = 154)
@@ -3353,7 +4681,7 @@ private fun ValidationVersionBumpBlooSection() {
 }
 
 @Composable
-private fun SeverityBannersBlooSection() {
+private fun SeverityBannersBlooSectionBackend() {
             SeverityBanner(code = 200, message = "All systems nominal")
             Spacer(Modifier.height(Space.Small))
             SeverityBanner(code = 429, message = "Rate limit approaching")
@@ -3363,7 +4691,7 @@ private fun SeverityBannersBlooSection() {
 }
 
 @Composable
-private fun StorageAgendaBlooSection() {
+private fun StorageAgendaBlooSectionBackend() {
             StorageBreakdown(slices = listOf(StorageSlice("Photos", 3_500_000_000L), StorageSlice("Apps", 2_000_000_000L), StorageSlice("System", 1_500_000_000L)))
             Spacer(Modifier.height(Space.Small))
             AgendaCard(items = listOf("Intro" to 10, "Demo" to 45, "Q&A" to 20))
@@ -3371,19 +4699,19 @@ private fun StorageAgendaBlooSection() {
 }
 
 @Composable
-private fun CycleEtaBlooSection() {
+private fun CycleEtaBlooSectionBackend() {
             CycleEtaCard(cycles = 180, remainingBytes = 12_000_000, bytesPerSecond = 1_500_000)
        
 }
 
 @Composable
-private fun AgendaBlooSection() {
+private fun AgendaBlooSectionBackend() {
             AgendaList(events = listOf(AgendaEvent("09:00", "Standup", "Meet"), AgendaEvent("11:30", "Design review", "Room 2"), AgendaEvent("14:00", "Ship FNB Studio")))
        
 }
 
 @Composable
-private fun RecentStatusTonesBlooSection() {
+private fun RecentStatusTonesBlooSectionBackend() {
             RecentSearches(items = listOf("USB-C cable", "usb-c cable", "PD meter", "FNB58"))
             Spacer(Modifier.height(Space.Small))
             StatusToneRow(statuses = listOf("Paid", "Pending", "Offline", "Draft"))
@@ -3391,7 +4719,7 @@ private fun RecentStatusTonesBlooSection() {
 }
 
 @Composable
-private fun RiskSplitBlooSection() {
+private fun RiskSplitBlooSectionBackend() {
             RiskCard(value = 62)
             Spacer(Modifier.height(Space.Small))
             SplitBillCard(totalCents = 1000, people = 3)
@@ -3399,19 +4727,19 @@ private fun RiskSplitBlooSection() {
 }
 
 @Composable
-private fun PromoCompatibilityBlooSection() {
+private fun PromoCompatibilityBlooSectionBackend() {
             PromoCompatCard(promo = "SAVE-SUMMER", required = setOf("USB", "BLE", "NFC"), available = setOf("ble", "usb"))
        
 }
 
 @Composable
-private fun WeightedChecklistBlooSection() {
+private fun WeightedChecklistBlooSectionBackend() {
             WeightedChecklist(items = listOf(WeightedItem(3, true), WeightedItem(2, false), WeightedItem(1, true)), labels = listOf("Design", "Tests", "Docs"))
        
 }
 
 @Composable
-private fun TipPassFailBlooSection() {
+private fun TipPassFailBlooSectionBackend() {
             TipCard(billCents = 8500, tipPercent = 18, people = 3)
             Spacer(Modifier.height(Space.Small))
             PassFailCard(score = 82, threshold = 70)
@@ -3419,7 +4747,7 @@ private fun TipPassFailBlooSection() {
 }
 
 @Composable
-private fun FilesAvailabilityBlooSection() {
+private fun FilesAvailabilityBlooSectionBackend() {
             FileKindCard(names = listOf("photo.jpg", "demo.mp4", "spec.pdf", "app.apk"))
             Spacer(Modifier.height(Space.Small))
             AvailabilityCard(slots = listOf(true, false, true, true, false))
@@ -3427,13 +4755,13 @@ private fun FilesAvailabilityBlooSection() {
 }
 
 @Composable
-private fun DistanceBlooSection() {
+private fun DistanceBlooSectionBackend() {
             DistanceCard(km = 10f)
        
 }
 
 @Composable
-private fun LoanSlugBlooSection() {
+private fun LoanSlugBlooSectionBackend() {
             LoanCard(principalCents = 1_000_000, annualRatePercent = 6.5f, months = 36)
             Spacer(Modifier.height(Space.Small))
             SlugCard(input = "FNB Studio: The Ultimate Gallery!")
@@ -3441,7 +4769,7 @@ private fun LoanSlugBlooSection() {
 }
 
 @Composable
-private fun StockAgeSpeedBlooSection() {
+private fun StockAgeSpeedBlooSectionBackend() {
             StockCard(name = "FNB58 USB Tester", onHand = 3, reorderPoint = 5)
             Spacer(Modifier.height(Space.Small))
             AgeSpeedCard(birthYear = 1996, nowYear = 2026, bytesPerSecond = 12_500_000)
@@ -3449,7 +4777,7 @@ private fun StockAgeSpeedBlooSection() {
 }
 
 @Composable
-private fun RomanTempBlooSection() {
+private fun RomanTempBlooSectionBackend() {
             RomanCard(number = 2026)
             Spacer(Modifier.height(Space.Small))
             TempCard(celsius = 22.5f)
@@ -3457,7 +4785,7 @@ private fun RomanTempBlooSection() {
 }
 
 @Composable
-private fun IdPaceBlooSection() {
+private fun IdPaceBlooSectionBackend() {
             IdCard(id = "txn_1234567890abcdef1234567890")
             Spacer(Modifier.height(Space.Small))
             PaceCard(distanceKm = 5.0f, durationMinutes = 26)
@@ -3465,7 +4793,7 @@ private fun IdPaceBlooSection() {
 }
 
 @Composable
-private fun SavingsHttpBlooSection() {
+private fun SavingsHttpBlooSectionBackend() {
             SavingsCard(originalCents = 12999, saleCents = 9999)
             Spacer(Modifier.height(Space.Small))
             HttpStatusCard(codes = listOf(200, 404, 503))
@@ -3473,7 +4801,7 @@ private fun SavingsHttpBlooSection() {
 }
 
 @Composable
-private fun FuelDataCapBlooSection() {
+private fun FuelDataCapBlooSectionBackend() {
             FuelCard(distanceKm = 120f, kmPerLiter = 14.5f, priceCentsPerLiter = 459)
             Spacer(Modifier.height(Space.Small))
             DataCapCard(usedMb = 7200, capMb = 10000)
@@ -3481,7 +4809,7 @@ private fun FuelDataCapBlooSection() {
 }
 
 @Composable
-private fun PriorityNamesBlooSection() {
+private fun PriorityNamesBlooSectionBackend() {
             PriorityPresetCard(priorities = listOf(1,2,3,4), presets = listOf(30, 60, 90))
             Spacer(Modifier.height(Space.Small))
             NameColorCard(names = listOf("Adi", "Maya", "Tom", "Dana"))
@@ -3489,13 +4817,13 @@ private fun PriorityNamesBlooSection() {
 }
 
 @Composable
-private fun ShippingWeightBlooSection() {
+private fun ShippingWeightBlooSectionBackend() {
             ShippingWeightCard(actualKg = 1.2f, l = 30f, w = 20f, h = 10f)
        
 }
 
 @Composable
-private fun DiscountReadingBlooSection() {
+private fun DiscountReadingBlooSectionBackend() {
             DiscountLadderCard(originalCents = 10000, discounts = listOf(20, 10))
             Spacer(Modifier.height(Space.Small))
             ReadingFilenameCard(currentPage = 120, totalPages = 350, filename = "My Report (final).pdf", offsetMinutes = -480)
@@ -3503,7 +4831,7 @@ private fun DiscountReadingBlooSection() {
 }
 
 @Composable
-private fun CurveRenewalBlooSection() {
+private fun CurveRenewalBlooSectionBackend() {
             CurveCard(score = 88, curve = 7)
             Spacer(Modifier.height(Space.Small))
             RenewalDiffCard(nowDay = 100, renewalDay = 114, old = listOf("v1", "v2", "v3"), new = listOf("v2", "v3", "v4"))
@@ -3511,13 +4839,13 @@ private fun CurveRenewalBlooSection() {
 }
 
 @Composable
-private fun UrlHeadroomBlooSection() {
+private fun UrlHeadroomBlooSectionBackend() {
             UrlHeadroomCard(url = "https://github.com/ServerReset/FNB-Studio/releases/latest", used = 82, capacity = 100)
        
 }
 
 @Composable
-private fun CostPerDayBulkBlooSection() {
+private fun CostPerDayBulkBlooSectionBackend() {
             CostPerDayCard(totalCents = 12000, days = 30)
             Spacer(Modifier.height(Space.Small))
             BulkCard(prices = listOf("Small" to 299, "Large" to 199, "Family" to 249))
@@ -3525,31 +4853,31 @@ private fun CostPerDayBulkBlooSection() {
 }
 
 @Composable
-private fun ShelfProgressBlooSection() {
+private fun ShelfProgressBlooSectionBackend() {
             ShelfCard(donePages = listOf(100, 50, 0), totalPages = listOf(100, 200, 300), weights = listOf(500, 700, 300))
        
 }
 
 @Composable
-private fun GymVolumeBlooSection() {
+private fun GymVolumeBlooSectionBackend() {
             GymCard(sets = 5, reps = 8, weightKg = 60f)
        
 }
 
 @Composable
-private fun EntropyRsvpBlooSection() {
+private fun EntropyRsvpBlooSectionBackend() {
             EntropyRsvpCard(password = "Abcdefgh1!", responses = listOf("yes", "yes", "no", "maybe"))
        
 }
 
 @Composable
-private fun UnitPriceEtaBlooSection() {
+private fun UnitPriceEtaBlooSectionBackend() {
             UnitEtaCard(priceCents = 599, grams = 350, done = 40, total = 100, ratePerDay = 8f)
        
 }
 
 @Composable
-private fun LeaseGroceryBlooSection() {
+private fun LeaseGroceryBlooSectionBackend() {
             LeaseCard(allowed = 12000, driven = 12350, centsPerMile = 25)
             Spacer(Modifier.height(Space.Small))
             GroceryCard(subtotalCents = 8450, taxPercent = 8.75f)
@@ -3557,7 +4885,7 @@ private fun LeaseGroceryBlooSection() {
 }
 
 @Composable
-private fun WaterScoreSizeBlooSection() {
+private fun WaterScoreSizeBlooSectionBackend() {
             WaterScoreCard(mlDrunk = 1500, goalMl = 2500, home = 3, away = 2)
             Spacer(Modifier.height(Space.Small))
             SizeCard(bytes = 1_536_000)
@@ -3565,7 +4893,7 @@ private fun WaterScoreSizeBlooSection() {
 }
 
 @Composable
-private fun OccupancyBatteryEtaBlooSection() {
+private fun OccupancyBatteryEtaBlooSectionBackend() {
             OccupancyCard(occupied = 87, capacity = 100)
             Spacer(Modifier.height(Space.Small))
             BatteryEtaCard(percent = 42, drainPerHour = 12f)
@@ -3573,7 +4901,7 @@ private fun OccupancyBatteryEtaBlooSection() {
 }
 
 @Composable
-private fun IsbnCouponTrackingBlooSection() {
+private fun IsbnCouponTrackingBlooSectionBackend() {
             IsbnCouponCard(first9 = "030640615", code = "SAVE20")
             Spacer(Modifier.height(Space.Small))
             TrackingStepCard(current = 2, total = 4)
@@ -3581,79 +4909,79 @@ private fun IsbnCouponTrackingBlooSection() {
 }
 
 @Composable
-private fun HrZoneBlooSection() {
+private fun HrZoneBlooSectionBackend() {
             HrZoneCard(bpm = 152, maxHr = 190)
        
 }
 
 @Composable
-private fun RoiWpmBlooSection() {
+private fun RoiWpmBlooSectionBackend() {
             RoiWpmCard(gainCents = 15000, costCents = 10000, words = 900, minutes = 4f)
        
 }
 
 @Composable
-private fun MimeGuessBlooSection() {
+private fun MimeGuessBlooSectionBackend() {
             MimeCard(names = listOf("photo.png", "report.pdf", "song.mp3", "data.csv"))
        
 }
 
 @Composable
-private fun LtvBlooSection() {
+private fun LtvBlooSectionBackend() {
             LtvMajorityCard(loanCents = 32000000, valueCents = 40000000)
        
 }
 
 @Composable
-private fun OverlapVolumeBlooSection() {
+private fun OverlapVolumeBlooSectionBackend() {
             OverlapVolumeCard(startA = 9, durA = 3, startB = 10, durB = 4, l = 30f, w = 20f, h = 15f)
        
 }
 
 @Composable
-private fun ReadabilityMajorityBlooSection() {
+private fun ReadabilityMajorityBlooSectionBackend() {
             ReadabilityCard(words = 120, sentences = 8, syllables = 160, votes = listOf(12, 45, 30))
        
 }
 
 @Composable
-private fun RateLimitBlooSection() {
+private fun RateLimitBlooSectionBackend() {
             RateLimitCard(used = 820, limit = 1000)
        
 }
 
 @Composable
-private fun EmailComfortBlooSection() {
+private fun EmailComfortBlooSectionBackend() {
             EmailComfortCard(email = "adi.perets@example.com", celsius = 22f)
        
 }
 
 @Composable
-private fun BurnRateSeatBlooSection() {
+private fun BurnRateSeatBlooSectionBackend() {
             BurnSeatCard(spentCents = 45000, daysElapsed = 15, row = 2, col = 5)
        
 }
 
 @Composable
-private fun RmBlooSection() {
+private fun RmBlooSectionBackend() {
             OneRmCard(weightKg = 80f, reps = 5)
        
 }
 
 @Composable
-private fun ChargeWaitlistBlooSection() {
+private fun ChargeWaitlistBlooSectionBackend() {
             ChargeWaitCard(currentPercent = 35, targetPercent = 80, percentPerHour = 25f, signups = 42, capacity = 30)
        
 }
 
 @Composable
-private fun GpaInterestBlooSection() {
+private fun GpaInterestBlooSectionBackend() {
             GpaInterestCard(points = listOf(4f, 3.5f, 3f), credits = listOf(3, 4, 2), principalCents = 100000, rate = 5f, years = 3)
        
 }
 
 @Composable
-private fun UsernameColorBlooSection() {
+private fun UsernameColorBlooSectionBackend() {
             UsernameColorCard(name = "Adi_1", hex = "#3366CC")
             Spacer(Modifier.height(Space.Small))
             UsernameColorCard(name = "1 bad", hex = "#3366CC")
@@ -3661,55 +4989,55 @@ private fun UsernameColorBlooSection() {
 }
 
 @Composable
-private fun CategorySumsBlooSection() {
+private fun CategorySumsBlooSectionBackend() {
             CategorySumCard(items = listOf("Gear" to 1200, "Food" to 800, "Gear" to 300))
        
 }
 
 @Composable
-private fun RecipeCarbonBlooSection() {
+private fun RecipeCarbonBlooSectionBackend() {
             RecipeCarbonCard(amount = 200f, from = 2, to = 5, distanceKm = 12f, mode = "car")
        
 }
 
 @Composable
-private fun LatencyChunksBlooSection() {
+private fun LatencyChunksBlooSectionBackend() {
             LatencyChunksCard(ms = 42, totalBytes = 5_000_000, chunkBytes = 1024 * 1024)
        
 }
 
 @Composable
-private fun SolarMilestonesBlooSection() {
+private fun SolarMilestonesBlooSectionBackend() {
             SolarMilestoneCard(solarKwh = 12f, usedKwh = 9f, done = 7, total = 10)
        
 }
 
 @Composable
-private fun InitialsBlooSection() {
+private fun InitialsBlooSectionBackend() {
             InitialsCard(emails = listOf("adi.perets@example.com", "admin@example.com", "x@y.com"))
        
 }
 
 @Composable
-private fun SubjectStepsBlooSection() {
+private fun SubjectStepsBlooSectionBackend() {
             SubjectStepsCard(subject = "Re: Fwd: RE: Project update", steps = 8432, goal = 10000)
        
 }
 
 @Composable
-private fun ParkingSplitBlooSection() {
+private fun ParkingSplitBlooSectionBackend() {
             ParkingSplitCard(minutes = 95, centsPerHour = 600, balanceCents = 250000, monthlyRatePercent = 0.4f, paymentCents = 3500)
        
 }
 
 @Composable
-private fun DedupeNameBlooSection() {
+private fun DedupeNameBlooSectionBackend() {
             DedupeCard(name = "report.pdf", existing = listOf("report.pdf", "report (2).pdf"))
        
 }
 
 @Composable
-private fun ChipsTagsSection() {
+private fun ChipsTagsSectionBackend() {
         var chipIndex by remember { mutableIntStateOf(0) }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 listOf("QC2", "QC3", "FCP").forEachIndexed { i, label ->
@@ -3729,7 +5057,7 @@ private fun ChipsTagsSection() {
 }
 
 @Composable
-private fun ShortNavigationBarStockSection() {
+private fun ShortNavigationBarStockSectionBackend() {
         var navBarIndex by remember { mutableIntStateOf(0) }
             ShortNavigationBar {
                 listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
@@ -3746,7 +5074,7 @@ private fun ShortNavigationBarStockSection() {
 }
 
 @Composable
-private fun TagEditorBlooSection() {
+private fun TagEditorBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var tagList by remember { mutableStateOf(listOf("usb", "ble")) }
             TagEditor(tags = tagList, onTagsChange = { tagList = it })
@@ -3759,7 +5087,7 @@ private fun TagEditorBlooSection() {
 }
 
 @Composable
-private fun RatingBlooSection() {
+private fun RatingBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var rating by remember { mutableIntStateOf(3) }
             RatingStars(rating = rating, onRatingChange = { rating = it })
@@ -3768,7 +5096,7 @@ private fun RatingBlooSection() {
 }
 
 @Composable
-private fun MapPopupBlooSection() {
+private fun MapPopupBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var mapSelected by remember { mutableStateOf<String?>(null) }
             val places = remember {
@@ -3815,14 +5143,14 @@ private fun MapPopupBlooSection() {
 }
 
 @Composable
-private fun DateNavigatorBlooSection() {
+private fun DateNavigatorBlooSectionBackend() {
         var navDate by remember { mutableStateOf("2026-12-23") }
             DateNavigator(isoDate = navDate, onDateChange = { navDate = it })
         
 }
 
 @Composable
-private fun NumberPadSwatchesBlooSection() {
+private fun NumberPadSwatchesBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var padPin by remember { mutableStateOf("") }
         var swatch by remember { mutableIntStateOf(0) }
@@ -3844,7 +5172,7 @@ private fun NumberPadSwatchesBlooSection() {
 }
 
 @Composable
-private fun LanguageRowsBlooSection() {
+private fun LanguageRowsBlooSectionBackend() {
         var languageIndex by remember { mutableIntStateOf(0) }
             listOf("English" to "English", "עברית" to "Hebrew", "Español" to "Spanish").forEachIndexed { index, (label, native) ->
                 LanguageRow(language = label, nativeName = native, selected = languageIndex == index, onSelect = { languageIndex = index })
@@ -3853,14 +5181,14 @@ private fun LanguageRowsBlooSection() {
 }
 
 @Composable
-private fun InlineEditBlooSection() {
+private fun InlineEditBlooSectionBackend() {
         var editedName by remember { mutableStateOf("FNB58") }
             InlineEditRow(label = "Meter name", value = editedName, onValueChange = { editedName = it })
         
 }
 
 @Composable
-private fun EmojiPickerBlooSection() {
+private fun EmojiPickerBlooSectionBackend() {
         var emojiSel by remember { mutableStateOf<String?>(null) }
             EmojiPicker(
                 emojis = listOf("😀", "😂", "🥹", "😍", "🤔", "😎", "🥳", "😴", "🔥", "⚡", "💡", "✅"),
@@ -3871,7 +5199,7 @@ private fun EmojiPickerBlooSection() {
 }
 
 @Composable
-private fun VerticalStepperContentsBlooSection() {
+private fun VerticalStepperContentsBlooSectionBackend() {
         var tocActive by remember { mutableIntStateOf(1) }
             VerticalStepper(
                 steps = listOf("Pair the meter", "Calibrate", "Start logging"),
@@ -3888,7 +5216,7 @@ private fun VerticalStepperContentsBlooSection() {
 }
 
 @Composable
-private fun WeekStripHabitsBlooSection() {
+private fun WeekStripHabitsBlooSectionBackend() {
         var weekSel by remember { mutableStateOf("2026-12-23") }
         var habitDone by remember { mutableStateOf(setOf(0, 1, 3)) }
             WeekStrip(
@@ -3906,7 +5234,7 @@ private fun WeekStripHabitsBlooSection() {
 }
 
 @Composable
-private fun MonthCalendarBlooSection() {
+private fun MonthCalendarBlooSectionBackend() {
         var calSel by remember { mutableIntStateOf(23) }
             CalendarMonth(
                 year = 2026,
@@ -3919,7 +5247,7 @@ private fun MonthCalendarBlooSection() {
 }
 
 @Composable
-private fun CompassBatteryBlooSection() {
+private fun CompassBatteryBlooSectionBackend() {
         var heading by remember { mutableFloatStateOf(30f) }
         var batteryLevel by remember { mutableFloatStateOf(0.72f) }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
@@ -3937,7 +5265,7 @@ private fun CompassBatteryBlooSection() {
 }
 
 @Composable
-private fun ReorderableListBlooSection() {
+private fun ReorderableListBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var order by remember { mutableStateOf(listOf("Pair meter", "Calibrate", "Log session", "Export")) }
             ReorderableList(
@@ -3953,7 +5281,7 @@ private fun ReorderableListBlooSection() {
 }
 
 @Composable
-private fun SignaturePadBlooSection() {
+private fun SignaturePadBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var signed by remember { mutableStateOf(false) }
             SignaturePad(onChanged = { signed = it })
@@ -3966,7 +5294,7 @@ private fun SignaturePadBlooSection() {
 }
 
 @Composable
-private fun SurveyBlooSection() {
+private fun SurveyBlooSectionBackend() {
         var survey by remember { mutableStateOf<Int?>(null) }
             SurveyOptions(
                 question = "How do you use the gallery?",
@@ -3978,7 +5306,7 @@ private fun SurveyBlooSection() {
 }
 
 @Composable
-private fun TrimBarBlooSection() {
+private fun TrimBarBlooSectionBackend() {
         var trimStart by remember { mutableFloatStateOf(6f) }
         var trimEnd by remember { mutableFloatStateOf(42f) }
             TrimBar(start = trimStart, end = trimEnd, duration = 60f, onRangeChange = { a, b -> trimStart = a; trimEnd = b })
@@ -3986,7 +5314,7 @@ private fun TrimBarBlooSection() {
 }
 
 @Composable
-private fun HueSliderWeatherStripBlooSection() {
+private fun HueSliderWeatherStripBlooSectionBackend() {
         var hue by remember { mutableFloatStateOf(210f) }
             HueSlider(hue = hue, onHueChange = { hue = it })
             Spacer(Modifier.height(Space.Small))
@@ -4003,7 +5331,7 @@ private fun HueSliderWeatherStripBlooSection() {
 }
 
 @Composable
-private fun FieldsBlooSection() {
+private fun FieldsBlooSectionBackend() {
         var currencyText by remember { mutableStateOf("") }
         var phoneText by remember { mutableStateOf("") }
         var passwordText2 by remember { mutableStateOf("") }
@@ -4016,7 +5344,7 @@ private fun FieldsBlooSection() {
 }
 
 @Composable
-private fun SelectionListBlooSection() {
+private fun SelectionListBlooSectionBackend() {
         var selectedItems by remember { mutableStateOf(setOf(1)) }
             SelectionList(
                 items = listOf("Session 42", "Session 41", "Session 40", "Session 39"),
@@ -4027,7 +5355,7 @@ private fun SelectionListBlooSection() {
 }
 
 @Composable
-private fun SortableTableBlooSection() {
+private fun SortableTableBlooSectionBackend() {
         var sortCol by remember { mutableIntStateOf(0) }
         var sortDirection by remember { mutableStateOf(SortDir.ASC) }
             val base = listOf("Pixel" to "USB-C", "Galaxy" to "USB-C", "iPhone" to "Lightning", "Laptop" to "USB-C PD")
@@ -4046,7 +5374,7 @@ private fun SortableTableBlooSection() {
 }
 
 @Composable
-private fun SwatchesSegmentsBlooSection() {
+private fun SwatchesSegmentsBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var swatchSel by remember { mutableIntStateOf(0) }
             val swatches = Art.Swatches
@@ -4066,7 +5394,7 @@ private fun SwatchesSegmentsBlooSection() {
 }
 
 @Composable
-private fun TagsBlooSection() {
+private fun TagsBlooSectionBackend() {
         var demoTags by remember { mutableStateOf(listOf("USB-C", "PD", "Fast")) }
             TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
             Spacer(Modifier.height(Space.Small))
@@ -4079,28 +5407,28 @@ private fun TagsBlooSection() {
 }
 
 @Composable
-private fun PasswordStrengthBlooSection() {
+private fun PasswordStrengthBlooSectionBackend() {
         var pw by remember { mutableStateOf("") }
             PasswordStrengthField(value = pw, onValueChange = { pw = it })
         
 }
 
 @Composable
-private fun RatingInputBlooSection() {
+private fun RatingInputBlooSectionBackend() {
         var stars by remember { mutableIntStateOf(4) }
             RatingInput(value = stars, onValueChange = { stars = it })
         
 }
 
 @Composable
-private fun AddressFormBlooSection() {
+private fun AddressFormBlooSectionBackend() {
         var addr by remember { mutableStateOf(AddressInput("", "", "", "")) }
             AddressForm(address = addr, onAddressChange = { addr = it })
         
 }
 
 @Composable
-private fun MaskedInputsBlooSection() {
+private fun MaskedInputsBlooSectionBackend() {
         var pin by remember { mutableStateOf("") }
         var ssn by remember { mutableStateOf("") }
             MaskedInputs(pin = pin, onPinChange = { pin = it }, ssn = ssn, onSsnChange = { ssn = it })
@@ -4108,21 +5436,21 @@ private fun MaskedInputsBlooSection() {
 }
 
 @Composable
-private fun SettingsMatrixBlooSection() {
+private fun SettingsMatrixBlooSectionBackend() {
         var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
             SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
         
 }
 
 @Composable
-private fun SeatPickerBlooSection() {
+private fun SeatPickerBlooSectionBackend() {
         var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
             SeatPicker(rows = 3, cols = 6, state = seatState, onToggle = { id -> seatState = toggleSeat(seatState, id) })
         
 }
 
 @Composable
-private fun HeatmapFlagsBlooSection() {
+private fun HeatmapFlagsBlooSectionBackend() {
         var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
             CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
             Spacer(Modifier.height(Space.Compact))
@@ -4131,7 +5459,7 @@ private fun HeatmapFlagsBlooSection() {
 }
 
 @Composable
-private fun TimeSlotsBlooSection() {
+private fun TimeSlotsBlooSectionBackend() {
         val colors = MaterialTheme.colorScheme
         var slotHour by remember { mutableIntStateOf(12) }
             TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
@@ -4140,87 +5468,8 @@ private fun TimeSlotsBlooSection() {
         
 }
 
-@Stable
-class GalleryState {
-    var nps by mutableStateOf<Int?>(null)
-    var myReaction by mutableStateOf<String?>(null)
-    var glassOn by mutableStateOf(true)
-    var fabState by mutableIntStateOf(0)
-    var switchA by mutableStateOf(true)
-    var switchB by mutableStateOf(false)
-    var volts by mutableFloatStateOf(20f)
-    var text by mutableStateOf("")
-    var seg by mutableIntStateOf(1)
-    var splitResult by mutableStateOf("nothing tapped yet")
-    var menuOpen by mutableStateOf(false)
-    var tabIndex by mutableIntStateOf(0)
-    var range by mutableStateOf(10f..30f)
-    var showDialog by mutableStateOf(false)
-    var showSheet by mutableStateOf(false)
-    var checked by mutableStateOf(true)
-    var radio by mutableIntStateOf(0)
-    var showDate by mutableStateOf(false)
-    var showTime by mutableStateOf(false)
-    var showDrawer by mutableStateOf(false)
-    var fabMenuOpen by mutableStateOf(false)
-    var standaloneMenu by mutableStateOf(false)
-    var listRows by mutableStateOf(listOf("Charger A", "Charger B", "Charger C", "Charger D"))
-    var rollCount by mutableIntStateOf(7)
-    var toggleA by mutableStateOf(true)
-    var toggleB by mutableStateOf(false)
-    var dropdownOpen by mutableStateOf(false)
-    var dropdownValue by mutableStateOf("FNB58")
-    var showStockDialog by mutableStateOf(false)
-    var showBasicDialog by mutableStateOf(false)
-    var wideRailIndex by mutableIntStateOf(0)
-    var segSingle by mutableIntStateOf(0)
-    var segMulti by mutableStateOf(setOf(0))
-    var inputSelected by mutableStateOf(false)
-    var railIndex by mutableIntStateOf(0)
-    var showShortcuts by mutableStateOf(false)
-    var barTab by mutableIntStateOf(0)
-    var entranceCycle by mutableIntStateOf(0)
-    var showDeviceSheet by mutableStateOf(false)
-    var quantity by mutableIntStateOf(2)
-    var playing by mutableStateOf(false)
-    var chatText by mutableStateOf("")
-    var passwordText by mutableStateOf("")
-    var checks by mutableStateOf(setOf(0))
-    var view by mutableStateOf(GalleryView.ALL)
-    var styleMenuOpen by mutableStateOf(false)
-    var paletteOpen by mutableStateOf(false)
-    var timerRunning by mutableStateOf(false)
-    var muted by mutableStateOf(false)
-    var cameraOn by mutableStateOf(true)
-    var checkedIn by mutableStateOf(false)
-    var myVote by mutableIntStateOf(1)
-    var savingDemo by mutableStateOf(false)
-    var showProgress by mutableStateOf(false)
-    var pillTab by mutableIntStateOf(0)
-    var heroCollapse by mutableFloatStateOf(0f)
-    var page by mutableIntStateOf(3)
-    var toggleItems by mutableStateOf(listOf("Wifi only" to true, "Auto sync" to false, "Haptics" to true))
-    var thumbSel by mutableIntStateOf(0)
-    var history by mutableStateOf(listOf("charger 65w", "usb meter"))
-    var wizardStep by mutableIntStateOf(0)
-    var themeSel by mutableIntStateOf(0)
-    var recording by mutableStateOf(false)
-    var playing2 by mutableStateOf(false)
-    var playerPos by mutableIntStateOf(34)
-    var otpCode by mutableStateOf("42")
-    var expiry by mutableStateOf("")
-    var iban by mutableStateOf("")
-    var coupon by mutableStateOf("")
-    var qty by mutableIntStateOf(2)
-    var filters by mutableStateOf(setOf("USB-C"))
-    var milestones by mutableStateOf(listOf("Design" to true, "Build" to true, "Test" to false, "Ship" to false))
-}
-
 @Composable
-fun rememberGalleryState(): GalleryState = remember { GalleryState() }
-
-@Composable
-private fun FabsTapTheFabToCyclePairRecordStopSection(g: GalleryState) {
+private fun FabsTapTheFabToCyclePairRecordStopSectionBackend(g: GalleryState) {
     val hazeState = LocalGlassHazeState.current
     var glassOn by g::glassOn
     var fabState by g::fabState
@@ -4253,7 +5502,7 @@ private fun FabsTapTheFabToCyclePairRecordStopSection(g: GalleryState) {
 }
 
 @Composable
-private fun SwitchesSliderSection(g: GalleryState, modifier: Modifier) {
+private fun SwitchesSliderSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var switchA by g::switchA
     var switchB by g::switchB
@@ -4280,7 +5529,7 @@ private fun SwitchesSliderSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun TextFieldSection(g: GalleryState, modifier: Modifier) {
+private fun TextFieldSectionBackend(g: GalleryState, modifier: Modifier) {
     var text by g::text
             StudioTextField(
                 value = text, onValueChange = { text = it },
@@ -4291,7 +5540,7 @@ private fun TextFieldSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun SegmentedPressgrowthgroupSection(g: GalleryState) {
+private fun SegmentedPressgrowthgroupSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var seg by g::seg
     var checked by g::checked
@@ -4310,7 +5559,7 @@ private fun SegmentedPressgrowthgroupSection(g: GalleryState) {
 }
 
 @Composable
-private fun SplitButtonMenuSection(g: GalleryState) {
+private fun SplitButtonMenuSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
     var splitResult by g::splitResult
@@ -4344,7 +5593,7 @@ private fun SplitButtonMenuSection(g: GalleryState) {
 }
 
 @Composable
-private fun TabsStockInPageSubNavigationSection(g: GalleryState) {
+private fun TabsStockInPageSubNavigationSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
     var tabIndex by g::tabIndex
@@ -4362,7 +5611,7 @@ private fun TabsStockInPageSubNavigationSection(g: GalleryState) {
 }
 
 @Composable
-private fun RangeSliderStockSection(g: GalleryState, modifier: Modifier) {
+private fun RangeSliderStockSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var range by g::range
             Text("Range ${range.start.toInt()}–${range.endInclusive.toInt()} V", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
@@ -4377,7 +5626,7 @@ private fun RangeSliderStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun DialogSheetSection(g: GalleryState) {
+private fun DialogSheetSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var showDialog by g::showDialog
     var showSheet by g::showSheet
@@ -4393,7 +5642,7 @@ private fun DialogSheetSection(g: GalleryState) {
 }
 
 @Composable
-private fun SelectionStockCheckboxRadioSection(g: GalleryState) {
+private fun SelectionStockCheckboxRadioSectionBackend(g: GalleryState) {
     var checked by g::checked
     var radio by g::radio
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -4410,13 +5659,13 @@ private fun SelectionStockCheckboxRadioSection(g: GalleryState) {
 }
 
 @Composable
-private fun ToastAppToaststateSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun ToastAppToaststateSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             MorphButton(onClick = { onToast("Gallery toast — fired live") }) { Text("Fire toast") }
         
 }
 
 @Composable
-private fun FabMenuCustomPatternSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun FabMenuCustomPatternSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val hazeState = LocalGlassHazeState.current
     var glassOn by g::glassOn
     var fabMenuOpen by g::fabMenuOpen
@@ -4448,7 +5697,7 @@ private fun FabMenuCustomPatternSection(g: GalleryState, onToast: (String) -> Un
 }
 
 @Composable
-private fun StandaloneMenuSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun StandaloneMenuSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
     var standaloneMenu by g::standaloneMenu
@@ -4481,14 +5730,14 @@ private fun StandaloneMenuSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun NavigationDrawerStockSection(g: GalleryState) {
+private fun NavigationDrawerStockSectionBackend(g: GalleryState) {
     var showDrawer by g::showDrawer
             MorphButton(onClick = { showDrawer = true }) { Text("Open drawer") }
         
 }
 
 @Composable
-private fun ListItemsAnimatedDeleteSection(g: GalleryState, modifier: Modifier) {
+private fun ListItemsAnimatedDeleteSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var listRows by g::listRows
             val items = listRows
@@ -4522,7 +5771,7 @@ private fun ListItemsAnimatedDeleteSection(g: GalleryState, modifier: Modifier) 
 }
 
 @Composable
-private fun RollingNumberRevealTextSection(g: GalleryState) {
+private fun RollingNumberRevealTextSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
     var rollCount by g::rollCount
@@ -4539,7 +5788,7 @@ private fun RollingNumberRevealTextSection(g: GalleryState) {
 }
 
 @Composable
-private fun GlassCardShellSection(g: GalleryState, modifier: Modifier) {
+private fun GlassCardShellSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
             GlassCardShell(
                 shape = TileShape,
@@ -4559,7 +5808,7 @@ private fun GlassCardShellSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun AppBarsStockSection(g: GalleryState) {
+private fun AppBarsStockSectionBackend(g: GalleryState) {
     var text by g::text
             var appBarMenu by remember { mutableStateOf(false) }
             TopAppBar(
@@ -4596,7 +5845,7 @@ private fun AppBarsStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun SearchBarStockSection(g: GalleryState, modifier: Modifier) {
+private fun SearchBarStockSectionBackend(g: GalleryState, modifier: Modifier) {
     var text by g::text
             val searchState = rememberSearchBarState()
             val searchText = rememberTextFieldState()
@@ -4641,7 +5890,7 @@ private fun SearchBarStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun ToggleButtonGroupExpressiveSection(g: GalleryState) {
+private fun ToggleButtonGroupExpressiveSectionBackend(g: GalleryState) {
     var checked by g::checked
     var toggleA by g::toggleA
     var toggleB by g::toggleB
@@ -4661,7 +5910,7 @@ private fun ToggleButtonGroupExpressiveSection(g: GalleryState) {
 }
 
 @Composable
-private fun ExposedDropdownStockSection(g: GalleryState, modifier: Modifier) {
+private fun ExposedDropdownStockSectionBackend(g: GalleryState, modifier: Modifier) {
     var text by g::text
     var dropdownOpen by g::dropdownOpen
     var dropdownValue by g::dropdownValue
@@ -4695,7 +5944,7 @@ private fun ExposedDropdownStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun DialogVariantsStockSection(g: GalleryState) {
+private fun DialogVariantsStockSectionBackend(g: GalleryState) {
     var showSheet by g::showSheet
     var showStockDialog by g::showStockDialog
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
@@ -4706,7 +5955,7 @@ private fun DialogVariantsStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun RichTooltipStockSection(g: GalleryState) {
+private fun RichTooltipStockSectionBackend(g: GalleryState) {
     var text by g::text
             TooltipBox(
                 positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(),
@@ -4723,7 +5972,7 @@ private fun RichTooltipStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun SegmentedButtonsStockSection(g: GalleryState) {
+private fun SegmentedButtonsStockSectionBackend(g: GalleryState) {
     var checked by g::checked
     var segSingle by g::segSingle
     var segMulti by g::segMulti
@@ -4752,7 +6001,7 @@ private fun SegmentedButtonsStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun ChipsStockMoreSection(g: GalleryState, modifier: Modifier) {
+private fun ChipsStockMoreSectionBackend(g: GalleryState, modifier: Modifier) {
     var inputSelected by g::inputSelected
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 SuggestionChip(onClick = {}, label = { Text("Suggestion") })
@@ -4778,7 +6027,7 @@ private fun ChipsStockMoreSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun ProgressStockSection(g: GalleryState, modifier: Modifier) {
+private fun ProgressStockSectionBackend(g: GalleryState, modifier: Modifier) {
             LinearProgressIndicator(progress = 0.6f, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(Space.Small))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
@@ -4789,7 +6038,7 @@ private fun ProgressStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun NavigationRailStockSection(g: GalleryState, modifier: Modifier) {
+private fun NavigationRailStockSectionBackend(g: GalleryState, modifier: Modifier) {
     var railIndex by g::railIndex
             NavigationRail(modifier = Modifier.height(200.dp)) {
                 NavigationRailItem(
@@ -4815,7 +6064,7 @@ private fun NavigationRailStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun CardsStockSection(g: GalleryState, modifier: Modifier) {
+private fun CardsStockSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Space.Roomy)) {
@@ -4839,14 +6088,14 @@ private fun CardsStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun BasicAlertDialogStockSection(g: GalleryState) {
+private fun BasicAlertDialogStockSectionBackend(g: GalleryState) {
     var showBasicDialog by g::showBasicDialog
             MorphButton(onClick = { showBasicDialog = true }) { Text("BasicAlertDialog") }
         
 }
 
 @Composable
-private fun LegibleTextOnGlassBlooSection(g: GalleryState, modifier: Modifier) {
+private fun LegibleTextOnGlassBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
             Text(
@@ -4866,7 +6115,7 @@ private fun LegibleTextOnGlassBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun KeyboardShortcutsBlooSection(g: GalleryState) {
+private fun KeyboardShortcutsBlooSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var showShortcuts by g::showShortcuts
             Text(
@@ -4879,7 +6128,7 @@ private fun KeyboardShortcutsBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun MotionEntranceBlooSection(g: GalleryState, modifier: Modifier) {
+private fun MotionEntranceBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var entranceCycle by g::entranceCycle
             Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -4907,7 +6156,7 @@ private fun MotionEntranceBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun TiltBlooSection(g: GalleryState, modifier: Modifier) {
+private fun TiltBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
             val tilt = rememberTilt(active = true)
             fun fmt(v: Float) = "%.2f".format(v)
@@ -4945,7 +6194,7 @@ private fun TiltBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun ToastsPileBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun ToastsPileBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var expiry by g::expiry
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -4964,7 +6213,7 @@ private fun ToastsPileBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun DeviceSheetBlooSection(g: GalleryState) {
+private fun DeviceSheetBlooSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var showDeviceSheet by g::showDeviceSheet
             val fakeDevices = remember {
@@ -4988,7 +6237,7 @@ private fun DeviceSheetBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun LiquidGlassSurfaceBlooSection(g: GalleryState, modifier: Modifier) {
+private fun LiquidGlassSurfaceBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
             Box(
                 Modifier
@@ -5027,7 +6276,7 @@ private fun LiquidGlassSurfaceBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun IconButtonMatrixStockSection(g: GalleryState) {
+private fun IconButtonMatrixStockSectionBackend(g: GalleryState) {
     var checked by g::checked
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
@@ -5048,7 +6297,7 @@ private fun IconButtonMatrixStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun ToggleButtonsStockSection(g: GalleryState) {
+private fun ToggleButtonsStockSectionBackend(g: GalleryState) {
     var checked by g::checked
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 var c1 by remember { mutableStateOf(true) }
@@ -5062,7 +6311,7 @@ private fun ToggleButtonsStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun TabsStockVariantsSection(g: GalleryState) {
+private fun TabsStockVariantsSectionBackend(g: GalleryState) {
     var text by g::text
             var tabA by remember { mutableIntStateOf(0) }
             PrimaryTabRow(selectedTabIndex = tabA) {
@@ -5091,7 +6340,7 @@ private fun TabsStockVariantsSection(g: GalleryState) {
 }
 
 @Composable
-private fun TextFieldsStockSection(g: GalleryState, modifier: Modifier) {
+private fun TextFieldsStockSectionBackend(g: GalleryState, modifier: Modifier) {
     var text by g::text
             var tf1 by remember { mutableStateOf("Filled") }
             var tf2 by remember { mutableStateOf("Outlined") }
@@ -5101,7 +6350,7 @@ private fun TextFieldsStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun MenuItemVariantsStockSection(g: GalleryState) {
+private fun MenuItemVariantsStockSectionBackend(g: GalleryState) {
     var text by g::text
     var checked by g::checked
             Box {
@@ -5120,7 +6369,7 @@ private fun MenuItemVariantsStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun ScrollableTabRowsStockSection(g: GalleryState) {
+private fun ScrollableTabRowsStockSectionBackend(g: GalleryState) {
     var text by g::text
             var t1 by remember { mutableIntStateOf(0) }
             PrimaryScrollableTabRow(selectedTabIndex = t1) {
@@ -5138,7 +6387,7 @@ private fun ScrollableTabRowsStockSection(g: GalleryState) {
 }
 
 @Composable
-private fun FabMenuToggleStockExpressiveSection(g: GalleryState) {
+private fun FabMenuToggleStockExpressiveSectionBackend(g: GalleryState) {
     var text by g::text
     var checked by g::checked
             var fabMenuOpen by remember { mutableStateOf(false) }
@@ -5172,7 +6421,7 @@ private fun FabMenuToggleStockExpressiveSection(g: GalleryState) {
 }
 
 @Composable
-private fun ScrimStockSection(g: GalleryState, modifier: Modifier) {
+private fun ScrimStockSectionBackend(g: GalleryState, modifier: Modifier) {
             Box(Modifier.height(120.dp).fillMaxWidth()) {
                 Scrim(
                     contentDescription = "Dismiss",
@@ -5184,7 +6433,7 @@ private fun ScrimStockSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun AppBarRowColumnExpressiveSection(g: GalleryState) {
+private fun AppBarRowColumnExpressiveSectionBackend(g: GalleryState) {
     var checked by g::checked
             var pinned by remember { mutableStateOf(true) }
             AppBarRow {
@@ -5220,7 +6469,7 @@ private fun AppBarRowColumnExpressiveSection(g: GalleryState) {
 }
 
 @Composable
-private fun EmptyErrorStatesBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun EmptyErrorStatesBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             EmptyState(
                 icon = R.drawable.ic_flag,
                 title = "No logs yet",
@@ -5237,7 +6486,7 @@ private fun EmptyErrorStatesBlooSection(g: GalleryState, onToast: (String) -> Un
 }
 
 @Composable
-private fun SettingsGroupBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun SettingsGroupBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var switchA by g::switchA
     var checked by g::checked
@@ -5256,7 +6505,7 @@ private fun SettingsGroupBlooSection(g: GalleryState, onToast: (String) -> Unit)
 }
 
 @Composable
-private fun ChatBubblesBlooSection(g: GalleryState) {
+private fun ChatBubblesBlooSectionBackend(g: GalleryState) {
     var text by g::text
             MessageBubble(text = "Paired with FNB58 over Bluetooth LE.", mine = false, time = "09:41")
             MessageBubble(text = "Logging the 65 W charger now.", mine = true, time = "09:42")
@@ -5265,7 +6514,7 @@ private fun ChatBubblesBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun NoticesBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun NoticesBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var text by g::text
             InlineNotice(text = "Bluetooth permissions are granted.", tone = NoticeTone.INFO)
             InlineNotice(title = "Saved", text = "Your session was exported.", tone = NoticeTone.SUCCESS)
@@ -5275,7 +6524,7 @@ private fun NoticesBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun StatCardsBlooSection(g: GalleryState, modifier: Modifier) {
+private fun StatCardsBlooSectionBackend(g: GalleryState, modifier: Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), modifier = Modifier.fillMaxWidth()) {
                 StatCard("Power", "40.1", unit = "W", delta = 0.12f, footnote = "vs last hour", modifier = Modifier.weight(1f))
                 StatCard("Temp", "36.5", unit = "°C", delta = -0.04f, deltaGood = false, footnote = "cooling", modifier = Modifier.weight(1f))
@@ -5284,7 +6533,7 @@ private fun StatCardsBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun QuantityStepperBlooSection(g: GalleryState) {
+private fun QuantityStepperBlooSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var quantity by g::quantity
             QuantityStepper(value = quantity, onValueChange = { quantity = it }, min = 1, max = 10)
@@ -5293,13 +6542,13 @@ private fun QuantityStepperBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun PinInputBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun PinInputBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             PinInput(length = 6, onComplete = { onToast("PIN entered") })
         
 }
 
 @Composable
-private fun MediaPlayerBlooSection(g: GalleryState) {
+private fun MediaPlayerBlooSectionBackend(g: GalleryState) {
     var playing by g::playing
             MediaPlayerBar(
                 title = "Charging session",
@@ -5312,7 +6561,7 @@ private fun MediaPlayerBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun OnboardingPagerBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun OnboardingPagerBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             OnboardingPager(
                 pages = listOf(
                     OnboardingPage("Pair your meter", "Wake the FNB tester and pick it from the scan."),
@@ -5325,7 +6574,7 @@ private fun OnboardingPagerBlooSection(g: GalleryState, onToast: (String) -> Uni
 }
 
 @Composable
-private fun CodeBlockBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun CodeBlockBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             CodeBlock(
                 code = """
                     fun greet(name: String) =
@@ -5338,7 +6587,7 @@ private fun CodeBlockBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun AvatarHeaderBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun AvatarHeaderBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             AvatarHeader(name = "Adi Perets", subtitle = "Pixel 9 · 2 devices paired") {
                 MorphIconButton(onClick = { onToast("Profile") }, description = "Profile") {
                     Icon(painterResource(R.drawable.ic_settings), null)
@@ -5348,14 +6597,14 @@ private fun AvatarHeaderBlooSection(g: GalleryState, onToast: (String) -> Unit) 
 }
 
 @Composable
-private fun AvatarStackFileRowBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun AvatarStackFileRowBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             AvatarStack(names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"))
             FileRow(name = "session-2026-12-18.csv", sizeText = "12.4 KB · CSV", onRemove = { onToast("Removed") })
         
 }
 
 @Composable
-private fun DetailRowsBreadcrumbsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun DetailRowsBreadcrumbsBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             Breadcrumbs(items = listOf("Logs", "December", "Session 42"), onItemClick = { onToast("Crumb $it") })
             Spacer(Modifier.height(Space.Small))
             DetailRows(
@@ -5370,7 +6619,7 @@ private fun DetailRowsBreadcrumbsBlooSection(g: GalleryState, onToast: (String) 
 }
 
 @Composable
-private fun ChecklistBlooSection(g: GalleryState) {
+private fun ChecklistBlooSectionBackend(g: GalleryState) {
     var text by g::text
     var checked by g::checked
     var checks by g::checks
@@ -5387,7 +6636,7 @@ private fun ChecklistBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun PasswordChatInputBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun PasswordChatInputBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var chatText by g::chatText
     var passwordText by g::passwordText
             PasswordStrength(password = passwordText, onPasswordChange = { passwordText = it })
@@ -5401,7 +6650,7 @@ private fun PasswordChatInputBlooSection(g: GalleryState, onToast: (String) -> U
 }
 
 @Composable
-private fun FeedRowsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun FeedRowsBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var quantity by g::quantity
             NotificationRow(title = "Meter connected", body = "FNB58 is streaming again.", time = "now", icon = R.drawable.ic_bluetooth)
             HorizontalDivider()
@@ -5416,7 +6665,7 @@ private fun FeedRowsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun PollBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun PollBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             val votes = listOf(12, 5, 3)
             val fractions = pollFractions(votes)
             listOf("USB-C", "Bluetooth LE", "Both").forEachIndexed { index, label ->
@@ -5426,7 +6675,7 @@ private fun PollBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun CommandPaletteBlooSection(g: GalleryState) {
+private fun CommandPaletteBlooSectionBackend(g: GalleryState) {
     var paletteOpen by g::paletteOpen
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MorphButton(onClick = { paletteOpen = true }) { Text("Open palette") }
@@ -5437,7 +6686,7 @@ private fun CommandPaletteBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun PlansOrderBlooSection(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
+private fun PlansOrderBlooSectionBackend(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
     var quantity by g::quantity
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), modifier = Modifier.fillMaxWidth()) {
                 PlanCard(
@@ -5469,7 +6718,7 @@ private fun PlansOrderBlooSection(g: GalleryState, modifier: Modifier, onToast: 
 }
 
 @Composable
-private fun SignInPermissionBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun SignInPermissionBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             SignInForm(onSubmit = { _, _ -> onToast("Signed in") }, onForgot = { onToast("Forgot") })
             Spacer(Modifier.height(Space.Medium))
             PermissionCard(
@@ -5482,7 +6731,7 @@ private fun SignInPermissionBlooSection(g: GalleryState, onToast: (String) -> Un
 }
 
 @Composable
-private fun TimerCarouselBlooSection(g: GalleryState, modifier: Modifier) {
+private fun TimerCarouselBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var timerRunning by g::timerRunning
     var page by g::page
@@ -5499,7 +6748,7 @@ private fun TimerCarouselBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun HoldToConfirmSuccessBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun HoldToConfirmSuccessBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var checkedIn by g::checkedIn
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
@@ -5514,7 +6763,7 @@ private fun HoldToConfirmSuccessBlooSection(g: GalleryState, onToast: (String) -
 }
 
 @Composable
-private fun SelectionBarPhotoGridBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun SelectionBarPhotoGridBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             SelectionActionBar(
                 count = 3,
                 actions = listOf(R.drawable.ic_download to "Export", R.drawable.ic_delete to "Delete"),
@@ -5527,7 +6776,7 @@ private fun SelectionBarPhotoGridBlooSection(g: GalleryState, onToast: (String) 
 }
 
 @Composable
-private fun CallControlsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun CallControlsBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var muted by g::muted
     var cameraOn by g::cameraOn
             CallControls(
@@ -5541,7 +6790,7 @@ private fun CallControlsBlooSection(g: GalleryState, onToast: (String) -> Unit) 
 }
 
 @Composable
-private fun StickyHeadersCollapsingPanelBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun StickyHeadersCollapsingPanelBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var range by g::range
             Box(Modifier.height(220.dp)) {
                 StickyHeaderList(
@@ -5564,7 +6813,7 @@ private fun StickyHeadersCollapsingPanelBlooSection(g: GalleryState, onToast: (S
 }
 
 @Composable
-private fun VoteShareBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun VoteShareBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var myVote by g::myVote
             VoteRow(up = 128, down = 3, myVote = myVote, onVote = { myVote = it })
             Spacer(Modifier.height(Space.Small))
@@ -5580,7 +6829,7 @@ private fun VoteShareBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun CopyableTypingLoadingBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun CopyableTypingLoadingBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var savingDemo by g::savingDemo
             CopyableValue(label = "Hub address", value = "http://192.168.86.100:8791", onCopy = { onToast("Copied") })
             Spacer(Modifier.height(Space.Small))
@@ -5598,7 +6847,7 @@ private fun CopyableTypingLoadingBlooSection(g: GalleryState, onToast: (String) 
 }
 
 @Composable
-private fun ProgressDialogUpdateBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun ProgressDialogUpdateBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var showProgress by g::showProgress
             MorphButton(onClick = { showProgress = true }) { Text("Show progress") }
             Spacer(Modifier.height(Space.Small))
@@ -5612,7 +6861,7 @@ private fun ProgressDialogUpdateBlooSection(g: GalleryState, onToast: (String) -
 }
 
 @Composable
-private fun SearchHighlightBlooSection(g: GalleryState) {
+private fun SearchHighlightBlooSectionBackend(g: GalleryState) {
     var text by g::text
             SearchHighlightText(
                 text = "The charger held 20 V for ten minutes.",
@@ -5626,7 +6875,7 @@ private fun SearchHighlightBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun TransfersBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun TransfersBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             DownloadRow(name = "fnb-session-42.csv", sizeText = "2.1 MB", progress = 0.62f, onCancel = { onToast("Canceled") })
             Spacer(Modifier.height(Space.Small))
             SyncStatusRow(state = SyncState.DONE, detail = "Last sync 2 min ago")
@@ -5636,7 +6885,7 @@ private fun TransfersBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun StoriesPillTabsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun StoriesPillTabsBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var pillTab by g::pillTab
             StoryRow(
                 names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz"),
@@ -5649,7 +6898,7 @@ private fun StoriesPillTabsBlooSection(g: GalleryState, onToast: (String) -> Uni
 }
 
 @Composable
-private fun CollapsingHeroCountdownBlooSection(g: GalleryState) {
+private fun CollapsingHeroCountdownBlooSectionBackend(g: GalleryState) {
     var heroCollapse by g::heroCollapse
     var page by g::page
             CollapsingHeroHeader(title = "Session 42", subtitle = "Collapses as the page scrolls", collapse = heroCollapse)
@@ -5660,13 +6909,13 @@ private fun CollapsingHeroCountdownBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun CameraViewfinderBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun CameraViewfinderBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             CameraViewfinder(onCapture = { onToast("Captured") })
         
 }
 
 @Composable
-private fun MediaAudioVideoBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun MediaAudioVideoBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var playing by g::playing
             AudioMessageBubble(durationSec = 14, playing = false, onPlay = { onToast("Playing") })
             Spacer(Modifier.height(Space.Small))
@@ -5675,7 +6924,7 @@ private fun MediaAudioVideoBlooSection(g: GalleryState, onToast: (String) -> Uni
 }
 
 @Composable
-private fun PaginationBlooSection(g: GalleryState) {
+private fun PaginationBlooSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var page by g::page
             Pagination(current = page, total = 12, onSelect = { page = it })
@@ -5684,7 +6933,7 @@ private fun PaginationBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun ToggleGroupBlooSection(g: GalleryState) {
+private fun ToggleGroupBlooSectionBackend(g: GalleryState) {
     var checked by g::checked
     var toggleItems by g::toggleItems
             ToggleRowGroup(
@@ -5698,7 +6947,7 @@ private fun ToggleGroupBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun ThumbnailsTagCloudAvatarBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun ThumbnailsTagCloudAvatarBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var thumbSel by g::thumbSel
             MediaThumbnailStrip(count = 6, selected = thumbSel, onSelect = { thumbSel = it })
             Spacer(Modifier.height(Space.Small))
@@ -5712,7 +6961,7 @@ private fun ThumbnailsTagCloudAvatarBlooSection(g: GalleryState, onToast: (Strin
 }
 
 @Composable
-private fun SearchHistoryBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun SearchHistoryBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var history by g::history
             SearchHistory(
                 history = history,
@@ -5723,7 +6972,7 @@ private fun SearchHistoryBlooSection(g: GalleryState, onToast: (String) -> Unit)
 }
 
 @Composable
-private fun SuccessScreenBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun SuccessScreenBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             SuccessScreen(
                 title = "Session saved",
                 message = "1,204 samples exported as CSV.",
@@ -5734,14 +6983,14 @@ private fun SuccessScreenBlooSection(g: GalleryState, onToast: (String) -> Unit)
 }
 
 @Composable
-private fun WalletCardBlooSection(g: GalleryState) {
+private fun WalletCardBlooSectionBackend(g: GalleryState) {
     var expiry by g::expiry
             WalletCard(holder = "ADI PERETS", last4 = "4242", expiry = "09/28")
         
 }
 
 @Composable
-private fun ConnectionCardBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun ConnectionCardBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
             ConnectionCard(
                 name = "FNB58",
                 transport = "Bluetooth LE · 20 Hz",
@@ -5754,7 +7003,7 @@ private fun ConnectionCardBlooSection(g: GalleryState, onToast: (String) -> Unit
 }
 
 @Composable
-private fun WeatherAlbumBlooSection(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
+private fun WeatherAlbumBlooSectionBackend(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
             WeatherCard(location = "Sunnyvale", temperature = 18, condition = "Clear", high = 21, low = 11)
             Spacer(Modifier.height(Space.Compact))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
@@ -5765,7 +7014,7 @@ private fun WeatherAlbumBlooSection(g: GalleryState, modifier: Modifier, onToast
 }
 
 @Composable
-private fun KanbanBoardBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun KanbanBoardBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 KanbanColumn(
@@ -5788,7 +7037,7 @@ private fun KanbanBoardBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun ProfileCoverThemesBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun ProfileCoverThemesBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var themeSel by g::themeSel
             ProfileCoverHeader(name = "Adi Perets", subtitle = "Pixel 9 · 4 projects") {
@@ -5810,7 +7059,7 @@ private fun ProfileCoverThemesBlooSection(g: GalleryState, onToast: (String) -> 
 }
 
 @Composable
-private fun WizardCardBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun WizardCardBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var wizardStep by g::wizardStep
             WizardCard(
@@ -5833,7 +7082,7 @@ private fun WizardCardBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 }
 
 @Composable
-private fun TypographySpecimenBlooSection(g: GalleryState) {
+private fun TypographySpecimenBlooSectionBackend(g: GalleryState) {
     var text by g::text
             val typography = MaterialTheme.typography
             listOf(
@@ -5858,7 +7107,7 @@ private fun TypographySpecimenBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun IconGridBlooSection(g: GalleryState, modifier: Modifier) {
+private fun IconGridBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
             // every drawable in the app, enumerated from R at runtime
@@ -5888,7 +7137,7 @@ private fun IconGridBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun MarqueeDividerBlooSection(g: GalleryState) {
+private fun MarqueeDividerBlooSectionBackend(g: GalleryState) {
     var recording by g::recording
             MarqueeText("fnb-session-2026-12-23T12-48-00-0700-bluetooth-le-recording-with-all-groups.csv")
             Spacer(Modifier.height(Space.Compact))
@@ -5897,7 +7146,7 @@ private fun MarqueeDividerBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun CallGridBlooSection(g: GalleryState) {
+private fun CallGridBlooSectionBackend(g: GalleryState) {
     var muted by g::muted
             VideoCallGrid(
                 participants = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"),
@@ -5907,7 +7156,7 @@ private fun CallGridBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun SplitPaneBlooSection(g: GalleryState, modifier: Modifier) {
+private fun SplitPaneBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
             SplitPane(
                 left = {
@@ -5925,7 +7174,7 @@ private fun SplitPaneBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun TrendRecorderBlooSection(g: GalleryState) {
+private fun TrendRecorderBlooSectionBackend(g: GalleryState) {
     var recording by g::recording
             TrendCard(label = "Session power", value = "40.1", unit = "W", series = listOf(18f, 26f, 22f, 34f, 30f, 41f))
             Spacer(Modifier.height(Space.Small))
@@ -5938,7 +7187,7 @@ private fun TrendRecorderBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun PlayerBlooSection(g: GalleryState) {
+private fun PlayerBlooSectionBackend(g: GalleryState) {
     var playing by g::playing
     var playing2 by g::playing2
     var playerPos by g::playerPos
@@ -5955,7 +7204,7 @@ private fun PlayerBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun OtpInboxBlooSection(g: GalleryState, modifier: Modifier) {
+private fun OtpInboxBlooSectionBackend(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var otpCode by g::otpCode
             OtpCodeDisplay(code = otpCode)
@@ -5975,7 +7224,7 @@ private fun OtpInboxBlooSection(g: GalleryState, modifier: Modifier) {
 }
 
 @Composable
-private fun FaqMetricsBlooSection(g: GalleryState) {
+private fun FaqMetricsBlooSectionBackend(g: GalleryState) {
     var recording by g::recording
             FaqList(
                 items = listOf(
@@ -5992,14 +7241,14 @@ private fun FaqMetricsBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun CreditCardBlooSection(g: GalleryState) {
+private fun CreditCardBlooSectionBackend(g: GalleryState) {
     var expiry by g::expiry
             CreditCardDisplay(number = "4111111111111111", name = "ADI PERETS", expiry = "12/28")
         
 }
 
 @Composable
-private fun PaginationPageNumbersBlooSection(g: GalleryState) {
+private fun PaginationPageNumbersBlooSectionBackend(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var page by g::page
             Pagination(current = page, total = 10, onSelect = { page = it })
@@ -6009,7 +7258,7 @@ private fun PaginationPageNumbersBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun PaymentFieldsBlooSection(g: GalleryState) {
+private fun PaymentFieldsBlooSectionBackend(g: GalleryState) {
     var expiry by g::expiry
     var iban by g::iban
             PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it })
@@ -6017,42 +7266,42 @@ private fun PaymentFieldsBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun CouponBlooSection(g: GalleryState) {
+private fun CouponBlooSectionBackend(g: GalleryState) {
     var coupon by g::coupon
             CouponField(value = coupon, onValueChange = { coupon = it }, onApply = {})
         
 }
 
 @Composable
-private fun NumericStepperBlooSection(g: GalleryState) {
+private fun NumericStepperBlooSectionBackend(g: GalleryState) {
     var qty by g::qty
             NumericStepper(value = qty, onValueChange = { qty = it }, minValue = 1, maxValue = 10, label = "Quantity")
         
 }
 
 @Composable
-private fun FilterChipsBlooSection(g: GalleryState) {
+private fun FilterChipsBlooSectionBackend(g: GalleryState) {
     var filters by g::filters
             FilterChipGroup(options = listOf("USB-C", "PD", "QC", "PPS"), selected = filters, onSelectedChange = { filters = it })
         
 }
 
 @Composable
-private fun MilestonesBlooSection(g: GalleryState) {
+private fun MilestonesBlooSectionBackend(g: GalleryState) {
     var milestones by g::milestones
             MilestoneCard(title = "Release plan", items = milestones, onToggle = { i, v -> milestones = milestones.toMutableList().also { it[i] = it[i].copy(second = v) } })
         
 }
 
 @Composable
-private fun EmptyStateBlooSection(g: GalleryState) {
+private fun EmptyStateBlooSectionBackend(g: GalleryState) {
     var filters by g::filters
             EmptyStateCard(title = "No results", body = "Try a different search or clear filters.", action = "Clear filters")
         
 }
 
 @Composable
-private fun RedactionReadingBlooSection(g: GalleryState) {
+private fun RedactionReadingBlooSectionBackend(g: GalleryState) {
     var text by g::text
     var recording by g::recording
             RedactionCard(email = "adi.perets@example.com")
@@ -6062,14 +7311,14 @@ private fun RedactionReadingBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun OpsSummaryBlooSection(g: GalleryState) {
+private fun OpsSummaryBlooSectionBackend(g: GalleryState) {
     var qty by g::qty
             OpsCard(wipCount = 5, wipLimit = 5, score = 87, totalCents = 1599, qty = 3f)
         
 }
 
 @Composable
-private fun EllipsisRankBlooSection(g: GalleryState) {
+private fun EllipsisRankBlooSectionBackend(g: GalleryState) {
     var text by g::text
             EllipsisCard(text = "very-long-filename-with-important-suffix-2026-12-23.apk")
             Spacer(Modifier.height(Space.Small))
@@ -6078,73 +7327,73 @@ private fun EllipsisRankBlooSection(g: GalleryState) {
 }
 
 @Composable
-private fun SubscriptionTagsBlooSection(g: GalleryState) {
+private fun SubscriptionTagsBlooSectionBackend(g: GalleryState) {
     var text by g::text
             SubscriptionTagsCard(monthlyCents = 1299, yearlyCents = 9999, text = "Build more components for the gallery")
         
 }
 
 @Composable
-private fun TextStatsBlooSection(g: GalleryState) {
+private fun TextStatsBlooSectionBackend(g: GalleryState) {
     var text by g::text
             TextStatsCard(text = "FNB Studio is getting bigger.\nThis is the ultimate gallery.")
         
 }
 
 @Composable
-private fun TruncateDoseBlooSection(g: GalleryState) {
+private fun TruncateDoseBlooSectionBackend(g: GalleryState) {
     var text by g::text
             TruncateDoseCard(text = "Take with food and water after breakfast for best results.", startHour = 8, timesPerDay = 3)
         
 }
 
 @Composable
-private fun FabsTapTheFabToCyclePairRecordStopSection2(g: GalleryState) {
+private fun FabsTapTheFabToCyclePairRecordStopSection2Backend(g: GalleryState) {
  FabsTapTheFabToCyclePairRecordStopSection(g) 
 }
 
 @Composable
-private fun SwitchesSliderSection2(g: GalleryState, modifier: Modifier) {
+private fun SwitchesSliderSection2Backend(g: GalleryState, modifier: Modifier) {
  SwitchesSliderSection(g, modifier) 
 }
 
 @Composable
-private fun TextFieldSection2(g: GalleryState, modifier: Modifier) {
+private fun TextFieldSection2Backend(g: GalleryState, modifier: Modifier) {
  TextFieldSection(g, modifier) 
 }
 
 @Composable
-private fun SegmentedPressgrowthgroupSection2(g: GalleryState) {
+private fun SegmentedPressgrowthgroupSection2Backend(g: GalleryState) {
  SegmentedPressgrowthgroupSection(g) 
 }
 
 @Composable
-private fun SplitButtonMenuSection2(g: GalleryState) {
+private fun SplitButtonMenuSection2Backend(g: GalleryState) {
  SplitButtonMenuSection(g) 
 }
 
 @Composable
-private fun TabsStockInPageSubNavigationSection2(g: GalleryState) {
+private fun TabsStockInPageSubNavigationSection2Backend(g: GalleryState) {
  TabsStockInPageSubNavigationSection(g) 
 }
 
 @Composable
-private fun RangeSliderStockSection2(g: GalleryState, modifier: Modifier) {
+private fun RangeSliderStockSection2Backend(g: GalleryState, modifier: Modifier) {
  RangeSliderStockSection(g, modifier) 
 }
 
 @Composable
-private fun DialogSheetSection2(g: GalleryState) {
+private fun DialogSheetSection2Backend(g: GalleryState) {
  DialogSheetSection(g) 
 }
 
 @Composable
-private fun SelectionStockCheckboxRadioSection2(g: GalleryState) {
+private fun SelectionStockCheckboxRadioSection2Backend(g: GalleryState) {
  SelectionStockCheckboxRadioSection(g) 
 }
 
 @Composable
-private fun PickersStockDateTimeSection(g: GalleryState, dateState: DatePickerState, timeState: TimePickerState) {
+private fun PickersStockDateTimeSectionBackend(g: GalleryState, dateState: DatePickerState, timeState: TimePickerState) {
     val colors = MaterialTheme.colorScheme
     var showTime by g::showTime
     var showDate by g::showDate
@@ -6168,97 +7417,97 @@ private fun PickersStockDateTimeSection(g: GalleryState, dateState: DatePickerSt
 }
 
 @Composable
-private fun ToastAppToaststateSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun ToastAppToaststateSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  ToastAppToaststateSection(g, onToast) 
 }
 
 @Composable
-private fun FabMenuCustomPatternSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun FabMenuCustomPatternSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  FabMenuCustomPatternSection(g, onToast) 
 }
 
 @Composable
-private fun StandaloneMenuSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun StandaloneMenuSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  StandaloneMenuSection(g, onToast) 
 }
 
 @Composable
-private fun NavigationDrawerStockSection2(g: GalleryState) {
+private fun NavigationDrawerStockSection2Backend(g: GalleryState) {
  NavigationDrawerStockSection(g) 
 }
 
 @Composable
-private fun ListItemsAnimatedDeleteSection2(g: GalleryState, modifier: Modifier) {
+private fun ListItemsAnimatedDeleteSection2Backend(g: GalleryState, modifier: Modifier) {
  ListItemsAnimatedDeleteSection(g, modifier) 
 }
 
 @Composable
-private fun RollingNumberRevealTextSection2(g: GalleryState) {
+private fun RollingNumberRevealTextSection2Backend(g: GalleryState) {
  RollingNumberRevealTextSection(g) 
 }
 
 @Composable
-private fun GlassCardShellSection2(g: GalleryState, modifier: Modifier) {
+private fun GlassCardShellSection2Backend(g: GalleryState, modifier: Modifier) {
  GlassCardShellSection(g, modifier) 
 }
 
 @Composable
-private fun AppBarsStockSection2(g: GalleryState) {
+private fun AppBarsStockSection2Backend(g: GalleryState) {
  AppBarsStockSection(g) 
 }
 
 @Composable
-private fun SearchBarStockSection2(g: GalleryState, modifier: Modifier) {
+private fun SearchBarStockSection2Backend(g: GalleryState, modifier: Modifier) {
  SearchBarStockSection(g, modifier) 
 }
 
 @Composable
-private fun ToggleButtonGroupExpressiveSection2(g: GalleryState) {
+private fun ToggleButtonGroupExpressiveSection2Backend(g: GalleryState) {
  ToggleButtonGroupExpressiveSection(g) 
 }
 
 @Composable
-private fun ExposedDropdownStockSection2(g: GalleryState, modifier: Modifier) {
+private fun ExposedDropdownStockSection2Backend(g: GalleryState, modifier: Modifier) {
  ExposedDropdownStockSection(g, modifier) 
 }
 
 @Composable
-private fun DialogVariantsStockSection2(g: GalleryState) {
+private fun DialogVariantsStockSection2Backend(g: GalleryState) {
  DialogVariantsStockSection(g) 
 }
 
 @Composable
-private fun RichTooltipStockSection2(g: GalleryState) {
+private fun RichTooltipStockSection2Backend(g: GalleryState) {
  RichTooltipStockSection(g) 
 }
 
 @Composable
-private fun SegmentedButtonsStockSection2(g: GalleryState) {
+private fun SegmentedButtonsStockSection2Backend(g: GalleryState) {
  SegmentedButtonsStockSection(g) 
 }
 
 @Composable
-private fun ChipsStockMoreSection2(g: GalleryState, modifier: Modifier) {
+private fun ChipsStockMoreSection2Backend(g: GalleryState, modifier: Modifier) {
  ChipsStockMoreSection(g, modifier) 
 }
 
 @Composable
-private fun ProgressStockSection2(g: GalleryState, modifier: Modifier) {
+private fun ProgressStockSection2Backend(g: GalleryState, modifier: Modifier) {
  ProgressStockSection(g, modifier) 
 }
 
 @Composable
-private fun NavigationRailStockSection2(g: GalleryState, modifier: Modifier) {
+private fun NavigationRailStockSection2Backend(g: GalleryState, modifier: Modifier) {
  NavigationRailStockSection(g, modifier) 
 }
 
 @Composable
-private fun CardsStockSection2(g: GalleryState, modifier: Modifier) {
+private fun CardsStockSection2Backend(g: GalleryState, modifier: Modifier) {
  CardsStockSection(g, modifier) 
 }
 
 @Composable
-private fun WideNavigationRailStockSection(g: GalleryState, modifier: Modifier, wideRailState: WideNavigationRailState) {
+private fun WideNavigationRailStockSectionBackend(g: GalleryState, modifier: Modifier, wideRailState: WideNavigationRailState) {
     var wideRailIndex by g::wideRailIndex
             WideNavigationRail(
                 state = wideRailState,
@@ -6287,432 +7536,432 @@ private fun WideNavigationRailStockSection(g: GalleryState, modifier: Modifier, 
 }
 
 @Composable
-private fun BasicAlertDialogStockSection2(g: GalleryState) {
+private fun BasicAlertDialogStockSection2Backend(g: GalleryState) {
  BasicAlertDialogStockSection(g) 
 }
 
 @Composable
-private fun LegibleTextOnGlassBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun LegibleTextOnGlassBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  LegibleTextOnGlassBlooSection(g, modifier) 
 }
 
 @Composable
-private fun KeyboardShortcutsBlooSection2(g: GalleryState) {
+private fun KeyboardShortcutsBlooSection2Backend(g: GalleryState) {
  KeyboardShortcutsBlooSection(g) 
 }
 
 @Composable
-private fun MotionEntranceBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun MotionEntranceBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  MotionEntranceBlooSection(g, modifier) 
 }
 
 @Composable
-private fun TiltBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun TiltBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  TiltBlooSection(g, modifier) 
 }
 
 @Composable
-private fun ToastsPileBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun ToastsPileBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  ToastsPileBlooSection(g, onToast) 
 }
 
 @Composable
-private fun DeviceSheetBlooSection2(g: GalleryState) {
+private fun DeviceSheetBlooSection2Backend(g: GalleryState) {
  DeviceSheetBlooSection(g) 
 }
 
 @Composable
-private fun LiquidGlassSurfaceBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun LiquidGlassSurfaceBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  LiquidGlassSurfaceBlooSection(g, modifier) 
 }
 
 @Composable
-private fun IconButtonMatrixStockSection2(g: GalleryState) {
+private fun IconButtonMatrixStockSection2Backend(g: GalleryState) {
  IconButtonMatrixStockSection(g) 
 }
 
 @Composable
-private fun ToggleButtonsStockSection2(g: GalleryState) {
+private fun ToggleButtonsStockSection2Backend(g: GalleryState) {
  ToggleButtonsStockSection(g) 
 }
 
 @Composable
-private fun TabsStockVariantsSection2(g: GalleryState) {
+private fun TabsStockVariantsSection2Backend(g: GalleryState) {
  TabsStockVariantsSection(g) 
 }
 
 @Composable
-private fun TextFieldsStockSection2(g: GalleryState, modifier: Modifier) {
+private fun TextFieldsStockSection2Backend(g: GalleryState, modifier: Modifier) {
  TextFieldsStockSection(g, modifier) 
 }
 
 @Composable
-private fun MenuItemVariantsStockSection2(g: GalleryState) {
+private fun MenuItemVariantsStockSection2Backend(g: GalleryState) {
  MenuItemVariantsStockSection(g) 
 }
 
 @Composable
-private fun ScrollableTabRowsStockSection2(g: GalleryState) {
+private fun ScrollableTabRowsStockSection2Backend(g: GalleryState) {
  ScrollableTabRowsStockSection(g) 
 }
 
 @Composable
-private fun FabMenuToggleStockExpressiveSection2(g: GalleryState) {
+private fun FabMenuToggleStockExpressiveSection2Backend(g: GalleryState) {
  FabMenuToggleStockExpressiveSection(g) 
 }
 
 @Composable
-private fun ScrimStockSection2(g: GalleryState, modifier: Modifier) {
+private fun ScrimStockSection2Backend(g: GalleryState, modifier: Modifier) {
  ScrimStockSection(g, modifier) 
 }
 
 @Composable
-private fun AppBarRowColumnExpressiveSection2(g: GalleryState) {
+private fun AppBarRowColumnExpressiveSection2Backend(g: GalleryState) {
  AppBarRowColumnExpressiveSection(g) 
 }
 
 @Composable
-private fun EmptyErrorStatesBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun EmptyErrorStatesBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  EmptyErrorStatesBlooSection(g, onToast) 
 }
 
 @Composable
-private fun SettingsGroupBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun SettingsGroupBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  SettingsGroupBlooSection(g, onToast) 
 }
 
 @Composable
-private fun ChatBubblesBlooSection2(g: GalleryState) {
+private fun ChatBubblesBlooSection2Backend(g: GalleryState) {
  ChatBubblesBlooSection(g) 
 }
 
 @Composable
-private fun NoticesBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun NoticesBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  NoticesBlooSection(g, onToast) 
 }
 
 @Composable
-private fun StatCardsBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun StatCardsBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  StatCardsBlooSection(g, modifier) 
 }
 
 @Composable
-private fun QuantityStepperBlooSection2(g: GalleryState) {
+private fun QuantityStepperBlooSection2Backend(g: GalleryState) {
  QuantityStepperBlooSection(g) 
 }
 
 @Composable
-private fun PinInputBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun PinInputBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  PinInputBlooSection(g, onToast) 
 }
 
 @Composable
-private fun MediaPlayerBlooSection2(g: GalleryState) {
+private fun MediaPlayerBlooSection2Backend(g: GalleryState) {
  MediaPlayerBlooSection(g) 
 }
 
 @Composable
-private fun OnboardingPagerBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun OnboardingPagerBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  OnboardingPagerBlooSection(g, onToast) 
 }
 
 @Composable
-private fun CodeBlockBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun CodeBlockBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  CodeBlockBlooSection(g, onToast) 
 }
 
 @Composable
-private fun AvatarHeaderBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun AvatarHeaderBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  AvatarHeaderBlooSection(g, onToast) 
 }
 
 @Composable
-private fun AvatarStackFileRowBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun AvatarStackFileRowBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  AvatarStackFileRowBlooSection(g, onToast) 
 }
 
 @Composable
-private fun DetailRowsBreadcrumbsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun DetailRowsBreadcrumbsBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  DetailRowsBreadcrumbsBlooSection(g, onToast) 
 }
 
 @Composable
-private fun ChecklistBlooSection2(g: GalleryState) {
+private fun ChecklistBlooSection2Backend(g: GalleryState) {
  ChecklistBlooSection(g) 
 }
 
 @Composable
-private fun PasswordChatInputBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun PasswordChatInputBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  PasswordChatInputBlooSection(g, onToast) 
 }
 
 @Composable
-private fun FeedRowsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun FeedRowsBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  FeedRowsBlooSection(g, onToast) 
 }
 
 @Composable
-private fun PollBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun PollBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  PollBlooSection(g, onToast) 
 }
 
 @Composable
-private fun CommandPaletteBlooSection2(g: GalleryState) {
+private fun CommandPaletteBlooSection2Backend(g: GalleryState) {
  CommandPaletteBlooSection(g) 
 }
 
 @Composable
-private fun PlansOrderBlooSection2(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
+private fun PlansOrderBlooSection2Backend(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
  PlansOrderBlooSection(g, modifier, onToast) 
 }
 
 @Composable
-private fun SignInPermissionBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun SignInPermissionBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  SignInPermissionBlooSection(g, onToast) 
 }
 
 @Composable
-private fun TimerCarouselBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun TimerCarouselBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  TimerCarouselBlooSection(g, modifier) 
 }
 
 @Composable
-private fun HoldToConfirmSuccessBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun HoldToConfirmSuccessBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  HoldToConfirmSuccessBlooSection(g, onToast) 
 }
 
 @Composable
-private fun SelectionBarPhotoGridBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun SelectionBarPhotoGridBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  SelectionBarPhotoGridBlooSection(g, onToast) 
 }
 
 @Composable
-private fun CallControlsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun CallControlsBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  CallControlsBlooSection(g, onToast) 
 }
 
 @Composable
-private fun StickyHeadersCollapsingPanelBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun StickyHeadersCollapsingPanelBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  StickyHeadersCollapsingPanelBlooSection(g, onToast) 
 }
 
 @Composable
-private fun VoteShareBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun VoteShareBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  VoteShareBlooSection(g, onToast) 
 }
 
 @Composable
-private fun CopyableTypingLoadingBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun CopyableTypingLoadingBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  CopyableTypingLoadingBlooSection(g, onToast) 
 }
 
 @Composable
-private fun ProgressDialogUpdateBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun ProgressDialogUpdateBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  ProgressDialogUpdateBlooSection(g, onToast) 
 }
 
 @Composable
-private fun SearchHighlightBlooSection2(g: GalleryState) {
+private fun SearchHighlightBlooSection2Backend(g: GalleryState) {
  SearchHighlightBlooSection(g) 
 }
 
 @Composable
-private fun TransfersBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun TransfersBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  TransfersBlooSection(g, onToast) 
 }
 
 @Composable
-private fun StoriesPillTabsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun StoriesPillTabsBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  StoriesPillTabsBlooSection(g, onToast) 
 }
 
 @Composable
-private fun CollapsingHeroCountdownBlooSection2(g: GalleryState) {
+private fun CollapsingHeroCountdownBlooSection2Backend(g: GalleryState) {
  CollapsingHeroCountdownBlooSection(g) 
 }
 
 @Composable
-private fun CameraViewfinderBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun CameraViewfinderBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  CameraViewfinderBlooSection(g, onToast) 
 }
 
 @Composable
-private fun MediaAudioVideoBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun MediaAudioVideoBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  MediaAudioVideoBlooSection(g, onToast) 
 }
 
 @Composable
-private fun PaginationBlooSection2(g: GalleryState) {
+private fun PaginationBlooSection2Backend(g: GalleryState) {
  PaginationBlooSection(g) 
 }
 
 @Composable
-private fun ToggleGroupBlooSection2(g: GalleryState) {
+private fun ToggleGroupBlooSection2Backend(g: GalleryState) {
  ToggleGroupBlooSection(g) 
 }
 
 @Composable
-private fun ThumbnailsTagCloudAvatarBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun ThumbnailsTagCloudAvatarBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  ThumbnailsTagCloudAvatarBlooSection(g, onToast) 
 }
 
 @Composable
-private fun SearchHistoryBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun SearchHistoryBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  SearchHistoryBlooSection(g, onToast) 
 }
 
 @Composable
-private fun SuccessScreenBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun SuccessScreenBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  SuccessScreenBlooSection(g, onToast) 
 }
 
 @Composable
-private fun WalletCardBlooSection2(g: GalleryState) {
+private fun WalletCardBlooSection2Backend(g: GalleryState) {
  WalletCardBlooSection(g) 
 }
 
 @Composable
-private fun ConnectionCardBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun ConnectionCardBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  ConnectionCardBlooSection(g, onToast) 
 }
 
 @Composable
-private fun WeatherAlbumBlooSection2(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
+private fun WeatherAlbumBlooSection2Backend(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
  WeatherAlbumBlooSection(g, modifier, onToast) 
 }
 
 @Composable
-private fun KanbanBoardBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun KanbanBoardBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  KanbanBoardBlooSection(g, onToast) 
 }
 
 @Composable
-private fun ProfileCoverThemesBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun ProfileCoverThemesBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  ProfileCoverThemesBlooSection(g, onToast) 
 }
 
 @Composable
-private fun WizardCardBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+private fun WizardCardBlooSection2Backend(g: GalleryState, onToast: (String) -> Unit) {
  WizardCardBlooSection(g, onToast) 
 }
 
 @Composable
-private fun TypographySpecimenBlooSection2(g: GalleryState) {
+private fun TypographySpecimenBlooSection2Backend(g: GalleryState) {
  TypographySpecimenBlooSection(g) 
 }
 
 @Composable
-private fun IconGridBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun IconGridBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  IconGridBlooSection(g, modifier) 
 }
 
 @Composable
-private fun MarqueeDividerBlooSection2(g: GalleryState) {
+private fun MarqueeDividerBlooSection2Backend(g: GalleryState) {
  MarqueeDividerBlooSection(g) 
 }
 
 @Composable
-private fun CallGridBlooSection2(g: GalleryState) {
+private fun CallGridBlooSection2Backend(g: GalleryState) {
  CallGridBlooSection(g) 
 }
 
 @Composable
-private fun SplitPaneBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun SplitPaneBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  SplitPaneBlooSection(g, modifier) 
 }
 
 @Composable
-private fun TrendRecorderBlooSection2(g: GalleryState) {
+private fun TrendRecorderBlooSection2Backend(g: GalleryState) {
  TrendRecorderBlooSection(g) 
 }
 
 @Composable
-private fun PlayerBlooSection2(g: GalleryState) {
+private fun PlayerBlooSection2Backend(g: GalleryState) {
  PlayerBlooSection(g) 
 }
 
 @Composable
-private fun OtpInboxBlooSection2(g: GalleryState, modifier: Modifier) {
+private fun OtpInboxBlooSection2Backend(g: GalleryState, modifier: Modifier) {
  OtpInboxBlooSection(g, modifier) 
 }
 
 @Composable
-private fun FaqMetricsBlooSection2(g: GalleryState) {
+private fun FaqMetricsBlooSection2Backend(g: GalleryState) {
  FaqMetricsBlooSection(g) 
 }
 
 @Composable
-private fun CreditCardBlooSection2(g: GalleryState) {
+private fun CreditCardBlooSection2Backend(g: GalleryState) {
  CreditCardBlooSection(g) 
 }
 
 @Composable
-private fun PaginationPageNumbersBlooSection2(g: GalleryState) {
+private fun PaginationPageNumbersBlooSection2Backend(g: GalleryState) {
  PaginationPageNumbersBlooSection(g) 
 }
 
 @Composable
-private fun PaymentFieldsBlooSection2(g: GalleryState) {
+private fun PaymentFieldsBlooSection2Backend(g: GalleryState) {
  PaymentFieldsBlooSection(g) 
 }
 
 @Composable
-private fun CouponBlooSection2(g: GalleryState) {
+private fun CouponBlooSection2Backend(g: GalleryState) {
  CouponBlooSection(g) 
 }
 
 @Composable
-private fun NumericStepperBlooSection2(g: GalleryState) {
+private fun NumericStepperBlooSection2Backend(g: GalleryState) {
  NumericStepperBlooSection(g) 
 }
 
 @Composable
-private fun FilterChipsBlooSection2(g: GalleryState) {
+private fun FilterChipsBlooSection2Backend(g: GalleryState) {
  FilterChipsBlooSection(g) 
 }
 
 @Composable
-private fun MilestonesBlooSection2(g: GalleryState) {
+private fun MilestonesBlooSection2Backend(g: GalleryState) {
  MilestonesBlooSection(g) 
 }
 
 @Composable
-private fun EmptyStateBlooSection2(g: GalleryState) {
+private fun EmptyStateBlooSection2Backend(g: GalleryState) {
  EmptyStateBlooSection(g) 
 }
 
 @Composable
-private fun RedactionReadingBlooSection2(g: GalleryState) {
+private fun RedactionReadingBlooSection2Backend(g: GalleryState) {
  RedactionReadingBlooSection(g) 
 }
 
 @Composable
-private fun OpsSummaryBlooSection2(g: GalleryState) {
+private fun OpsSummaryBlooSection2Backend(g: GalleryState) {
  OpsSummaryBlooSection(g) 
 }
 
 @Composable
-private fun EllipsisRankBlooSection2(g: GalleryState) {
+private fun EllipsisRankBlooSection2Backend(g: GalleryState) {
  EllipsisRankBlooSection(g) 
 }
 
 @Composable
-private fun SubscriptionTagsBlooSection2(g: GalleryState) {
+private fun SubscriptionTagsBlooSection2Backend(g: GalleryState) {
  SubscriptionTagsBlooSection(g) 
 }
 
 @Composable
-private fun TextStatsBlooSection2(g: GalleryState) {
+private fun TextStatsBlooSection2Backend(g: GalleryState) {
  TextStatsBlooSection(g) 
 }
 
 @Composable
-private fun TruncateDoseBlooSection2(g: GalleryState) {
+private fun TruncateDoseBlooSection2Backend(g: GalleryState) {
  TruncateDoseBlooSection(g) 
 }
 
 @Composable
-private fun AdaptiveLayoutBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
+private fun AdaptiveLayoutBlooSectionBackend(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
     val colors = MaterialTheme.colorScheme
             Text(
                 "${adaptive.mode.label} · ${adaptive.widthDp.toInt()} × ${adaptive.heightDp.toInt()} dp",
@@ -6756,7 +8005,7 @@ private fun AdaptiveLayoutBlooSection(g: GalleryState, modifier: Modifier, adapt
 }
 
 @Composable
-private fun MetricTilesBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
+private fun MetricTilesBlooSectionBackend(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
     val colors = MaterialTheme.colorScheme
             val tempColor = rememberTempColor(36.5)
             val metrics: List<@Composable (Modifier) -> Unit> = listOf(
@@ -6797,7 +8046,7 @@ private fun MetricTilesBlooSection(g: GalleryState, modifier: Modifier, adaptive
 }
 
 @Composable
-private fun FloatingBarBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
+private fun FloatingBarBlooSectionBackend(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
     val colors = MaterialTheme.colorScheme
     var barTab by g::barTab
     var showShortcuts by g::showShortcuts
@@ -6860,7 +8109,7 @@ private fun FloatingBarBlooSection(g: GalleryState, modifier: Modifier, adaptive
 }
 
 @Composable
-private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgress: Animatable<Float, AnimationVector1D>, cascadeScope: CoroutineScope) {
+private fun CascadeBlooSectionBackend(g: GalleryState, modifier: Modifier, cascadeProgress: Animatable<Float, AnimationVector1D>, cascadeScope: CoroutineScope) {
     val colors = MaterialTheme.colorScheme
             val cascade = remember { newCascade { cascadeProgress.value } }
             CompositionLocalProvider(LocalCascade provides cascade) {
@@ -6892,7 +8141,7 @@ private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgr
 }
 
 @Composable
-private fun SectionHeaderReactionsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun SectionHeaderReactionsBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var myReaction by g::myReaction
             SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
             Spacer(Modifier.height(Space.Cozy))
@@ -6905,7 +8154,7 @@ private fun SectionHeaderReactionsBlooSection(g: GalleryState, onToast: (String)
 }
 
 @Composable
-private fun CoachMarkNpsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+private fun CoachMarkNpsBlooSectionBackend(g: GalleryState, onToast: (String) -> Unit) {
     var nps by g::nps
     var filters by g::filters
             CoachMark(

@@ -62,33 +62,7 @@ fun MorphButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boo
  * words of its own.
  */
 @Composable
-fun MorphIconButton(
-    onClick: () -> Unit,
-    description: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    filled: Boolean = false,
-    /** Deny emphasis (BLOO ButtonEmphasis.Deny): filled uses errorContainer/onErrorContainer. */
-    danger: Boolean = false,
-    border: BorderStroke? = null,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    MorphButton(
-        onClick = onClick,
-        modifier = modifier
-            .defaultMinSize(minWidth = Space.Broad, minHeight = Space.Broad)
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        enabled = enabled,
-        interactionSource = interactionSource,
-        containerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
-        activeContainerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
-        border = border ?: if (filled) BorderStroke(Space.Hairline, scheme.outline.copy(alpha = 0.18f)) else null,
-        contentColor = if (filled) (if (danger) scheme.onErrorContainer else scheme.onSecondaryContainer) else LocalContentColor.current,
-        contentPadding = PaddingValues(Space.None),
-    ) { content() }
-}
+fun MorphIconButton(onClick: () -> Unit, description: String, modifier: Modifier = Modifier, enabled: Boolean = true, interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }, filled: Boolean = false, danger: Boolean = false, border: BorderStroke? = null, content: @Composable RowScope.() -> Unit,) = MorphIconButtonBackend(onClick = onClick, description = description, modifier = modifier, enabled = enabled, interactionSource = interactionSource, filled = filled, danger = danger, border = border, content = content)
 
 /** What a tap on an armed-delete control does (pure, tested). */
 enum class ConfirmGateAction { ARM, CONFIRM }
@@ -241,4 +215,24 @@ fun ArmedDeleteButtonBackend(name: String, onConfirm: () -> Unit, modifier: Modi
             tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current,
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun MorphIconButtonBackend(onClick: () -> Unit, description: String, modifier: Modifier, enabled: Boolean, interactionSource: MutableInteractionSource, filled: Boolean, danger: Boolean, border: BorderStroke?, content: @Composable RowScope.() -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    MorphButton(
+        onClick = onClick,
+        modifier = modifier
+            .defaultMinSize(minWidth = Space.Broad, minHeight = Space.Broad)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        enabled = enabled,
+        interactionSource = interactionSource,
+        containerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
+        activeContainerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
+        border = border ?: if (filled) BorderStroke(Space.Hairline, scheme.outline.copy(alpha = 0.18f)) else null,
+        contentColor = if (filled) (if (danger) scheme.onErrorContainer else scheme.onSecondaryContainer) else LocalContentColor.current,
+        contentPadding = PaddingValues(Space.None),
+    ) { content() }
 }

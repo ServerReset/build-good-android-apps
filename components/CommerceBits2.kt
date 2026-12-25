@@ -75,10 +75,28 @@ fun validateAddress(a: AddressInput): List<String> {
 
 /** Receipt/breakdown card. */
 @Composable
-fun ReceiptCard(
-    lines: List<ReceiptLine>,
-    modifier: Modifier = Modifier,
-) {
+fun ReceiptCard(lines: List<ReceiptLine>, modifier: Modifier = Modifier,) = ReceiptCardBackend(lines = lines, modifier = modifier)
+
+/** Quota/usage bar. */
+@Composable
+fun QuotaBar(usedBytes: Long, totalBytes: Long, modifier: Modifier = Modifier,) = QuotaBarBackend(usedBytes = usedBytes, totalBytes = totalBytes, modifier = modifier)
+
+/** Rating input (stars as buttons). */
+@Composable
+fun RatingInput(value: Int, onValueChange: (Int) -> Unit, maxStars: Int = 5, modifier: Modifier = Modifier,) = RatingInputBackend(value = value, onValueChange = onValueChange, maxStars = maxStars, modifier = modifier)
+
+/** Address form with inline validation. */
+@Composable
+fun AddressForm(address: AddressInput, onAddressChange: (AddressInput) -> Unit, modifier: Modifier = Modifier,) = AddressFormBackend(address = address, onAddressChange = onAddressChange, modifier = modifier)
+
+/** Checkout summary. */
+@Composable
+fun CheckoutSummary(items: List<Pair<String, String>>, total: String, modifier: Modifier = Modifier,) = CheckoutSummaryBackend(items = items, total = total, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun ReceiptCardBackend(lines: List<ReceiptLine>, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {
@@ -102,13 +120,8 @@ fun ReceiptCard(
     }
 }
 
-/** Quota/usage bar. */
 @Composable
-fun QuotaBar(
-    usedBytes: Long,
-    totalBytes: Long,
-    modifier: Modifier = Modifier,
-) {
+fun QuotaBarBackend(usedBytes: Long, totalBytes: Long, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val frac = quotaFraction(usedBytes, totalBytes)
     val barColor = when {
@@ -128,14 +141,8 @@ fun QuotaBar(
     }
 }
 
-/** Rating input (stars as buttons). */
 @Composable
-fun RatingInput(
-    value: Int,
-    onValueChange: (Int) -> Unit,
-    maxStars: Int = 5,
-    modifier: Modifier = Modifier,
-) {
+fun RatingInputBackend(value: Int, onValueChange: (Int) -> Unit, maxStars: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val v = clampRating(value, maxStars)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -149,13 +156,8 @@ fun RatingInput(
     }
 }
 
-/** Address form with inline validation. */
 @Composable
-fun AddressForm(
-    address: AddressInput,
-    onAddressChange: (AddressInput) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun AddressFormBackend(address: AddressInput, onAddressChange: (AddressInput) -> Unit, modifier: Modifier) {
     val errors = validateAddress(address)
     Column(modifier.fillMaxWidth()) {
         androidx.compose.material3.OutlinedTextField(value = address.line1, onValueChange = { onAddressChange(address.copy(line1 = it)) }, label = { Text("Address line") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -175,13 +177,8 @@ fun AddressForm(
     }
 }
 
-/** Checkout summary. */
 @Composable
-fun CheckoutSummary(
-    items: List<Pair<String, String>>,
-    total: String,
-    modifier: Modifier = Modifier,
-) {
+fun CheckoutSummaryBackend(items: List<Pair<String, String>>, total: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.Roomy)) {

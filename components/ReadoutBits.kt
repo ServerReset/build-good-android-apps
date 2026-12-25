@@ -62,30 +62,7 @@ fun SignalBars(rssi: Int, modifier: Modifier = Modifier) = SignalBarsBackend(rss
 
 /** Today's weather in one line of a dashboard. [WeatherNow] is the full screen's version. */
 @Composable
-fun WeatherCard(
-    location: String,
-    temperature: Int,
-    condition: String,
-    high: Int,
-    low: Int,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int = R.drawable.ic_sunny,
-) {
-    val c = MaterialTheme.colorScheme
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(Space.Wide)
-            .semantics(mergeDescendants = true) { },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
-    ) {
-        ShapeBadge(icon, shape = MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = Space.Vast)
-        Column(Modifier.weight(1f)) {
-            Text(location, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(condition, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-            Text("High $high°, low $low°", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-        }
-        Text("$temperature°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-    }
-}
+fun WeatherCard(location: String, temperature: Int, condition: String, high: Int, low: Int, modifier: Modifier = Modifier, @DrawableRes icon: Int = R.drawable.ic_sunny,) = WeatherCardBackend(location = location, temperature = temperature, condition = condition, high = high, low = low, modifier = modifier, icon = icon)
 
 /** A square of artwork with its title. The whole tile plays. */
 @Composable
@@ -203,5 +180,25 @@ fun QuestCardBackend(level: Int, xp: Int, xpToNext: Int, modifier: Modifier) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(part).clip(CircleShape).background(c.primary))
             }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun WeatherCardBackend(location: String, temperature: Int, condition: String, high: Int, low: Int, modifier: Modifier, icon: Int) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(Space.Wide)
+            .semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
+    ) {
+        ShapeBadge(icon, shape = MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = Space.Vast)
+        Column(Modifier.weight(1f)) {
+            Text(location, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(condition, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Text("High $high°, low $low°", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+        }
+        Text("$temperature°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
     }
 }

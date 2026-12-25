@@ -81,84 +81,15 @@ fun ShapeBurst(state: BurstState, modifier: Modifier = Modifier, pieces: Int = 2
 
 /** The extra-large button: one per screen, for the moment that deserves it. With [celebrate], pressing it throws shapes. */
 @Composable
-fun BigAction(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
-    tone: GlassTone = GlassTone.PROMINENT,
-    celebrate: Boolean = false,
-) {
-    val burst = remember { BurstState() }
-    Box(modifier.zIndex(1f), contentAlignment = Alignment.Center) {
-        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), tone), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp), onClick = { if (celebrate) burst.fire(); onClick() }) {
-            Row(Modifier.padding(horizontal = Space.Airy, vertical = Space.Wide), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
-                if (icon != null) Icon(painterResource(icon), null, Modifier.size(36.dp))
-                Text(label, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            }
-        }
-        ShapeBurst(burst, Modifier.matchParentSize(), reach = 170.dp)
-    }
-}
+fun BigAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, tone: GlassTone = GlassTone.PROMINENT, celebrate: Boolean = false,) = BigActionBackend(label = label, onClick = onClick, modifier = modifier, icon = icon, tone = tone, celebrate = celebrate)
 
 /** One main action joined to a menu of its cousins. The arrow half rounds off into a circle while the menu is open. */
 @Composable
-fun SplitAction(
-    label: String,
-    onClick: () -> Unit,
-    more: List<GlassMenuItem>,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
-    tone: GlassTone = GlassTone.PROMINENT,
-    moreLabel: String = "More options",
-) {
-    var open by remember { mutableStateOf(false) }
-    val f by animateFloatAsState(if (open) 1f else 0f, motion(Feel.EXPRESSIVE), label = "split")
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone), modifier = Modifier.weight(1f, fill = false).heightIn(min = 60.dp), elevation = Space.Snug, onClick = onClick) {
-            Row(Modifier.padding(start = Space.Loose, end = 18.dp, top = Space.Medium, bottom = Space.Medium), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
-                if (icon != null) Icon(painterResource(icon), null, Modifier.size(Space.Loose))
-                Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        GlassMenu(open, { open = false }, more) {
-            val seam = (8f + 22f * f).coerceAtLeast(0f).dp
-            GlassPanel(style = glass(RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone), modifier = Modifier.size(60.dp), elevation = Space.Snug, onClick = { open = !open }, contentDescription = moreLabel) {
-                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), null, Modifier.size(Space.Deep).graphicsLayer { rotationZ = 180f * f })
-            }
-        }
-    }
-}
+fun SplitAction(label: String, onClick: () -> Unit, more: List<GlassMenuItem>, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, tone: GlassTone = GlassTone.PROMINENT, moreLabel: String = "More options",) = SplitActionBackend(label = label, onClick = onClick, more = more, modifier = modifier, icon = icon, tone = tone, moreLabel = moreLabel)
 
 /** An on/off icon that changes shape, colour and angle at once: off is a circle, on is whatever [shape] you give it. */
 @Composable
-fun ShapeToggle(
-    @DrawableRes icon: Int,
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    shape: RoundedPolygon = MaterialShapes.Cookie9Sided,
-    size: Dp = 72.dp,
-) {
-    val c = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val pressed by interaction.collectIsPressedAsState()
-    val on by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "toggleOn")
-    val held by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.QUICK), label = "toggleHeld")
-    val fill by animateColorAsState(if (checked) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "toggleFill")
-    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "toggleInk")
-    Box(
-        modifier.size(size)
-            .toggleable(checked, interaction, null, role = Role.Switch, onValueChange = onCheckedChange)
-            .semantics { contentDescription = label }
-            .focusRing(focused, CircleShape)
-            .graphicsLayer { val s = 1f - 0.12f * held; scaleX = s; scaleY = s }
-            .clip(MorphShape(rememberMorph(MaterialShapes.Circle, shape), on, 90f * (on - 1f))).background(fill),
-        contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(icon), null, Modifier.size(size * 0.42f), tint = ink) }
-}
+fun ShapeToggle(@DrawableRes icon: Int, label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, shape: RoundedPolygon = MaterialShapes.Cookie9Sided, size: Dp = 72.dp,) = ShapeToggleBackend(icon = icon, label = label, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, shape = shape, size = size)
 
 // ---- Reacting --------------------------------------------------------------------
 
@@ -615,4 +546,61 @@ fun WavyBarBackend(progress: Float, modifier: Modifier, label: String?) {
         }
         drawPath(path, c.primary, style = Stroke(th, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun BigActionBackend(label: String, onClick: () -> Unit, modifier: Modifier, icon: Int?, tone: GlassTone, celebrate: Boolean) {
+    val burst = remember { BurstState() }
+    Box(modifier.zIndex(1f), contentAlignment = Alignment.Center) {
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), tone), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp), onClick = { if (celebrate) burst.fire(); onClick() }) {
+            Row(Modifier.padding(horizontal = Space.Airy, vertical = Space.Wide), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(36.dp))
+                Text(label, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            }
+        }
+        ShapeBurst(burst, Modifier.matchParentSize(), reach = 170.dp)
+    }
+}
+
+@Composable
+fun SplitActionBackend(label: String, onClick: () -> Unit, more: List<GlassMenuItem>, modifier: Modifier, icon: Int?, tone: GlassTone, moreLabel: String) {
+    var open by remember { mutableStateOf(false) }
+    val f by animateFloatAsState(if (open) 1f else 0f, motion(Feel.EXPRESSIVE), label = "split")
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone), modifier = Modifier.weight(1f, fill = false).heightIn(min = 60.dp), elevation = Space.Snug, onClick = onClick) {
+            Row(Modifier.padding(start = Space.Loose, end = 18.dp, top = Space.Medium, bottom = Space.Medium), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(Space.Loose))
+                Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        GlassMenu(open, { open = false }, more) {
+            val seam = (8f + 22f * f).coerceAtLeast(0f).dp
+            GlassPanel(style = glass(RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone), modifier = Modifier.size(60.dp), elevation = Space.Snug, onClick = { open = !open }, contentDescription = moreLabel) {
+                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), null, Modifier.size(Space.Deep).graphicsLayer { rotationZ = 180f * f })
+            }
+        }
+    }
+}
+
+@Composable
+fun ShapeToggleBackend(icon: Int, label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier, shape: RoundedPolygon, size: Dp) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val on by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "toggleOn")
+    val held by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.QUICK), label = "toggleHeld")
+    val fill by animateColorAsState(if (checked) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "toggleFill")
+    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "toggleInk")
+    Box(
+        modifier.size(size)
+            .toggleable(checked, interaction, null, role = Role.Switch, onValueChange = onCheckedChange)
+            .semantics { contentDescription = label }
+            .focusRing(focused, CircleShape)
+            .graphicsLayer { val s = 1f - 0.12f * held; scaleX = s; scaleY = s }
+            .clip(MorphShape(rememberMorph(MaterialShapes.Circle, shape), on, 90f * (on - 1f))).background(fill),
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), null, Modifier.size(size * 0.42f), tint = ink) }
 }

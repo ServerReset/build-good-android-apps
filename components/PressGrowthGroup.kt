@@ -125,127 +125,7 @@ private class PressGroupCache {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PressGrowthGroup(
-    modifier: Modifier = Modifier,
-    spacing: Dp = Space.Snug,
-    lineSpacing: Dp = spacing,
-    /** Break onto balanced lines when the group does not fit. Connected clusters pass false. */
-    wrap: Boolean = true,
-    /** Drop every label on a line together (a connected cluster reads as one set). */
-    collapseTogether: Boolean = false,
-    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    content: @Composable PressGrowthGroupScope.() -> Unit,
-) {
-    val density = LocalDensity.current
-    val gapPx = with(density) { spacing.roundToPx() }
-    val lineGapPx = with(density) { lineSpacing.roundToPx() }
-    val returnMarginPx = with(density) { SymbolReturnMargin.roundToPx() }
-    val cache = remember { PressGroupCache() }
-    Layout(
-        content = { PressGrowthGroupScope().content() },
-        modifier = modifier,
-        measurePolicy = { measurables: List<Measurable>, constraints: Constraints ->
-            val n = measurables.size
-            if (n == 0) return@Layout layout(0, 0) {}
-            val memberIdx = measurables.indices.toList()
-            val h = if (constraints.hasBoundedHeight) constraints.maxHeight else 0
-            val basisFull = IntArray(n) { measurables[it].maxIntrinsicWidth(h).coerceAtLeast(0) }
-            val compact = IntArray(n) { measurables[it].minIntrinsicWidth(h).coerceAtLeast(0) }
-            val press = FloatArray(n) { i ->
-                (measurables[i].parentData as? PressGrowthData)?.pressFraction?.invoke() ?: 0f
-            }
-            val weights = FloatArray(n) { i ->
-                (measurables[i].parentData as? PressGrowthData)?.weight ?: 0f
-            }
-            val fillMode = weights.any { it > 0f }
-            val resting = press.all { it == 0f }
-
-            // Line breaks from resting (content + reserve) widths, balanced like BLOO.
-            val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
-            val natFull = IntArray(n) { i ->
-                val reserve = seamPressReserve(memberIdx, basisFull)
-                basisFull[i] + reserve[i]
-            }
-            val lines: List<IntArray> = if (!wrap || maxW == Int.MAX_VALUE) {
-                listOf(IntArray(n) { it })
-            } else if (cache.linesFor == maxW && cache.lines != null && cache.lines!!.sumOf { it.size } == n) {
-                cache.lines!!
-            } else {
-                balancedLineBreaks(natFull, gapPx, maxW).also {
-                    cache.lines = it
-                    cache.linesFor = maxW
-                    cache.decided.clear()
-                }
-            }
-
-            val handedWidth = constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth
-            var totalHeight = 0
-            var widestLine = 0
-            // Final (placeable, x, y) per child, filled line by line.
-            val finals = arrayOfNulls<Triple<androidx.compose.ui.layout.Placeable, Int, Int>>(n)
-            lines.forEachIndexed { li, line ->
-                val lineList = line.toList()
-                val gapsLine = gapPx * (lineList.size - 1).coerceAtLeast(0)
-                val room = if (constraints.hasBoundedWidth) (maxW - gapsLine).coerceAtLeast(0) else Int.MAX_VALUE
-
-                // Symbol-only decision: made at rest, held through presses.
-                val decidedLine: BooleanArray = if (resting) {
-                    val prior = cache.decided[li]
-                    val margin = if (prior != null && prior.any { it }) returnMarginPx else 0
-                    chooseSymbolOnly(lineList, basisFull, compact, room, margin).also { d ->
-                        if (collapseTogether && d.any { it }) d.fill(true)
-                        cache.decided[li] = d
-                    }
-                } else {
-                    cache.decided[li] ?: BooleanArray(n)
-                }
-                val basisLine = IntArray(n) { i -> if (decidedLine[i]) compact[i] else basisFull[i] }
-
-                val base = DoubleArray(n)
-                val totalLine: Int
-                if (fillMode && constraints.hasBoundedWidth) {
-                    totalLine = room
-                    waterFillShares(lineList, weights, basisLine, totalLine, base)
-                } else {
-                    val reserve = seamPressReserve(lineList, basisLine)
-                    for (i in lineList) base[i] = (basisLine[i] + reserve[i]).toDouble()
-                    totalLine = lineList.sumOf { base[it].roundToInt() }
-                }
-                val exact = redistributeForPress(lineList, base, basisLine, press)
-                clampLineToBudget(lineList, exact, basisLine, totalLine)
-                val widths = largestRemainderWidths(lineList, exact, totalLine)
-
-                var lineHeight = 0
-                val lineMeasured = ArrayList<Pair<Int, androidx.compose.ui.layout.Placeable>>(lineList.size)
-                var x = 0
-                for (i in lineList) {
-                    val p = measurables[i].measure(
-                        constraints.copy(minWidth = widths[i], maxWidth = widths[i], minHeight = 0),
-                    )
-                    lineHeight = maxOf(lineHeight, p.height)
-                    lineMeasured += i to p
-                    finals[i] = Triple(p, x, totalHeight)
-                    x += p.width + gapPx
-                }
-                widestLine = maxOf(widestLine, x - if (lineList.isEmpty()) 0 else gapPx)
-                for ((idx, p) in lineMeasured) {
-                    finals[idx] = Triple(p, finals[idx]!!.second, totalHeight + verticalAlignment.align(p.height, lineHeight))
-                }
-                totalHeight += lineHeight
-                if (li < lines.size - 1) totalHeight += lineGapPx
-            }
-
-            val groupHeight = totalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
-            val groupWidth = if (handedWidth) constraints.maxWidth else widestLine.coerceIn(constraints.minWidth, constraints.maxWidth)
-            layout(groupWidth, groupHeight) {
-                for (i in memberIdx) {
-                    val (p, px, py) = finals[i]!!
-                    p.placeRelative(px, py)
-                }
-            }
-        },
-    )
-}
+fun PressGrowthGroup(modifier: Modifier = Modifier, spacing: Dp = Space.Snug, lineSpacing: Dp = spacing, wrap: Boolean = true, collapseTogether: Boolean = false, verticalAlignment: Alignment.Vertical = Alignment.CenterVertically, content: @Composable PressGrowthGroupScope.() -> Unit,) = PressGrowthGroupBackend(modifier = modifier, spacing = spacing, lineSpacing = lineSpacing, wrap = wrap, collapseTogether = collapseTogether, verticalAlignment = verticalAlignment, content = content)
 
 /** Shares [total] by weight; members whose content exceeds their share keep their basis. */
 private fun waterFillShares(memberIdx: List<Int>, weights: FloatArray, basis: IntArray, total: Int, base: DoubleArray) {
@@ -516,6 +396,121 @@ private fun MorphLabelBackend(icon: @Composable () -> Unit, label: String) {
                     measurables: List<IntrinsicMeasurable>,
                     width: Int,
                 ): Int = measurables.maxOf { it.maxIntrinsicHeight(width) }
+            }
+        },
+    )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PressGrowthGroupBackend(modifier: Modifier, spacing: Dp, lineSpacing: Dp, wrap: Boolean, collapseTogether: Boolean, verticalAlignment: Alignment.Vertical, content: @Composable PressGrowthGroupScope.() -> Unit) {
+    val density = LocalDensity.current
+    val gapPx = with(density) { spacing.roundToPx() }
+    val lineGapPx = with(density) { lineSpacing.roundToPx() }
+    val returnMarginPx = with(density) { SymbolReturnMargin.roundToPx() }
+    val cache = remember { PressGroupCache() }
+    Layout(
+        content = { PressGrowthGroupScope().content() },
+        modifier = modifier,
+        measurePolicy = { measurables: List<Measurable>, constraints: Constraints ->
+            val n = measurables.size
+            if (n == 0) return@Layout layout(0, 0) {}
+            val memberIdx = measurables.indices.toList()
+            val h = if (constraints.hasBoundedHeight) constraints.maxHeight else 0
+            val basisFull = IntArray(n) { measurables[it].maxIntrinsicWidth(h).coerceAtLeast(0) }
+            val compact = IntArray(n) { measurables[it].minIntrinsicWidth(h).coerceAtLeast(0) }
+            val press = FloatArray(n) { i ->
+                (measurables[i].parentData as? PressGrowthData)?.pressFraction?.invoke() ?: 0f
+            }
+            val weights = FloatArray(n) { i ->
+                (measurables[i].parentData as? PressGrowthData)?.weight ?: 0f
+            }
+            val fillMode = weights.any { it > 0f }
+            val resting = press.all { it == 0f }
+
+            // Line breaks from resting (content + reserve) widths, balanced like BLOO.
+            val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
+            val natFull = IntArray(n) { i ->
+                val reserve = seamPressReserve(memberIdx, basisFull)
+                basisFull[i] + reserve[i]
+            }
+            val lines: List<IntArray> = if (!wrap || maxW == Int.MAX_VALUE) {
+                listOf(IntArray(n) { it })
+            } else if (cache.linesFor == maxW && cache.lines != null && cache.lines!!.sumOf { it.size } == n) {
+                cache.lines!!
+            } else {
+                balancedLineBreaks(natFull, gapPx, maxW).also {
+                    cache.lines = it
+                    cache.linesFor = maxW
+                    cache.decided.clear()
+                }
+            }
+
+            val handedWidth = constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth
+            var totalHeight = 0
+            var widestLine = 0
+            // Final (placeable, x, y) per child, filled line by line.
+            val finals = arrayOfNulls<Triple<androidx.compose.ui.layout.Placeable, Int, Int>>(n)
+            lines.forEachIndexed { li, line ->
+                val lineList = line.toList()
+                val gapsLine = gapPx * (lineList.size - 1).coerceAtLeast(0)
+                val room = if (constraints.hasBoundedWidth) (maxW - gapsLine).coerceAtLeast(0) else Int.MAX_VALUE
+
+                // Symbol-only decision: made at rest, held through presses.
+                val decidedLine: BooleanArray = if (resting) {
+                    val prior = cache.decided[li]
+                    val margin = if (prior != null && prior.any { it }) returnMarginPx else 0
+                    chooseSymbolOnly(lineList, basisFull, compact, room, margin).also { d ->
+                        if (collapseTogether && d.any { it }) d.fill(true)
+                        cache.decided[li] = d
+                    }
+                } else {
+                    cache.decided[li] ?: BooleanArray(n)
+                }
+                val basisLine = IntArray(n) { i -> if (decidedLine[i]) compact[i] else basisFull[i] }
+
+                val base = DoubleArray(n)
+                val totalLine: Int
+                if (fillMode && constraints.hasBoundedWidth) {
+                    totalLine = room
+                    waterFillShares(lineList, weights, basisLine, totalLine, base)
+                } else {
+                    val reserve = seamPressReserve(lineList, basisLine)
+                    for (i in lineList) base[i] = (basisLine[i] + reserve[i]).toDouble()
+                    totalLine = lineList.sumOf { base[it].roundToInt() }
+                }
+                val exact = redistributeForPress(lineList, base, basisLine, press)
+                clampLineToBudget(lineList, exact, basisLine, totalLine)
+                val widths = largestRemainderWidths(lineList, exact, totalLine)
+
+                var lineHeight = 0
+                val lineMeasured = ArrayList<Pair<Int, androidx.compose.ui.layout.Placeable>>(lineList.size)
+                var x = 0
+                for (i in lineList) {
+                    val p = measurables[i].measure(
+                        constraints.copy(minWidth = widths[i], maxWidth = widths[i], minHeight = 0),
+                    )
+                    lineHeight = maxOf(lineHeight, p.height)
+                    lineMeasured += i to p
+                    finals[i] = Triple(p, x, totalHeight)
+                    x += p.width + gapPx
+                }
+                widestLine = maxOf(widestLine, x - if (lineList.isEmpty()) 0 else gapPx)
+                for ((idx, p) in lineMeasured) {
+                    finals[idx] = Triple(p, finals[idx]!!.second, totalHeight + verticalAlignment.align(p.height, lineHeight))
+                }
+                totalHeight += lineHeight
+                if (li < lines.size - 1) totalHeight += lineGapPx
+            }
+
+            val groupHeight = totalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
+            val groupWidth = if (handedWidth) constraints.maxWidth else widestLine.coerceIn(constraints.minWidth, constraints.maxWidth)
+            layout(groupWidth, groupHeight) {
+                for (i in memberIdx) {
+                    val (p, px, py) = finals[i]!!
+                    p.placeRelative(px, py)
+                }
             }
         },
     )

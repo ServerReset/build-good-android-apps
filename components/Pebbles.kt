@@ -167,43 +167,7 @@ private val PebbleRadius = Space.Airy
  * after another once there is room for them.
  */
 @Composable
-fun Pebble(
-    title: String,
-    @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-    summary: String? = null,
-    expanded: Boolean = false,
-    /** Null for a pebble that never opens: a row of controls on glass. */
-    onToggle: (() -> Unit)? = null,
-    actions: List<ClusterButton> = emptyList(),
-    tone: ShapeTone = ShapeTone.TERTIARY,
-    /** The badge behind the icon. It turns and bursts as the pebble opens. */
-    shape: androidx.graphics.shapes.RoundedPolygon = androidx.compose.material3.MaterialShapes.Cookie9Sided,
-    content: @Composable () -> Unit = {},
-) {
-    val excite by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "pebbleBadge")
-    var header by remember { mutableIntStateOf(0) }
-    var chevron by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val pill = if (header > 0) with(density) { (header / 2f).toDp() } else Space.Gap
-    // Rounds off to its own header, so shut it is exactly a pill whatever the type size.
-    val corner by animateDpAsState(if (expanded || chevron) PebbleRadius else maxOf(pill, PebbleRadius), if (expanded) motion(Feel.EXPRESSIVE) else motion(Feel.BROAD), label = "pebbleCorner")
-    GlassPanel(style = glass(RoundedCornerShape(corner.coerceAtLeast(Space.None)), GlassTone.REGULAR), modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
-        Column {
-            PebbleHeader(
-                expanded, onToggle, actions, { chevron = it }, Modifier.onSizeChanged { header = it.height },
-            ) { m ->
-                ShapeBadge(icon, shape = shape, tone = tone, size = 44.dp, excite = excite)
-                Spacer(Modifier.width(Space.Medium))
-                Column(m) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            if (onToggle != null) PebbleBody(expanded, content)
-        }
-    }
-}
+fun Pebble(title: String, @DrawableRes icon: Int, modifier: Modifier = Modifier, summary: String? = null, expanded: Boolean = false, onToggle: (() -> Unit)? = null, actions: List<ClusterButton> = emptyList(), tone: ShapeTone = ShapeTone.TERTIARY, shape: androidx.graphics.shapes.RoundedPolygon = androidx.compose.material3.MaterialShapes.Cookie9Sided, content: @Composable () -> Unit = {},) = PebbleBackend(title = title, icon = icon, modifier = modifier, summary = summary, expanded = expanded, onToggle = onToggle, actions = actions, tone = tone, shape = shape, content = content)
 
 @Composable
 private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: List<ClusterButton>, onChevron: (Boolean) -> Unit, modifier: Modifier, title: @Composable RowScope.(Modifier) -> Unit) = PebbleHeaderBackend(expanded = expanded, onToggle = onToggle, actions = actions, onChevron = onChevron, modifier = modifier, title = title)
@@ -249,97 +213,13 @@ fun LevelBar(fraction: Float, modifier: Modifier = Modifier, limit: Float? = nul
  * so the eye lands there first. Shut, it keeps its number and its bar.
  */
 @Composable
-fun HeroPebble(
-    title: String,
-    @DrawableRes icon: Int,
-    fraction: Float,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    side: String? = null,
-    status: String? = null,
-    limit: Float? = null,
-    live: Boolean = false,
-    number: String = "${(fraction * 100).roundToInt()}%",
-    /** Shown between the title and the number while open. */
-    art: (@Composable () -> Unit)? = null,
-) {
-    val c = MaterialTheme.colorScheme
-    val open by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "heroOpen")
-    val shape = RoundedCornerShape(StudioShape.Hero)
-    val type = MaterialTheme.typography
-    val dark = isDarkSurface()
-    CompositionLocalProvider(LocalContentColor provides c.inverseOnSurface, LocalInsideGlass provides false) {
-        Column(
-            modifier.fillMaxWidth()
-                .glassShadow(shape, Color.Black.copy(alpha = if (dark) 0.38f else 0.18f), Space.Medium, Space.Snug)
-                .clip(shape)
-                .background(c.inverseSurface)
-                .drawBehind {
-                    // Two pools of the theme's colour, the way a photo would light it.
-                    val deep = if (dark) 0.42f else 0.55f
-                    drawRect(Brush.radialGradient(listOf(lerp(c.primary, c.inverseSurface, 0.25f).copy(alpha = deep), Color.Transparent), Offset(size.width * 0.08f, 0f), size.width * 0.8f))
-                    drawRect(Brush.radialGradient(listOf(lerp(c.tertiary, c.inverseSurface, 0.25f).copy(alpha = deep), Color.Transparent), Offset(size.width, size.height), size.width * 0.75f))
-                }
-                .then(if (glassOn()) Modifier.liquidRim(shape, 0.5f) else Modifier),
-        ) {
-            PebbleHeader(expanded, onToggle, emptyList(), {}, Modifier) { m ->
-                Spacer(Modifier.width(Space.Cozy))
-                Icon(painterResource(icon), null, Modifier.size(26.dp))
-                Spacer(Modifier.width(Space.Medium))
-                Text(title, m, style = type.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!expanded) RollingNumber(number, type.titleLarge.copy(fontWeight = FontWeight.Bold), LocalContentColor.current)
-            }
-            Column(
-                Modifier.padding(start = Space.Wide, end = Space.Wide, bottom = Space.Wide).semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.spacedBy(Space.Medium),
-            ) {
-                AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Bottom), exit = shrinkVertically(motion(Feel.FADE), Alignment.Bottom)) {
-                    Column {
-                    art?.invoke()
-                    FlowRow(
-                        Modifier.fillMaxWidth().padding(top = if (art == null) Space.Deep else Space.Small).graphicsLayer { alpha = open.coerceIn(0f, 1f); val s = 0.7f + 0.3f * open; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 1f) },
-                        horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom,
-                    ) {
-                        CappedType { RollingNumber(number, type.displayLarge.copy(fontWeight = FontWeight.ExtraBold), LocalContentColor.current) }
-                        Column(horizontalAlignment = Alignment.End) {
-                            if (side != null) Text(side, style = type.headlineMedium, fontWeight = FontWeight.Bold)
-                            if (status != null) Text(status, style = type.titleSmall)
-                        }
-                    }
-                    }
-                }
-                LevelBar(fraction, limit = limit, live = live, height = Space.Medium + Space.Small * open.coerceIn(0f, 1.2f), label = title)
-            }
-        }
-    }
-}
+fun HeroPebble(title: String, @DrawableRes icon: Int, fraction: Float, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, side: String? = null, status: String? = null, limit: Float? = null, live: Boolean = false, number: String = "${(fraction * 100).roundToInt()}%", art: (@Composable () -> Unit)? = null,) = HeroPebbleBackend(title = title, icon = icon, fraction = fraction, expanded = expanded, onToggle = onToggle, modifier = modifier, side = side, status = status, limit = limit, live = live, number = number, art = art)
 
 // ---- Values ------------------------------------------------------------------------
 
 /** A slider between a round minus and plus: slide to get close, tap to get it right. */
 @Composable
-fun StepSlider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    label: String,
-    range: ClosedFloatingPointRange<Float>,
-    /** Stops strictly between the two ends. */
-    steps: Int,
-    modifier: Modifier = Modifier,
-    valueText: String = value.roundToInt().toString(),
-    accent: Color = MaterialTheme.colorScheme.primary,
-    fillFrom: Float? = null,
-    laneBrush: Brush? = null,
-) {
-    val one = (range.endInclusive - range.start) / (steps + 1)
-    fun move(by: Int) = onValueChange(trackValue(trackFraction(value + by * one, range), range, steps))
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        ButtonCluster(listOf(ClusterButton(icon = R.drawable.ic_remove, description = "Lower $label", enabled = value > range.start) { move(-1) }))
-        GlassSlider(value, onValueChange, label, Modifier.weight(1f).padding(horizontal = Space.Compact), range, steps, valueText = valueText, accent = accent, fillFrom = fillFrom, laneBrush = laneBrush)
-        ButtonCluster(listOf(ClusterButton(icon = R.drawable.ic_add, description = "Raise $label", enabled = value < range.endInclusive) { move(1) }))
-    }
-}
+fun StepSlider(value: Float, onValueChange: (Float) -> Unit, label: String, range: ClosedFloatingPointRange<Float>, steps: Int, modifier: Modifier = Modifier, valueText: String = value.roundToInt().toString(), accent: Color = MaterialTheme.colorScheme.primary, fillFrom: Float? = null, laneBrush: Brush? = null,) = StepSliderBackend(value = value, onValueChange = onValueChange, label = label, range = range, steps = steps, modifier = modifier, valueText = valueText, accent = accent, fillFrom = fillFrom, laneBrush = laneBrush)
 
 /** A big rolling number over its slider. */
 @Composable
@@ -358,17 +238,7 @@ fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modi
 
 /** A quiet glass pill of fact, tappable when it can be acted on. */
 @Composable
-fun GlassFact(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, onClick: (() -> Unit)? = null) {
-    // The glass stays slim; the finger still gets 48dp.
-    Box(modifier.then(if (onClick != null) Modifier.defaultMinSize(minHeight = GlassMetrics.Control) else Modifier), contentAlignment = Alignment.Center) {
-        GlassPanel(style = GlassRole.PILL, elevation = Space.Snug, onClick = onClick) {
-            Row(Modifier.padding(horizontal = Space.Medium, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) { Icon(painterResource(icon), null, Modifier.size(Space.Roomy)); Spacer(Modifier.width(Space.Cozy)) }
-                Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
+fun GlassFact(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, onClick: (() -> Unit)? = null) = GlassFactBackend(text = text, modifier = modifier, icon = icon, onClick = onClick)
 
 /** Search that is a small pill until you want it, then springs out to the full width. */
 @Composable
@@ -617,4 +487,111 @@ fun GlassPullRefreshBackend(refreshing: Boolean, onRefresh: () -> Unit, modifier
         },
         content = content,
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun StepSliderBackend(value: Float, onValueChange: (Float) -> Unit, label: String, range: ClosedFloatingPointRange<Float>, steps: Int, modifier: Modifier, valueText: String, accent: Color, fillFrom: Float?, laneBrush: Brush?) {
+    val one = (range.endInclusive - range.start) / (steps + 1)
+    fun move(by: Int) = onValueChange(trackValue(trackFraction(value + by * one, range), range, steps))
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        ButtonCluster(listOf(ClusterButton(icon = R.drawable.ic_remove, description = "Lower $label", enabled = value > range.start) { move(-1) }))
+        GlassSlider(value, onValueChange, label, Modifier.weight(1f).padding(horizontal = Space.Compact), range, steps, valueText = valueText, accent = accent, fillFrom = fillFrom, laneBrush = laneBrush)
+        ButtonCluster(listOf(ClusterButton(icon = R.drawable.ic_add, description = "Raise $label", enabled = value < range.endInclusive) { move(1) }))
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun PebbleBackend(title: String, icon: Int, modifier: Modifier, summary: String?, expanded: Boolean, onToggle: (() -> Unit)?, actions: List<ClusterButton>, tone: ShapeTone, shape: androidx.graphics.shapes.RoundedPolygon, content: @Composable () -> Unit) {
+    val excite by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "pebbleBadge")
+    var header by remember { mutableIntStateOf(0) }
+    var chevron by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val pill = if (header > 0) with(density) { (header / 2f).toDp() } else Space.Gap
+    // Rounds off to its own header, so shut it is exactly a pill whatever the type size.
+    val corner by animateDpAsState(if (expanded || chevron) PebbleRadius else maxOf(pill, PebbleRadius), if (expanded) motion(Feel.EXPRESSIVE) else motion(Feel.BROAD), label = "pebbleCorner")
+    GlassPanel(style = glass(RoundedCornerShape(corner.coerceAtLeast(Space.None)), GlassTone.REGULAR), modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+        Column {
+            PebbleHeader(
+                expanded, onToggle, actions, { chevron = it }, Modifier.onSizeChanged { header = it.height },
+            ) { m ->
+                ShapeBadge(icon, shape = shape, tone = tone, size = 44.dp, excite = excite)
+                Spacer(Modifier.width(Space.Medium))
+                Column(m) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (onToggle != null) PebbleBody(expanded, content)
+        }
+    }
+}
+
+@Composable
+fun HeroPebbleBackend(title: String, icon: Int, fraction: Float, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier, side: String?, status: String?, limit: Float?, live: Boolean, number: String, art: (@Composable () -> Unit)?) {
+    val c = MaterialTheme.colorScheme
+    val open by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "heroOpen")
+    val shape = RoundedCornerShape(StudioShape.Hero)
+    val type = MaterialTheme.typography
+    val dark = isDarkSurface()
+    CompositionLocalProvider(LocalContentColor provides c.inverseOnSurface, LocalInsideGlass provides false) {
+        Column(
+            modifier.fillMaxWidth()
+                .glassShadow(shape, Color.Black.copy(alpha = if (dark) 0.38f else 0.18f), Space.Medium, Space.Snug)
+                .clip(shape)
+                .background(c.inverseSurface)
+                .drawBehind {
+                    // Two pools of the theme's colour, the way a photo would light it.
+                    val deep = if (dark) 0.42f else 0.55f
+                    drawRect(Brush.radialGradient(listOf(lerp(c.primary, c.inverseSurface, 0.25f).copy(alpha = deep), Color.Transparent), Offset(size.width * 0.08f, 0f), size.width * 0.8f))
+                    drawRect(Brush.radialGradient(listOf(lerp(c.tertiary, c.inverseSurface, 0.25f).copy(alpha = deep), Color.Transparent), Offset(size.width, size.height), size.width * 0.75f))
+                }
+                .then(if (glassOn()) Modifier.liquidRim(shape, 0.5f) else Modifier),
+        ) {
+            PebbleHeader(expanded, onToggle, emptyList(), {}, Modifier) { m ->
+                Spacer(Modifier.width(Space.Cozy))
+                Icon(painterResource(icon), null, Modifier.size(26.dp))
+                Spacer(Modifier.width(Space.Medium))
+                Text(title, m, style = type.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!expanded) RollingNumber(number, type.titleLarge.copy(fontWeight = FontWeight.Bold), LocalContentColor.current)
+            }
+            Column(
+                Modifier.padding(start = Space.Wide, end = Space.Wide, bottom = Space.Wide).semantics(mergeDescendants = true) {},
+                verticalArrangement = Arrangement.spacedBy(Space.Medium),
+            ) {
+                AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Bottom), exit = shrinkVertically(motion(Feel.FADE), Alignment.Bottom)) {
+                    Column {
+                    art?.invoke()
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(top = if (art == null) Space.Deep else Space.Small).graphicsLayer { alpha = open.coerceIn(0f, 1f); val s = 0.7f + 0.3f * open; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 1f) },
+                        horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom,
+                    ) {
+                        CappedType { RollingNumber(number, type.displayLarge.copy(fontWeight = FontWeight.ExtraBold), LocalContentColor.current) }
+                        Column(horizontalAlignment = Alignment.End) {
+                            if (side != null) Text(side, style = type.headlineMedium, fontWeight = FontWeight.Bold)
+                            if (status != null) Text(status, style = type.titleSmall)
+                        }
+                    }
+                    }
+                }
+                LevelBar(fraction, limit = limit, live = live, height = Space.Medium + Space.Small * open.coerceIn(0f, 1.2f), label = title)
+            }
+        }
+    }
+}
+
+@Composable
+fun GlassFactBackend(text: String, modifier: Modifier, icon: Int?, onClick: (() -> Unit)?) {
+    // The glass stays slim; the finger still gets 48dp.
+    Box(modifier.then(if (onClick != null) Modifier.defaultMinSize(minHeight = GlassMetrics.Control) else Modifier), contentAlignment = Alignment.Center) {
+        GlassPanel(style = GlassRole.PILL, elevation = Space.Snug, onClick = onClick) {
+            Row(Modifier.padding(horizontal = Space.Medium, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) { Icon(painterResource(icon), null, Modifier.size(Space.Roomy)); Spacer(Modifier.width(Space.Cozy)) }
+                Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
 }

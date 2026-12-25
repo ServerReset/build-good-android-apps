@@ -115,68 +115,7 @@ fun ColorWheel(hue: Float, saturation: Float, onChange: (Float, Float) -> Unit, 
 
 /** Drag the thumb across to confirm something that cannot be undone. TalkBack and keyboards get a plain action. */
 @Composable
-fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int = R.drawable.ic_arrow_forward, doneLabel: String = "Done") {
-    val c = MaterialTheme.colorScheme
-    val x = rememberDragSpring(0f)
-    var done by remember { mutableStateOf(false) }
-    val spring = motion<Float>(Feel.EXPRESSIVE)
-    val fire by rememberUpdatedState(onConfirm)
-    val touch = rememberTouch()
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val burst = remember { BurstState() }
-    LaunchedEffect(done) { if (done) burst.fire() }
-    val calm = LocalReduceMotion.current
-    val beckon = if (calm) null else rememberInfiniteTransition(label = "beckon").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.LIFT, easing = LinearEasing)), label = "beckonAt")
-    val pop by animateFloatAsState(if (done) 1f else 0f, motion(Feel.EXPRESSIVE), label = "swipeDone")
-    val wheel = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.SoftBurst)
-    Box(
-        modifier.fillMaxWidth().height(68.dp)
-            .semantics(mergeDescendants = true) { contentDescription = if (done) doneLabel else label; role = Role.Button; onClick(label) { if (!done) { done = true; fire() }; true } },
-    ) {
-    BoxWithConstraints(Modifier.matchParentSize().clip(GlassPill).background(c.primaryContainer), contentAlignment = Alignment.CenterStart) {
-        val travel = (constraints.maxWidth - with(LocalDensity.current) { 68.dp.toPx() }).coerceAtLeast(1f)
-        val at = if (done) travel else x.value
-        val grab = with(LocalDensity.current) { 84.dp.toPx() }
-        var held by remember { mutableStateOf(false) }
-        // The whole still track feels the drag (a moving thumb would eat its own
-        // steps), but only a drag that begins on the thumb counts.
-        Box(
-            Modifier.matchParentSize().draggable(
-                rememberDraggableState { d -> if (held) x.dragBy(if (rtl) -d else d, 0f, travel) },
-                Orientation.Horizontal, enabled = !done,
-                onDragStarted = { p -> held = (if (rtl) constraints.maxWidth - p.x else p.x) <= x.value + grab },
-                onDragStopped = { if (held && x.value > travel * 0.82f) { done = true; touch(Touch.CONFIRM); fire() } else { touch(Touch.REJECT); x.settle(0f, spring) }; held = false },
-            ),
-        )
-        Box(Modifier.fillMaxHeight().width(with(LocalDensity.current) { (at + 68.dp.toPx()).toDp() }).background(Brush.horizontalGradient(listOf(lerp(c.primary, c.primaryContainer, 0.35f), c.primary)), GlassPill))
-        // Arrows run ahead of the thumb to show the way, and thin out as it nears the end.
-        if (!done) Canvas(Modifier.matchParentSize()) {
-            scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
-                val left = 1f - at / travel
-                repeat(3) { k ->
-                    val x = size.width - 58.dp.toPx() + k * 13.dp.toPx(); val a = 5.dp.toPx()
-                    val lit = beckon?.let { 1f - abs(it.value * 1.6f - 0.3f - k * 0.25f).coerceIn(0f, 1f) } ?: 0.5f
-                    drawPath(Path().apply { moveTo(x, center.y - a); lineTo(x + a, center.y); lineTo(x, center.y + a) }, c.onPrimaryContainer, alpha = (0.18f + 0.62f * lit) * left, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                }
-            }
-        }
-        CappedType(1.4f) { Text(
-            if (done) doneLabel else label, Modifier.fillMaxWidth().padding(start = 72.dp, end = if (done) 72.dp else 62.dp)
-                // The words step aside as the thumb reaches them.
-                .graphicsLayer { alpha = if (done) 1f else (1f - x.value / travel * 3f).coerceIn(0f, 1f) }.clearAndSetSemantics { },
-            color = if (at > travel / 2) c.onPrimary else c.onPrimaryContainer, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        ) }
-        Box(
-            Modifier.offset { IntOffset(at.roundToInt(), 0) }.padding(Space.Cozy).size(Space.Ledge)
-                
-                // It rolls as it is dragged, and bursts open on arrival.
-                .drawBehind { drawOutline(MorphShape(wheel, pop.coerceIn(0f, 1f), at / (size.width / 2f) * 57.3f).createOutline(size, layoutDirection, this), c.surfaceContainerLowest) },
-            contentAlignment = Alignment.Center,
-        ) { Icon(painterResource(if (done) R.drawable.ic_check else icon), null, tint = c.primary) }
-    }
-    ShapeBurst(burst, Modifier.matchParentSize(), reach = 170.dp)
-    }
-}
+fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int = R.drawable.ic_arrow_forward, doneLabel: String = "Done") = SwipeToConfirmBackend(label = label, onConfirm = onConfirm, modifier = modifier, icon = icon, doneLabel = doneLabel)
 
 /** A price range you can see: how many things fall in each bar, with the chosen span lit. */
 @Composable
@@ -570,5 +509,71 @@ fun SaveBarBackend(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, 
                 GlassButton("Save", onSave, tone = GlassTone.PROMINENT)
             }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun SwipeToConfirmBackend(label: String, onConfirm: () -> Unit, modifier: Modifier, icon: Int, doneLabel: String) {
+    val c = MaterialTheme.colorScheme
+    val x = rememberDragSpring(0f)
+    var done by remember { mutableStateOf(false) }
+    val spring = motion<Float>(Feel.EXPRESSIVE)
+    val fire by rememberUpdatedState(onConfirm)
+    val touch = rememberTouch()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val burst = remember { BurstState() }
+    LaunchedEffect(done) { if (done) burst.fire() }
+    val calm = LocalReduceMotion.current
+    val beckon = if (calm) null else rememberInfiniteTransition(label = "beckon").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.LIFT, easing = LinearEasing)), label = "beckonAt")
+    val pop by animateFloatAsState(if (done) 1f else 0f, motion(Feel.EXPRESSIVE), label = "swipeDone")
+    val wheel = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.SoftBurst)
+    Box(
+        modifier.fillMaxWidth().height(68.dp)
+            .semantics(mergeDescendants = true) { contentDescription = if (done) doneLabel else label; role = Role.Button; onClick(label) { if (!done) { done = true; fire() }; true } },
+    ) {
+    BoxWithConstraints(Modifier.matchParentSize().clip(GlassPill).background(c.primaryContainer), contentAlignment = Alignment.CenterStart) {
+        val travel = (constraints.maxWidth - with(LocalDensity.current) { 68.dp.toPx() }).coerceAtLeast(1f)
+        val at = if (done) travel else x.value
+        val grab = with(LocalDensity.current) { 84.dp.toPx() }
+        var held by remember { mutableStateOf(false) }
+        // The whole still track feels the drag (a moving thumb would eat its own
+        // steps), but only a drag that begins on the thumb counts.
+        Box(
+            Modifier.matchParentSize().draggable(
+                rememberDraggableState { d -> if (held) x.dragBy(if (rtl) -d else d, 0f, travel) },
+                Orientation.Horizontal, enabled = !done,
+                onDragStarted = { p -> held = (if (rtl) constraints.maxWidth - p.x else p.x) <= x.value + grab },
+                onDragStopped = { if (held && x.value > travel * 0.82f) { done = true; touch(Touch.CONFIRM); fire() } else { touch(Touch.REJECT); x.settle(0f, spring) }; held = false },
+            ),
+        )
+        Box(Modifier.fillMaxHeight().width(with(LocalDensity.current) { (at + 68.dp.toPx()).toDp() }).background(Brush.horizontalGradient(listOf(lerp(c.primary, c.primaryContainer, 0.35f), c.primary)), GlassPill))
+        // Arrows run ahead of the thumb to show the way, and thin out as it nears the end.
+        if (!done) Canvas(Modifier.matchParentSize()) {
+            scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
+                val left = 1f - at / travel
+                repeat(3) { k ->
+                    val x = size.width - 58.dp.toPx() + k * 13.dp.toPx(); val a = 5.dp.toPx()
+                    val lit = beckon?.let { 1f - abs(it.value * 1.6f - 0.3f - k * 0.25f).coerceIn(0f, 1f) } ?: 0.5f
+                    drawPath(Path().apply { moveTo(x, center.y - a); lineTo(x + a, center.y); lineTo(x, center.y + a) }, c.onPrimaryContainer, alpha = (0.18f + 0.62f * lit) * left, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+            }
+        }
+        CappedType(1.4f) { Text(
+            if (done) doneLabel else label, Modifier.fillMaxWidth().padding(start = 72.dp, end = if (done) 72.dp else 62.dp)
+                // The words step aside as the thumb reaches them.
+                .graphicsLayer { alpha = if (done) 1f else (1f - x.value / travel * 3f).coerceIn(0f, 1f) }.clearAndSetSemantics { },
+            color = if (at > travel / 2) c.onPrimary else c.onPrimaryContainer, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        ) }
+        Box(
+            Modifier.offset { IntOffset(at.roundToInt(), 0) }.padding(Space.Cozy).size(Space.Ledge)
+                
+                // It rolls as it is dragged, and bursts open on arrival.
+                .drawBehind { drawOutline(MorphShape(wheel, pop.coerceIn(0f, 1f), at / (size.width / 2f) * 57.3f).createOutline(size, layoutDirection, this), c.surfaceContainerLowest) },
+            contentAlignment = Alignment.Center,
+        ) { Icon(painterResource(if (done) R.drawable.ic_check else icon), null, tint = c.primary) }
+    }
+    ShapeBurst(burst, Modifier.matchParentSize(), reach = 170.dp)
     }
 }

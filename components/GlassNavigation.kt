@@ -113,44 +113,7 @@ private fun TabFace(d: GlassDestination, active: Boolean) = TabFaceBackend(d = d
  * other, the title between them on a soft scrim so it never needs a box.
  */
 @Composable
-fun GlassTopBar(
-    title: String,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    onBack: (() -> Unit)? = null,
-    actions: List<GlassAction> = emptyList(),
-    /** Fades the page out behind the title. Turn it off at the top of a page whose picture should show. */
-    scrim: Boolean = true,
-) {
-    val c = MaterialTheme.colorScheme
-    val veil by animateFloatAsState(if (scrim) 1f else 0f, motion(Feel.FADE), label = "topVeil")
-    Row(
-        modifier
-            .fillMaxWidth()
-            // Solid behind the words, then gone: a title must win over whatever scrolls under it.
-            .drawBehind { val foot = size.height + 18.dp.toPx(); drawRect(GlassChrome.topScrim(c.surface, veil), size = Size(size.width, foot)) }
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = GlassMetrics.Edge, vertical = Space.Small)
-            .heightIn(min = GlassMetrics.Control),
-        horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (onBack != null) GlassIconButton(R.drawable.ic_arrow_back, "Back", onBack)
-        Column(Modifier.weight(1f)) {
-            Text(title, Modifier.semantics { heading() }.then(if (isLargeType()) Modifier.heightIn(max = if (subtitle == null) 68.dp else 60.dp) else Modifier), style = MaterialTheme.typography.titleLarge.copy(lineHeight = if (isLargeType()) 1.05.em else MaterialTheme.typography.titleLarge.lineHeight), maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis,
-                // Beside a row of buttons, huge type takes a second line and shrinks before it is cut.
-                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, MaterialTheme.typography.titleLarge.fontSize, 1.sp))
-            if (subtitle != null) {
-                CappedType(1.3f) { Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-        }
-        when (actions.size) {
-            0 -> {}
-            1 -> actions[0].let { GlassIconButton(it.icon, it.label, it.onClick, enabled = it.enabled, badge = it.badge) }
-            else -> GlassButtonCluster(actions)
-        }
-    }
-}
+fun GlassTopBar(title: String, modifier: Modifier = Modifier, subtitle: String? = null, onBack: (() -> Unit)? = null, actions: List<GlassAction> = emptyList(), scrim: Boolean = true,) = GlassTopBarBackend(title = title, modifier = modifier, subtitle = subtitle, onBack = onBack, actions = actions, scrim = scrim)
 
 /** The same destinations as a side rail for medium and wider windows; labels appear when [expanded]. */
 @Composable
@@ -170,29 +133,7 @@ fun GlassAccessoryBar(actions: List<GlassAction>, modifier: Modifier = Modifier,
 
 /** A primary button that opens into labelled actions, each its own drop, last one nearest the thumb. */
 @Composable
-fun GlassFabMenu(
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    actions: List<GlassAction>,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int = R.drawable.ic_add,
-    label: String = "Create",
-) {
-    val turn by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "fabTurn")
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
-        actions.forEachIndexed { i, a ->
-            val wait = if (expanded) (actions.lastIndex - i) * 35 else i * 20
-            AnimatedVisibility(
-                expanded,
-                enter = fadeIn(tween(Timing.PRESS, wait)) + scaleIn(tween(Timing.STANDARD, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
-                exit = fadeOut(tween(Timing.TAP, wait)) + scaleOut(tween(Timing.PRESS, wait), 0.7f, TransformOrigin(1f, 1f)),
-            ) {
-                GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
-            }
-        }
-        GlassPanel(style = glass(RoundedCornerShape((26 + 10 * turn).dp.coerceIn(Space.None, 36.dp)), GlassTone.PROMINENT), modifier = Modifier.size(72.dp), onClick = { onExpandedChange(!expanded) }, contentDescription = if (expanded) "Close menu" else label) { Icon(painterResource(icon), null, Modifier.size(Space.Airy).graphicsLayer { rotationZ = 45f * turn }) }
-    }
-}
+fun GlassFabMenu(expanded: Boolean, onExpandedChange: (Boolean) -> Unit, actions: List<GlassAction>, modifier: Modifier = Modifier, @DrawableRes icon: Int = R.drawable.ic_add, label: String = "Create",) = GlassFabMenuBackend(expanded = expanded, onExpandedChange = onExpandedChange, actions = actions, modifier = modifier, icon = icon, label = label)
 
 // Backends: the bodies behind the one-line presets above.
 
@@ -388,5 +329,59 @@ fun GlassAccessoryBarBackend(actions: List<GlassAction>, modifier: Modifier, don
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { actions.forEach { GlassClusterItem(it) } }
             if (done != null) GlassClusterItem(GlassAction(R.drawable.ic_keyboard_arrow_down, "Hide keyboard", onClick = done))
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GlassTopBarBackend(title: String, modifier: Modifier, subtitle: String?, onBack: (() -> Unit)?, actions: List<GlassAction>, scrim: Boolean) {
+    val c = MaterialTheme.colorScheme
+    val veil by animateFloatAsState(if (scrim) 1f else 0f, motion(Feel.FADE), label = "topVeil")
+    Row(
+        modifier
+            .fillMaxWidth()
+            // Solid behind the words, then gone: a title must win over whatever scrolls under it.
+            .drawBehind { val foot = size.height + 18.dp.toPx(); drawRect(GlassChrome.topScrim(c.surface, veil), size = Size(size.width, foot)) }
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = GlassMetrics.Edge, vertical = Space.Small)
+            .heightIn(min = GlassMetrics.Control),
+        horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) GlassIconButton(R.drawable.ic_arrow_back, "Back", onBack)
+        Column(Modifier.weight(1f)) {
+            Text(title, Modifier.semantics { heading() }.then(if (isLargeType()) Modifier.heightIn(max = if (subtitle == null) 68.dp else 60.dp) else Modifier), style = MaterialTheme.typography.titleLarge.copy(lineHeight = if (isLargeType()) 1.05.em else MaterialTheme.typography.titleLarge.lineHeight), maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis,
+                // Beside a row of buttons, huge type takes a second line and shrinks before it is cut.
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, MaterialTheme.typography.titleLarge.fontSize, 1.sp))
+            if (subtitle != null) {
+                CappedType(1.3f) { Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+        when (actions.size) {
+            0 -> {}
+            1 -> actions[0].let { GlassIconButton(it.icon, it.label, it.onClick, enabled = it.enabled, badge = it.badge) }
+            else -> GlassButtonCluster(actions)
+        }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GlassFabMenuBackend(expanded: Boolean, onExpandedChange: (Boolean) -> Unit, actions: List<GlassAction>, modifier: Modifier, icon: Int, label: String) {
+    val turn by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "fabTurn")
+    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
+        actions.forEachIndexed { i, a ->
+            val wait = if (expanded) (actions.lastIndex - i) * 35 else i * 20
+            AnimatedVisibility(
+                expanded,
+                enter = fadeIn(tween(Timing.PRESS, wait)) + scaleIn(tween(Timing.STANDARD, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
+                exit = fadeOut(tween(Timing.TAP, wait)) + scaleOut(tween(Timing.PRESS, wait), 0.7f, TransformOrigin(1f, 1f)),
+            ) {
+                GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
+            }
+        }
+        GlassPanel(style = glass(RoundedCornerShape((26 + 10 * turn).dp.coerceIn(Space.None, 36.dp)), GlassTone.PROMINENT), modifier = Modifier.size(72.dp), onClick = { onExpandedChange(!expanded) }, contentDescription = if (expanded) "Close menu" else label) { Icon(painterResource(icon), null, Modifier.size(Space.Airy).graphicsLayer { rotationZ = 45f * turn }) }
     }
 }

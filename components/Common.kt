@@ -104,88 +104,13 @@ fun SectionHeading(title: String, icon: Int? = null, modifier: Modifier = Modifi
 fun TitleSubtitle(title: String, subtitle: String?, modifier: Modifier = Modifier, titleColor: Color = Color.Unspecified, subtitleColor: Color = Color.Unspecified, maxLines: Int = 2) = TitleSubtitleBackend(title = title, subtitle = subtitle, modifier = modifier, titleColor = titleColor, subtitleColor = subtitleColor, maxLines = maxLines)
 
 @Composable
-fun EmptyState(
-    @DrawableRes icon: Int,
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier.fillMaxWidth().padding(Space.Loose),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier.size(96.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(icon), null, Modifier.size(42.dp), tint = colors.onPrimaryContainer)
-        }
-        Spacer(Modifier.height(18.dp))
-        RevealText(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Space.Cozy))
-        RevealText(message, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (action != null) {
-            Spacer(Modifier.height(18.dp))
-            action()
-        }
-    }
-}
+fun EmptyState(@DrawableRes icon: Int, title: String, message: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null,) = EmptyStateBackend(icon = icon, title = title, message = message, modifier = modifier, action = action)
 
 @Composable
-fun SettingSwitchRow(
-    @DrawableRes icon: Int,
-    title: String,
-    subtitle: String?,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    val colors = MaterialTheme.colorScheme
-    val touch = rememberTouch()
-    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    Row(
-        // BLOO ToggleRow pattern: the row itself is the toggleable (single
-        // Role.Switch node for TalkBack); the Switch thumb clears semantics.
-        modifier = modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand)
-            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, interactionSource = interaction, onValueChange = { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) })
-            .padding(horizontal = Space.Roomy, vertical = Space.Medium)
-            .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small), enabled),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (enabled) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.4f))
-        Spacer(Modifier.width(Space.Trim))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.45f))
-            if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f))
-            }
-        }
-        androidx.compose.foundation.layout.Box(Modifier.clearAndSetSemantics {}) {
-            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
-        }
-    }
-}
+fun SettingSwitchRow(@DrawableRes icon: Int, title: String, subtitle: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,) = SettingSwitchRowBackend(icon = icon, title = title, subtitle = subtitle, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
 
 @Composable
-fun IconBadge(
-    @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.primaryContainer,
-    content: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    size: Dp = 42.dp,
-) {
-    // BLOO IconBadge: the Cookie4Sided squircle is the one badge shape language.
-    Box(
-        modifier = modifier.size(size).clip(MaterialShapes.Cookie4Sided.toShape()).background(container),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), null, Modifier.size(size * 0.5f), tint = content)
-    }
-}
+fun IconBadge(@DrawableRes icon: Int, modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.primaryContainer, content: Color = MaterialTheme.colorScheme.onPrimaryContainer, size: Dp = 42.dp,) = IconBadgeBackend(icon = icon, modifier = modifier, container = container, content = content, size = size)
 
 // Backends: the bodies behind the one-line presets above.
 
@@ -438,5 +363,71 @@ fun TitleSubtitleBackend(title: String, subtitle: String?, modifier: Modifier, t
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun EmptyStateBackend(icon: Int, title: String, message: String, modifier: Modifier, action: (@Composable () -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier.fillMaxWidth().padding(Space.Loose),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier.size(96.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), null, Modifier.size(42.dp), tint = colors.onPrimaryContainer)
+        }
+        Spacer(Modifier.height(18.dp))
+        RevealText(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(Space.Cozy))
+        RevealText(message, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (action != null) {
+            Spacer(Modifier.height(18.dp))
+            action()
+        }
+    }
+}
+
+@Composable
+fun SettingSwitchRowBackend(icon: Int, title: String, subtitle: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier, enabled: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val touch = rememberTouch()
+    val interaction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    Row(
+        // BLOO ToggleRow pattern: the row itself is the toggleable (single
+        // Role.Switch node for TalkBack); the Switch thumb clears semantics.
+        modifier = modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand)
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, interactionSource = interaction, onValueChange = { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) })
+            .padding(horizontal = Space.Roomy, vertical = Space.Medium)
+            .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small), enabled),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (enabled) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.4f))
+        Spacer(Modifier.width(Space.Trim))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.45f))
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f))
+            }
+        }
+        androidx.compose.foundation.layout.Box(Modifier.clearAndSetSemantics {}) {
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        }
+    }
+}
+
+@Composable
+fun IconBadgeBackend(icon: Int, modifier: Modifier, container: Color, content: Color, size: Dp) {
+    // BLOO IconBadge: the Cookie4Sided squircle is the one badge shape language.
+    Box(
+        modifier = modifier.size(size).clip(MaterialShapes.Cookie4Sided.toShape()).background(container),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(size * 0.5f), tint = content)
     }
 }

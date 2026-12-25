@@ -54,7 +54,21 @@ fun trackingStep(current: Int, totalSteps: Int): Int {
 }
 
 @Composable
-fun OccupancyCard(occupied: Int, capacity: Int, modifier: Modifier = Modifier) {
+fun OccupancyCard(occupied: Int, capacity: Int, modifier: Modifier = Modifier) = OccupancyCardBackend(occupied = occupied, capacity = capacity, modifier = modifier)
+
+@Composable
+fun BatteryEtaCard(percent: Int, drainPerHour: Float, modifier: Modifier = Modifier) = BatteryEtaCardBackend(percent = percent, drainPerHour = drainPerHour, modifier = modifier)
+
+@Composable
+fun IsbnCouponCard(first9: String, code: String, modifier: Modifier = Modifier) = IsbnCouponCardBackend(first9 = first9, code = code, modifier = modifier)
+
+@Composable
+fun TrackingStepCard(current: Int, total: Int, modifier: Modifier = Modifier) = TrackingStepCardBackend(current = current, total = total, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun OccupancyCardBackend(occupied: Int, capacity: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val pct = occupancyPercent(occupied, capacity)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -66,7 +80,7 @@ fun OccupancyCard(occupied: Int, capacity: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun BatteryEtaCard(percent: Int, drainPerHour: Float, modifier: Modifier = Modifier) {
+fun BatteryEtaCardBackend(percent: Int, drainPerHour: Float, modifier: Modifier) {
     val mins = batteryMinutesRemaining(percent, drainPerHour)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
@@ -78,7 +92,7 @@ fun BatteryEtaCard(percent: Int, drainPerHour: Float, modifier: Modifier = Modif
 }
 
 @Composable
-fun IsbnCouponCard(first9: String, code: String, modifier: Modifier = Modifier) {
+fun IsbnCouponCardBackend(first9: String, code: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val check = isbn10CheckDigit(first9)
     val off = parsePercentOff(code)
@@ -91,7 +105,7 @@ fun IsbnCouponCard(first9: String, code: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-fun TrackingStepCard(current: Int, total: Int, modifier: Modifier = Modifier) {
+fun TrackingStepCardBackend(current: Int, total: Int, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val step = trackingStep(current, total)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

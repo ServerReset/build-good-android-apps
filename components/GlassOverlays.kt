@@ -182,87 +182,13 @@ fun GlassActionSheet(visible: Boolean, onDismiss: () -> Unit, title: String, ite
 
 /** A decision. Two buttons sit side by side while they fit; the safe one is always first. */
 @Composable
-fun GlassAlert(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    title: String,
-    message: String,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    dismissLabel: String = "Cancel",
-    destructive: Boolean = false,
-    @DrawableRes icon: Int? = null,
-) {
-    GlassPresence(visible, modal = true) { progress ->
-        androidx.activity.compose.BackHandler(onBack = onDismiss)
-        GlassScrim(progress, onDismiss = onDismiss)
-        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), GlassTone.THICK), modifier = Modifier
-                .align(Alignment.Center)
-                .padding(Space.Loose)
-                .widthIn(max = 400.dp)
-                .pointerInput(Unit) { detectTapGestures { } }
-                .graphicsLayer {
-                    val p = progress.value
-                    alpha = (p * 2f).coerceIn(0f, 1f); scaleX = 0.72f + 0.28f * p; scaleY = 0.72f + 0.28f * p
-                }
-                .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = Space.Wide) {
-            Column(Modifier.padding(Space.Deep), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
-                if (icon != null) ShapeBadge(icon, tone = if (destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 88.dp, shape = MaterialShapes.SoftBurst)
-                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-                Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
-                    GlassButton(dismissLabel, onDismiss, Modifier.weight(1f))
-                    GlassButton(confirmLabel, { onDismiss(); onConfirm() }, Modifier.weight(1f), tone = if (destructive) GlassTone.DANGER else GlassTone.PROMINENT)
-                }
-            }
-        }
-    }
-}
+fun GlassAlert(visible: Boolean, onDismiss: () -> Unit, title: String, message: String, confirmLabel: String, onConfirm: () -> Unit, dismissLabel: String = "Cancel", destructive: Boolean = false, @DrawableRes icon: Int? = null,) = GlassAlertBackend(visible = visible, onDismiss = onDismiss, title = title, message = message, confirmLabel = confirmLabel, onConfirm = onConfirm, dismissLabel = dismissLabel, destructive = destructive, icon = icon)
 
 // ---- Transient --------------------------------------------------------------------
 
 /** A notification dropping from the top. Swipe it up to dismiss; it leaves by itself after [linger] ms. */
 @Composable
-fun GlassBanner(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    title: String,
-    text: String,
-    @DrawableRes icon: Int = R.drawable.ic_notifications,
-    actionLabel: String? = null,
-    onAction: () -> Unit = {},
-    linger: Long = 6000,
-) {
-    val leave by rememberUpdatedState(onDismiss)
-    LaunchedEffect(visible) { if (visible && linger > 0) { delay(linger); leave() } }
-    GlassPresence(visible) { progress ->
-        var pull by remember { mutableFloatStateOf(0f) }
-        // Dragged on the still frame, drawn by the moving panel inside it.
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(Space.Medium)
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
-                .draggable(
-                    rememberDraggableState { pull = (pull + it).coerceAtMost(12f) }, Orientation.Vertical,
-                    onDragStopped = { if (pull < -40f || it < -800f) leave() else pull = 0f },
-                ),
-        ) { GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()
-                .graphicsLayer { translationY = pull - (1f - progress.value) * (size.height + 80.dp.toPx()) }
-                .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite; dismiss { leave(); true } }, elevation = Space.Trim) {
-            Row(Modifier.padding(Space.Trim), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Trim)) {
-                ShapeBadge(icon, Modifier.wiggle(), tone = ShapeTone.VIVID, size = 46.dp)
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                if (actionLabel != null) GlassButton(actionLabel, { leave(); onAction() }, tone = GlassTone.PROMINENT)
-            }
-        } }
-    }
-}
+fun GlassBanner(visible: Boolean, onDismiss: () -> Unit, title: String, text: String, @DrawableRes icon: Int = R.drawable.ic_notifications, actionLabel: String? = null, onAction: () -> Unit = {}, linger: Long = 6000,) = GlassBannerBackend(visible = visible, onDismiss = onDismiss, title = title, text = text, icon = icon, actionLabel = actionLabel, onAction = onAction, linger = linger)
 
 /** "Deleted. Undo": a pill at the bottom with a draining ring, so the time left is visible. */
 @Composable
@@ -273,37 +199,7 @@ fun GlassUndoBar(visible: Boolean, message: String, onUndo: () -> Unit, onTimeou
  * story in one piece of glass.
  */
 @Composable
-fun GlassLiveActivity(
-    @DrawableRes icon: Int,
-    title: String,
-    status: String,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    progress: Float? = null,
-    details: @Composable ColumnScope.() -> Unit,
-) {
-    val c = MaterialTheme.colorScheme
-    val radius by animateDpAsState(if (expanded) Space.Gap else Space.Deep, motion(Feel.STANDARD), label = "activityRadius")
-    GlassPanel(style = glass(RoundedCornerShape(radius), GlassTone.THICK), modifier = modifier.widthIn(max = 420.dp), onClick = { onExpandedChange(!expanded) }) {
-        Column(Modifier.animateContentSize(motion(Feel.STANDARD)).padding(horizontal = Space.Roomy, vertical = Space.Compact)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
-                val stir by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "activityStir")
-                ShapeBadge(icon, tone = ShapeTone.VIVID, size = 36.dp, excite = stir)
-                Text(title, Modifier.weight(1f, fill = expanded), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(status, style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1)
-                if (progress != null && !expanded) {
-                    Canvas(Modifier.size(Space.Wide).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }) {
-                        val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
-                        drawArc(c.onSurface.copy(alpha = 0.16f), 0f, 360f, false, style = s)
-                        drawArc(c.primary, -90f, 360f * progress.coerceIn(0f, 1f), false, style = s)
-                    }
-                }
-            }
-            if (expanded) Column(Modifier.fillMaxWidth().padding(top = Space.Trim, bottom = Space.Cozy), verticalArrangement = Arrangement.spacedBy(Space.Medium), content = details)
-        }
-    }
-}
+fun GlassLiveActivity(@DrawableRes icon: Int, title: String, status: String, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, progress: Float? = null, details: @Composable ColumnScope.() -> Unit,) = GlassLiveActivityBackend(icon = icon, title = title, status = status, expanded = expanded, onExpandedChange = onExpandedChange, modifier = modifier, progress = progress, details = details)
 
 /** One stop of a [GlassTour]: what to light up and what to say about it. */
 data class TourStop(val bounds: Rect, val title: String, val text: String)
@@ -537,6 +433,93 @@ fun GlassTourBackend(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> 
                     }
                 }
             }
+        }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun GlassAlertBackend(visible: Boolean, onDismiss: () -> Unit, title: String, message: String, confirmLabel: String, onConfirm: () -> Unit, dismissLabel: String, destructive: Boolean, icon: Int?) {
+    GlassPresence(visible, modal = true) { progress ->
+        androidx.activity.compose.BackHandler(onBack = onDismiss)
+        GlassScrim(progress, onDismiss = onDismiss)
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), GlassTone.THICK), modifier = Modifier
+                .align(Alignment.Center)
+                .padding(Space.Loose)
+                .widthIn(max = 400.dp)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .graphicsLayer {
+                    val p = progress.value
+                    alpha = (p * 2f).coerceIn(0f, 1f); scaleX = 0.72f + 0.28f * p; scaleY = 0.72f + 0.28f * p
+                }
+                .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = Space.Wide) {
+            Column(Modifier.padding(Space.Deep), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
+                if (icon != null) ShapeBadge(icon, tone = if (destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 88.dp, shape = MaterialShapes.SoftBurst)
+                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
+                    GlassButton(dismissLabel, onDismiss, Modifier.weight(1f))
+                    GlassButton(confirmLabel, { onDismiss(); onConfirm() }, Modifier.weight(1f), tone = if (destructive) GlassTone.DANGER else GlassTone.PROMINENT)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GlassBannerBackend(visible: Boolean, onDismiss: () -> Unit, title: String, text: String, icon: Int, actionLabel: String?, onAction: () -> Unit, linger: Long) {
+    val leave by rememberUpdatedState(onDismiss)
+    LaunchedEffect(visible) { if (visible && linger > 0) { delay(linger); leave() } }
+    GlassPresence(visible) { progress ->
+        var pull by remember { mutableFloatStateOf(0f) }
+        // Dragged on the still frame, drawn by the moving panel inside it.
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(Space.Medium)
+                .widthIn(max = 480.dp)
+                .fillMaxWidth()
+                .draggable(
+                    rememberDraggableState { pull = (pull + it).coerceAtMost(12f) }, Orientation.Vertical,
+                    onDragStopped = { if (pull < -40f || it < -800f) leave() else pull = 0f },
+                ),
+        ) { GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()
+                .graphicsLayer { translationY = pull - (1f - progress.value) * (size.height + 80.dp.toPx()) }
+                .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite; dismiss { leave(); true } }, elevation = Space.Trim) {
+            Row(Modifier.padding(Space.Trim), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Trim)) {
+                ShapeBadge(icon, Modifier.wiggle(), tone = ShapeTone.VIVID, size = 46.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                if (actionLabel != null) GlassButton(actionLabel, { leave(); onAction() }, tone = GlassTone.PROMINENT)
+            }
+        } }
+    }
+}
+
+@Composable
+fun GlassLiveActivityBackend(icon: Int, title: String, status: String, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, modifier: Modifier, progress: Float?, details: @Composable ColumnScope.() -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val radius by animateDpAsState(if (expanded) Space.Gap else Space.Deep, motion(Feel.STANDARD), label = "activityRadius")
+    GlassPanel(style = glass(RoundedCornerShape(radius), GlassTone.THICK), modifier = modifier.widthIn(max = 420.dp), onClick = { onExpandedChange(!expanded) }) {
+        Column(Modifier.animateContentSize(motion(Feel.STANDARD)).padding(horizontal = Space.Roomy, vertical = Space.Compact)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
+                val stir by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "activityStir")
+                ShapeBadge(icon, tone = ShapeTone.VIVID, size = 36.dp, excite = stir)
+                Text(title, Modifier.weight(1f, fill = expanded), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(status, style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1)
+                if (progress != null && !expanded) {
+                    Canvas(Modifier.size(Space.Wide).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }) {
+                        val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
+                        drawArc(c.onSurface.copy(alpha = 0.16f), 0f, 360f, false, style = s)
+                        drawArc(c.primary, -90f, 360f * progress.coerceIn(0f, 1f), false, style = s)
+                    }
+                }
+            }
+            if (expanded) Column(Modifier.fillMaxWidth().padding(top = Space.Trim, bottom = Space.Cozy), verticalArrangement = Arrangement.spacedBy(Space.Medium), content = details)
         }
     }
 }

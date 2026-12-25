@@ -79,31 +79,7 @@ private val HourSpread = object : Arrangement.Horizontal {
 
 /** Weather now and the hours ahead on one tonal card. */
 @Composable
-fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(Space.Loose)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(place, style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
-                Text("$degrees°", style = MaterialTheme.typography.displayLarge, color = c.onPrimaryContainer)
-                Text(summary, style = MaterialTheme.typography.bodyLarge, color = c.onPrimaryContainer)
-            }
-            ShapeBadge(icon, shape = androidx.compose.material3.MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = if (isLargeType()) Space.Vast else 104.dp)
-        }
-        // The hours spread across the card when they fit, and scroll when they do not.
-        BoxWithConstraints(Modifier.padding(top = 18.dp).fillMaxWidth()) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth), horizontalArrangement = HourSpread) {
-            hours.forEach { (time, ic, deg) ->
-                Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
-                    Text(time, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer)
-                    Icon(painterResource(ic), null, tint = c.onPrimaryContainer)
-                    Text("$deg°", style = MaterialTheme.typography.titleSmall, color = c.onPrimaryContainer)
-                }
-            }
-        }
-        }
-    }
-}
+fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) = WeatherNowBackend(place = place, degrees = degrees, summary = summary, icon = icon, hours = hours, modifier = modifier)
 
 /** A pass: what it is for, the code to scan, and the details people get asked for. */
 @Composable
@@ -318,5 +294,34 @@ fun RunBubbleBackend(text: String, mine: Boolean, first: Boolean, last: Boolean,
             if (reaction != null) Text(reaction, Modifier.align(if (mine) Alignment.BottomStart else Alignment.BottomEnd).padding(horizontal = Space.Small).clip(GlassPill).background(c.surface).border(Space.Hairline, c.outlineVariant, GlassPill).padding(horizontal = Space.Small, vertical = Space.Tiny), style = MaterialTheme.typography.labelMedium)
         }
         if (last && time != null) Text(time, Modifier.padding(horizontal = Space.Small, vertical = Space.Snug), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun WeatherNowBackend(place: String, degrees: Int, summary: String, icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(Space.Loose)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(place, style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
+                Text("$degrees°", style = MaterialTheme.typography.displayLarge, color = c.onPrimaryContainer)
+                Text(summary, style = MaterialTheme.typography.bodyLarge, color = c.onPrimaryContainer)
+            }
+            ShapeBadge(icon, shape = androidx.compose.material3.MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = if (isLargeType()) Space.Vast else 104.dp)
+        }
+        // The hours spread across the card when they fit, and scroll when they do not.
+        BoxWithConstraints(Modifier.padding(top = 18.dp).fillMaxWidth()) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth), horizontalArrangement = HourSpread) {
+            hours.forEach { (time, ic, deg) ->
+                Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
+                    Text(time, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer)
+                    Icon(painterResource(ic), null, tint = c.onPrimaryContainer)
+                    Text("$deg°", style = MaterialTheme.typography.titleSmall, color = c.onPrimaryContainer)
+                }
+            }
+        }
+        }
     }
 }
