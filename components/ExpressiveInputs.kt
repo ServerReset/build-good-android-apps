@@ -467,7 +467,9 @@ fun HistogramRange(
 @Composable
 fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, modifier: Modifier = Modifier, recentre: Boolean = false) {
     val c = MaterialTheme.colorScheme
-    val set by rememberUpdatedState(onChange)
+    val touch = rememberTouch()
+    val onMove by rememberUpdatedState(onChange)
+    val set: (Float, Float) -> Unit = { nx, ny -> if (nx != x || ny != y) touch(Touch.TICK); onMove(nx, ny) }
     val px by animateFloatAsState(x.coerceIn(-1f, 1f), motion(Feel.QUICK), label = "padX")
     val py by animateFloatAsState(y.coerceIn(-1f, 1f), motion(Feel.QUICK), label = "padY")
     Canvas(

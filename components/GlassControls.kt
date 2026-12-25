@@ -370,7 +370,9 @@ internal fun LiquidSelector(
     val lift = remember { Animatable(0f) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     var dragging by remember { mutableStateOf(false) }
-    val pick by rememberUpdatedState(onSelect)
+    val touch = rememberTouch()
+    val onPick by rememberUpdatedState(onSelect)
+    val pick: (Int) -> Unit = { i -> touch(Touch.SELECT); onPick(i) }
     LaunchedEffect(selected, count, dragging) {
         if (dragging) return@LaunchedEffect
         val to = selected.coerceIn(0, count - 1).toFloat()
@@ -495,7 +497,9 @@ fun GlassSegmented(
     val n = options.size
     val calm = LocalReduceMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val pick by rememberUpdatedState(onSelect)
+    val touch = rememberTouch()
+    val onPick by rememberUpdatedState(onSelect)
+    val pick: (Int) -> Unit = { i -> touch(Touch.SELECT); onPick(i) }
     val now by rememberUpdatedState(selected)
     val pos = rememberDragSpring(selected.coerceIn(0, n - 1).toFloat(), n)
     var dragging by remember { mutableStateOf(false) }
