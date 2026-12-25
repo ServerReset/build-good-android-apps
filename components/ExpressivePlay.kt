@@ -314,7 +314,7 @@ fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
     val giggle = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val blink = if (calm) null else rememberInfiniteTransition(label = "blink").animateFloat(
-        1f, 1f, infiniteRepeatable(keyframes { durationMillis = 3600; 1f at 0; 1f at 3200; 0.08f at 3300; 1f at 3420 }), label = "blinkLid",
+        1f, 1f, infiniteRepeatable(keyframes { durationMillis = Timing.BLINK_LOOP; 1f at 0; 1f at Timing.BLINK_CLOSE; 0.08f at Timing.BLINK_LID_DOWN; 1f at Timing.BLINK_OPEN }), label = "blinkLid",
     )
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)

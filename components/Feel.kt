@@ -36,6 +36,23 @@ fun <T> motion(feel: Feel): FiniteAnimationSpec<T> =
  * library already uses, so the timing is unchanged.
  */
 object Timing {
+    /** Short stagger before a content swap, and the medium one. */
+    const val DELAY_SHORT = 60
+    const val DELAY_MEDIUM = 90
+    /** The tail of the beep after it snaps back. */
+    const val BEEP_TAIL = 700
+    /** Loop lengths for the two keyframed idle loops. */
+    const val WIGGLE_LOOP = 3200
+    const val BLINK_LOOP = 3600
+    /** Keyframe times, in milliseconds, for the wiggle and blink idle loops. */
+    const val WIGGLE_IN = 2300
+    const val WIGGLE_SWING_A = 2450
+    const val WIGGLE_SWING_B = 2650
+    const val WIGGLE_SWING_C = 2850
+    const val WIGGLE_SETTLE = 3050
+    const val BLINK_CLOSE = 3200
+    const val BLINK_LID_DOWN = 3300
+    const val BLINK_OPEN = 3420
     /** Instant: a reduced-motion step or a reset. */
     const val INSTANT = 1
     const val NONE = 0

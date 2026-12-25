@@ -73,7 +73,7 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
     val lamps = remember { Animatable(0f) }
     LaunchedEffect(honks) {
         if (honks == 0) return@LaunchedEffect
-        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(Timing.STANDARD, 700)) }
+        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(Timing.STANDARD, Timing.BEEP_TAIL)) }
         if (!calm) { hop.snapTo(0f); hop.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 9f) }
     }
     LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(Timing.TAP)); lamps.animateTo(0f, tween(Timing.FAST)) } }

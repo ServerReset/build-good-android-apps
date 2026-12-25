@@ -433,7 +433,7 @@ internal fun Modifier.popIn(key: Any? = Unit, delayMillis: Long = 0): Modifier {
 internal fun Modifier.wiggle(): Modifier {
     if (LocalReduceMotion.current) return this
     val t = rememberInfiniteTransition(label = "wiggle").animateFloat(
-        0f, 0f, infiniteRepeatable(keyframes { durationMillis = 3200; 0f at 0; 0f at 2300; -12f at 2450; 11f at 2650; -7f at 2850; 0f at 3050 }), label = "wiggleTurn",
+        0f, 0f, infiniteRepeatable(keyframes { durationMillis = Timing.WIGGLE_LOOP; 0f at 0; 0f at Timing.WIGGLE_IN; -12f at Timing.WIGGLE_SWING_A; 11f at Timing.WIGGLE_SWING_B; -7f at Timing.WIGGLE_SWING_C; 0f at Timing.WIGGLE_SETTLE }), label = "wiggleTurn",
     )
     return graphicsLayer { rotationZ = t.value }
 }

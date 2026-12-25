@@ -304,7 +304,7 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
         ToastClearance(0f, 0f, 0f)
     }
     val placeSpec = if (LocalReduceMotion.current || LocalPowerTier.current == PowerTier.FLAT) {
-        androidx.compose.animation.core.tween<Float>(1)
+        androidx.compose.animation.core.tween<Float>(Timing.INSTANT)
     } else {
         spring<Float>(dampingRatio = 0.6f, stiffness = 200f)
     }

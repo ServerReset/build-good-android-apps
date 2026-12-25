@@ -321,7 +321,7 @@ private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () ->
     val calm = LocalReduceMotion.current
     AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Top, clip = false), exit = shrinkVertically(motion(Feel.FADE), Alignment.Top, clip = false)) {
         val at = transition.animateFloat(
-            { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(Timing.SETTLE, 60, LinearEasing) else tween(Timing.COLLAPSE, easing = LinearEasing) },
+            { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(Timing.SETTLE, Timing.DELAY_SHORT, LinearEasing) else tween(Timing.COLLAPSE, easing = LinearEasing) },
             label = "pebbleRows",
         ) { if (it == EnterExitState.Visible) 1f else 0f }
         Layout(content, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp)) { rows, con ->
