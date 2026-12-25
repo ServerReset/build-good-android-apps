@@ -115,7 +115,7 @@ fun GlassNowPlaying(
     art: @Composable BoxScope.() -> Unit = { CoverArt(track.title) },
 ) {
     val c = MaterialTheme.colorScheme
-    GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(StudioShape.Huge)) {
+    GlassPanel(style = GlassRole.HERO, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             TurningCover(playing, Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 14.dp), art = art)
             Text(track.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)

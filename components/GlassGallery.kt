@@ -204,7 +204,7 @@ private fun DemoOverlays(d: DemoState) {
         Column(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(16.dp).widthIn(max = 560.dp).graphicsLayer { alpha = p.value.coerceIn(0f, 1f); translationY = (1f - p.value) * -40.dp.toPx() }.semantics { paneTitle = "Search" }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             GlassSearchField(d.query, { d.query = it }, placeholder = "Search everything", trailing = GlassAction(R.drawable.ic_mic, "Voice search") {})
             val hits = rankSuggestions(d.query.ifEmpty { "a" }, listOf("Aurora lamp", "Alpine playlist", "Maya Lindqvist", "Harbour tickets", "Glass Harbour"))
-            GlassPanel(Modifier.fillMaxWidth(), tone = GlassTone.THICK) {
+            GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(8.dp).fillMaxWidth()) {
                     if (hits.isEmpty()) Text("No matches for “${d.query}”", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
                     hits.forEachIndexed { i, it -> Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassPill).clickable(role = Role.Button) { d.search = false }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_history, tone = ShapeTone.entries[i % 3], size = 38.dp); Text(it, Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge) } }

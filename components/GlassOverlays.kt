@@ -542,10 +542,10 @@ fun GlassTour(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> Unit, o
             }
             val low = shown.bounds.center.y > constraints.maxHeight / 2
             GlassPanel(
-                Modifier.align(if (low) Alignment.TopCenter else Alignment.BottomCenter).safeDrawingPadding().padding(24.dp).widthIn(max = 420.dp)
+                style = GlassRole.PANEL_THICK,
+                modifier = Modifier.align(if (low) Alignment.TopCenter else Alignment.BottomCenter).safeDrawingPadding().padding(24.dp).widthIn(max = 420.dp)
                     .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
                     .semantics { paneTitle = shown.title; liveRegion = LiveRegionMode.Polite },
-                tone = GlassTone.THICK,
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(shown.title, style = MaterialTheme.typography.titleLarge)
