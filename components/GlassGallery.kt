@@ -401,118 +401,540 @@ private fun Flow(content: @Composable () -> Unit) = FlowRow(horizontalArrangemen
 
 /** Every kit component, live, with state that works. The screenshot tests walk this same list. */
 fun glassParts(): List<GlassPart> = listOf(
-    GlassPart("Hero pebble") { DemoHero(rememberDemoState()) },
-    GlassPart("Glow lamp") { val d = rememberDemoState(); Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(260.dp)); BloomSwatches(Art.LampTints, d.tint, { d.tint = it }) } },
-    GlassPart("Pebble row") { DemoLock(rememberDemoState()) },
-    GlassPart("Pebble open") { DemoCharge(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "charge" } }) },
-    GlassPart("Pebble climate") { DemoClimate(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "climate" } }) },
-    GlassPart("Search pill") { var q by remember { mutableStateOf("") }; var o by remember { mutableStateOf(false) }; GlassSearchPill(q, { q = it }, o, { o = it }) },
-    GlassPart("Glass drop") { GlassLoupe(Modifier.fillMaxWidth().height(260.dp)) { LakeScene(LakeHour.DUSK, dark = true); Text("Drag the drop. Everything under it bends.", Modifier.align(Alignment.Center).padding(28.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center) } },
-    GlassPart("Big action") { BigAction("Let's go", {}, icon = R.drawable.ic_rocket_launch, celebrate = true) },
-    GlassPart("Split action") { SplitAction("Send now", {}, listOf(GlassMenuItem("Send later", R.drawable.ic_schedule) {}, GlassMenuItem("Save draft", R.drawable.ic_edit) {}), icon = R.drawable.ic_rocket_launch) },
-    GlassPart("Shape toggles") { val on = remember { mutableStateListOf(true, false, true, false) }; Flow { listOf(Triple(R.drawable.ic_favorite, "Favourite", MaterialShapes.Heart), Triple(R.drawable.ic_notifications, "Alerts", MaterialShapes.Cookie9Sided), Triple(R.drawable.ic_lightbulb, "Lamp", MaterialShapes.VerySunny), Triple(R.drawable.ic_dark_mode, "Night", MaterialShapes.Clover4Leaf)).forEachIndexed { i, (icon, l, s) -> ShapeToggle(icon, l, on[i], { on[i] = it }, shape = s) } } },
-    GlassPart("Reactions") { var r by remember { mutableStateOf<Int?>(2) }; ReactionBar(r, { r = it }) },
-    GlassPart("Shape rating") { var v by remember { mutableIntStateOf(4) }; ShapeRating(v, { v = it }, Modifier.fillMaxWidth()) },
-    GlassPart("Mood picker") { var m by remember { mutableFloatStateOf(0.9f) }; MoodPicker(m, { m = it }) },
-    GlassPart("Prize wheel") { SpinWheel(listOf("Sticker", "10% off", "Coffee", "Try again", "Tote bag", "Free ship"), {}) },
-    GlassPart("Scratch card") { var r by remember { mutableStateOf(false) }; ScratchCard(r, { r = true }) { Text("You found it!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold) } },
-    GlassPart("Level and wavy bar") { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LevelCard(7, 1840, 2400); WavyBar(0.35f, label = "Upload") } },
-    GlassPart("Shape carousel") { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, {}) { CoverArt(it) } },
-    GlassPart("Buttons") {
+    GlassPart("Hero pebble", ::HeroPebbleDemo),
+    GlassPart("Glow lamp", ::GlowLampDemo),
+    GlassPart("Pebble row", ::PebbleRowDemo),
+    GlassPart("Pebble open", ::PebbleOpenDemo),
+    GlassPart("Pebble climate", ::PebbleClimateDemo),
+    GlassPart("Search pill", ::SearchPillDemo),
+    GlassPart("Glass drop", ::GlassDropDemo),
+    GlassPart("Big action", ::BigActionDemo),
+    GlassPart("Split action", ::SplitActionDemo),
+    GlassPart("Shape toggles", ::ShapeTogglesDemo),
+    GlassPart("Reactions", ::ReactionsDemo),
+    GlassPart("Shape rating", ::ShapeRatingDemo),
+    GlassPart("Mood picker", ::MoodPickerDemo),
+    GlassPart("Prize wheel", ::PrizeWheelDemo),
+    GlassPart("Scratch card", ::ScratchCardDemo),
+    GlassPart("Level and wavy bar", ::LevelAndWavyBarDemo),
+    GlassPart("Shape carousel", ::ShapeCarouselDemo),
+    GlassPart("Buttons", ::ButtonsDemo),
+    GlassPart("Icon buttons and cluster", ::IconButtonsAndClusterDemo),
+    GlassPart("Segmented control", ::SegmentedControlDemo),
+    GlassPart("Chips", ::ChipsDemo),
+    GlassPart("Switch and stepper", ::SwitchAndStepperDemo),
+    GlassPart("Sliders", ::SlidersDemo),
+    GlassPart("Control tiles and levels", ::ControlTilesAndLevelsDemo),
+    GlassPart("Menu and popover", ::MenuAndPopoverDemo),
+    GlassPart("Sheet, action sheet, alert", ::SheetActionSheetAlertDemo),
+    GlassPart("Banner and undo", ::BannerAndUndoDemo),
+    GlassPart("Live activity", ::LiveActivityDemo),
+    GlassPart("Tour", ::TourDemo),
+    GlassPart("Tab bar", ::TabBarDemo),
+    GlassPart("Search field and accessory bar", ::SearchFieldAndAccessoryBarDemo),
+    GlassPart("Page dots", ::PageDotsDemo),
+    GlassPart("FAB menu", ::FabMenuDemo),
+    GlassPart("Call bar", ::CallBarDemo),
+    GlassPart("Side rail", ::SideRailDemo),
+    GlassPart("Hero", ::HeroDemo),
+    GlassPart("Connected group", ::ConnectedGroupDemo),
+    GlassPart("Stats, goal and avatars", ::StatsGoalAndAvatarsDemo),
+    GlassPart("Achievements and podium", ::AchievementsAndPodiumDemo),
+    GlassPart("Quiz and flip card", ::QuizAndFlipCardDemo),
+    GlassPart("Empty state", ::EmptyStateDemo),
+    GlassPart("Fields", ::FieldsDemo),
+    GlassPart("Wheel pickers", ::WheelPickersDemo),
+    GlassPart("Dial", ::DialDemo),
+    GlassPart("Colour wheel", ::ColourWheelDemo),
+    GlassPart("XY pad", ::XyPadDemo),
+    GlassPart("Swipe to confirm", ::SwipeToConfirmDemo),
+    GlassPart("Range with histogram", ::RangeWithHistogramDemo),
+    GlassPart("Drop zone", ::DropZoneDemo),
+    GlassPart("Save bar", ::SaveBarDemo),
+    GlassPart("Trend chart", ::TrendChartDemo),
+    GlassPart("Stacked area chart", ::StackedAreaChartDemo),
+    GlassPart("Grouped bar chart", ::GroupedBarChartDemo),
+    GlassPart("Radar chart", ::RadarChartDemo),
+    GlassPart("Funnel chart", ::FunnelChartDemo),
+    GlassPart("Treemap", ::TreemapDemo),
+    GlassPart("Scatter and bubble chart", ::ScatterAndBubbleChartDemo),
+    GlassPart("Candlestick chart", ::CandlestickChartDemo),
+    GlassPart("Gantt chart", ::GanttChartDemo),
+    GlassPart("Bullet chart", ::BulletChartDemo),
+    GlassPart("Tree", ::TreeDemo),
+    GlassPart("Alphabet list", ::AlphabetListDemo),
+    GlassPart("List tails and jump", ::ListTailsAndJumpDemo),
+    GlassPart("Masonry", ::MasonryDemo),
+    GlassPart("Swipe deck", ::SwipeDeckDemo),
+    GlassPart("Day schedule", ::DayScheduleDemo),
+    GlassPart("Board", ::BoardDemo),
+    GlassPart("Paywall", ::PaywallDemo),
+    GlassPart("Consent", ::ConsentDemo),
+    GlassPart("Status board", ::StatusBoardDemo),
+    GlassPart("What's new", ::WhatSNewDemo),
+    GlassPart("Pass and QR code", ::PassAndQrCodeDemo),
+)
+
+@Composable
+private fun HeroPebbleDemo() {
+ DemoHero(rememberDemoState()) 
+}
+
+
+@Composable
+private fun GlowLampDemo() {
+ val d = rememberDemoState(); Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(260.dp)); BloomSwatches(Art.LampTints, d.tint, { d.tint = it }) } 
+}
+
+
+@Composable
+private fun PebbleRowDemo() {
+ DemoLock(rememberDemoState()) 
+}
+
+
+@Composable
+private fun PebbleOpenDemo() {
+ DemoCharge(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "charge" } }) 
+}
+
+
+@Composable
+private fun PebbleClimateDemo() {
+ DemoClimate(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "climate" } }) 
+}
+
+
+@Composable
+private fun SearchPillDemo() {
+ var q by remember { mutableStateOf("") }; var o by remember { mutableStateOf(false) }; GlassSearchPill(q, { q = it }, o, { o = it }) 
+}
+
+
+@Composable
+private fun GlassDropDemo() {
+ GlassLoupe(Modifier.fillMaxWidth().height(260.dp)) { LakeScene(LakeHour.DUSK, dark = true); Text("Drag the drop. Everything under it bends.", Modifier.align(Alignment.Center).padding(28.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center) } 
+}
+
+
+@Composable
+private fun BigActionDemo() {
+ BigAction("Let's go", {}, icon = R.drawable.ic_rocket_launch, celebrate = true) 
+}
+
+
+@Composable
+private fun SplitActionDemo() {
+ SplitAction("Send now", {}, listOf(GlassMenuItem("Send later", R.drawable.ic_schedule) {}, GlassMenuItem("Save draft", R.drawable.ic_edit) {}), icon = R.drawable.ic_rocket_launch) 
+}
+
+
+@Composable
+private fun ShapeTogglesDemo() {
+ val on = remember { mutableStateListOf(true, false, true, false) }; Flow { listOf(Triple(R.drawable.ic_favorite, "Favourite", MaterialShapes.Heart), Triple(R.drawable.ic_notifications, "Alerts", MaterialShapes.Cookie9Sided), Triple(R.drawable.ic_lightbulb, "Lamp", MaterialShapes.VerySunny), Triple(R.drawable.ic_dark_mode, "Night", MaterialShapes.Clover4Leaf)).forEachIndexed { i, (icon, l, s) -> ShapeToggle(icon, l, on[i], { on[i] = it }, shape = s) } } 
+}
+
+
+@Composable
+private fun ReactionsDemo() {
+ var r by remember { mutableStateOf<Int?>(2) }; ReactionBar(r, { r = it }) 
+}
+
+
+@Composable
+private fun ShapeRatingDemo() {
+ var v by remember { mutableIntStateOf(4) }; ShapeRating(v, { v = it }, Modifier.fillMaxWidth()) 
+}
+
+
+@Composable
+private fun MoodPickerDemo() {
+ var m by remember { mutableFloatStateOf(0.9f) }; MoodPicker(m, { m = it }) 
+}
+
+
+@Composable
+private fun PrizeWheelDemo() {
+ SpinWheel(listOf("Sticker", "10% off", "Coffee", "Try again", "Tote bag", "Free ship"), {}) 
+}
+
+
+@Composable
+private fun ScratchCardDemo() {
+ var r by remember { mutableStateOf(false) }; ScratchCard(r, { r = true }) { Text("You found it!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold) } 
+}
+
+
+@Composable
+private fun LevelAndWavyBarDemo() {
+ Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LevelCard(7, 1840, 2400); WavyBar(0.35f, label = "Upload") } 
+}
+
+
+@Composable
+private fun ShapeCarouselDemo() {
+ ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, {}) { CoverArt(it) } 
+}
+
+
+@Composable
+private fun ButtonsDemo() {
         Flow { GlassButton("Continue", {}, tone = GlassTone.PROMINENT); GlassButton("Share", {}, icon = R.drawable.ic_share); GlassButton("Delete", {}, icon = R.drawable.ic_delete, tone = GlassTone.DANGER); GlassButton("Unavailable", {}, enabled = false) }
-    },
-    GlassPart("Icon buttons and cluster") {
+    
+}
+
+
+@Composable
+private fun IconButtonsAndClusterDemo() {
         Flow { GlassIconButton(R.drawable.ic_search, "Search", {}); GlassIconButton(R.drawable.ic_notifications, "Alerts", {}, badge = 128); GlassButtonCluster(listOf(GlassAction(R.drawable.ic_undo, "Undo") {}, GlassAction(R.drawable.ic_redo, "Redo", false) {}, GlassAction(R.drawable.ic_share, "Share") {})) }
-    },
-    GlassPart("Segmented control") { var i by remember { mutableIntStateOf(1) }; GlassSegmented(listOf("Day", "Week", "Month"), i, { i = it }) },
-    GlassPart("Chips") { var on by remember { mutableStateOf(true) }; Flow { GlassChip("Nearby", on, { on = it }); GlassChip("Open now", !on, { on = !it }, icon = R.drawable.ic_schedule) } },
-    GlassPart("Switch and stepper") { var on by remember { mutableStateOf(true) }; var n by remember { mutableIntStateOf(2) }; Flow { GlassSwitch(on, { on = it }, "Sync"); GlassSwitch(!on, { on = !it }, "Backup"); GlassStepper(n, { n = it }, "Guests", range = 1..8) } },
-    GlassPart("Sliders") { var v by remember { mutableFloatStateOf(0.4f) }; var s by remember { mutableFloatStateOf(2f) }; Column { GlassSlider(v, { v = it }, "Volume"); GlassSlider(s, { s = it }, "Rating", range = 0f..5f, steps = 4, valueText = "${s.roundToInt()} of 5") } },
-    GlassPart("Control tiles and levels") { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { ControlCentre(rememberDemoState()) } },
-    GlassPart("Menu and popover") {
+    
+}
+
+
+@Composable
+private fun SegmentedControlDemo() {
+ var i by remember { mutableIntStateOf(1) }; GlassSegmented(listOf("Day", "Week", "Month"), i, { i = it }) 
+}
+
+
+@Composable
+private fun ChipsDemo() {
+ var on by remember { mutableStateOf(true) }; Flow { GlassChip("Nearby", on, { on = it }); GlassChip("Open now", !on, { on = !it }, icon = R.drawable.ic_schedule) } 
+}
+
+
+@Composable
+private fun SwitchAndStepperDemo() {
+ var on by remember { mutableStateOf(true) }; var n by remember { mutableIntStateOf(2) }; Flow { GlassSwitch(on, { on = it }, "Sync"); GlassSwitch(!on, { on = !it }, "Backup"); GlassStepper(n, { n = it }, "Guests", range = 1..8) } 
+}
+
+
+@Composable
+private fun SlidersDemo() {
+ var v by remember { mutableFloatStateOf(0.4f) }; var s by remember { mutableFloatStateOf(2f) }; Column { GlassSlider(v, { v = it }, "Volume"); GlassSlider(s, { s = it }, "Rating", range = 0f..5f, steps = 4, valueText = "${s.roundToInt()} of 5") } 
+}
+
+
+@Composable
+private fun ControlTilesAndLevelsDemo() {
+ Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { ControlCentre(rememberDemoState()) } 
+}
+
+
+@Composable
+private fun MenuAndPopoverDemo() {
         var menu by remember { mutableStateOf(false) }; var pop by remember { mutableStateOf(false) }; var grid by remember { mutableStateOf(true) }
         Flow {
             GlassMenu(menu, { menu = false }, listOf(GlassMenuItem("Edit", R.drawable.ic_edit, "Ctrl+E") {}, GlassMenuItem("Show grid", R.drawable.ic_grid_view, checked = grid, dividerAfter = true) { grid = !grid }, GlassMenuItem("Delete", R.drawable.ic_delete, destructive = true) {})) { GlassButton("Open menu", { menu = true }, icon = R.drawable.ic_more_vert) }
             GlassPopover(pop, { pop = false }, "What is this?", content = { Text("A bubble of glass that grows out of whatever you tapped.", style = MaterialTheme.typography.bodyLarge) }) { GlassButton("Open popover", { pop = true }, icon = R.drawable.ic_info) }
         }
-    },
-    GlassPart("Sheet, action sheet, alert") {
+    
+}
+
+
+@Composable
+private fun SheetActionSheetAlertDemo() {
         var a by remember { mutableIntStateOf(0) }
         Flow { GlassButton("Sheet", { a = 1 }); GlassButton("Actions", { a = 2 }); GlassButton("Alert", { a = 3 }) }
         GlassSheet(a == 1, { a = 0 }, "Trip details") { ExpressiveGroup(listOf(GroupRow("Departs", "Platform 4", R.drawable.ic_schedule, value = "10:42"), GroupRow("Arrives", "Harbour", R.drawable.ic_location_on, value = "12:15"))) }
         GlassActionSheet(a == 2, { a = 0 }, "This photo", listOf(GlassMenuItem("Share", R.drawable.ic_share) {}, GlassMenuItem("Delete", R.drawable.ic_delete, destructive = true) {}))
         GlassAlert(a == 3, { a = 0 }, "Delete 3 photos?", "They stay in Bin for 30 days.", "Delete", {}, destructive = true, icon = R.drawable.ic_delete)
-    },
-    GlassPart("Banner and undo") {
+    
+}
+
+
+@Composable
+private fun BannerAndUndoDemo() {
         var b by remember { mutableStateOf(false) }; var u by remember { mutableStateOf(false) }
         Flow { GlassButton("Show banner", { b = true }); GlassButton("Show undo", { u = true }) }
         GlassBanner(b, { b = false }, "Maya is calling", "Swipe up to dismiss", R.drawable.ic_call); GlassUndoBar(u, "Photo deleted", { u = false }, { u = false }, bottomInset = 120.dp)
-    },
-    GlassPart("Live activity") { var o by remember { mutableStateOf(false) }; GlassLiveActivity(R.drawable.ic_timer, "Pasta", "4:12", o, { o = it }, progress = 0.6f) { Text("Stir once more, then rest for a minute.", style = MaterialTheme.typography.bodyLarge) } },
-    GlassPart("Tour") {
+    
+}
+
+
+@Composable
+private fun LiveActivityDemo() {
+ var o by remember { mutableStateOf(false) }; GlassLiveActivity(R.drawable.ic_timer, "Pasta", "4:12", o, { o = it }, progress = 0.6f) { Text("Stir once more, then rest for a minute.", style = MaterialTheme.typography.bodyLarge) } 
+}
+
+
+@Composable
+private fun TourDemo() {
         var at by remember { mutableIntStateOf(-1) }; var box by remember { mutableStateOf(Rect.Zero) }
         Box(Modifier.onGloballyPositioned { box = it.boundsInRoot() }) { GlassButton("Start tour", { at = 0 }, icon = R.drawable.ic_rocket_launch) }
         GlassTour(listOf(TourStop(box, "Start here", "This button begins the tour."), TourStop(box, "That's all", "You can replay it any time.")), at, { at = it }, { at = -1 })
-    },
-    GlassPart("Tab bar") { var i by remember { mutableIntStateOf(0) }; var small by remember { mutableStateOf(false) }; GlassTabBar(Tabs.take(4), i, { i = it }, minimized = small, onRestore = { small = false }, accessory = GlassAction(R.drawable.ic_keyboard_arrow_down, "Fold bar") { small = !small }) },
-    GlassPart("Search field and accessory bar") {
+    
+}
+
+
+@Composable
+private fun TabBarDemo() {
+ var i by remember { mutableIntStateOf(0) }; var small by remember { mutableStateOf(false) }; GlassTabBar(Tabs.take(4), i, { i = it }, minimized = small, onRestore = { small = false }, accessory = GlassAction(R.drawable.ic_keyboard_arrow_down, "Fold bar") { small = !small }) 
+}
+
+
+@Composable
+private fun SearchFieldAndAccessoryBarDemo() {
         var q by remember { mutableStateOf("Harbour") }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             GlassSearchField(q, { q = it })
             GlassAccessoryBar(listOf(R.drawable.ic_format_bold to "Bold", R.drawable.ic_format_italic to "Italic", R.drawable.ic_format_underlined to "Underline", R.drawable.ic_format_list_bulleted to "List", R.drawable.ic_link to "Link", R.drawable.ic_image to "Image").map { (i, l) -> GlassAction(i, l) {} }, done = {})
         }
-    },
-    GlassPart("Page dots") { var p by remember { mutableIntStateOf(1) }; val at by animateFloatAsState(p.toFloat(), motion(Feel.STANDARD), label = "dots"); Flow { GlassPageDots(5, at); GlassButton("Next page", { p = (p + 1) % 5 }) } },
-    GlassPart("FAB menu") { var o by remember { mutableStateOf(false) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { GlassFabMenu(o, { o = it }, listOf(GlassAction(R.drawable.ic_image, "Photo") {}, GlassAction(R.drawable.ic_edit, "Note") {}, GlassAction(R.drawable.ic_mic, "Voice memo") {})) } },
-    GlassPart("Call bar") { var m by remember { mutableStateOf(true) }; var v by remember { mutableStateOf(false) }; var s by remember { mutableStateOf(false) }; GlassCallBar(m, { m = it }, v, { v = it }, s, { s = it }, {}) },
-    GlassPart("Side rail") { var i by remember { mutableIntStateOf(1) }; Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { GlassSideRail(Tabs.take(3), i, { i = it }); GlassSideRail(Tabs.take(3), i, { i = it }, expanded = true) } },
-    GlassPart("Hero") { ExpressiveHero("Tonight", "Clear skies", supporting = "Perseids peak at 02:00") },
-    GlassPart("Connected group") { var on by remember { mutableStateOf(true) }; ExpressiveGroup(listOf(GroupRow("Notifications", "Sounds, badges", R.drawable.ic_notifications, onClick = {}), GroupRow("Dark theme", "Follow the system", R.drawable.ic_dark_mode, ShapeTone.TERTIARY, checked = on, onCheckedChange = { on = it }), GroupRow("Language", null, R.drawable.ic_language, ShapeTone.SECONDARY, value = "English"))) },
-    GlassPart("Stats, goal and avatars") {
+    
+}
+
+
+@Composable
+private fun PageDotsDemo() {
+ var p by remember { mutableIntStateOf(1) }; val at by animateFloatAsState(p.toFloat(), motion(Feel.STANDARD), label = "dots"); Flow { GlassPageDots(5, at); GlassButton("Next page", { p = (p + 1) % 5 }) } 
+}
+
+
+@Composable
+private fun FabMenuDemo() {
+ var o by remember { mutableStateOf(false) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { GlassFabMenu(o, { o = it }, listOf(GlassAction(R.drawable.ic_image, "Photo") {}, GlassAction(R.drawable.ic_edit, "Note") {}, GlassAction(R.drawable.ic_mic, "Voice memo") {})) } 
+}
+
+
+@Composable
+private fun CallBarDemo() {
+ var m by remember { mutableStateOf(true) }; var v by remember { mutableStateOf(false) }; var s by remember { mutableStateOf(false) }; GlassCallBar(m, { m = it }, v, { v = it }, s, { s = it }, {}) 
+}
+
+
+@Composable
+private fun SideRailDemo() {
+ var i by remember { mutableIntStateOf(1) }; Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { GlassSideRail(Tabs.take(3), i, { i = it }); GlassSideRail(Tabs.take(3), i, { i = it }, expanded = true) } 
+}
+
+
+@Composable
+private fun HeroDemo() {
+ ExpressiveHero("Tonight", "Clear skies", supporting = "Perseids peak at 02:00") 
+}
+
+
+@Composable
+private fun ConnectedGroupDemo() {
+ var on by remember { mutableStateOf(true) }; ExpressiveGroup(listOf(GroupRow("Notifications", "Sounds, badges", R.drawable.ic_notifications, onClick = {}), GroupRow("Dark theme", "Follow the system", R.drawable.ic_dark_mode, ShapeTone.TERTIARY, checked = on, onCheckedChange = { on = it }), GroupRow("Language", null, R.drawable.ic_language, ShapeTone.SECONDARY, value = "English"))) 
+}
+
+
+@Composable
+private fun StatsGoalAndAvatarsDemo() {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { ShapeStat("$4,210", "Saved", Modifier.weight(1f), R.drawable.ic_payments, "8% up"); ShapeStat("32", "Orders", Modifier.weight(1f), R.drawable.ic_inventory_2, tone = ShapeTone.TERTIARY) }
             Flow { ShapeGoal(0.64f, "Water goal"); listOf("Maya Lindqvist", "Sam Oduya", "Noor Vale", "Kai").forEach { ShapeAvatar(it, size = 56.dp) } }
         }
-    },
-    GlassPart("Achievements and podium") { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Flow { AchievementBadge("First win", icon = R.drawable.ic_trophy); AchievementBadge("30 days", icon = R.drawable.ic_local_fire_department); AchievementBadge("All stars", unlocked = false, icon = R.drawable.ic_star) }; Podium(listOf("Maya", "Sam", "Noor"), listOf("2,410", "2,180", "1,960")) } },
-    GlassPart("Quiz and flip card") { var p by remember { mutableStateOf<Int?>(0) }; var f by remember { mutableStateOf(false) }; Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { QuizCard("Which planet has the most moons?", listOf("Jupiter", "Saturn", "Neptune"), 1, p, { p = it }); FlipCard(f, { f = !f }, front = { Text("el puerto", style = MaterialTheme.typography.headlineMedium) }, back = { Text("the harbour", style = MaterialTheme.typography.headlineMedium) }) } },
-    GlassPart("Empty state") { ExpressiveEmpty(R.drawable.ic_inventory_2, "No orders yet", "When you buy something it shows up here.") { GlassButton("Browse the shop", {}, tone = GlassTone.PROMINENT) } },
-    GlassPart("Fields") {
+    
+}
+
+
+@Composable
+private fun AchievementsAndPodiumDemo() {
+ Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Flow { AchievementBadge("First win", icon = R.drawable.ic_trophy); AchievementBadge("30 days", icon = R.drawable.ic_local_fire_department); AchievementBadge("All stars", unlocked = false, icon = R.drawable.ic_star) }; Podium(listOf("Maya", "Sam", "Noor"), listOf("2,410", "2,180", "1,960")) } 
+}
+
+
+@Composable
+private fun QuizAndFlipCardDemo() {
+ var p by remember { mutableStateOf<Int?>(0) }; var f by remember { mutableStateOf(false) }; Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { QuizCard("Which planet has the most moons?", listOf("Jupiter", "Saturn", "Neptune"), 1, p, { p = it }); FlipCard(f, { f = !f }, front = { Text("el puerto", style = MaterialTheme.typography.headlineMedium) }, back = { Text("the harbour", style = MaterialTheme.typography.headlineMedium) }) } 
+}
+
+
+@Composable
+private fun EmptyStateDemo() {
+ ExpressiveEmpty(R.drawable.ic_inventory_2, "No orders yet", "When you buy something it shows up here.") { GlassButton("Browse the shop", {}, tone = GlassTone.PROMINENT) } 
+}
+
+
+@Composable
+private fun FieldsDemo() {
         var a by remember { mutableStateOf("Maya Lindqvist") }; var b by remember { mutableStateOf("maya@") }; var n by remember { mutableStateOf("") }; var city by remember { mutableStateOf("lis") }; var set by remember { mutableStateOf(setOf("Email", "Push")) }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ExpressiveField(a, { a = it }, "Name"); ExpressiveField(b, { b = it }, "Email", error = "That email is missing its ending")
             ExpressiveField(n, { n = it }, "Note", placeholder = "Anything we should know?", minLines = 3, maxChars = 120)
             AutocompleteField(city, { city = it }, listOf("Lisbon", "Lisburn", "Minneapolis", "London"), "City"); MultiSelectField(listOf("Email", "Push", "Text message"), set, { set = it }, "Notify me by")
         }
-    },
-    GlassPart("Wheel pickers") { var h by remember { mutableIntStateOf(9) }; var m by remember { mutableIntStateOf(30) }; WheelTimePicker(h, m, { x, y -> h = x; m = y }) },
-    GlassPart("Dial") { var v by remember { mutableFloatStateOf(21f) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { DialKnob(v, { v = it }, 15f..28f, "Heating", steps = 25, caption = "degrees", format = { ((it * 2).roundToInt() / 2f).toString().removeSuffix(".0") }) } },
-    GlassPart("Colour wheel") { var h by remember { mutableFloatStateOf(210f) }; var s by remember { mutableFloatStateOf(0.7f) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ColorWheel(h, s, { x, y -> h = x; s = y }) } },
-    GlassPart("XY pad") { var x by remember { mutableFloatStateOf(0.3f) }; var y by remember { mutableFloatStateOf(0.4f) }; XYPad(x, y, { a, b -> x = a; y = b }, "Tone and warmth") },
-    GlassPart("Swipe to confirm") { SwipeToConfirm("Slide to pay $48", {}, doneLabel = "Paid") },
-    GlassPart("Range with histogram") { var r by remember { mutableStateOf(60f..180f) }; HistogramRange(listOf(1, 3, 6, 11, 16, 14, 9, 5, 3, 1), r, { r = it }, 0f..240f, "Price per night") { "$" + it.roundToInt() } },
-    GlassPart("Drop zone") { var f by remember { mutableStateOf(listOf("lake-house-contract-signed.pdf")) }; DropZone("Add your documents", "PDF or JPG, up to 20 MB", { f = f + "scan-${f.size + 1}.jpg" }, files = f, onRemove = { f = f - it }) },
-    GlassPart("Save bar") { SaveBar(true, {}, {}) },
-    GlassPart("Trend chart") { TrendChart("Visitors", listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun"), listOf(ChartSeries("App", listOf(4200f, 5100f, 4900f, 6800f, 7400f, 9100f)), ChartSeries("Web", listOf(6100f, 5800f, 6400f, 6000f, 5700f, 5900f))), subtitle = "People per month") },
-    GlassPart("Stacked area chart") { TrendChart("Storage", listOf("Mon", "Tue", "Wed", "Thu", "Fri"), listOf(ChartSeries("Photos", listOf(20f, 24f, 26f, 31f, 34f)), ChartSeries("Video", listOf(12f, 12f, 18f, 19f, 26f)), ChartSeries("Files", listOf(6f, 7f, 7f, 8f, 8f))), subtitle = "Gigabytes used", stacked = true) },
-    GlassPart("Grouped bar chart") { GroupedBarChart("Sales by quarter", listOf("Q1", "Q2", "Q3", "Q4"), listOf(ChartSeries("2025", listOf(120f, 150f, 135f, 190f)), ChartSeries("2026", listOf(140f, 165f, 180f, 230f))), subtitle = "Thousands of dollars") },
-    GlassPart("Radar chart") { RadarChart("Training balance", listOf("Speed", "Power", "Reach", "Focus", "Stamina"), listOf(ChartSeries("You", listOf(7f, 6f, 8f, 5f, 7f)), ChartSeries("Team", listOf(6f, 7f, 5f, 7f, 6f))), 10f) },
-    GlassPart("Funnel chart") { FunnelChart("Checkout", listOf(ChartSlice("Viewed", 12400f), ChartSlice("Added to cart", 5200f), ChartSlice("Paid", 2100f)), subtitle = "Last 30 days") },
-    GlassPart("Treemap") { TreemapChart("Spending", listOf(ChartSlice("Rent", 1400f), ChartSlice("Food", 620f), ChartSlice("Travel", 380f), ChartSlice("Fun", 240f), ChartSlice("Bills", 210f), ChartSlice("Other", 90f)), subtitle = "This month", format = { "$" + compactNumber(it) }) },
-    GlassPart("Scatter and bubble chart") { ScatterChart("Price and rating", listOf(ScatterPoint(20f, 3.1f, "Pebble", 0.1f), ScatterPoint(45f, 3.9f, "Drift", 0.4f), ScatterPoint(80f, 4.2f, "Aurora", 0.9f), ScatterPoint(110f, 4.6f, "Halo", 0.5f), ScatterPoint(150f, 4.4f, "Prism", 0.2f)), "Price", "Rating", subtitle = "Bigger dots sold more") },
-    GlassPart("Candlestick chart") { CandlestickChart("LAKE", listOf(Candle("Mon", 42f, 46f, 41f, 45f), Candle("Tue", 45f, 47f, 43f, 44f), Candle("Wed", 44f, 45f, 39f, 40f), Candle("Thu", 40f, 44f, 40f, 43f), Candle("Fri", 43f, 49f, 42f, 48f), Candle("Mon", 48f, 50f, 46f, 47f), Candle("Tue", 47f, 53f, 47f, 52f))) },
-    GlassPart("Gantt chart") { GanttChart("Launch plan", listOf(GanttTask("Design", 0, 2, 1f), GanttTask("Build", 1, 5, 0.6f), GanttTask("Test", 4, 6, 0.1f), GanttTask("Launch", 6, 7)), listOf("W1", "W2", "W3", "W4", "W5", "W6", "W7"), now = 3.4f) },
-    GlassPart("Bullet chart") { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { BulletChart("Revenue", 270f, 250f, 300f); BulletChart("Sign-ups", 140f, 220f, 300f) } },
-    GlassPart("Tree") { var o by remember { mutableStateOf(setOf("docs")) }; var s by remember { mutableStateOf<String?>("plan") }; TreeView(listOf(TreeNode("docs", "Documents", children = listOf(TreeNode("plan", "Launch plan"), TreeNode("old", "Archive", children = listOf(TreeNode("n1", "Notes"))))), TreeNode("pics", "Pictures", children = listOf(TreeNode("p1", "Lake", R.drawable.ic_image)))), o, { o = it }, selected = s, onSelect = { s = it.id }) },
-    GlassPart("Alphabet list") { AlphabetList(listOf("Ada", "Amir", "Bea", "Cleo", "Dario", "Edda", "Finn", "Gus", "Hana", "Ines", "Jules", "Kai", "Lars", "Maya", "Noor", "Otis", "Priya", "Quinn", "Rosa", "Sam", "Tove", "Uma", "Viggo", "Wren", "Zadie"), Modifier.fillMaxWidth().height(480.dp)) },
-    GlassPart("List tails and jump") { Column { Flow { JumpToLatest(true, 4, {}); JumpToLatest(true, 0, {}) }; ListFooter(ListTail.LOADING, {}); ListFooter(ListTail.ERROR, {}); ListFooter(ListTail.END, {}) } },
-    GlassPart("Masonry") { Masonry(Modifier.fillMaxWidth()) { listOf(120, 180, 150, 96, 140, 110).forEachIndexed { i, h -> Box(Modifier.height(h.dp).clip(RoundedCornerShape(StudioShape.Sheet))) { CoverArt("tile $i of six") } } } },
-    GlassPart("Swipe deck") { var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { CoverArt(it); Text(it, Modifier.align(Alignment.BottomStart).padding(20.dp).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge) } },
-    GlassPart("Day schedule") { DaySchedule(listOf(DayEvent("Stand-up", 9 * 60, 9 * 60 + 30), DayEvent("Design review", 10 * 60, 11 * 60 + 30, ShapeTone.TERTIARY, "Room 4"), DayEvent("Call with Sam", 10 * 60 + 30, 11 * 60 + 30, ShapeTone.SECONDARY), DayEvent("Lunch", 12 * 60 + 30, 13 * 60 + 30, ShapeTone.NEUTRAL)), from = 9, to = 14, now = 11 * 60 + 45) },
-    GlassPart("Board") { var b by remember { mutableStateOf(mapOf("To do" to listOf(BoardTask("1", "Write the invite", "Copy", "Maya Lindqvist"), BoardTask("2", "Book the boat", null, "Sam Oduya")), "Doing" to listOf(BoardTask("3", "Fix the dock light", "Home")), "Done" to emptyList())) }; BoardView(b, { id, to -> b = moveCard(b, id, to) }) },
-    GlassPart("Paywall") { var p by remember { mutableIntStateOf(1) }; Paywall("Unlock every tide table", listOf(R.drawable.ic_download to "Use it offline", R.drawable.ic_notifications to "Storm alerts"), listOf(PaywallPlan("Monthly", "$4", "a month"), PaywallPlan("Yearly", "$36", "a year", "Save 25%")), p, { p = it }, {}, {}) },
-    GlassPart("Consent") { ConsentCard("Your choice", "We use cookies to remember your settings and to see which pages help.", {}, {}, {}) },
-    GlassPart("Status board") { StatusBoard(listOf("Website" to List(24) { ServiceHealth.UP }, "Payments" to List(24) { if (it in 14..15) ServiceHealth.DOWN else if (it > 20) ServiceHealth.SLOW else ServiceHealth.UP })) },
-    GlassPart("What's new") { WhatsNew(listOf(Release("2.4", "12 June", listOf("New" to "Tide alerts for saved places", "Better" to "Maps load twice as fast")), Release("2.3", "2 May", listOf("Fixed" to "Widgets update after a restart")))) },
-    GlassPart("Pass and QR code") { PassCard("Harbour Lights", "Sat 14 June, 19:30", "https://example.com/t/8F2K-19", listOf("Seat" to "F 12", "Gate" to "B", "Guest" to "Maya L")) },
-)
+    
+}
+
+
+@Composable
+private fun WheelPickersDemo() {
+ var h by remember { mutableIntStateOf(9) }; var m by remember { mutableIntStateOf(30) }; WheelTimePicker(h, m, { x, y -> h = x; m = y }) 
+}
+
+
+@Composable
+private fun DialDemo() {
+ var v by remember { mutableFloatStateOf(21f) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { DialKnob(v, { v = it }, 15f..28f, "Heating", steps = 25, caption = "degrees", format = { ((it * 2).roundToInt() / 2f).toString().removeSuffix(".0") }) } 
+}
+
+
+@Composable
+private fun ColourWheelDemo() {
+ var h by remember { mutableFloatStateOf(210f) }; var s by remember { mutableFloatStateOf(0.7f) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ColorWheel(h, s, { x, y -> h = x; s = y }) } 
+}
+
+
+@Composable
+private fun XyPadDemo() {
+ var x by remember { mutableFloatStateOf(0.3f) }; var y by remember { mutableFloatStateOf(0.4f) }; XYPad(x, y, { a, b -> x = a; y = b }, "Tone and warmth") 
+}
+
+
+@Composable
+private fun SwipeToConfirmDemo() {
+ SwipeToConfirm("Slide to pay $48", {}, doneLabel = "Paid") 
+}
+
+
+@Composable
+private fun RangeWithHistogramDemo() {
+ var r by remember { mutableStateOf(60f..180f) }; HistogramRange(listOf(1, 3, 6, 11, 16, 14, 9, 5, 3, 1), r, { r = it }, 0f..240f, "Price per night") { "$" + it.roundToInt() } 
+}
+
+
+@Composable
+private fun DropZoneDemo() {
+ var f by remember { mutableStateOf(listOf("lake-house-contract-signed.pdf")) }; DropZone("Add your documents", "PDF or JPG, up to 20 MB", { f = f + "scan-${f.size + 1}.jpg" }, files = f, onRemove = { f = f - it }) 
+}
+
+
+@Composable
+private fun SaveBarDemo() {
+ SaveBar(true, {}, {}) 
+}
+
+
+@Composable
+private fun TrendChartDemo() {
+ TrendChart("Visitors", listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun"), listOf(ChartSeries("App", listOf(4200f, 5100f, 4900f, 6800f, 7400f, 9100f)), ChartSeries("Web", listOf(6100f, 5800f, 6400f, 6000f, 5700f, 5900f))), subtitle = "People per month") 
+}
+
+
+@Composable
+private fun StackedAreaChartDemo() {
+ TrendChart("Storage", listOf("Mon", "Tue", "Wed", "Thu", "Fri"), listOf(ChartSeries("Photos", listOf(20f, 24f, 26f, 31f, 34f)), ChartSeries("Video", listOf(12f, 12f, 18f, 19f, 26f)), ChartSeries("Files", listOf(6f, 7f, 7f, 8f, 8f))), subtitle = "Gigabytes used", stacked = true) 
+}
+
+
+@Composable
+private fun GroupedBarChartDemo() {
+ GroupedBarChart("Sales by quarter", listOf("Q1", "Q2", "Q3", "Q4"), listOf(ChartSeries("2025", listOf(120f, 150f, 135f, 190f)), ChartSeries("2026", listOf(140f, 165f, 180f, 230f))), subtitle = "Thousands of dollars") 
+}
+
+
+@Composable
+private fun RadarChartDemo() {
+ RadarChart("Training balance", listOf("Speed", "Power", "Reach", "Focus", "Stamina"), listOf(ChartSeries("You", listOf(7f, 6f, 8f, 5f, 7f)), ChartSeries("Team", listOf(6f, 7f, 5f, 7f, 6f))), 10f) 
+}
+
+
+@Composable
+private fun FunnelChartDemo() {
+ FunnelChart("Checkout", listOf(ChartSlice("Viewed", 12400f), ChartSlice("Added to cart", 5200f), ChartSlice("Paid", 2100f)), subtitle = "Last 30 days") 
+}
+
+
+@Composable
+private fun TreemapDemo() {
+ TreemapChart("Spending", listOf(ChartSlice("Rent", 1400f), ChartSlice("Food", 620f), ChartSlice("Travel", 380f), ChartSlice("Fun", 240f), ChartSlice("Bills", 210f), ChartSlice("Other", 90f)), subtitle = "This month", format = { "$" + compactNumber(it) }) 
+}
+
+
+@Composable
+private fun ScatterAndBubbleChartDemo() {
+ ScatterChart("Price and rating", listOf(ScatterPoint(20f, 3.1f, "Pebble", 0.1f), ScatterPoint(45f, 3.9f, "Drift", 0.4f), ScatterPoint(80f, 4.2f, "Aurora", 0.9f), ScatterPoint(110f, 4.6f, "Halo", 0.5f), ScatterPoint(150f, 4.4f, "Prism", 0.2f)), "Price", "Rating", subtitle = "Bigger dots sold more") 
+}
+
+
+@Composable
+private fun CandlestickChartDemo() {
+ CandlestickChart("LAKE", listOf(Candle("Mon", 42f, 46f, 41f, 45f), Candle("Tue", 45f, 47f, 43f, 44f), Candle("Wed", 44f, 45f, 39f, 40f), Candle("Thu", 40f, 44f, 40f, 43f), Candle("Fri", 43f, 49f, 42f, 48f), Candle("Mon", 48f, 50f, 46f, 47f), Candle("Tue", 47f, 53f, 47f, 52f))) 
+}
+
+
+@Composable
+private fun GanttChartDemo() {
+ GanttChart("Launch plan", listOf(GanttTask("Design", 0, 2, 1f), GanttTask("Build", 1, 5, 0.6f), GanttTask("Test", 4, 6, 0.1f), GanttTask("Launch", 6, 7)), listOf("W1", "W2", "W3", "W4", "W5", "W6", "W7"), now = 3.4f) 
+}
+
+
+@Composable
+private fun BulletChartDemo() {
+ Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { BulletChart("Revenue", 270f, 250f, 300f); BulletChart("Sign-ups", 140f, 220f, 300f) } 
+}
+
+
+@Composable
+private fun TreeDemo() {
+ var o by remember { mutableStateOf(setOf("docs")) }; var s by remember { mutableStateOf<String?>("plan") }; TreeView(listOf(TreeNode("docs", "Documents", children = listOf(TreeNode("plan", "Launch plan"), TreeNode("old", "Archive", children = listOf(TreeNode("n1", "Notes"))))), TreeNode("pics", "Pictures", children = listOf(TreeNode("p1", "Lake", R.drawable.ic_image)))), o, { o = it }, selected = s, onSelect = { s = it.id }) 
+}
+
+
+@Composable
+private fun AlphabetListDemo() {
+ AlphabetList(listOf("Ada", "Amir", "Bea", "Cleo", "Dario", "Edda", "Finn", "Gus", "Hana", "Ines", "Jules", "Kai", "Lars", "Maya", "Noor", "Otis", "Priya", "Quinn", "Rosa", "Sam", "Tove", "Uma", "Viggo", "Wren", "Zadie"), Modifier.fillMaxWidth().height(480.dp)) 
+}
+
+
+@Composable
+private fun ListTailsAndJumpDemo() {
+ Column { Flow { JumpToLatest(true, 4, {}); JumpToLatest(true, 0, {}) }; ListFooter(ListTail.LOADING, {}); ListFooter(ListTail.ERROR, {}); ListFooter(ListTail.END, {}) } 
+}
+
+
+@Composable
+private fun MasonryDemo() {
+ Masonry(Modifier.fillMaxWidth()) { listOf(120, 180, 150, 96, 140, 110).forEachIndexed { i, h -> Box(Modifier.height(h.dp).clip(RoundedCornerShape(StudioShape.Sheet))) { CoverArt("tile $i of six") } } } 
+}
+
+
+@Composable
+private fun SwipeDeckDemo() {
+ var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { CoverArt(it); Text(it, Modifier.align(Alignment.BottomStart).padding(20.dp).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge) } 
+}
+
+
+@Composable
+private fun DayScheduleDemo() {
+ DaySchedule(listOf(DayEvent("Stand-up", 9 * 60, 9 * 60 + 30), DayEvent("Design review", 10 * 60, 11 * 60 + 30, ShapeTone.TERTIARY, "Room 4"), DayEvent("Call with Sam", 10 * 60 + 30, 11 * 60 + 30, ShapeTone.SECONDARY), DayEvent("Lunch", 12 * 60 + 30, 13 * 60 + 30, ShapeTone.NEUTRAL)), from = 9, to = 14, now = 11 * 60 + 45) 
+}
+
+
+@Composable
+private fun BoardDemo() {
+ var b by remember { mutableStateOf(mapOf("To do" to listOf(BoardTask("1", "Write the invite", "Copy", "Maya Lindqvist"), BoardTask("2", "Book the boat", null, "Sam Oduya")), "Doing" to listOf(BoardTask("3", "Fix the dock light", "Home")), "Done" to emptyList())) }; BoardView(b, { id, to -> b = moveCard(b, id, to) }) 
+}
+
+
+@Composable
+private fun PaywallDemo() {
+ var p by remember { mutableIntStateOf(1) }; Paywall("Unlock every tide table", listOf(R.drawable.ic_download to "Use it offline", R.drawable.ic_notifications to "Storm alerts"), listOf(PaywallPlan("Monthly", "$4", "a month"), PaywallPlan("Yearly", "$36", "a year", "Save 25%")), p, { p = it }, {}, {}) 
+}
+
+
+@Composable
+private fun ConsentDemo() {
+ ConsentCard("Your choice", "We use cookies to remember your settings and to see which pages help.", {}, {}, {}) 
+}
+
+
+@Composable
+private fun StatusBoardDemo() {
+ StatusBoard(listOf("Website" to List(24) { ServiceHealth.UP }, "Payments" to List(24) { if (it in 14..15) ServiceHealth.DOWN else if (it > 20) ServiceHealth.SLOW else ServiceHealth.UP })) 
+}
+
+
+@Composable
+private fun WhatSNewDemo() {
+ WhatsNew(listOf(Release("2.4", "12 June", listOf("New" to "Tide alerts for saved places", "Better" to "Maps load twice as fast")), Release("2.3", "2 May", listOf("Fixed" to "Widgets update after a restart")))) 
+}
+
+
+@Composable
+private fun PassAndQrCodeDemo() {
+ PassCard("Harbour Lights", "Sat 14 June, 19:30", "https://example.com/t/8F2K-19", listOf("Seat" to "F 12", "Gate" to "B", "Guest" to "Maya L")) 
+}
