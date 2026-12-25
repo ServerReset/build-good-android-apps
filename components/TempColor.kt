@@ -17,16 +17,7 @@ import androidx.compose.ui.graphics.luminance
  * and light variants for dark themes. Null temp -> [Color.Unspecified] so the
  * caller keeps its default content color. Pure; unit-tested.
  */
-fun tempColorFor(celsius: Double?, dark: Boolean): Color {
-    if (celsius == null) return Color.Unspecified
-    val t = ((celsius - 20.0) / 50.0).coerceIn(0.0, 1.0).toFloat()
-    val stops = if (dark) Art.TempDark else Art.TempLight
-    return when {
-        t < 0.4f -> lerp(stops[0], stops[1], t / 0.4f)
-        t < 0.7f -> lerp(stops[1], stops[2], (t - 0.4f) / 0.3f)
-        else -> lerp(stops[2], stops[3], (t - 0.7f) / 0.3f)
-    }
-}
+fun tempColorFor(celsius: Double?, dark: Boolean) : Color = tempColorForBackend(celsius = celsius, dark = dark)
 
 /**
  * Animated temp color for a live reading: springs toward the target stop
@@ -54,4 +45,17 @@ fun rememberTempColorBackend(celsius: Double?) : Color {
         label = "tempColor",
     )
     return if (target == Color.Unspecified) Color.Unspecified else animated
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun tempColorForBackend(celsius: Double?, dark: Boolean) : Color {
+    if (celsius == null) return Color.Unspecified
+    val t = ((celsius - 20.0) / 50.0).coerceIn(0.0, 1.0).toFloat()
+    val stops = if (dark) Art.TempDark else Art.TempLight
+    return when {
+        t < 0.4f -> lerp(stops[0], stops[1], t / 0.4f)
+        t < 0.7f -> lerp(stops[1], stops[2], (t - 0.4f) / 0.3f)
+        else -> lerp(stops[2], stops[3], (t - 0.7f) / 0.3f)
+    }
 }

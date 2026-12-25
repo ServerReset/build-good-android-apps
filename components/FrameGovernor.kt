@@ -302,18 +302,10 @@ internal fun chooseStepDownHz(rates: List<Float>, fullHz: Float): Float? =
     rates.filter { it >= 89.5f && it < fullHz - 1f }.maxOrNull()
 
 /** CPU/GPU split for one reported frame: GPU clamped to [0, total], CPU at least 1 ns. */
-internal fun gpuHintDurations(totalNs: Long, gpuNs: Long): Pair<Long, Long>? {
-    if (totalNs <= 0L) return null
-    val gpu = gpuNs.coerceIn(0L, totalNs)
-    val cpu = (totalNs - gpu).coerceAtLeast(1L)
-    return cpu to gpu
-}
+internal fun gpuHintDurations(totalNs: Long, gpuNs: Long) : Pair<Long, Long>? = gpuHintDurationsBackend(totalNs = totalNs, gpuNs = gpuNs)
 
 /** Whether a late, GPU-heavy frame should send the load-up nudge now (at most twice a second). */
-internal fun shouldNudgeGpu(totalNs: Long, gpuNs: Long, targetNs: Long, nowMs: Long, lastNudgeMs: Long): Boolean {
-    if (targetNs <= 0L || totalNs <= targetNs || gpuNs * 2L < targetNs) return false
-    return nowMs - lastNudgeMs >= GPU_LOAD_UP_EVERY_MS
-}
+internal fun shouldNudgeGpu(totalNs: Long, gpuNs: Long, targetNs: Long, nowMs: Long, lastNudgeMs: Long) : Boolean = shouldNudgeGpuBackend(totalNs = totalNs, gpuNs = gpuNs, targetNs = targetNs, nowMs = nowMs, lastNudgeMs = lastNudgeMs)
 
 internal const val GPU_LOAD_UP_EVERY_MS = 500L
 
@@ -427,4 +419,18 @@ internal class GpuWorkHints private constructor(
             }?.name?.toIntOrNull()
         }.getOrNull()
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun gpuHintDurationsBackend(totalNs: Long, gpuNs: Long) : Pair<Long, Long>? {
+    if (totalNs <= 0L) return null
+    val gpu = gpuNs.coerceIn(0L, totalNs)
+    val cpu = (totalNs - gpu).coerceAtLeast(1L)
+    return cpu to gpu
+}
+
+internal fun shouldNudgeGpuBackend(totalNs: Long, gpuNs: Long, targetNs: Long, nowMs: Long, lastNudgeMs: Long) : Boolean {
+    if (targetNs <= 0L || totalNs <= targetNs || gpuNs * 2L < targetNs) return false
+    return nowMs - lastNudgeMs >= GPU_LOAD_UP_EVERY_MS
 }

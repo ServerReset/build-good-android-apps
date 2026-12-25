@@ -33,18 +33,10 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /** Split fraction for a divider at [x] of [width], keeping both panes >= [minFraction]. Pure, tested. */
-fun splitFraction(x: Float, width: Float, minFraction: Float = 0.2f): Float {
-    if (width <= 0f) return 0.5f
-    return (x / width).coerceIn(minFraction, 1f - minFraction)
-}
+fun splitFraction(x: Float, width: Float, minFraction: Float = 0.2f) : Float = splitFractionBackend(x = x, width = width, minFraction = minFraction)
 
 /** A trim window clamped to the clip: start >= 0, end <= duration, end - start >= [minLength]. Pure, tested. */
-fun trimRange(start: Float, end: Float, duration: Float, minLength: Float = 1f): Pair<Float, Float> {
-    val safeDuration = duration.coerceAtLeast(minLength)
-    val s = start.coerceIn(0f, safeDuration - minLength)
-    val e = end.coerceIn(s + minLength, safeDuration)
-    return s to e
-}
+fun trimRange(start: Float, end: Float, duration: Float, minLength: Float = 1f) : Pair<Float, Float> = trimRangeBackend(start = start, end = end, duration = duration, minLength = minLength)
 
 /** Two panes with a draggable divider between them (the classic resizable split). */
 @Composable
@@ -160,4 +152,18 @@ fun TrimBarBackend(start: Float, end: Float, duration: Float, onRangeChange: (Fl
             color = colors.onSurfaceVariant,
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun splitFractionBackend(x: Float, width: Float, minFraction: Float) : Float {
+    if (width <= 0f) return 0.5f
+    return (x / width).coerceIn(minFraction, 1f - minFraction)
+}
+
+fun trimRangeBackend(start: Float, end: Float, duration: Float, minLength: Float) : Pair<Float, Float> {
+    val safeDuration = duration.coerceAtLeast(minLength)
+    val s = start.coerceIn(0f, safeDuration - minLength)
+    val e = end.coerceIn(s + minLength, safeDuration)
+    return s to e
 }

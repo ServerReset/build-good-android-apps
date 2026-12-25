@@ -23,12 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
 /** Normalize values to 0..1 for bar heights. Pure, tested. */
-fun normalizeBars(values: List<Float>): List<Float> {
-    if (values.isEmpty()) return emptyList()
-    val peak = values.filter { it.isFinite() && it > 0f }.maxOrNull() ?: 0f
-    if (peak <= 0f) return List(values.size) { 0f }
-    return values.map { v -> if (v.isFinite() && v > 0f) (v / peak).coerceIn(0f, 1f) else 0f }
-}
+fun normalizeBars(values: List<Float>) : List<Float> = normalizeBarsBackend(values = values)
 
 /** Simple vertical bar chart. */
 @Composable
@@ -88,4 +83,13 @@ fun FileRowBackend(name: String, meta: String, size: String, modifier: Modifier)
             Text(size, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun normalizeBarsBackend(values: List<Float>) : List<Float> {
+    if (values.isEmpty()) return emptyList()
+    val peak = values.filter { it.isFinite() && it > 0f }.maxOrNull() ?: 0f
+    if (peak <= 0f) return List(values.size) { 0f }
+    return values.map { v -> if (v.isFinite() && v > 0f) (v / peak).coerceIn(0f, 1f) else 0f }
 }

@@ -160,17 +160,7 @@ fun tierFor(
 }
 
 /** BLOO `DeviceStatus.isLowTier`: older/mid-range hardware draws glass flat from the start. */
-fun isLowTierDevice(context: android.content.Context): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
-    val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false
-    val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-    val gb = info.totalMem / (1024.0 * 1024 * 1024)
-    if (am.isLowRamDevice || gb < 5.5) return true
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-        android.os.Build.VERSION.MEDIA_PERFORMANCE_CLASS >= 12
-    ) return false
-    return gb < 7.5 || Runtime.getRuntime().availableProcessors() < 8
-}
+fun isLowTierDevice(context: android.content.Context) : Boolean = isLowTierDeviceBackend(context = context)
 
 /**
  * Skip drawing a glass surface while it is off-window (BLOO
@@ -285,25 +275,7 @@ internal fun Modifier.glassLens(
 private fun veilWithSheen(veil: Color) : Brush = veilWithSheenBackend(veil = veil)
 
 /** A soft slanted band of light, [halfWidth] either side of [centre] along the sweep (BLOO sheenBrush). */
-private fun sheenBrush(size: Size, centre: Float, halfWidth: Float, peak: Float, light: Color): Brush {
-    val clear = light.copy(alpha = 0f)
-    // The sweep runs along a direction leaning 0.45 (rise over run), so the
-    // band's stripes slant; 0..1 spans the surface corner to corner along it.
-    val slant = 0.45f
-    val norm = kotlin.math.sqrt(1f + slant * slant)
-    val ux = 1f / norm
-    val uy = slant / norm
-    val extent = size.width * ux + size.height * uy
-    return Brush.linearGradient(
-        0f to clear,
-        (centre - halfWidth).coerceIn(0f, 1f) to clear,
-        centre.coerceIn(0f, 1f) to light.copy(alpha = peak),
-        (centre + halfWidth).coerceIn(0f, 1f) to clear,
-        1f to clear,
-        start = Offset.Zero,
-        end = Offset(ux * extent, uy * extent),
-    )
-}
+private fun sheenBrush(size: Size, centre: Float, halfWidth: Float, peak: Float, light: Color) : Brush = sheenBrushBackend(size = size, centre = centre, halfWidth = halfWidth, peak = peak, light = light)
 
 /**
  * Tilt-driven rim sheen (BLOO `liquidRim` sheen strokes): a broad glow and a
@@ -586,4 +558,38 @@ fun GlassCardShellBackend(shape: Shape, containerColor: Color, modifier: Modifie
         contentColor = contentColor,
         modifier = modifier,
     ) { content() }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun isLowTierDeviceBackend(context: android.content.Context) : Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+    val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false
+    val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+    val gb = info.totalMem / (1024.0 * 1024 * 1024)
+    if (am.isLowRamDevice || gb < 5.5) return true
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        android.os.Build.VERSION.MEDIA_PERFORMANCE_CLASS >= 12
+    ) return false
+    return gb < 7.5 || Runtime.getRuntime().availableProcessors() < 8
+}
+
+private fun sheenBrushBackend(size: Size, centre: Float, halfWidth: Float, peak: Float, light: Color) : Brush {
+    val clear = light.copy(alpha = 0f)
+    // The sweep runs along a direction leaning 0.45 (rise over run), so the
+    // band's stripes slant; 0..1 spans the surface corner to corner along it.
+    val slant = 0.45f
+    val norm = kotlin.math.sqrt(1f + slant * slant)
+    val ux = 1f / norm
+    val uy = slant / norm
+    val extent = size.width * ux + size.height * uy
+    return Brush.linearGradient(
+        0f to clear,
+        (centre - halfWidth).coerceIn(0f, 1f) to clear,
+        centre.coerceIn(0f, 1f) to light.copy(alpha = peak),
+        (centre + halfWidth).coerceIn(0f, 1f) to clear,
+        1f to clear,
+        start = Offset.Zero,
+        end = Offset(ux * extent, uy * extent),
+    )
 }

@@ -18,20 +18,10 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Rate limit remaining percent. Pure, tested. */
-fun rateLimitRemainingPercent(used: Int, limit: Int): Int {
-    if (limit <= 0) return 0
-    val rem = (limit - max(0, used)).coerceIn(0, limit)
-    return ((rem * 100f) / limit).roundToInt()
-}
+fun rateLimitRemainingPercent(used: Int, limit: Int) : Int = rateLimitRemainingPercentBackend(used = used, limit = limit)
 
 /** Extract domain from email or return null. Pure, tested. */
-fun emailDomain(email: String): String? {
-    val e = email.trim()
-    val at = e.indexOf('@')
-    if (at <= 0 || at == e.lastIndex) return null
-    val domain = e.substring(at + 1).lowercase()
-    return if (domain.contains('.')) domain else null
-}
+fun emailDomain(email: String) : String? = emailDomainBackend(email = email)
 
 /** Comfort label from Celsius. Pure, tested. */
 fun comfortLabel(celsius: Float): String = when {
@@ -44,17 +34,10 @@ fun comfortLabel(celsius: Float): String = when {
 }
 
 /** Budget burn rate per day in cents. Pure, tested. */
-fun burnRateCents(spentCents: Int, daysElapsed: Int): Int {
-    val d = max(1, daysElapsed)
-    return (max(0, spentCents).toDouble() / d).roundToInt()
-}
+fun burnRateCents(spentCents: Int, daysElapsed: Int) : Int = burnRateCentsBackend(spentCents = spentCents, daysElapsed = daysElapsed)
 
 /** Seat label like A1, B3. Pure, tested. */
-fun seatLabel(row: Int, col: Int): String {
-    val r = row.coerceIn(0, 25)
-    val c = max(1, col)
-    return "${('A' + r)}$c"
-}
+fun seatLabel(row: Int, col: Int) : String = seatLabelBackend(row = row, col = col)
 
 @Composable
 fun RateLimitCard(used: Int, limit: Int, modifier: Modifier = Modifier) = RateLimitCardBackend(used = used, limit = limit, modifier = modifier)
@@ -100,4 +83,31 @@ fun BurnSeatCardBackend(spentCents: Int, daysElapsed: Int, row: Int, col: Int, m
             Column { Text(seatLabel(row, col), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("seat", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun rateLimitRemainingPercentBackend(used: Int, limit: Int) : Int {
+    if (limit <= 0) return 0
+    val rem = (limit - max(0, used)).coerceIn(0, limit)
+    return ((rem * 100f) / limit).roundToInt()
+}
+
+fun emailDomainBackend(email: String) : String? {
+    val e = email.trim()
+    val at = e.indexOf('@')
+    if (at <= 0 || at == e.lastIndex) return null
+    val domain = e.substring(at + 1).lowercase()
+    return if (domain.contains('.')) domain else null
+}
+
+fun burnRateCentsBackend(spentCents: Int, daysElapsed: Int) : Int {
+    val d = max(1, daysElapsed)
+    return (max(0, spentCents).toDouble() / d).roundToInt()
+}
+
+fun seatLabelBackend(row: Int, col: Int) : String {
+    val r = row.coerceIn(0, 25)
+    val c = max(1, col)
+    return "${('A' + r)}$c"
 }

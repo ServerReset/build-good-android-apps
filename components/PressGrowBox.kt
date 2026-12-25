@@ -31,21 +31,7 @@ private class NaturalWidthCache {
 }
 
 /** Target width while pressed: BLOO's standalone growth, capped by the room handed in. */
-internal fun grownWidth(
-    cached: Int,
-    press: Float,
-    room: Int,
-    fillOnPress: Boolean,
-    maxSinglePx: Int,
-): Int {
-    val grown = if (fillOnPress && room != Int.MAX_VALUE) {
-        val cap = minOf(maxOf(cached, maxSinglePx), (cached * 1.25f).roundToInt())
-        (cached + ((room - cached) * press.coerceIn(0f, 1f)).roundToInt()).coerceAtMost(cap)
-    } else {
-        (cached * (1f + ExpressivePressGrowth * press)).roundToInt()
-    }
-    return grown.coerceAtMost(room).coerceAtLeast(0)
-}
+internal fun grownWidth(cached: Int, press: Float, room: Int, fillOnPress: Boolean, maxSinglePx: Int,) : Int = grownWidthBackend(cached = cached, press = press, room = room, fillOnPress = fillOnPress, maxSinglePx = maxSinglePx)
 
 /** Convenience: a remembered interaction source + PressGrowBox pair for one button. */
 @Composable
@@ -80,4 +66,16 @@ fun PressGrowBoxBackend(interactionSource: InteractionSource, modifier: Modifier
             layout(w, h) { placeables.forEach { it.placeRelative(0, 0) } }
         },
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun grownWidthBackend(cached: Int, press: Float, room: Int, fillOnPress: Boolean, maxSinglePx: Int) : Int {
+    val grown = if (fillOnPress && room != Int.MAX_VALUE) {
+        val cap = minOf(maxOf(cached, maxSinglePx), (cached * 1.25f).roundToInt())
+        (cached + ((room - cached) * press.coerceIn(0f, 1f)).roundToInt()).coerceAtMost(cap)
+    } else {
+        (cached * (1f + ExpressivePressGrowth * press)).roundToInt()
+    }
+    return grown.coerceAtMost(room).coerceAtLeast(0)
 }

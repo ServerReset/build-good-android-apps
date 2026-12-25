@@ -41,10 +41,7 @@ fun stepStates(count: Int, currentIndex: Int): List<StepState> = List(count) { i
 fun VerticalTimeline(steps: List<String>, currentIndex: Int, modifier: Modifier = Modifier) = VerticalTimelineBackend(steps = steps, currentIndex = currentIndex, modifier = modifier)
 
 /** Pads/splits an OTP string into fixed-size slots. Pure, tested. */
-fun otpSlots(code: String, length: Int = 6): List<Char?> {
-    val digits = code.filter { it.isDigit() }.take(length)
-    return List(length) { i -> digits.getOrNull(i) }
-}
+fun otpSlots(code: String, length: Int = 6) : List<Char?> = otpSlotsBackend(code = code, length = length)
 
 /** OTP slot row display. */
 @Composable
@@ -162,4 +159,11 @@ fun InboxItemBackend(title: String, body: String, time: String, unread: Boolean,
             Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun otpSlotsBackend(code: String, length: Int) : List<Char?> {
+    val digits = code.filter { it.isDigit() }.take(length)
+    return List(length) { i -> digits.getOrNull(i) }
 }

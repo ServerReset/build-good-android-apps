@@ -23,10 +23,7 @@ data class BandLuma(val mean: Float, val low: Float, val high: Float)
 val LocalBackdropBand = compositionLocalOf<BandLuma?> { null }
 
 /** A flat colour as a band of zero spread. */
-fun bandOf(color: Color): BandLuma {
-    val l = color.luminance()
-    return BandLuma(l, l, l)
-}
+fun bandOf(color: Color) : BandLuma = bandOfBackend(color = color)
 
 /** The band part-way from [a] to [b], for a backdrop that blends two layers. */
 fun lerpBand(a: BandLuma, b: BandLuma, t: Float): BandLuma = BandLuma(
@@ -36,17 +33,10 @@ fun lerpBand(a: BandLuma, b: BandLuma, t: Float): BandLuma = BandLuma(
 )
 
 /** WCAG contrast ratio between two relative luminances. */
-fun contrastRatio(l1: Float, l2: Float): Float {
-    val lighter = maxOf(l1, l2)
-    val darker = minOf(l1, l2)
-    return (lighter + 0.05f) / (darker + 0.05f)
-}
+fun contrastRatio(l1: Float, l2: Float) : Float = contrastRatioBackend(l1 = l1, l2 = l2)
 
 /** Worst contrast a text of luminance [textLuma] reaches anywhere in [bg]; 1 when inside the band. */
-fun worstContrast(textLuma: Float, bg: BandLuma): Float {
-    if (textLuma in bg.low..bg.high) return 1f
-    return minOf(contrastRatio(textLuma, bg.low), contrastRatio(textLuma, bg.high))
-}
+fun worstContrast(textLuma: Float, bg: BandLuma) : Float = worstContrastBackend(textLuma = textLuma, bg = bg)
 
 /**
  * This colour, kept as close to itself as possible while reaching [target]
@@ -71,3 +61,21 @@ fun Color.readableOn(bg: BandLuma, target: Float = 4.5f): Color {
 /** This colour made readable on whatever [LocalBackdropBand] describes; unchanged where nothing does. */
 @Composable
 fun Color.legible(): Color = LocalBackdropBand.current?.let { readableOn(it) } ?: this
+
+// Backends: the bodies behind the one-line presets above.
+
+fun bandOfBackend(color: Color) : BandLuma {
+    val l = color.luminance()
+    return BandLuma(l, l, l)
+}
+
+fun contrastRatioBackend(l1: Float, l2: Float) : Float {
+    val lighter = maxOf(l1, l2)
+    val darker = minOf(l1, l2)
+    return (lighter + 0.05f) / (darker + 0.05f)
+}
+
+fun worstContrastBackend(textLuma: Float, bg: BandLuma) : Float {
+    if (textLuma in bg.low..bg.high) return 1f
+    return minOf(contrastRatio(textLuma, bg.low), contrastRatio(textLuma, bg.high))
+}

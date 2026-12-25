@@ -45,12 +45,7 @@ import androidx.compose.foundation.lazy.*
 data class TreeNode(val id: String, val label: String, @DrawableRes val icon: Int? = null, val children: List<TreeNode> = emptyList())
 
 /** The rows a tree shows when only [open] branches are expanded: node and depth, top to bottom. Pure, tested. */
-fun flattenTree(roots: List<TreeNode>, open: Set<String>): List<Pair<TreeNode, Int>> {
-    val out = mutableListOf<Pair<TreeNode, Int>>()
-    fun walk(n: TreeNode, depth: Int) { out += n to depth; if (n.id in open) n.children.forEach { walk(it, depth + 1) } }
-    roots.forEach { walk(it, 0) }
-    return out
-}
+fun flattenTree(roots: List<TreeNode>, open: Set<String>) : List<Pair<TreeNode, Int>> = flattenTreeBackend(roots = roots, open = open)
 
 /** Files, categories, comments: anything that nests. */
 @Composable
@@ -59,14 +54,7 @@ fun TreeView(roots: List<TreeNode>, open: Set<String>, onOpenChange: (Set<String
 // ---- Long lists -------------------------------------------------------------------
 
 /** First list index for each letter; names that do not start with a letter share "#". Pure, tested. */
-fun alphabetIndex(names: List<String>): Map<Char, Int> {
-    val out = linkedMapOf<Char, Int>()
-    names.forEachIndexed { i, n ->
-        val k = n.trim().firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'
-        if (k !in out) out[k] = i
-    }
-    return out
-}
+fun alphabetIndex(names: List<String>) : Map<Char, Int> = alphabetIndexBackend(names = names)
 
 /** Contacts-style list with a glass letter strip: slide along it to jump, with the letter shown large. */
 @Composable
@@ -85,10 +73,7 @@ fun ListFooter(state: ListTail, onRetry: () -> Unit, modifier: Modifier = Modifi
 // ---- Layouts ----------------------------------------------------------------------
 
 /** Which column each tile goes to when tiles always join the shortest one. Pure, tested. */
-fun masonryColumns(heights: List<Int>, columns: Int): List<Int> {
-    val tall = IntArray(columns.coerceAtLeast(1))
-    return heights.map { h -> val col = tall.indices.minBy { tall[it] }; tall[col] += h; col }
-}
+fun masonryColumns(heights: List<Int>, columns: Int) : List<Int> = masonryColumnsBackend(heights = heights, columns = columns)
 
 /** Uneven tiles packed into columns that follow the width. */
 @Composable
@@ -164,24 +149,7 @@ fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modi
 data class DayEvent(val title: String, val start: Int, val end: Int, val tone: ShapeTone = ShapeTone.PRIMARY, val place: String? = null)
 
 /** Lane and lane count for each event so overlapping ones sit side by side. Pure, tested. */
-fun eventLanes(events: List<DayEvent>): List<Pair<Int, Int>> {
-    val order = events.indices.sortedWith(compareBy({ events[it].start }, { -events[it].end }))
-    val lane = IntArray(events.size)
-    val lanes = IntArray(events.size) { 1 }
-    var group = mutableListOf<Int>()
-    var ends = mutableListOf<Int>()
-    var groupEnd = -1
-    fun close() { group.forEach { lanes[it] = ends.size }; group = mutableListOf(); ends = mutableListOf() }
-    order.forEach { i ->
-        if (events[i].start >= groupEnd) close()
-        val free = ends.indexOfFirst { it <= events[i].start }
-        if (free >= 0) { lane[i] = free; ends[free] = events[i].end } else { lane[i] = ends.size; ends += events[i].end }
-        group += i
-        groupEnd = maxOf(groupEnd, events[i].end)
-    }
-    close()
-    return events.indices.map { lane[it] to lanes[it] }
-}
+fun eventLanes(events: List<DayEvent>) : List<Pair<Int, Int>> = eventLanesBackend(events = events)
 
 /** A day as a column of hours with events in place and a line at [now]. */
 @Composable
@@ -192,11 +160,7 @@ fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int
 data class BoardTask(val id: String, val title: String, val tag: String? = null, val owner: String? = null)
 
 /** Moves card [id] to column [to] (on top), leaving every other card where it was. Pure, tested. */
-fun moveCard(board: Map<String, List<BoardTask>>, id: String, to: String): Map<String, List<BoardTask>> {
-    val card = board.values.flatten().firstOrNull { it.id == id } ?: return board
-    if (to !in board || board.getValue(to).any { it.id == id }) return board
-    return board.mapValues { (name, cards) -> if (name == to) listOf(card) + cards else cards.filter { it.id != id } }
-}
+fun moveCard(board: Map<String, List<BoardTask>>, id: String, to: String) : Map<String, List<BoardTask>> = moveCardBackend(board = board, id = id, to = to)
 
 /** Columns of cards. Each card carries a move menu, so moving never depends on dragging. */
 @Composable
@@ -384,4 +348,52 @@ fun BoardViewBackend(board: Map<String, List<BoardTask>>, onMove: (id: String, t
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun flattenTreeBackend(roots: List<TreeNode>, open: Set<String>) : List<Pair<TreeNode, Int>> {
+    val out = mutableListOf<Pair<TreeNode, Int>>()
+    fun walk(n: TreeNode, depth: Int) { out += n to depth; if (n.id in open) n.children.forEach { walk(it, depth + 1) } }
+    roots.forEach { walk(it, 0) }
+    return out
+}
+
+fun alphabetIndexBackend(names: List<String>) : Map<Char, Int> {
+    val out = linkedMapOf<Char, Int>()
+    names.forEachIndexed { i, n ->
+        val k = n.trim().firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'
+        if (k !in out) out[k] = i
+    }
+    return out
+}
+
+fun masonryColumnsBackend(heights: List<Int>, columns: Int) : List<Int> {
+    val tall = IntArray(columns.coerceAtLeast(1))
+    return heights.map { h -> val col = tall.indices.minBy { tall[it] }; tall[col] += h; col }
+}
+
+fun eventLanesBackend(events: List<DayEvent>) : List<Pair<Int, Int>> {
+    val order = events.indices.sortedWith(compareBy({ events[it].start }, { -events[it].end }))
+    val lane = IntArray(events.size)
+    val lanes = IntArray(events.size) { 1 }
+    var group = mutableListOf<Int>()
+    var ends = mutableListOf<Int>()
+    var groupEnd = -1
+    fun close() { group.forEach { lanes[it] = ends.size }; group = mutableListOf(); ends = mutableListOf() }
+    order.forEach { i ->
+        if (events[i].start >= groupEnd) close()
+        val free = ends.indexOfFirst { it <= events[i].start }
+        if (free >= 0) { lane[i] = free; ends[free] = events[i].end } else { lane[i] = ends.size; ends += events[i].end }
+        group += i
+        groupEnd = maxOf(groupEnd, events[i].end)
+    }
+    close()
+    return events.indices.map { lane[it] to lanes[it] }
+}
+
+fun moveCardBackend(board: Map<String, List<BoardTask>>, id: String, to: String) : Map<String, List<BoardTask>> {
+    val card = board.values.flatten().firstOrNull { it.id == id } ?: return board
+    if (to !in board || board.getValue(to).any { it.id == id }) return board
+    return board.mapValues { (name, cards) -> if (name == to) listOf(card) + cards else cards.filter { it.id != id } }
 }

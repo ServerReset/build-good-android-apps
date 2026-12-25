@@ -21,10 +21,7 @@ import kotlin.math.roundToInt
  * Intensity bucket 0..4 for [count] against the busiest cell [max]: zero is
  * empty, anything else at least level 1. Pure, so it is unit-tested.
  */
-fun heatLevel(count: Int, max: Int): Int {
-    if (count <= 0 || max <= 0) return 0
-    return ((count.toFloat() / max) * 4f).roundToInt().coerceIn(1, 4)
-}
+fun heatLevel(count: Int, max: Int) : Int = heatLevelBackend(count = count, max = max)
 
 /**
  * A contribution-style heat grid (weeks across, days down): one rounded cell
@@ -60,4 +57,11 @@ fun CalendarHeatmapBackend(counts: List<Int>, modifier: Modifier, weeks: Int) {
         }
     }
     Spacer(Modifier.height(Space.Snug))
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun heatLevelBackend(count: Int, max: Int) : Int {
+    if (count <= 0 || max <= 0) return 0
+    return ((count.toFloat() / max) * 4f).roundToInt().coerceIn(1, 4)
 }

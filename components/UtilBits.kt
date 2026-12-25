@@ -19,34 +19,13 @@ import kotlin.math.roundToInt
 
 /** Tip and total in cents. Pure, tested. */
 data class TipResult(val tipCents: Int, val totalCents: Int, val perPersonCents: Int)
-fun calcTip(billCents: Int, tipPercent: Int, people: Int = 1): TipResult {
-    val bill = max(0, billCents)
-    val pct = tipPercent.coerceIn(0, 100)
-    val n = max(1, people)
-    val tip = ((bill * pct) / 100f).roundToInt()
-    val total = bill + tip
-    val per = ((total + n - 1) / n) // ceil divide
-    return TipResult(tip, total, per)
-}
+fun calcTip(billCents: Int, tipPercent: Int, people: Int = 1) : TipResult = calcTipBackend(billCents = billCents, tipPercent = tipPercent, people = people)
 
 /** Pass/fail by threshold. Pure, tested. */
 fun passFail(score: Int, threshold: Int = 60): String = if (score >= threshold) "Pass" else "Fail"
 
 /** File kind from extension. Pure, tested. */
-fun fileKind(name: String): String {
-    val ext = name.substringAfterLast('.', "").lowercase().trim()
-    return when (ext) {
-        "jpg", "jpeg", "png", "gif", "webp" -> "Image"
-        "mp4", "mov", "mkv", "webm" -> "Video"
-        "mp3", "wav", "aac", "flac" -> "Audio"
-        "pdf" -> "PDF"
-        "csv", "tsv" -> "Data"
-        "apk" -> "App"
-        "zip", "tar", "gz" -> "Archive"
-        "" -> "Unknown"
-        else -> "File"
-    }
-}
+fun fileKind(name: String) : String = fileKindBackend(name = name)
 
 /** Availability count. Pure, tested. */
 fun availableSlots(slots: List<Boolean>): Int = slots.count { it }
@@ -131,5 +110,32 @@ fun DistanceCardBackend(km: Float, modifier: Modifier) {
             Column { Text("%.1f km".format(km), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("kilometers", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("%.1f mi".format(kmToMiles(km)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("miles", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun calcTipBackend(billCents: Int, tipPercent: Int, people: Int) : TipResult {
+    val bill = max(0, billCents)
+    val pct = tipPercent.coerceIn(0, 100)
+    val n = max(1, people)
+    val tip = ((bill * pct) / 100f).roundToInt()
+    val total = bill + tip
+    val per = ((total + n - 1) / n) // ceil divide
+    return TipResult(tip, total, per)
+}
+
+fun fileKindBackend(name: String) : String {
+    val ext = name.substringAfterLast('.', "").lowercase().trim()
+    return when (ext) {
+        "jpg", "jpeg", "png", "gif", "webp" -> "Image"
+        "mp4", "mov", "mkv", "webm" -> "Video"
+        "mp3", "wav", "aac", "flac" -> "Audio"
+        "pdf" -> "PDF"
+        "csv", "tsv" -> "Data"
+        "apk" -> "App"
+        "zip", "tar", "gz" -> "Archive"
+        "" -> "Unknown"
+        else -> "File"
     }
 }

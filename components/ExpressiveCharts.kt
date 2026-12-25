@@ -59,36 +59,13 @@ data class ChartSeries(val name: String, val values: List<Float>)
 data class ChartSlice(val name: String, val value: Float)
 
 /** 0, 25, 50...: up to [target] round steps covering 0..[max]. Pure, tested. */
-fun niceTicks(max: Float, target: Int = 4): List<Float> {
-    if (max <= 0f || !max.isFinite()) return listOf(0f, 1f)
-    val rough = max / target
-    val mag = 10f.pow(floor(log10(rough)))
-    val step = listOf(1f, 2f, 2.5f, 5f, 10f).first { it * mag >= rough * 0.999f } * mag
-    val n = ceil(max / step - 0.001f).toInt()
-    return (0..n).map { it * step }
-}
+fun niceTicks(max: Float, target: Int = 4) : List<Float> = niceTicksBackend(max = max, target = target)
 
 /** Round steps around [min]..[max] for a scale that need not start at zero. Pure, tested. */
-fun tickRange(min: Float, max: Float, target: Int = 4): List<Float> {
-    val span = (max - min).takeIf { it > 0f && it.isFinite() } ?: return listOf(min - 1f, min, min + 1f)
-    val step = niceTicks(span, target).let { it[1] - it[0] }
-    val from = floor(min / step + 0.001f).toInt(); val to = ceil(max / step - 0.001f).toInt()
-    return (from..to).map { it * step }
-}
+fun tickRange(min: Float, max: Float, target: Int = 4) : List<Float> = tickRangeBackend(min = min, max = max, target = target)
 
 /** 950, 1.2K, 12K, 3.4M. Pure, tested. */
-fun compactNumber(v: Float): String {
-    fun short(x: Float, unit: String): String {
-        val t = (x * 10).roundToInt() / 10f
-        return (if (abs(t) >= 10f || t == t.roundToInt().toFloat()) t.roundToInt().toString() else t.toString()) + unit
-    }
-    return when {
-        abs(v) >= 1_000_000f -> short(v / 1_000_000f, "M")
-        abs(v) >= 10_000f -> short(v / 1_000f, "K")
-        v == v.roundToInt().toFloat() -> "%,d".format(java.util.Locale.ROOT, v.roundToInt())
-        else -> "%.1f".format(java.util.Locale.ROOT, v)
-    }
-}
+fun compactNumber(v: Float) : String = compactNumberBackend(v = v)
 
 /** The frame: heading, legend, plot, and the same data as a table on request. */
 @Composable
@@ -139,43 +116,14 @@ fun RadarChart(title: String, axes: List<String>, series: List<ChartSeries>, max
 fun FunnelChart(title: String, stages: List<ChartSlice>, modifier: Modifier = Modifier, subtitle: String? = null) = FunnelChartBackend(title = title, stages = stages, modifier = modifier, subtitle = subtitle)
 
 /** Splits [area] among [values] so each piece is as square as it can be. Pure, tested (squarified treemap). */
-fun squarify(values: List<Float>, area: Rect): List<Rect> {
-    val order = values.indices.filter { values[it] > 0f }.sortedByDescending { values[it] }
-    val out = MutableList(values.size) { Rect.Zero }
-    val total = order.sumOf { values[it].toDouble() }.toFloat()
-    if (total <= 0f || area.width <= 0f || area.height <= 0f) return out
-    val scale = area.width * area.height / total
-    var free = area
-    var i = 0
-    fun worst(row: List<Float>, side: Float): Float { val s = row.sum(); return row.maxOf { maxOf(side * side * it / (s * s), s * s / (side * side * it)) } }
-    while (i < order.size) {
-        val side = minOf(free.width, free.height).coerceAtLeast(0.001f)
-        val row = mutableListOf(values[order[i]] * scale)
-        var j = i + 1
-        while (j < order.size && worst(row + values[order[j]] * scale, side) <= worst(row, side)) { row += values[order[j]] * scale; j++ }
-        val thick = row.sum() / side
-        var at = 0f
-        row.forEachIndexed { k, a ->
-            val len = a / thick
-            out[order[i + k]] = if (free.width >= free.height) Rect(free.left, free.top + at, free.left + thick, free.top + at + len) else Rect(free.left + at, free.top, free.left + at + len, free.top + thick)
-            at += len
-        }
-        free = if (free.width >= free.height) Rect(free.left + thick, free.top, free.right, free.bottom) else Rect(free.left, free.top + thick, free.right, free.bottom)
-        i = j
-    }
-    return out
-}
+fun squarify(values: List<Float>, area: Rect) : List<Rect> = squarifyBackend(values = values, area = area)
 
 /** Parts of a whole by area, one hue from strong to faint, labels only where they fit. */
 @Composable
 fun TreemapChart(title: String, parts: List<ChartSlice>, modifier: Modifier = Modifier, subtitle: String? = null, format: (Float) -> String = ::compactNumber) = TreemapChartBackend(title = title, parts = parts, modifier = modifier, subtitle = subtitle, format = format)
 
 /** WCAG contrast between two opaque colours, 1..21. Pure, tested. */
-fun contrast(a: Color, b: Color): Float {
-    val x = a.luminance() + 0.05f
-    val y = b.luminance() + 0.05f
-    return maxOf(x, y) / minOf(x, y)
-}
+fun contrast(a: Color, b: Color) : Float = contrastBackend(a = a, b = b)
 
 /** One point of a [ScatterChart]; [size] 0..1 scales the dot for a bubble chart. */
 data class ScatterPoint(val x: Float, val y: Float, val name: String = "", val size: Float = 0f)
@@ -605,4 +553,68 @@ fun BulletChartBackend(label: String, value: Float, target: Float, max: Float, m
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun niceTicksBackend(max: Float, target: Int) : List<Float> {
+    if (max <= 0f || !max.isFinite()) return listOf(0f, 1f)
+    val rough = max / target
+    val mag = 10f.pow(floor(log10(rough)))
+    val step = listOf(1f, 2f, 2.5f, 5f, 10f).first { it * mag >= rough * 0.999f } * mag
+    val n = ceil(max / step - 0.001f).toInt()
+    return (0..n).map { it * step }
+}
+
+fun tickRangeBackend(min: Float, max: Float, target: Int) : List<Float> {
+    val span = (max - min).takeIf { it > 0f && it.isFinite() } ?: return listOf(min - 1f, min, min + 1f)
+    val step = niceTicks(span, target).let { it[1] - it[0] }
+    val from = floor(min / step + 0.001f).toInt(); val to = ceil(max / step - 0.001f).toInt()
+    return (from..to).map { it * step }
+}
+
+fun compactNumberBackend(v: Float) : String {
+    fun short(x: Float, unit: String): String {
+        val t = (x * 10).roundToInt() / 10f
+        return (if (abs(t) >= 10f || t == t.roundToInt().toFloat()) t.roundToInt().toString() else t.toString()) + unit
+    }
+    return when {
+        abs(v) >= 1_000_000f -> short(v / 1_000_000f, "M")
+        abs(v) >= 10_000f -> short(v / 1_000f, "K")
+        v == v.roundToInt().toFloat() -> "%,d".format(java.util.Locale.ROOT, v.roundToInt())
+        else -> "%.1f".format(java.util.Locale.ROOT, v)
+    }
+}
+
+fun squarifyBackend(values: List<Float>, area: Rect) : List<Rect> {
+    val order = values.indices.filter { values[it] > 0f }.sortedByDescending { values[it] }
+    val out = MutableList(values.size) { Rect.Zero }
+    val total = order.sumOf { values[it].toDouble() }.toFloat()
+    if (total <= 0f || area.width <= 0f || area.height <= 0f) return out
+    val scale = area.width * area.height / total
+    var free = area
+    var i = 0
+    fun worst(row: List<Float>, side: Float): Float { val s = row.sum(); return row.maxOf { maxOf(side * side * it / (s * s), s * s / (side * side * it)) } }
+    while (i < order.size) {
+        val side = minOf(free.width, free.height).coerceAtLeast(0.001f)
+        val row = mutableListOf(values[order[i]] * scale)
+        var j = i + 1
+        while (j < order.size && worst(row + values[order[j]] * scale, side) <= worst(row, side)) { row += values[order[j]] * scale; j++ }
+        val thick = row.sum() / side
+        var at = 0f
+        row.forEachIndexed { k, a ->
+            val len = a / thick
+            out[order[i + k]] = if (free.width >= free.height) Rect(free.left, free.top + at, free.left + thick, free.top + at + len) else Rect(free.left + at, free.top, free.left + at + len, free.top + thick)
+            at += len
+        }
+        free = if (free.width >= free.height) Rect(free.left + thick, free.top, free.right, free.bottom) else Rect(free.left, free.top + thick, free.right, free.bottom)
+        i = j
+    }
+    return out
+}
+
+fun contrastBackend(a: Color, b: Color) : Float {
+    val x = a.luminance() + 0.05f
+    val y = b.luminance() + 0.05f
+    return maxOf(x, y) / minOf(x, y)
 }

@@ -21,12 +21,7 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /** Exponential backoff delay in ms. Pure, tested. */
-fun backoffDelayMs(attempt: Int, baseMs: Long = 1000L, maxMs: Long = 30_000L): Long {
-    val a = max(0, attempt)
-    val factor = 2.0.pow(a.toDouble())
-    val raw = (baseMs.toDouble() * factor).toLong().coerceAtLeast(baseMs)
-    return min(raw, maxMs)
-}
+fun backoffDelayMs(attempt: Int, baseMs: Long = 1000L, maxMs: Long = 30_000L) : Long = backoffDelayMsBackend(attempt = attempt, baseMs = baseMs, maxMs = maxMs)
 
 /** Should retry given attempt count. Pure, tested. */
 fun shouldRetry(attempt: Int, maxAttempts: Int): Boolean = attempt >= 0 && attempt < maxAttempts
@@ -41,13 +36,7 @@ fun connStateLabel(state: ConnState): String = when (state) {
 
 /** Simple form validation result. Pure, tested. */
 data class ValidationResult(val ok: Boolean, val errors: List<String>)
-fun validateLogin(email: String, password: String): ValidationResult {
-    val errs = mutableListOf<String>()
-    val e = email.trim()
-    if (!e.contains("@") || !e.contains(".")) errs += "Enter a valid email"
-    if (password.length < 8) errs += "Password must be at least 8 characters"
-    return ValidationResult(errs.isEmpty(), errs)
-}
+fun validateLogin(email: String, password: String) : ValidationResult = validateLoginBackend(email = email, password = password)
 
 /** Changelog badge from version bump. Pure, tested. */
 fun bumpBadge(oldCode: Int, newCode: Int): String = when {
@@ -58,13 +47,7 @@ fun bumpBadge(oldCode: Int, newCode: Int): String = when {
 }
 
 /** Time slot label. Pure, tested. */
-fun timeSlotLabel(hour24: Int, minute: Int): String {
-    val h = ((hour24 % 24) + 24) % 24
-    val m = minute.coerceIn(0, 59)
-    val ampm = if (h < 12) "AM" else "PM"
-    val h12 = when (val x = h % 12) { 0 -> 12; else -> x }
-    return "%d:%02d %s".format(h12, m, ampm)
-}
+fun timeSlotLabel(hour24: Int, minute: Int) : String = timeSlotLabelBackend(hour24 = hour24, minute = minute)
 
 /** Retry/backoff card. */
 @Composable
@@ -154,4 +137,29 @@ fun TimeSlotRowBackend(selectedHour: Int, onSelect: (Int) -> Unit, modifier: Mod
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun backoffDelayMsBackend(attempt: Int, baseMs: Long, maxMs: Long) : Long {
+    val a = max(0, attempt)
+    val factor = 2.0.pow(a.toDouble())
+    val raw = (baseMs.toDouble() * factor).toLong().coerceAtLeast(baseMs)
+    return min(raw, maxMs)
+}
+
+fun validateLoginBackend(email: String, password: String) : ValidationResult {
+    val errs = mutableListOf<String>()
+    val e = email.trim()
+    if (!e.contains("@") || !e.contains(".")) errs += "Enter a valid email"
+    if (password.length < 8) errs += "Password must be at least 8 characters"
+    return ValidationResult(errs.isEmpty(), errs)
+}
+
+fun timeSlotLabelBackend(hour24: Int, minute: Int) : String {
+    val h = ((hour24 % 24) + 24) % 24
+    val m = minute.coerceIn(0, 59)
+    val ampm = if (h < 12) "AM" else "PM"
+    val h12 = when (val x = h % 12) { 0 -> 12; else -> x }
+    return "%d:%02d %s".format(h12, m, ampm)
 }

@@ -128,149 +128,23 @@ private class PressGroupCache {
 fun PressGrowthGroup(modifier: Modifier = Modifier, spacing: Dp = Space.Snug, lineSpacing: Dp = spacing, wrap: Boolean = true, collapseTogether: Boolean = false, verticalAlignment: Alignment.Vertical = Alignment.CenterVertically, content: @Composable PressGrowthGroupScope.() -> Unit,) = PressGrowthGroupBackend(modifier = modifier, spacing = spacing, lineSpacing = lineSpacing, wrap = wrap, collapseTogether = collapseTogether, verticalAlignment = verticalAlignment, content = content)
 
 /** Shares [total] by weight; members whose content exceeds their share keep their basis. */
-private fun waterFillShares(memberIdx: List<Int>, weights: FloatArray, basis: IntArray, total: Int, base: DoubleArray) {
-    val w = DoubleArray(basis.size) { if (weights[it] > 0f) weights[it].toDouble() else 1.0 }
-    var remaining = total.toDouble()
-    val free = memberIdx.toMutableList()
-    var guard = 0
-    while (free.isNotEmpty() && guard++ <= memberIdx.size) {
-        val shareSum = free.sumOf { w[it] }
-        val over = free.filter { remaining * w[it] / shareSum < basis[it] }
-        if (over.isEmpty()) {
-            for (i in free) base[i] = remaining * w[i] / shareSum
-            return
-        }
-        for (i in over) {
-            base[i] = basis[i].toDouble()
-            remaining -= basis[i]
-            free.remove(i)
-        }
-        if (remaining < 0.0) {
-            val sum = memberIdx.sumOf { base[it] }
-            if (sum > 0.0) for (i in memberIdx) base[i] *= total / sum
-            return
-        }
-    }
-}
+private fun waterFillShares(memberIdx: List<Int>, weights: FloatArray, basis: IntArray, total: Int, base: DoubleArray) = waterFillSharesBackend(memberIdx = memberIdx, weights = weights, basis = basis, total = total, base = base)
 
 // --- Pure width math, ported from BLOO ExpressiveButtonGroupMath ---
 
-internal fun seamPressReserve(memberIdx: List<Int>, basis: IntArray): IntArray {
-    val out = IntArray(basis.size)
-    for (k in 0 until memberIdx.size - 1) {
-        val a = memberIdx[k]; val b = memberIdx[k + 1]
-        out[a] += ((RestingPressReserve * basis[a]) / 2f).roundToInt()
-        out[b] += ((RestingPressReserve * basis[b]) / 2f).roundToInt()
-    }
-    return out
-}
+internal fun seamPressReserve(memberIdx: List<Int>, basis: IntArray) : IntArray = seamPressReserveBackend(memberIdx = memberIdx, basis = basis)
 
-internal fun redistributeForPress(
-    memberIdx: List<Int>,
-    base: DoubleArray,
-    basis: IntArray,
-    press: FloatArray,
-): DoubleArray {
-    val exact = DoubleArray(basis.size)
-    for (i in memberIdx) exact[i] = base[i]
-    for (k in 0 until memberIdx.size - 1) {
-        val a = memberIdx[k]; val b = memberIdx[k + 1]
-        val bHalf = (ExpressivePressGrowth * basis[b]) / 2.0
-        val aHalf = (ExpressivePressGrowth * basis[a]) / 2.0
-        val seamCapacity = minOf(aHalf, bHalf)
-        val bSlack = (base[b] - basis[b]).coerceAtLeast(0.0)
-        val aSlack = (base[a] - basis[a]).coerceAtLeast(0.0)
-        val delta = press[a] * minOf(seamCapacity, bSlack) - press[b] * minOf(seamCapacity, aSlack)
-        exact[a] += delta
-        exact[b] -= delta
-    }
-    for (i in memberIdx) exact[i] = exact[i].coerceAtLeast(basis[i].toDouble())
-    return exact
-}
+internal fun redistributeForPress(memberIdx: List<Int>, base: DoubleArray, basis: IntArray, press: FloatArray,) : DoubleArray = redistributeForPressBackend(memberIdx = memberIdx, base = base, basis = basis, press = press)
 
-internal fun clampLineToBudget(memberIdx: List<Int>, exact: DoubleArray, basis: IntArray, total: Int) {
-    val exactSum = memberIdx.sumOf { exact[it] }
-    if (exactSum > total && total > 0) {
-        var excess = exactSum - total
-        val slack = memberIdx.map { (exact[it] - basis[it]).coerceAtLeast(0.0) }
-        val slackTotal = slack.sum()
-        if (slackTotal > 0.0) {
-            val take = minOf(excess, slackTotal)
-            memberIdx.forEachIndexed { k, i -> exact[i] -= take * slack[k] / slackTotal }
-            excess -= take
-        }
-        if (excess > 0.0) {
-            val sum = memberIdx.sumOf { exact[it] }
-            if (sum > 0.0) {
-                val scale = (sum - excess) / sum
-                for (i in memberIdx) exact[i] *= scale
-            }
-        }
-    }
-}
+internal fun clampLineToBudget(memberIdx: List<Int>, exact: DoubleArray, basis: IntArray, total: Int) = clampLineToBudgetBackend(memberIdx = memberIdx, exact = exact, basis = basis, total = total)
 
-internal fun largestRemainderWidths(memberIdx: List<Int>, exact: DoubleArray, total: Int): IntArray {
-    val target = IntArray(exact.size)
-    for (i in memberIdx) target[i] = (exact[i] + 1e-6).toInt()
-    var remainder = total - memberIdx.sumOf { target[it] }
-    if (remainder > 0) {
-        val order = memberIdx.sortedByDescending { exact[it] - exact[it].toInt() }
-        var k = 0
-        while (remainder > 0 && k < order.size) {
-            target[order[k]]++; remainder--; k++
-        }
-    }
-    return target
-}
+internal fun largestRemainderWidths(memberIdx: List<Int>, exact: DoubleArray, total: Int) : IntArray = largestRemainderWidthsBackend(memberIdx = memberIdx, exact = exact, total = total)
 
 /** Which members show only their symbol on a line [room] wide: biggest savers drop first (BLOO). */
-internal fun chooseSymbolOnly(
-    memberIdx: List<Int>,
-    full: IntArray,
-    compact: IntArray,
-    room: Int,
-    margin: Int = 0,
-): BooleanArray {
-    val drop = BooleanArray(full.size)
-    var need = memberIdx.sumOf { full[it] } + margin
-    if (need <= room) return drop
-    for (i in memberIdx.sortedByDescending { full[it] - compact[it] }) {
-        if (need <= room) break
-        if (compact[i] < full[i]) {
-            drop[i] = true
-            need -= full[i] - compact[i]
-        }
-    }
-    return drop
-}
+internal fun chooseSymbolOnly(memberIdx: List<Int>, full: IntArray, compact: IntArray, room: Int, margin: Int = 0,) : BooleanArray = chooseSymbolOnlyBackend(memberIdx = memberIdx, full = full, compact = compact, room = room, margin = margin)
 
 /** Greedy line breaks, then balanced: same line count, break points moved so lines are as even as possible (BLOO). */
-internal fun balancedLineBreaks(widths: IntArray, gap: Int, maxWidth: Int): List<IntArray> {
-    fun breakInto(cap: Int): List<IntArray> {
-        val result = ArrayList<IntArray>()
-        var cur = ArrayList<Int>()
-        var used = 0
-        for (i in widths.indices) {
-            val add = widths[i] + if (cur.isEmpty()) 0 else gap
-            if (cur.isNotEmpty() && used + add > cap) {
-                result.add(cur.toIntArray()); cur = ArrayList(); used = 0
-            }
-            cur.add(i)
-            used += if (cur.size == 1) widths[i] else add
-        }
-        if (cur.isNotEmpty()) result.add(cur.toIntArray())
-        return result
-    }
-    val greedy = breakInto(maxWidth)
-    if (greedy.size <= 1 || maxWidth == Int.MAX_VALUE) return greedy
-    var lo = minOf(widths.max(), maxWidth)
-    var hi = maxWidth
-    while (lo < hi) {
-        val mid = (lo + hi) ushr 1
-        if (breakInto(mid).size <= greedy.size) hi = mid else lo = mid + 1
-    }
-    return breakInto(lo)
-}
+internal fun balancedLineBreaks(widths: IntArray, gap: Int, maxWidth: Int) : List<IntArray> = balancedLineBreaksBackend(widths = widths, gap = gap, maxWidth = maxWidth)
 
 // Backends: the bodies behind the one-line presets above.
 
@@ -514,4 +388,135 @@ fun PressGrowthGroupBackend(modifier: Modifier, spacing: Dp, lineSpacing: Dp, wr
             }
         },
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun waterFillSharesBackend(memberIdx: List<Int>, weights: FloatArray, basis: IntArray, total: Int, base: DoubleArray) {
+    val w = DoubleArray(basis.size) { if (weights[it] > 0f) weights[it].toDouble() else 1.0 }
+    var remaining = total.toDouble()
+    val free = memberIdx.toMutableList()
+    var guard = 0
+    while (free.isNotEmpty() && guard++ <= memberIdx.size) {
+        val shareSum = free.sumOf { w[it] }
+        val over = free.filter { remaining * w[it] / shareSum < basis[it] }
+        if (over.isEmpty()) {
+            for (i in free) base[i] = remaining * w[i] / shareSum
+            return
+        }
+        for (i in over) {
+            base[i] = basis[i].toDouble()
+            remaining -= basis[i]
+            free.remove(i)
+        }
+        if (remaining < 0.0) {
+            val sum = memberIdx.sumOf { base[it] }
+            if (sum > 0.0) for (i in memberIdx) base[i] *= total / sum
+            return
+        }
+    }
+}
+
+internal fun seamPressReserveBackend(memberIdx: List<Int>, basis: IntArray) : IntArray {
+    val out = IntArray(basis.size)
+    for (k in 0 until memberIdx.size - 1) {
+        val a = memberIdx[k]; val b = memberIdx[k + 1]
+        out[a] += ((RestingPressReserve * basis[a]) / 2f).roundToInt()
+        out[b] += ((RestingPressReserve * basis[b]) / 2f).roundToInt()
+    }
+    return out
+}
+
+internal fun redistributeForPressBackend(memberIdx: List<Int>, base: DoubleArray, basis: IntArray, press: FloatArray) : DoubleArray {
+    val exact = DoubleArray(basis.size)
+    for (i in memberIdx) exact[i] = base[i]
+    for (k in 0 until memberIdx.size - 1) {
+        val a = memberIdx[k]; val b = memberIdx[k + 1]
+        val bHalf = (ExpressivePressGrowth * basis[b]) / 2.0
+        val aHalf = (ExpressivePressGrowth * basis[a]) / 2.0
+        val seamCapacity = minOf(aHalf, bHalf)
+        val bSlack = (base[b] - basis[b]).coerceAtLeast(0.0)
+        val aSlack = (base[a] - basis[a]).coerceAtLeast(0.0)
+        val delta = press[a] * minOf(seamCapacity, bSlack) - press[b] * minOf(seamCapacity, aSlack)
+        exact[a] += delta
+        exact[b] -= delta
+    }
+    for (i in memberIdx) exact[i] = exact[i].coerceAtLeast(basis[i].toDouble())
+    return exact
+}
+
+internal fun clampLineToBudgetBackend(memberIdx: List<Int>, exact: DoubleArray, basis: IntArray, total: Int) {
+    val exactSum = memberIdx.sumOf { exact[it] }
+    if (exactSum > total && total > 0) {
+        var excess = exactSum - total
+        val slack = memberIdx.map { (exact[it] - basis[it]).coerceAtLeast(0.0) }
+        val slackTotal = slack.sum()
+        if (slackTotal > 0.0) {
+            val take = minOf(excess, slackTotal)
+            memberIdx.forEachIndexed { k, i -> exact[i] -= take * slack[k] / slackTotal }
+            excess -= take
+        }
+        if (excess > 0.0) {
+            val sum = memberIdx.sumOf { exact[it] }
+            if (sum > 0.0) {
+                val scale = (sum - excess) / sum
+                for (i in memberIdx) exact[i] *= scale
+            }
+        }
+    }
+}
+
+internal fun largestRemainderWidthsBackend(memberIdx: List<Int>, exact: DoubleArray, total: Int) : IntArray {
+    val target = IntArray(exact.size)
+    for (i in memberIdx) target[i] = (exact[i] + 1e-6).toInt()
+    var remainder = total - memberIdx.sumOf { target[it] }
+    if (remainder > 0) {
+        val order = memberIdx.sortedByDescending { exact[it] - exact[it].toInt() }
+        var k = 0
+        while (remainder > 0 && k < order.size) {
+            target[order[k]]++; remainder--; k++
+        }
+    }
+    return target
+}
+
+internal fun chooseSymbolOnlyBackend(memberIdx: List<Int>, full: IntArray, compact: IntArray, room: Int, margin: Int) : BooleanArray {
+    val drop = BooleanArray(full.size)
+    var need = memberIdx.sumOf { full[it] } + margin
+    if (need <= room) return drop
+    for (i in memberIdx.sortedByDescending { full[it] - compact[it] }) {
+        if (need <= room) break
+        if (compact[i] < full[i]) {
+            drop[i] = true
+            need -= full[i] - compact[i]
+        }
+    }
+    return drop
+}
+
+internal fun balancedLineBreaksBackend(widths: IntArray, gap: Int, maxWidth: Int) : List<IntArray> {
+    fun breakInto(cap: Int): List<IntArray> {
+        val result = ArrayList<IntArray>()
+        var cur = ArrayList<Int>()
+        var used = 0
+        for (i in widths.indices) {
+            val add = widths[i] + if (cur.isEmpty()) 0 else gap
+            if (cur.isNotEmpty() && used + add > cap) {
+                result.add(cur.toIntArray()); cur = ArrayList(); used = 0
+            }
+            cur.add(i)
+            used += if (cur.size == 1) widths[i] else add
+        }
+        if (cur.isNotEmpty()) result.add(cur.toIntArray())
+        return result
+    }
+    val greedy = breakInto(maxWidth)
+    if (greedy.size <= 1 || maxWidth == Int.MAX_VALUE) return greedy
+    var lo = minOf(widths.max(), maxWidth)
+    var hi = maxWidth
+    while (lo < hi) {
+        val mid = (lo + hi) ushr 1
+        if (breakInto(mid).size <= greedy.size) hi = mid else lo = mid + 1
+    }
+    return breakInto(lo)
 }

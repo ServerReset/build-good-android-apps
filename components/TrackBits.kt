@@ -18,40 +18,19 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Occupancy percent. Pure, tested. */
-fun occupancyPercent(occupied: Int, capacity: Int): Int {
-    if (capacity <= 0) return 0
-    return ((max(0, occupied) * 100f) / capacity).roundToInt().coerceIn(0, 100)
-}
+fun occupancyPercent(occupied: Int, capacity: Int) : Int = occupancyPercentBackend(occupied = occupied, capacity = capacity)
 
 /** Battery minutes remaining estimate. Pure, tested. */
-fun batteryMinutesRemaining(percent: Int, drainPercentPerHour: Float): Int {
-    val p = percent.coerceIn(0, 100)
-    val drain = drainPercentPerHour
-    if (drain <= 0f) return Int.MAX_VALUE
-    return ((p / drain) * 60f).roundToInt()
-}
+fun batteryMinutesRemaining(percent: Int, drainPercentPerHour: Float) : Int = batteryMinutesRemainingBackend(percent = percent, drainPercentPerHour = drainPercentPerHour)
 
 /** ISBN-10 check digit ('0'-'9' or 'X'). Pure, tested. */
-fun isbn10CheckDigit(first9: String): Char? {
-    val digits = first9.filter { it.isDigit() }
-    if (digits.length != 9 || digits.length != first9.length) return null
-    val sum = digits.mapIndexed { i, c -> (10 - i) * (c - '0') }.sum()
-    val rem = (11 - (sum % 11)) % 11
-    return if (rem == 10) 'X' else ('0' + rem)
-}
+fun isbn10CheckDigit(first9: String) : Char? = isbn10CheckDigitBackend(first9 = first9)
 
 /** Parse percent off from code like SAVE20 / 15%OFF. Pure, tested. */
-fun parsePercentOff(code: String): Int? {
-    val m = Regex("""(\d{1,2})""").find(code)
-    val v = m?.groupValues?.get(1)?.toIntOrNull() ?: return null
-    return if (v in 1..99) v else null
-}
+fun parsePercentOff(code: String) : Int? = parsePercentOffBackend(code = code)
 
 /** Tracking progress step index (0-based) clamped. Pure, tested. */
-fun trackingStep(current: Int, totalSteps: Int): Int {
-    if (totalSteps <= 0) return 0
-    return current.coerceIn(0, totalSteps - 1)
-}
+fun trackingStep(current: Int, totalSteps: Int) : Int = trackingStepBackend(current = current, totalSteps = totalSteps)
 
 @Composable
 fun OccupancyCard(occupied: Int, capacity: Int, modifier: Modifier = Modifier) = OccupancyCardBackend(occupied = occupied, capacity = capacity, modifier = modifier)
@@ -114,4 +93,37 @@ fun TrackingStepCardBackend(current: Int, total: Int, modifier: Modifier) {
             Text(if (total > 0 && step == total - 1) "Delivered" else "In transit", style = MaterialTheme.typography.labelSmall, color = colors.primary)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun occupancyPercentBackend(occupied: Int, capacity: Int) : Int {
+    if (capacity <= 0) return 0
+    return ((max(0, occupied) * 100f) / capacity).roundToInt().coerceIn(0, 100)
+}
+
+fun batteryMinutesRemainingBackend(percent: Int, drainPercentPerHour: Float) : Int {
+    val p = percent.coerceIn(0, 100)
+    val drain = drainPercentPerHour
+    if (drain <= 0f) return Int.MAX_VALUE
+    return ((p / drain) * 60f).roundToInt()
+}
+
+fun isbn10CheckDigitBackend(first9: String) : Char? {
+    val digits = first9.filter { it.isDigit() }
+    if (digits.length != 9 || digits.length != first9.length) return null
+    val sum = digits.mapIndexed { i, c -> (10 - i) * (c - '0') }.sum()
+    val rem = (11 - (sum % 11)) % 11
+    return if (rem == 10) 'X' else ('0' + rem)
+}
+
+fun parsePercentOffBackend(code: String) : Int? {
+    val m = Regex("""(\d{1,2})""").find(code)
+    val v = m?.groupValues?.get(1)?.toIntOrNull() ?: return null
+    return if (v in 1..99) v else null
+}
+
+fun trackingStepBackend(current: Int, totalSteps: Int) : Int {
+    if (totalSteps <= 0) return 0
+    return current.coerceIn(0, totalSteps - 1)
 }

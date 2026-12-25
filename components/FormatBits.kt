@@ -27,72 +27,25 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Formats milliseconds as mm:ss.cc (centiseconds). Pure, tested. */
-fun formatStopwatch(ms: Long): String {
-    val total = abs(ms)
-    val centis = (total % 1000) / 10
-    val seconds = (total / 1000) % 60
-    val minutes = (total / 60000) % 60
-    val hours = total / 3600000
-    val sign = if (ms < 0) "-" else ""
-    return if (hours > 0) "%s%d:%02d:%02d.%02d".format(sign, hours, minutes, seconds, centis)
-    else "%s%02d:%02d.%02d".format(sign, minutes, seconds, centis)
-}
+fun formatStopwatch(ms: Long) : String = formatStopwatchBackend(ms = ms)
 
 /** Formats a lap delta as +m:ss.cc / -m:ss.cc. Pure, tested. */
-fun formatLapDelta(deltaMs: Long): String {
-    val sign = if (deltaMs >= 0) "+" else "-"
-    return sign + formatStopwatch(abs(deltaMs))
-}
+fun formatLapDelta(deltaMs: Long) : String = formatLapDeltaBackend(deltaMs = deltaMs)
 
 /** Human-readable bytes (B/KB/MB/GB). Pure, tested. */
-fun formatBytes(bytes: Long): String {
-    val b = abs(bytes).toDouble()
-    val sign = if (bytes < 0) "-" else ""
-    return when {
-        b < 1024 -> "$sign${bytes} B"
-        b < 1024 * 1024 -> "%s%.1f KB".format(sign, b / 1024)
-        b < 1024 * 1024 * 1024 -> "%s%.1f MB".format(sign, b / (1024 * 1024))
-        else -> "%s%.2f GB".format(sign, b / (1024 * 1024 * 1024))
-    }
-}
+fun formatBytes(bytes: Long) : String = formatBytesBackend(bytes = bytes)
 
 /** Human-readable bit rate (bps/Kbps/Mbps/Gbps). Pure, tested. */
-fun formatBitrate(bitsPerSecond: Long): String {
-    val b = abs(bitsPerSecond).toDouble()
-    val sign = if (bitsPerSecond < 0) "-" else ""
-    return when {
-        b < 1000 -> "$sign${bitsPerSecond} bps"
-        b < 1_000_000 -> "%s%.1f Kbps".format(sign, b / 1000)
-        b < 1_000_000_000 -> "%s%.1f Mbps".format(sign, b / 1_000_000)
-        else -> "%s%.2f Gbps".format(sign, b / 1_000_000_000)
-    }
-}
+fun formatBitrate(bitsPerSecond: Long) : String = formatBitrateBackend(bitsPerSecond = bitsPerSecond)
 
 /** Color to #RRGGBB hex. Pure, tested. */
-fun colorToHex(color: Color): String {
-    val r = (color.red.coerceIn(0f, 1f) * 255).roundToInt()
-    val g = (color.green.coerceIn(0f, 1f) * 255).roundToInt()
-    val b = (color.blue.coerceIn(0f, 1f) * 255).roundToInt()
-    return "#%02X%02X%02X".format(r, g, b)
-}
+fun colorToHex(color: Color) : String = colorToHexBackend(color = color)
 
 /** Parse #RRGGBB or RRGGBB to Color, or null. Pure, tested. */
-fun parseHexColor(hex: String): Color? {
-    val clean = hex.trim().removePrefix("#")
-    if (clean.length != 6 || clean.any { !it.isDigit() && it.lowercaseChar() !in 'a'..'f' }) return null
-    val r = clean.substring(0, 2).toInt(16)
-    val g = clean.substring(2, 4).toInt(16)
-    val b = clean.substring(4, 6).toInt(16)
-    return Color(r, g, b)
-}
+fun parseHexColor(hex: String) : Color? = parseHexColorBackend(hex = hex)
 
 /** Normalize segment weights to fractions summing to 1. Pure, tested. */
-fun normalizeSegments(weights: List<Float>): List<Float> {
-    val safe = weights.map { if (it.isFinite() && it > 0f) it else 0f }
-    val total = safe.sum()
-    if (total <= 0f) return List(weights.size) { 0f }
-    return safe.map { it / total }
-}
+fun normalizeSegments(weights: List<Float>) : List<Float> = normalizeSegmentsBackend(weights = weights)
 
 /** A stopwatch readout card. */
 @Composable
@@ -180,4 +133,67 @@ fun SegmentedProgressBackend(segments: List<Pair<Float, Color>>, modifier: Modif
             if (f > 0f) Box(Modifier.weight(f).height(Space.Medium).background(color))
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun formatStopwatchBackend(ms: Long) : String {
+    val total = abs(ms)
+    val centis = (total % 1000) / 10
+    val seconds = (total / 1000) % 60
+    val minutes = (total / 60000) % 60
+    val hours = total / 3600000
+    val sign = if (ms < 0) "-" else ""
+    return if (hours > 0) "%s%d:%02d:%02d.%02d".format(sign, hours, minutes, seconds, centis)
+    else "%s%02d:%02d.%02d".format(sign, minutes, seconds, centis)
+}
+
+fun formatLapDeltaBackend(deltaMs: Long) : String {
+    val sign = if (deltaMs >= 0) "+" else "-"
+    return sign + formatStopwatch(abs(deltaMs))
+}
+
+fun formatBytesBackend(bytes: Long) : String {
+    val b = abs(bytes).toDouble()
+    val sign = if (bytes < 0) "-" else ""
+    return when {
+        b < 1024 -> "$sign${bytes} B"
+        b < 1024 * 1024 -> "%s%.1f KB".format(sign, b / 1024)
+        b < 1024 * 1024 * 1024 -> "%s%.1f MB".format(sign, b / (1024 * 1024))
+        else -> "%s%.2f GB".format(sign, b / (1024 * 1024 * 1024))
+    }
+}
+
+fun formatBitrateBackend(bitsPerSecond: Long) : String {
+    val b = abs(bitsPerSecond).toDouble()
+    val sign = if (bitsPerSecond < 0) "-" else ""
+    return when {
+        b < 1000 -> "$sign${bitsPerSecond} bps"
+        b < 1_000_000 -> "%s%.1f Kbps".format(sign, b / 1000)
+        b < 1_000_000_000 -> "%s%.1f Mbps".format(sign, b / 1_000_000)
+        else -> "%s%.2f Gbps".format(sign, b / 1_000_000_000)
+    }
+}
+
+fun colorToHexBackend(color: Color) : String {
+    val r = (color.red.coerceIn(0f, 1f) * 255).roundToInt()
+    val g = (color.green.coerceIn(0f, 1f) * 255).roundToInt()
+    val b = (color.blue.coerceIn(0f, 1f) * 255).roundToInt()
+    return "#%02X%02X%02X".format(r, g, b)
+}
+
+fun parseHexColorBackend(hex: String) : Color? {
+    val clean = hex.trim().removePrefix("#")
+    if (clean.length != 6 || clean.any { !it.isDigit() && it.lowercaseChar() !in 'a'..'f' }) return null
+    val r = clean.substring(0, 2).toInt(16)
+    val g = clean.substring(2, 4).toInt(16)
+    val b = clean.substring(4, 6).toInt(16)
+    return Color(r, g, b)
+}
+
+fun normalizeSegmentsBackend(weights: List<Float>) : List<Float> {
+    val safe = weights.map { if (it.isFinite() && it > 0f) it else 0f }
+    val total = safe.sum()
+    if (total <= 0f) return List(weights.size) { 0f }
+    return safe.map { it / total }
 }

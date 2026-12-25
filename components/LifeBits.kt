@@ -18,24 +18,14 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Lease mileage overage charge. Pure, tested. */
-fun mileageOverageCents(allowedMiles: Int, drivenMiles: Int, centsPerMile: Int): Int {
-    val over = max(0, drivenMiles - max(0, allowedMiles))
-    return over * max(0, centsPerMile)
-}
+fun mileageOverageCents(allowedMiles: Int, drivenMiles: Int, centsPerMile: Int) : Int = mileageOverageCentsBackend(allowedMiles = allowedMiles, drivenMiles = drivenMiles, centsPerMile = centsPerMile)
 
 /** Grocery total with tax. Pure, tested. */
 data class GroceryTotal(val subtotalCents: Int, val taxCents: Int, val totalCents: Int)
-fun groceryTotal(subtotalCents: Int, taxPercent: Float): GroceryTotal {
-    val sub = max(0, subtotalCents)
-    val tax = ((sub * taxPercent.coerceAtLeast(0f)) / 100f).roundToInt()
-    return GroceryTotal(sub, tax, sub + tax)
-}
+fun groceryTotal(subtotalCents: Int, taxPercent: Float) : GroceryTotal = groceryTotalBackend(subtotalCents = subtotalCents, taxPercent = taxPercent)
 
 /** Water intake progress. Pure, tested. */
-fun waterPercent(mlDrunk: Int, goalMl: Int): Int {
-    if (goalMl <= 0) return 0
-    return ((max(0, mlDrunk) * 100f) / goalMl).roundToInt().coerceIn(0, 200)
-}
+fun waterPercent(mlDrunk: Int, goalMl: Int) : Int = waterPercentBackend(mlDrunk = mlDrunk, goalMl = goalMl)
 
 /** Simple scoreboard. Pure, tested. */
 data class Scoreboard(val home: Int, val away: Int)
@@ -43,15 +33,7 @@ fun applyScore(board: Scoreboard, homeDelta: Int, awayDelta: Int): Scoreboard =
     Scoreboard(max(0, board.home + homeDelta), max(0, board.away + awayDelta))
 
 /** Decimal vs binary size label. Pure, tested. */
-fun decimalSize(bytes: Long): String {
-    val b = max(0L, bytes).toDouble()
-    return when {
-        b < 1000 -> "${b.toLong()} B"
-        b < 1_000_000 -> "%.1f KB".format(b / 1000)
-        b < 1_000_000_000 -> "%.1f MB".format(b / 1_000_000)
-        else -> "%.2f GB".format(b / 1_000_000_000)
-    }
-}
+fun decimalSize(bytes: Long) : String = decimalSizeBackend(bytes = bytes)
 
 @Composable
 fun LeaseCard(allowed: Int, driven: Int, centsPerMile: Int, modifier: Modifier = Modifier) = LeaseCardBackend(allowed = allowed, driven = driven, centsPerMile = centsPerMile, modifier = modifier)
@@ -112,5 +94,33 @@ fun SizeCardBackend(bytes: Long, modifier: Modifier) {
             Column { Text(formatBytes(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold); Text("Binary (KiB/MiB)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text(decimalSize(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold); Text("Decimal (KB/MB)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun mileageOverageCentsBackend(allowedMiles: Int, drivenMiles: Int, centsPerMile: Int) : Int {
+    val over = max(0, drivenMiles - max(0, allowedMiles))
+    return over * max(0, centsPerMile)
+}
+
+fun groceryTotalBackend(subtotalCents: Int, taxPercent: Float) : GroceryTotal {
+    val sub = max(0, subtotalCents)
+    val tax = ((sub * taxPercent.coerceAtLeast(0f)) / 100f).roundToInt()
+    return GroceryTotal(sub, tax, sub + tax)
+}
+
+fun waterPercentBackend(mlDrunk: Int, goalMl: Int) : Int {
+    if (goalMl <= 0) return 0
+    return ((max(0, mlDrunk) * 100f) / goalMl).roundToInt().coerceIn(0, 200)
+}
+
+fun decimalSizeBackend(bytes: Long) : String {
+    val b = max(0L, bytes).toDouble()
+    return when {
+        b < 1000 -> "${b.toLong()} B"
+        b < 1_000_000 -> "%.1f KB".format(b / 1000)
+        b < 1_000_000_000 -> "%.1f MB".format(b / 1_000_000)
+        else -> "%.2f GB".format(b / 1_000_000_000)
     }
 }

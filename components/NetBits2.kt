@@ -28,30 +28,16 @@ fun latencyLabel(ms: Int): String = when {
 }
 
 /** Chunk count for a byte size. Pure, tested. */
-fun chunkCount(totalBytes: Long, chunkBytes: Int): Int {
-    val total = max(0L, totalBytes)
-    val chunk = max(1, chunkBytes)
-    return ceil(total.toDouble() / chunk.toDouble()).toInt()
-}
+fun chunkCount(totalBytes: Long, chunkBytes: Int) : Int = chunkCountBackend(totalBytes = totalBytes, chunkBytes = chunkBytes)
 
 /** Milestones remaining count. Pure, tested. */
 fun milestonesRemaining(done: Int, total: Int): Int = (max(0, total) - max(0, done)).coerceAtLeast(0)
 
 /** Self-consumption percent. Pure, tested. */
-fun selfConsumptionPercent(solarKwh: Float, usedKwh: Float): Int {
-    val solar = max(0f, solarKwh)
-    val used = max(0f, usedKwh)
-    if (solar <= 0f) return 0
-    return ((minOf(solar, used) / solar) * 100f).roundToInt().coerceIn(0, 100)
-}
+fun selfConsumptionPercent(solarKwh: Float, usedKwh: Float) : Int = selfConsumptionPercentBackend(solarKwh = solarKwh, usedKwh = usedKwh)
 
 /** Initials from email/name. Pure, tested. */
-fun initialsFromEmail(email: String): String {
-    val local = email.trim().substringBefore('@')
-    val parts = local.split(Regex("[^A-Za-z0-9]+")).filter { it.isNotBlank() }
-    val initials = parts.take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("")
-    return initials.ifEmpty { "?" }
-}
+fun initialsFromEmail(email: String) : String = initialsFromEmailBackend(email = email)
 
 @Composable
 fun LatencyChunksCard(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modifier = Modifier) = LatencyChunksCardBackend(ms = ms, totalBytes = totalBytes, chunkBytes = chunkBytes, modifier = modifier)
@@ -94,4 +80,26 @@ fun InitialsCardBackend(emails: List<String>, modifier: Modifier) {
             emails.forEach { e -> Text("$e -> ${initialsFromEmail(e)}", style = MaterialTheme.typography.bodySmall) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun chunkCountBackend(totalBytes: Long, chunkBytes: Int) : Int {
+    val total = max(0L, totalBytes)
+    val chunk = max(1, chunkBytes)
+    return ceil(total.toDouble() / chunk.toDouble()).toInt()
+}
+
+fun selfConsumptionPercentBackend(solarKwh: Float, usedKwh: Float) : Int {
+    val solar = max(0f, solarKwh)
+    val used = max(0f, usedKwh)
+    if (solar <= 0f) return 0
+    return ((minOf(solar, used) / solar) * 100f).roundToInt().coerceIn(0, 100)
+}
+
+fun initialsFromEmailBackend(email: String) : String {
+    val local = email.trim().substringBefore('@')
+    val parts = local.split(Regex("[^A-Za-z0-9]+")).filter { it.isNotBlank() }
+    val initials = parts.take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("")
+    return initials.ifEmpty { "?" }
 }

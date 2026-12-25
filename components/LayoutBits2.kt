@@ -37,25 +37,10 @@ fun FaqList(items: List<Pair<String, String>>, modifier: Modifier = Modifier) = 
 fun MetricGrid(metrics: List<Pair<String, String>>, modifier: Modifier = Modifier) = MetricGridBackend(metrics = metrics, modifier = modifier)
 
 /** Normalizes a tag: trims, collapses spaces, drops empties/dupes (case-insensitive). Pure, tested. */
-fun normalizeTags(raw: List<String>): List<String> {
-    val seen = linkedSetOf<String>()
-    val out = mutableListOf<String>()
-    for (t in raw) {
-        val clean = t.trim().replace(Regex("\\s+"), " ")
-        if (clean.isEmpty()) continue
-        val key = clean.lowercase()
-        if (seen.add(key)) out.add(clean)
-    }
-    return out
-}
+fun normalizeTags(raw: List<String>) : List<String> = normalizeTagsBackend(raw = raw)
 
 /** Adds a tag if valid and not duplicate. Pure, tested. */
-fun addTag(existing: List<String>, candidate: String): List<String> {
-    val clean = candidate.trim().replace(Regex("\\s+"), " ")
-    if (clean.isEmpty()) return existing
-    if (existing.any { it.equals(clean, ignoreCase = true) }) return existing
-    return existing + clean
-}
+fun addTag(existing: List<String>, candidate: String) : List<String> = addTagBackend(existing = existing, candidate = candidate)
 
 /** A tag/chip input display. */
 @Composable
@@ -132,4 +117,25 @@ fun TagRowBackend(tags: List<String>, onRemove: (String) -> Unit, modifier: Modi
             Text("No tags", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun normalizeTagsBackend(raw: List<String>) : List<String> {
+    val seen = linkedSetOf<String>()
+    val out = mutableListOf<String>()
+    for (t in raw) {
+        val clean = t.trim().replace(Regex("\\s+"), " ")
+        if (clean.isEmpty()) continue
+        val key = clean.lowercase()
+        if (seen.add(key)) out.add(clean)
+    }
+    return out
+}
+
+fun addTagBackend(existing: List<String>, candidate: String) : List<String> {
+    val clean = candidate.trim().replace(Regex("\\s+"), " ")
+    if (clean.isEmpty()) return existing
+    if (existing.any { it.equals(clean, ignoreCase = true) }) return existing
+    return existing + clean
 }

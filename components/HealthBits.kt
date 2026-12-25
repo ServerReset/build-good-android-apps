@@ -26,46 +26,16 @@ import kotlin.math.roundToInt
 
 /** BMI calc. Pure, tested. */
 data class BmiResult(val bmi: Float, val label: String)
-fun calcBmi(weightKg: Float, heightCm: Float): BmiResult {
-    val hM = heightCm / 100f
-    if (weightKg <= 0f || hM <= 0f) return BmiResult(0f, "Invalid")
-    val bmi = weightKg / (hM * hM)
-    val label = when {
-        bmi < 18.5f -> "Underweight"
-        bmi < 25f -> "Normal"
-        bmi < 30f -> "Overweight"
-        else -> "Obese"
-    }
-    return BmiResult(bmi, label)
-}
+fun calcBmi(weightKg: Float, heightCm: Float) : BmiResult = calcBmiBackend(weightKg = weightKg, heightCm = heightCm)
 
 /** Shipping ETA days/hours formatter. Pure, tested. */
-fun formatEta(hoursRemaining: Int): String {
-    val h = max(0, hoursRemaining)
-    val days = h / 24
-    val hrs = h % 24
-    return when {
-        h == 0 -> "Arriving now"
-        days == 0 -> "${hrs}h"
-        hrs == 0 -> "${days}d"
-        else -> "${days}d ${hrs}h"
-    }
-}
+fun formatEta(hoursRemaining: Int) : String = formatEtaBackend(hoursRemaining = hoursRemaining)
 
 /** Poll percent for each option. Pure, tested. */
-fun pollPercents(votes: List<Int>): List<Int> {
-    val safe = votes.map { max(0, it) }
-    val total = safe.sum().coerceAtLeast(1)
-    return safe.map { ((it * 100f) / total).roundToInt() }
-}
+fun pollPercents(votes: List<Int>) : List<Int> = pollPercentsBackend(votes = votes)
 
 /** Calendar heat bucket 0..4 from value/max. Pure, tested. */
-fun heatBucket(value: Int, maxValue: Int, buckets: Int = 5): Int {
-    if (value <= 0 || maxValue <= 0) return 0
-    val b = max(2, buckets)
-    val frac = value.toFloat() / maxValue.toFloat()
-    return (frac * (b - 1)).roundToInt().coerceIn(1, b - 1)
-}
+fun heatBucket(value: Int, maxValue: Int, buckets: Int = 5) : Int = heatBucketBackend(value = value, maxValue = maxValue, buckets = buckets)
 
 /** BMI card. */
 @Composable
@@ -168,4 +138,44 @@ fun FeatureFlagsBackend(flags: List<Pair<String, Boolean>>, onToggle: (Int, Bool
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun calcBmiBackend(weightKg: Float, heightCm: Float) : BmiResult {
+    val hM = heightCm / 100f
+    if (weightKg <= 0f || hM <= 0f) return BmiResult(0f, "Invalid")
+    val bmi = weightKg / (hM * hM)
+    val label = when {
+        bmi < 18.5f -> "Underweight"
+        bmi < 25f -> "Normal"
+        bmi < 30f -> "Overweight"
+        else -> "Obese"
+    }
+    return BmiResult(bmi, label)
+}
+
+fun formatEtaBackend(hoursRemaining: Int) : String {
+    val h = max(0, hoursRemaining)
+    val days = h / 24
+    val hrs = h % 24
+    return when {
+        h == 0 -> "Arriving now"
+        days == 0 -> "${hrs}h"
+        hrs == 0 -> "${days}d"
+        else -> "${days}d ${hrs}h"
+    }
+}
+
+fun pollPercentsBackend(votes: List<Int>) : List<Int> {
+    val safe = votes.map { max(0, it) }
+    val total = safe.sum().coerceAtLeast(1)
+    return safe.map { ((it * 100f) / total).roundToInt() }
+}
+
+fun heatBucketBackend(value: Int, maxValue: Int, buckets: Int) : Int {
+    if (value <= 0 || maxValue <= 0) return 0
+    val b = max(2, buckets)
+    val frac = value.toFloat() / maxValue.toFloat()
+    return (frac * (b - 1)).roundToInt().coerceIn(1, b - 1)
 }

@@ -37,16 +37,7 @@ import com.lordreset.fnb58.core.R
  * Password strength 0..4: length tiers, mixed case, a digit and a symbol each
  * add a step. Pure, so it is unit-tested.
  */
-fun passwordScore(password: String): Int {
-    if (password.isEmpty()) return 0
-    var score = 0
-    if (password.length >= 8) score++
-    if (password.length >= 12) score++
-    if (password.any { it.isUpperCase() } && password.any { it.isLowerCase() }) score++
-    if (password.any { it.isDigit() }) score++
-    if (password.any { !it.isLetterOrDigit() }) score++
-    return score.coerceIn(0, 4)
-}
+fun passwordScore(password: String) : Int = passwordScoreBackend(password = password)
 
 /** The strength label for a [passwordScore]. Pure, tested. */
 fun passwordLabel(score: Int): String = listOf("Too short", "Weak", "Fair", "Good", "Strong")[score.coerceIn(0, 4)]
@@ -158,4 +149,17 @@ fun ExpandableCardBackend(title: String, modifier: Modifier, initiallyExpanded: 
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun passwordScoreBackend(password: String) : Int {
+    if (password.isEmpty()) return 0
+    var score = 0
+    if (password.length >= 8) score++
+    if (password.length >= 12) score++
+    if (password.any { it.isUpperCase() } && password.any { it.isLowerCase() }) score++
+    if (password.any { it.isDigit() }) score++
+    if (password.any { !it.isLetterOrDigit() }) score++
+    return score.coerceIn(0, 4)
 }

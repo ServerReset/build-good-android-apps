@@ -74,10 +74,7 @@ private fun blePermissions(): Array<String> =
         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
-private fun bluetoothEnabled(context: Context): Boolean {
-    val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-    return manager.adapter?.isEnabled == true
-}
+private fun bluetoothEnabled(context: Context) : Boolean = bluetoothEnabledBackend(context = context)
 
 @android.annotation.SuppressLint("MissingPermission")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -103,13 +100,7 @@ private fun UsbDevicesCard(attachedUsbDevices: () -> List<UsbDevice>, onConnectU
 private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) = DemoCardBackend(onConnectDemo = onConnectDemo, connectedAsDemo = connectedAsDemo)
 
 /** Case-insensitive substring filter over device name + address; blank query returns all. */
-internal fun filterDevices(devices: List<DiscoveredDevice>, query: String): List<DiscoveredDevice> {
-    val q = query.trim()
-    if (q.isEmpty()) return devices
-    return devices.filter {
-        it.name.contains(q, ignoreCase = true) || it.address.contains(q, ignoreCase = true)
-    }
-}
+internal fun filterDevices(devices: List<DiscoveredDevice>, query: String) : List<DiscoveredDevice> = filterDevicesBackend(devices = devices, query = query)
 
 @Composable
 private fun NoDevicesMatch(query: String, onClear: () -> Unit) = NoDevicesMatchBackend(query = query, onClear = onClear)
@@ -607,5 +598,20 @@ private fun NoDevicesMatchBackend(query: String, onClear: () -> Unit) {
             Spacer(Modifier.height(Space.Small))
             MorphButton(onClick = onClear, containerColor = androidx.compose.ui.graphics.Color.Transparent, activeContainerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = colors.primary) { Text("Clear search") }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun bluetoothEnabledBackend(context: Context) : Boolean {
+    val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+    return manager.adapter?.isEnabled == true
+}
+
+internal fun filterDevicesBackend(devices: List<DiscoveredDevice>, query: String) : List<DiscoveredDevice> {
+    val q = query.trim()
+    if (q.isEmpty()) return devices
+    return devices.filter {
+        it.name.contains(q, ignoreCase = true) || it.address.contains(q, ignoreCase = true)
     }
 }

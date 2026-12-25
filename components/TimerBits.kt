@@ -30,17 +30,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 /** Formats elapsed milliseconds as m:ss (or h:mm:ss past an hour). Pure, tested. */
-fun formatElapsed(ms: Long): String {
-    val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
-    return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
-    } else {
-        "%d:%02d".format(minutes, seconds)
-    }
-}
+fun formatElapsed(ms: Long) : String = formatElapsedBackend(ms = ms)
 
 /**
  * A stopwatch readout: tabular digits that do not jump as they change, and
@@ -107,5 +97,19 @@ fun CardCarouselBackend(count: Int, modifier: Modifier, content: @Composable (In
                 )
             }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun formatElapsedBackend(ms: Long) : String {
+    val totalSeconds = (ms / 1000).coerceAtLeast(0)
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%d:%02d".format(minutes, seconds)
     }
 }

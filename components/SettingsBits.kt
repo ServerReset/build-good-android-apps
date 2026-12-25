@@ -38,11 +38,7 @@ data class SettingsEntry(val title: String, val subtitle: String = "", val icon:
  * Settings matching [query] in their title or subtitle, case-insensitive; an
  * empty query keeps everything in order. Pure, tested.
  */
-fun filterSettings(query: String, entries: List<SettingsEntry>): List<SettingsEntry> {
-    val q = query.trim().lowercase()
-    if (q.isEmpty()) return entries
-    return entries.filter { it.title.lowercase().contains(q) || it.subtitle.lowercase().contains(q) }
-}
+fun filterSettings(query: String, entries: List<SettingsEntry>) : List<SettingsEntry> = filterSettingsBackend(query = query, entries = entries)
 
 /**
  * A settings card with a search field on top: typing filters the rows live,
@@ -130,4 +126,12 @@ fun ToggleRowGroupBackend(title: String, items: List<Pair<String, Boolean>>, onT
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun filterSettingsBackend(query: String, entries: List<SettingsEntry>) : List<SettingsEntry> {
+    val q = query.trim().lowercase()
+    if (q.isEmpty()) return entries
+    return entries.filter { it.title.lowercase().contains(q) || it.subtitle.lowercase().contains(q) }
 }

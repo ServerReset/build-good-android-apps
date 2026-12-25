@@ -30,17 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.lordreset.fnb58.ui.theme.StudioShape
 
 /** Sweep per segment of a donut: each value's share of the full circle. Pure, tested. */
-fun donutArcs(values: List<Float>): List<Float> {
-    val total = values.sum()
-    if (total <= 0f) return values.map { 0f }
-    return values.map { (it / total) * 360f }
-}
+fun donutArcs(values: List<Float>) : List<Float> = donutArcsBackend(values = values)
 
 /** Height fraction per bar against the tallest value. Pure, tested. */
-fun barFractions(values: List<Float>): List<Float> {
-    val max = values.maxOrNull() ?: 0f
-    return if (max <= 0f) values.map { 0f } else values.map { (it / max).coerceIn(0f, 1f) }
-}
+fun barFractions(values: List<Float>) : List<Float> = barFractionsBackend(values = values)
 
 /**
  * A donut with a hole for a headline value: one round-capped arc per segment,
@@ -126,4 +119,17 @@ fun BarChartBackend(values: List<Float>, modifier: Modifier, labels: List<String
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun donutArcsBackend(values: List<Float>) : List<Float> {
+    val total = values.sum()
+    if (total <= 0f) return values.map { 0f }
+    return values.map { (it / total) * 360f }
+}
+
+fun barFractionsBackend(values: List<Float>) : List<Float> {
+    val max = values.maxOrNull() ?: 0f
+    return if (max <= 0f) values.map { 0f } else values.map { (it / max).coerceIn(0f, 1f) }
 }

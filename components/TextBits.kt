@@ -19,53 +19,23 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Redact email: keep first char and domain. Pure, tested. */
-fun redactEmail(email: String): String {
-    val parts = email.trim().split("@")
-    if (parts.size != 2 || parts[0].isEmpty() || parts[1].isEmpty()) return "***"
-    val name = parts[0]
-    val head = name.first()
-    return "$head***@${parts[1]}"
-}
+fun redactEmail(email: String) : String = redactEmailBackend(email = email)
 
 /** Word count. Pure, tested. */
 fun wordCount(text: String): Int = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.size
 
 /** Reading time minutes (min 1 when words>0). Pure, tested. */
-fun readingMinutes(text: String, wpm: Int = 200): Int {
-    val words = wordCount(text)
-    if (words == 0) return 0
-    val rate = max(1, wpm)
-    return max(1, ceil(words.toDouble() / rate.toDouble()).toInt())
-}
+fun readingMinutes(text: String, wpm: Int = 200) : Int = readingMinutesBackend(text = text, wpm = wpm)
 
 /** WIP limit status. Pure, tested. */
 enum class WipStatus { OK, AT_LIMIT, OVER }
-fun wipStatus(count: Int, limit: Int): WipStatus {
-    if (limit <= 0) return WipStatus.OK
-    return when {
-        count > limit -> WipStatus.OVER
-        count == limit -> WipStatus.AT_LIMIT
-        else -> WipStatus.OK
-    }
-}
+fun wipStatus(count: Int, limit: Int) : WipStatus = wipStatusBackend(count = count, limit = limit)
 
 /** Unit price cents per unit. Pure, tested. */
-fun unitPriceCents(totalCents: Int, quantity: Float): Int {
-    if (quantity <= 0f) return 0
-    return ((max(0, totalCents).toFloat() / quantity)).roundToInt()
-}
+fun unitPriceCents(totalCents: Int, quantity: Float) : Int = unitPriceCentsBackend(totalCents = totalCents, quantity = quantity)
 
 /** Grade label from score 0..100. Pure, tested. */
-fun gradeLabel(score: Int): String {
-    val s = score.coerceIn(0, 100)
-    return when {
-        s >= 90 -> "A"
-        s >= 80 -> "B"
-        s >= 70 -> "C"
-        s >= 60 -> "D"
-        else -> "F"
-    }
-}
+fun gradeLabel(score: Int) : String = gradeLabelBackend(score = score)
 
 /** Redaction demo card. */
 @Composable
@@ -115,5 +85,47 @@ fun OpsCardBackend(wipCount: Int, wipLimit: Int, score: Int, totalCents: Int, qt
             Text("Score: $score (${gradeLabel(score)})", style = MaterialTheme.typography.bodySmall)
             Text("Unit price: ${formatCents(unitPriceCents(totalCents, qty))}", style = MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun redactEmailBackend(email: String) : String {
+    val parts = email.trim().split("@")
+    if (parts.size != 2 || parts[0].isEmpty() || parts[1].isEmpty()) return "***"
+    val name = parts[0]
+    val head = name.first()
+    return "$head***@${parts[1]}"
+}
+
+fun readingMinutesBackend(text: String, wpm: Int) : Int {
+    val words = wordCount(text)
+    if (words == 0) return 0
+    val rate = max(1, wpm)
+    return max(1, ceil(words.toDouble() / rate.toDouble()).toInt())
+}
+
+fun wipStatusBackend(count: Int, limit: Int) : WipStatus {
+    if (limit <= 0) return WipStatus.OK
+    return when {
+        count > limit -> WipStatus.OVER
+        count == limit -> WipStatus.AT_LIMIT
+        else -> WipStatus.OK
+    }
+}
+
+fun unitPriceCentsBackend(totalCents: Int, quantity: Float) : Int {
+    if (quantity <= 0f) return 0
+    return ((max(0, totalCents).toFloat() / quantity)).roundToInt()
+}
+
+fun gradeLabelBackend(score: Int) : String {
+    val s = score.coerceIn(0, 100)
+    return when {
+        s >= 90 -> "A"
+        s >= 80 -> "B"
+        s >= 70 -> "C"
+        s >= 60 -> "D"
+        else -> "F"
     }
 }

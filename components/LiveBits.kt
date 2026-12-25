@@ -31,13 +31,7 @@ import kotlin.math.sin
  * The level of bar [index] of a waveform at [phase] (0..1), 0..1. A sum of
  * sines so neighbouring bars differ smoothly. Pure, tested.
  */
-fun waveLevel(index: Int, bars: Int, phase: Float): Float {
-    if (bars <= 1) return 0.5f
-    val t = index.toFloat() / bars
-    val raw = 0.5f + 0.5f * sin((t * 9f + phase * 2f) * 3.14159f)
-    val envelope = sin(t * 3.14159f)  // taper at both ends
-    return (raw * envelope).coerceIn(0f, 1f)
-}
+fun waveLevel(index: Int, bars: Int, phase: Float) : Float = waveLevelBackend(index = index, bars = bars, phase = phase)
 
 /** [isoDate] shifted by [days], as ISO text. Pure, tested. */
 fun shiftIsoDate(isoDate: String, days: Int): String =
@@ -140,4 +134,14 @@ fun DateNavigatorBackend(isoDate: String, onDateChange: (String) -> Unit, modifi
             )
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun waveLevelBackend(index: Int, bars: Int, phase: Float) : Float {
+    if (bars <= 1) return 0.5f
+    val t = index.toFloat() / bars
+    val raw = 0.5f + 0.5f * sin((t * 9f + phase * 2f) * 3.14159f)
+    val envelope = sin(t * 3.14159f)  // taper at both ends
+    return (raw * envelope).coerceIn(0f, 1f)
 }

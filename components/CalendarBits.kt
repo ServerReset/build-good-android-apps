@@ -33,22 +33,10 @@ import java.time.temporal.TemporalAdjusters
  * The cells of a month grid, Monday first: null for the leading/trailing
  * blanks, otherwise the day of month. Pure, tested.
  */
-fun monthCells(year: Int, month: Int): List<Int?> {
-    val first = YearMonth.of(year, month).atDay(1)
-    val offset = first.dayOfWeek.value - DayOfWeek.MONDAY.value
-    val days = YearMonth.of(year, month).lengthOfMonth()
-    val cells = MutableList<Int?>(offset) { null }
-    (1..days).forEach { cells.add(it) }
-    while (cells.size % 7 != 0) cells.add(null)
-    return cells
-}
+fun monthCells(year: Int, month: Int) : List<Int?> = monthCellsBackend(year = year, month = month)
 
 /** The seven ISO dates (Monday..Sunday) of the week containing [isoDate]. Pure, tested. */
-fun weekDates(isoDate: String): List<String> {
-    val date = LocalDate.parse(isoDate)
-    val monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    return (0..6).map { monday.plusDays(it.toLong()).toString() }
-}
+fun weekDates(isoDate: String) : List<String> = weekDatesBackend(isoDate = isoDate)
 
 /** A week of day chips, dotted where something happens. */
 @Composable
@@ -189,4 +177,22 @@ fun HabitRowBackend(name: String, done: Set<Int>, onToggle: (Int) -> Unit, modif
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun monthCellsBackend(year: Int, month: Int) : List<Int?> {
+    val first = YearMonth.of(year, month).atDay(1)
+    val offset = first.dayOfWeek.value - DayOfWeek.MONDAY.value
+    val days = YearMonth.of(year, month).lengthOfMonth()
+    val cells = MutableList<Int?>(offset) { null }
+    (1..days).forEach { cells.add(it) }
+    while (cells.size % 7 != 0) cells.add(null)
+    return cells
+}
+
+fun weekDatesBackend(isoDate: String) : List<String> {
+    val date = LocalDate.parse(isoDate)
+    val monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    return (0..6).map { monday.plusDays(it.toLong()).toString() }
 }

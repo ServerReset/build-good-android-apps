@@ -87,45 +87,13 @@ private const val PressReserve = 0.09f
  * [weight]; a pressed button takes a little from the ones beside it, so the
  * row itself never changes width.
  */
-fun clusterWidths(natural: FloatArray, weight: FloatArray, press: FloatArray, room: Float): FloatArray {
-    val total = natural.sum()
-    val w = natural.copyOf()
-    val shares = weight.sum()
-    when {
-        total > room && total > 0f -> {
-            // The flexible ones give way first: they can shorten their text, an icon cannot.
-            val flexible = natural.indices.filter { weight[it] > 0f }.sumOf { natural[it].toDouble() }.toFloat()
-            val over = total - room
-            if (flexible > over) for (i in w.indices) { if (weight[i] > 0f) w[i] -= over * natural[i] / flexible }
-            else for (i in w.indices) w[i] = natural[i] * room / total
-        }
-        shares > 0f -> for (i in w.indices) w[i] += (room - total) * weight[i] / shares
-    }
-    val rest = w.copyOf()
-    for (i in 0 until w.size - 1) {
-        val give = minOf(rest[i], rest[i + 1]) * PressReserve * (press[i] - press[i + 1])
-        w[i] += give
-        w[i + 1] -= give
-    }
-    return w
-}
+fun clusterWidths(natural: FloatArray, weight: FloatArray, press: FloatArray, room: Float) : FloatArray = clusterWidthsBackend(natural = natural, weight = weight, press = press, room = room)
 
 /** One stretch of a [LevelBar], in px. */
 data class BarPart(val start: Float, val width: Float)
 
 /** Filled, up to the limit, and past it: three rounded parts with [gap] between them. Parts with no room are dropped. */
-fun levelBarParts(width: Float, height: Float, fraction: Float, limit: Float?, gap: Float): List<BarPart?> {
-    val f = fraction.coerceIn(0f, 1f)
-    // Never shorter than it is tall, or a low level would be a sliver.
-    val filled = if (f <= 0f) 0f else (width * f).coerceIn(minOf(height, width), width)
-    fun part(a: Float, b: Float) = if (b - a > 1f) BarPart(a, b - a) else null
-    val half = gap / 2
-    val from = if (filled == 0f) 0f else filled + half
-    val stop = limit?.coerceIn(0f, 1f)?.let { width * it }
-    val fill = part(0f, if (filled >= width) width else filled - half)
-    if (stop == null || stop <= filled || stop >= width) return listOf(fill, part(from, width), null)
-    return listOf(fill, part(from, stop - half), part(stop + half, width))
-}
+fun levelBarParts(width: Float, height: Float, fraction: Float, limit: Float?, gap: Float) : List<BarPart?> = levelBarPartsBackend(width = width, height = height, fraction = fraction, limit = limit, gap = gap)
 
 /** How far through its entrance row [index] of [count] is, when the whole cascade is at [progress]. */
 fun cascadeAt(progress: Float, index: Int, count: Int): Float =
@@ -594,4 +562,42 @@ fun GlassFactBackend(text: String, modifier: Modifier, icon: Int?, onClick: (() 
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun clusterWidthsBackend(natural: FloatArray, weight: FloatArray, press: FloatArray, room: Float) : FloatArray {
+    val total = natural.sum()
+    val w = natural.copyOf()
+    val shares = weight.sum()
+    when {
+        total > room && total > 0f -> {
+            // The flexible ones give way first: they can shorten their text, an icon cannot.
+            val flexible = natural.indices.filter { weight[it] > 0f }.sumOf { natural[it].toDouble() }.toFloat()
+            val over = total - room
+            if (flexible > over) for (i in w.indices) { if (weight[i] > 0f) w[i] -= over * natural[i] / flexible }
+            else for (i in w.indices) w[i] = natural[i] * room / total
+        }
+        shares > 0f -> for (i in w.indices) w[i] += (room - total) * weight[i] / shares
+    }
+    val rest = w.copyOf()
+    for (i in 0 until w.size - 1) {
+        val give = minOf(rest[i], rest[i + 1]) * PressReserve * (press[i] - press[i + 1])
+        w[i] += give
+        w[i + 1] -= give
+    }
+    return w
+}
+
+fun levelBarPartsBackend(width: Float, height: Float, fraction: Float, limit: Float?, gap: Float) : List<BarPart?> {
+    val f = fraction.coerceIn(0f, 1f)
+    // Never shorter than it is tall, or a low level would be a sliver.
+    val filled = if (f <= 0f) 0f else (width * f).coerceIn(minOf(height, width), width)
+    fun part(a: Float, b: Float) = if (b - a > 1f) BarPart(a, b - a) else null
+    val half = gap / 2
+    val from = if (filled == 0f) 0f else filled + half
+    val stop = limit?.coerceIn(0f, 1f)?.let { width * it }
+    val fill = part(0f, if (filled >= width) width else filled - half)
+    if (stop == null || stop <= filled || stop >= width) return listOf(fill, part(from, width), null)
+    return listOf(fill, part(from, stop - half), part(stop + half, width))
 }

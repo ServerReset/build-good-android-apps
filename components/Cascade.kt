@@ -76,34 +76,20 @@ internal const val CascadePopWindow = 0.25f
 internal const val CascadeExitCoverage = 0.5f
 
 /** Smoothstep easing for the pop's visibility window. Pure, tested. */
-internal fun cascadeSmoothStep(t: Float): Float {
-    val x = t.coerceIn(0f, 1f)
-    return x * x * (3f - 2f * x)
-}
+internal fun cascadeSmoothStep(t: Float) : Float = cascadeSmoothStepBackend(t = t)
 
 /** Where in its pop window a component at [reached] (0 top .. 1 bottom) is at [progress]. Pure, tested. */
-internal fun cascadeWindowRaw(reached: Float, progress: Float): Float {
-    val start = (reached * CascadeRevealCoverage + CascadePopDelay).coerceAtMost(0.9f)
-    return ((progress - start) / CascadePopWindow).coerceIn(0f, 1f)
-}
+internal fun cascadeWindowRaw(reached: Float, progress: Float) : Float = cascadeWindowRawBackend(reached = reached, progress = progress)
 
 /**
  * Closing twin of [cascadeWindowRaw]: progress falls 1 -> 0, so
  * (1 - progress) is the closing clock and the BOTTOM components leave
  * first. Pure, tested.
  */
-internal fun cascadeClosingRaw(reached: Float, progress: Float): Float {
-    val start = ((1f - reached) * CascadeExitCoverage + CascadePopDelay).coerceAtMost(0.9f)
-    return (((1f - progress) - start) / CascadePopWindow).coerceIn(0f, 1f)
-}
+internal fun cascadeClosingRaw(reached: Float, progress: Float) : Float = cascadeClosingRawBackend(reached = reached, progress = progress)
 
 /** A short overshoot-then-settle curve for the pop (BLOO cascadeOvershoot). Pure, tested. */
-fun cascadeOvershoot(t: Float): Float {
-    val overshoot = 1.15f
-    val c3 = overshoot + 1f
-    val x = t.coerceIn(0f, 1f) - 1f
-    return 1f + c3 * x * x * x + overshoot * x * x
-}
+fun cascadeOvershoot(t: Float) : Float = cascadeOvershootBackend(t = t)
 
 private fun GraphicsLayerScope.applyCascade(cascade: Cascade, index: Int) {
     val progress = cascade.progressNow()
@@ -130,4 +116,28 @@ private fun GraphicsLayerScope.applyCascade(cascade: Cascade, index: Int) {
     scaleX = 0.82f + 0.18f * scaleT
     scaleY = 0.82f + 0.18f * scaleT
     transformOrigin = TransformOrigin(0f, 0.5f)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun cascadeSmoothStepBackend(t: Float) : Float {
+    val x = t.coerceIn(0f, 1f)
+    return x * x * (3f - 2f * x)
+}
+
+internal fun cascadeWindowRawBackend(reached: Float, progress: Float) : Float {
+    val start = (reached * CascadeRevealCoverage + CascadePopDelay).coerceAtMost(0.9f)
+    return ((progress - start) / CascadePopWindow).coerceIn(0f, 1f)
+}
+
+internal fun cascadeClosingRawBackend(reached: Float, progress: Float) : Float {
+    val start = ((1f - reached) * CascadeExitCoverage + CascadePopDelay).coerceAtMost(0.9f)
+    return (((1f - progress) - start) / CascadePopWindow).coerceIn(0f, 1f)
+}
+
+fun cascadeOvershootBackend(t: Float) : Float {
+    val overshoot = 1.15f
+    val c3 = overshoot + 1f
+    val x = t.coerceIn(0f, 1f) - 1f
+    return 1f + c3 * x * x * x + overshoot * x * x
 }

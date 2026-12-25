@@ -26,31 +26,13 @@ fun daysRemaining(nowEpochDay: Long, renewalEpochDay: Long): Long = renewalEpoch
 
 /** Simple line diff stats. Pure, tested. */
 data class DiffStats(val added: Int, val removed: Int, val unchanged: Int)
-fun diffStats(oldLines: List<String>, newLines: List<String>): DiffStats {
-    val old = oldLines.toMutableList()
-    var removed = 0
-    var unchanged = 0
-    for (line in newLines) {
-        val idx = old.indexOf(line)
-        if (idx >= 0) { unchanged++; old.removeAt(idx) } else { /* added */ }
-    }
-    val added = newLines.size - unchanged
-    removed = old.size
-    return DiffStats(added = added, removed = removed, unchanged = unchanged)
-}
+fun diffStats(oldLines: List<String>, newLines: List<String>) : DiffStats = diffStatsBackend(oldLines = oldLines, newLines = newLines)
 
 /** Display-safe URL (strip scheme, trim trailing slash, ellipsis). Pure, tested. */
-fun displayUrl(url: String, maxLen: Int = 40): String {
-    val stripped = url.trim().removePrefix("https://").removePrefix("http://").trimEnd('/')
-    return middleEllipsis(stripped, maxLen)
-}
+fun displayUrl(url: String, maxLen: Int = 40) : String = displayUrlBackend(url = url, maxLen = maxLen)
 
 /** Capacity headroom percent. Pure, tested. */
-fun headroomPercent(used: Int, capacity: Int): Int {
-    if (capacity <= 0) return 0
-    val free = (capacity - used).coerceIn(0, capacity)
-    return ((free * 100f) / capacity).roundToInt()
-}
+fun headroomPercent(used: Int, capacity: Int) : Int = headroomPercentBackend(used = used, capacity = capacity)
 
 @Composable
 fun CurveCard(score: Int, curve: Int, modifier: Modifier = Modifier) = CurveCardBackend(score = score, curve = curve, modifier = modifier)
@@ -99,4 +81,30 @@ fun UrlHeadroomCardBackend(url: String, used: Int, capacity: Int, modifier: Modi
             Text("Headroom $hr% ($used/$capacity)", style = MaterialTheme.typography.labelSmall, color = if (hr < 20) colors.error else colors.onSurfaceVariant)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun diffStatsBackend(oldLines: List<String>, newLines: List<String>) : DiffStats {
+    val old = oldLines.toMutableList()
+    var removed = 0
+    var unchanged = 0
+    for (line in newLines) {
+        val idx = old.indexOf(line)
+        if (idx >= 0) { unchanged++; old.removeAt(idx) } else { /* added */ }
+    }
+    val added = newLines.size - unchanged
+    removed = old.size
+    return DiffStats(added = added, removed = removed, unchanged = unchanged)
+}
+
+fun displayUrlBackend(url: String, maxLen: Int) : String {
+    val stripped = url.trim().removePrefix("https://").removePrefix("http://").trimEnd('/')
+    return middleEllipsis(stripped, maxLen)
+}
+
+fun headroomPercentBackend(used: Int, capacity: Int) : Int {
+    if (capacity <= 0) return 0
+    val free = (capacity - used).coerceIn(0, capacity)
+    return ((free * 100f) / capacity).roundToInt()
 }

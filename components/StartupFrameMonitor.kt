@@ -20,31 +20,7 @@ data class FrameBuckets(
     val worstMs: Double,
 )
 
-fun frameBuckets(durationsMs: List<Double>): FrameBuckets {
-    var total = 0.0
-    var worst = 0.0
-    var over16 = 0
-    var over32 = 0
-    var over50 = 0
-    var over100 = 0
-    for (d in durationsMs) {
-        total += d
-        if (d > worst) worst = d
-        if (d > 16.0) over16++
-        if (d > 32.0) over32++
-        if (d > 50.0) over50++
-        if (d > 100.0) over100++
-    }
-    return FrameBuckets(
-        count = durationsMs.size,
-        avgMs = if (durationsMs.isEmpty()) 0.0 else total / durationsMs.size,
-        over16 = over16,
-        over32 = over32,
-        over50 = over50,
-        over100 = over100,
-        worstMs = worst,
-    )
-}
+fun frameBuckets(durationsMs: List<Double>) : FrameBuckets = frameBucketsBackend(durationsMs = durationsMs)
 
 fun formatStartupSummary(elapsedMs: Long, buckets: FrameBuckets): String =
     "frames settled: ${buckets.count} frames in ${elapsedMs}ms, " +
@@ -146,4 +122,32 @@ object StartupFrameMonitor {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun frameBucketsBackend(durationsMs: List<Double>) : FrameBuckets {
+    var total = 0.0
+    var worst = 0.0
+    var over16 = 0
+    var over32 = 0
+    var over50 = 0
+    var over100 = 0
+    for (d in durationsMs) {
+        total += d
+        if (d > worst) worst = d
+        if (d > 16.0) over16++
+        if (d > 32.0) over32++
+        if (d > 50.0) over50++
+        if (d > 100.0) over100++
+    }
+    return FrameBuckets(
+        count = durationsMs.size,
+        avgMs = if (durationsMs.isEmpty()) 0.0 else total / durationsMs.size,
+        over16 = over16,
+        over32 = over32,
+        over50 = over50,
+        over100 = over100,
+        worstMs = worst,
+    )
 }

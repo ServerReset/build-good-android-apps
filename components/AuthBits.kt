@@ -26,13 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.lordreset.fnb58.core.R
 
 /** True when [email] is a plausible address (one @, a dot after it). Pure, tested. */
-fun isPlausibleEmail(email: String): Boolean {
-    val trimmed = email.trim()
-    val at = trimmed.indexOf('@')
-    return at > 0 && at < trimmed.length - 1 &&
-        trimmed.indexOf('@', at + 1) == -1 &&
-        trimmed.substring(at + 1).contains('.')
-}
+fun isPlausibleEmail(email: String) : Boolean = isPlausibleEmailBackend(email = email)
 
 /**
  * A sign-in form: email and password fields with their own validation, the
@@ -113,4 +107,14 @@ fun PermissionCardBackend(title: String, message: String, onAllow: () -> Unit, o
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun isPlausibleEmailBackend(email: String) : Boolean {
+    val trimmed = email.trim()
+    val at = trimmed.indexOf('@')
+    return at > 0 && at < trimmed.length - 1 &&
+        trimmed.indexOf('@', at + 1) == -1 &&
+        trimmed.substring(at + 1).contains('.')
 }

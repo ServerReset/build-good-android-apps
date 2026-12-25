@@ -20,41 +20,17 @@ import kotlin.math.roundToInt
 
 /** Risk score 0..100 mapped to label. Pure, tested. */
 data class RiskScore(val score: Int, val label: String)
-fun riskScore(value: Int): RiskScore {
-    val s = value.coerceIn(0, 100)
-    val label = when {
-        s < 25 -> "Low"
-        s < 50 -> "Moderate"
-        s < 75 -> "High"
-        else -> "Critical"
-    }
-    return RiskScore(s, label)
-}
+fun riskScore(value: Int) : RiskScore = riskScoreBackend(value = value)
 
 /** Split total cents across people with remainder distributed. Pure, tested. */
-fun splitCents(totalCents: Int, people: Int): List<Int> {
-    val n = max(1, people)
-    val total = max(0, totalCents)
-    val base = total / n
-    val rem = total % n
-    return List(n) { i -> base + if (i < rem) 1 else 0 }
-}
+fun splitCents(totalCents: Int, people: Int) : List<Int> = splitCentsBackend(totalCents = totalCents, people = people)
 
 /** Mask promo code keeping last 3 chars. Pure, tested. */
-fun maskPromo(code: String): String {
-    val clean = code.trim()
-    if (clean.length <= 3) return clean
-    return "•".repeat(clean.length - 3) + clean.takeLast(3)
-}
+fun maskPromo(code: String) : String = maskPromoBackend(code = code)
 
 /** Weighted progress percent. Pure, tested. */
 data class WeightedItem(val weight: Int, val done: Boolean)
-fun weightedPercent(items: List<WeightedItem>): Int {
-    val total = items.sumOf { max(0, it.weight) }
-    if (total == 0) return 0
-    val done = items.filter { it.done }.sumOf { max(0, it.weight) }
-    return ((done * 100f) / total).roundToInt().coerceIn(0, 100)
-}
+fun weightedPercent(items: List<WeightedItem>) : Int = weightedPercentBackend(items = items)
 
 /** Device compatibility: returns missing required features. Pure, tested. */
 fun missingFeatures(required: Set<String>, available: Set<String>): List<String> =
@@ -133,4 +109,38 @@ fun WeightedChecklistBackend(items: List<WeightedItem>, labels: List<String>, mo
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun riskScoreBackend(value: Int) : RiskScore {
+    val s = value.coerceIn(0, 100)
+    val label = when {
+        s < 25 -> "Low"
+        s < 50 -> "Moderate"
+        s < 75 -> "High"
+        else -> "Critical"
+    }
+    return RiskScore(s, label)
+}
+
+fun splitCentsBackend(totalCents: Int, people: Int) : List<Int> {
+    val n = max(1, people)
+    val total = max(0, totalCents)
+    val base = total / n
+    val rem = total % n
+    return List(n) { i -> base + if (i < rem) 1 else 0 }
+}
+
+fun maskPromoBackend(code: String) : String {
+    val clean = code.trim()
+    if (clean.length <= 3) return clean
+    return "•".repeat(clean.length - 3) + clean.takeLast(3)
+}
+
+fun weightedPercentBackend(items: List<WeightedItem>) : Int {
+    val total = items.sumOf { max(0, it.weight) }
+    if (total == 0) return 0
+    val done = items.filter { it.done }.sumOf { max(0, it.weight) }
+    return ((done * 100f) / total).roundToInt().coerceIn(0, 100)
 }

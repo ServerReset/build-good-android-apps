@@ -18,30 +18,13 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Heart rate zone 1..5 from bpm and max HR. Pure, tested. */
-fun hrZone(bpm: Int, maxHr: Int = 190): Int {
-    val maxH = max(100, maxHr)
-    val pct = (max(0, bpm) * 100f) / maxH
-    return when {
-        pct < 60f -> 1
-        pct < 70f -> 2
-        pct < 80f -> 3
-        pct < 90f -> 4
-        else -> 5
-    }
-}
+fun hrZone(bpm: Int, maxHr: Int = 190) : Int = hrZoneBackend(bpm = bpm, maxHr = maxHr)
 
 /** ROI percent. Pure, tested. */
-fun roiPercent(gainCents: Int, costCents: Int): Int {
-    if (costCents == 0) return 0
-    return (((gainCents - costCents) * 100.0) / costCents).roundToInt()
-}
+fun roiPercent(gainCents: Int, costCents: Int) : Int = roiPercentBackend(gainCents = gainCents, costCents = costCents)
 
 /** WPM. Pure, tested. */
-fun wpm(words: Int, minutes: Float): Int {
-    val m = minutes
-    if (m <= 0f) return 0
-    return (max(0, words) / m).roundToInt()
-}
+fun wpm(words: Int, minutes: Float) : Int = wpmBackend(words = words, minutes = minutes)
 
 /** Guess MIME from filename. Pure, tested. */
 fun guessMime(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
@@ -61,10 +44,7 @@ fun guessMime(name: String): String = when (name.substringAfterLast('.', "").low
 }
 
 /** Simple average of ints. Pure, tested. */
-fun averageInt(values: List<Int>): Int {
-    if (values.isEmpty()) return 0
-    return (values.sum().toDouble() / values.size).roundToInt()
-}
+fun averageInt(values: List<Int>) : Int = averageIntBackend(values = values)
 
 @Composable
 fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) = HrZoneCardBackend(bpm = bpm, maxHr = maxHr, modifier = modifier)
@@ -108,4 +88,34 @@ fun MimeCardBackend(names: List<String>, modifier: Modifier) {
             names.forEach { n -> Text("$n → ${guessMime(n)}", style = MaterialTheme.typography.labelSmall) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun hrZoneBackend(bpm: Int, maxHr: Int) : Int {
+    val maxH = max(100, maxHr)
+    val pct = (max(0, bpm) * 100f) / maxH
+    return when {
+        pct < 60f -> 1
+        pct < 70f -> 2
+        pct < 80f -> 3
+        pct < 90f -> 4
+        else -> 5
+    }
+}
+
+fun roiPercentBackend(gainCents: Int, costCents: Int) : Int {
+    if (costCents == 0) return 0
+    return (((gainCents - costCents) * 100.0) / costCents).roundToInt()
+}
+
+fun wpmBackend(words: Int, minutes: Float) : Int {
+    val m = minutes
+    if (m <= 0f) return 0
+    return (max(0, words) / m).roundToInt()
+}
+
+fun averageIntBackend(values: List<Int>) : Int {
+    if (values.isEmpty()) return 0
+    return (values.sum().toDouble() / values.size).roundToInt()
 }

@@ -58,20 +58,7 @@ data class GlassMenuItem(
  * Where a menu of [menu] size goes for an [anchor] in a [window]: under the
  * anchor if it fits, else above, always inside [margin]. Pure, tested.
  */
-fun menuPosition(anchor: IntRect, menu: IntSize, window: IntSize, margin: Int, rtl: Boolean = false): IntOffset {
-    val endAligned = if (rtl) anchor.left + anchor.width / 2 < window.width / 2 else anchor.left + anchor.width / 2 > window.width / 2
-    val alignRight = if (rtl) !endAligned else endAligned
-    val x = (if (alignRight) anchor.right - menu.width else anchor.left)
-        .coerceIn(margin, maxOf(margin, window.width - menu.width - margin))
-    val below = anchor.bottom + margin / 2
-    val above = anchor.top - menu.height - margin / 2
-    val y = when {
-        below + menu.height <= window.height - margin -> below
-        above >= margin && above + menu.height <= window.height - margin -> above
-        else -> (window.height - menu.height - margin).coerceAtLeast(margin)
-    }
-    return IntOffset(x, y)
-}
+fun menuPosition(anchor: IntRect, menu: IntSize, window: IntSize, margin: Int, rtl: Boolean = false) : IntOffset = menuPositionBackend(anchor = anchor, menu = menu, window = window, margin = margin, rtl = rtl)
 
 /** Wraps an anchor and grows [popup] out of it as glass in the app's own window. */
 @Composable
@@ -152,14 +139,7 @@ enum class SheetDetent(val fraction: Float) { PEEK(0.32f), HALF(0.55f), FULL(0.9
  * the nearest; null means closed. [height] and [velocity] (up is positive) are
  * in window shares. Pure, tested.
  */
-fun settleDetent(height: Float, velocity: Float, detents: List<SheetDetent>): SheetDetent? {
-    val sorted = detents.sortedBy { it.fraction }
-    if (sorted.isEmpty()) return null
-    if (velocity > 0.9f) return sorted.firstOrNull { it.fraction > height } ?: sorted.last()
-    if (velocity < -0.9f) return sorted.lastOrNull { it.fraction < height }
-    if (height < sorted.first().fraction * 0.6f) return null
-    return sorted.minByOrNull { abs(it.fraction - height) }
-}
+fun settleDetent(height: Float, velocity: Float, detents: List<SheetDetent>) : SheetDetent? = settleDetentBackend(height = height, velocity = velocity, detents = detents)
 
 /**
  * A sheet of glass that rests at [detents]. It floats off the edges when low
@@ -514,4 +494,30 @@ fun GlassLiveActivityBackend(icon: Int, title: String, status: String, expanded:
             if (expanded) Column(Modifier.fillMaxWidth().padding(top = Space.Trim, bottom = Space.Cozy), verticalArrangement = Arrangement.spacedBy(Space.Medium), content = details)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun menuPositionBackend(anchor: IntRect, menu: IntSize, window: IntSize, margin: Int, rtl: Boolean) : IntOffset {
+    val endAligned = if (rtl) anchor.left + anchor.width / 2 < window.width / 2 else anchor.left + anchor.width / 2 > window.width / 2
+    val alignRight = if (rtl) !endAligned else endAligned
+    val x = (if (alignRight) anchor.right - menu.width else anchor.left)
+        .coerceIn(margin, maxOf(margin, window.width - menu.width - margin))
+    val below = anchor.bottom + margin / 2
+    val above = anchor.top - menu.height - margin / 2
+    val y = when {
+        below + menu.height <= window.height - margin -> below
+        above >= margin && above + menu.height <= window.height - margin -> above
+        else -> (window.height - menu.height - margin).coerceAtLeast(margin)
+    }
+    return IntOffset(x, y)
+}
+
+fun settleDetentBackend(height: Float, velocity: Float, detents: List<SheetDetent>) : SheetDetent? {
+    val sorted = detents.sortedBy { it.fraction }
+    if (sorted.isEmpty()) return null
+    if (velocity > 0.9f) return sorted.firstOrNull { it.fraction > height } ?: sorted.last()
+    if (velocity < -0.9f) return sorted.lastOrNull { it.fraction < height }
+    if (height < sorted.first().fraction * 0.6f) return null
+    return sorted.minByOrNull { abs(it.fraction - height) }
 }

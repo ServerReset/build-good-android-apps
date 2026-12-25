@@ -19,49 +19,19 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** GPA from (gradePoints, credits). Pure, tested. */
-fun gpa(points: List<Float>, credits: List<Int>): Float {
-    val totalCredits = credits.sumOf { max(0, it) }
-    if (totalCredits == 0) return 0f
-    val weighted = points.indices.sumOf { i -> (points.getOrElse(i) { 0f } * max(0, credits.getOrElse(i) { 0 })).toDouble() }
-    return (weighted / totalCredits).toFloat()
-}
+fun gpa(points: List<Float>, credits: List<Int>) : Float = gpaBackend(points = points, credits = credits)
 
 /** Simple interest total cents. Pure, tested. */
-fun simpleInterestCents(principalCents: Int, annualRatePercent: Float, years: Int): Int {
-    val p = max(0, principalCents).toDouble()
-    val r = annualRatePercent.coerceAtLeast(0f) / 100.0
-    val y = max(0, years)
-    return (p * (1.0 + r * y)).roundToInt()
-}
+fun simpleInterestCents(principalCents: Int, annualRatePercent: Float, years: Int) : Int = simpleInterestCentsBackend(principalCents = principalCents, annualRatePercent = annualRatePercent, years = years)
 
 /** Username rule check. Pure, tested. */
-fun usernameIssues(name: String): List<String> {
-    val n = name
-    val issues = mutableListOf<String>()
-    if (n.length < 3) issues += "Too short"
-    if (n.length > 20) issues += "Too long"
-    if (n.isNotEmpty() && !n.first().isLetter()) issues += "Must start with a letter"
-    if (n.any { !it.isLetterOrDigit() && it != '_' }) issues += "Only letters, digits, underscore"
-    return issues
-}
+fun usernameIssues(name: String) : List<String> = usernameIssuesBackend(name = name)
 
 /** Category sums. Pure, tested. */
-fun categorySums(items: List<Pair<String, Int>>): Map<String, Int> {
-    val out = linkedMapOf<String, Int>()
-    for ((cat, v) in items) out[cat] = (out[cat] ?: 0) + max(0, v)
-    return out
-}
+fun categorySums(items: List<Pair<String, Int>>) : Map<String, Int> = categorySumsBackend(items = items)
 
 /** Lighten/darken hex color by fraction (-1..1). Pure, tested. */
-fun shiftHex(hex: String, fraction: Float): String {
-    val c = parseHexColor(hex) ?: return hex
-    val f = fraction.coerceIn(-1f, 1f)
-    fun ch(v: Float): Int {
-        val out = if (f >= 0f) v + (1f - v) * f else v * (1f + f)
-        return (out.coerceIn(0f, 1f) * 255).roundToInt()
-    }
-    return "#%02X%02X%02X".format(ch(c.red), ch(c.green), ch(c.blue))
-}
+fun shiftHex(hex: String, fraction: Float) : String = shiftHexBackend(hex = hex, fraction = fraction)
 
 @Composable
 fun GpaInterestCard(points: List<Float>, credits: List<Int>, principalCents: Int, rate: Float, years: Int, modifier: Modifier = Modifier) = GpaInterestCardBackend(points = points, credits = credits, principalCents = principalCents, rate = rate, years = years, modifier = modifier)
@@ -109,4 +79,46 @@ fun CategorySumCardBackend(items: List<Pair<String, Int>>, modifier: Modifier) {
             sums.forEach { (k,v) -> Text("$k: $v", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun gpaBackend(points: List<Float>, credits: List<Int>) : Float {
+    val totalCredits = credits.sumOf { max(0, it) }
+    if (totalCredits == 0) return 0f
+    val weighted = points.indices.sumOf { i -> (points.getOrElse(i) { 0f } * max(0, credits.getOrElse(i) { 0 })).toDouble() }
+    return (weighted / totalCredits).toFloat()
+}
+
+fun simpleInterestCentsBackend(principalCents: Int, annualRatePercent: Float, years: Int) : Int {
+    val p = max(0, principalCents).toDouble()
+    val r = annualRatePercent.coerceAtLeast(0f) / 100.0
+    val y = max(0, years)
+    return (p * (1.0 + r * y)).roundToInt()
+}
+
+fun usernameIssuesBackend(name: String) : List<String> {
+    val n = name
+    val issues = mutableListOf<String>()
+    if (n.length < 3) issues += "Too short"
+    if (n.length > 20) issues += "Too long"
+    if (n.isNotEmpty() && !n.first().isLetter()) issues += "Must start with a letter"
+    if (n.any { !it.isLetterOrDigit() && it != '_' }) issues += "Only letters, digits, underscore"
+    return issues
+}
+
+fun categorySumsBackend(items: List<Pair<String, Int>>) : Map<String, Int> {
+    val out = linkedMapOf<String, Int>()
+    for ((cat, v) in items) out[cat] = (out[cat] ?: 0) + max(0, v)
+    return out
+}
+
+fun shiftHexBackend(hex: String, fraction: Float) : String {
+    val c = parseHexColor(hex) ?: return hex
+    val f = fraction.coerceIn(-1f, 1f)
+    fun ch(v: Float): Int {
+        val out = if (f >= 0f) v + (1f - v) * f else v * (1f + f)
+        return (out.coerceIn(0f, 1f) * 255).roundToInt()
+    }
+    return "#%02X%02X%02X".format(ch(c.red), ch(c.green), ch(c.blue))
 }

@@ -50,21 +50,10 @@ fun <T> sortRows(rows: List<T>, dir: SortDir, key: (T) -> String): List<T> = whe
 fun SortableTable(headers: Pair<String, String>, rows: List<Pair<String, String>>, sortColumn: Int, sortDir: SortDir, onSort: (Int, SortDir) -> Unit, modifier: Modifier = Modifier) = SortableTableBackend(headers = headers, rows = rows, sortColumn = sortColumn, sortDir = sortDir, onSort = onSort, modifier = modifier)
 
 /** Percent (0..100) for each star bucket 5 down to 1. Pure, tested. */
-fun ratingPercents(countsByStar: Map<Int, Int>): List<Pair<Int, Int>> {
-    val total = countsByStar.values.sum().coerceAtLeast(1)
-    return (5 downTo 1).map { star ->
-        val count = countsByStar[star] ?: 0
-        star to ((count * 100f) / total).roundToInt()
-    }
-}
+fun ratingPercents(countsByStar: Map<Int, Int>) : List<Pair<Int, Int>> = ratingPercentsBackend(countsByStar = countsByStar)
 
 /** Average rating from a star->count map. Pure, tested. */
-fun ratingAverage(countsByStar: Map<Int, Int>): Float {
-    val total = countsByStar.values.sum()
-    if (total == 0) return 0f
-    val sum = countsByStar.entries.sumOf { (star, count) -> star * count }
-    return sum.toFloat() / total
-}
+fun ratingAverage(countsByStar: Map<Int, Int>) : Float = ratingAverageBackend(countsByStar = countsByStar)
 
 /** A 5-star rating histogram with average. */
 @Composable
@@ -133,4 +122,21 @@ fun RatingBreakdownBackend(countsByStar: Map<Int, Int>, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun ratingPercentsBackend(countsByStar: Map<Int, Int>) : List<Pair<Int, Int>> {
+    val total = countsByStar.values.sum().coerceAtLeast(1)
+    return (5 downTo 1).map { star ->
+        val count = countsByStar[star] ?: 0
+        star to ((count * 100f) / total).roundToInt()
+    }
+}
+
+fun ratingAverageBackend(countsByStar: Map<Int, Int>) : Float {
+    val total = countsByStar.values.sum()
+    if (total == 0) return 0f
+    val sum = countsByStar.entries.sumOf { (star, count) -> star * count }
+    return sum.toFloat() / total
 }

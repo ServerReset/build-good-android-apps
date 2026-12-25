@@ -25,17 +25,7 @@ fun gaugeSweep(value: Float, max: Float = 1f): Float =
     270f * ((value / if (max > 0f) max else 1f).coerceIn(0f, 1f))
 
 /** Normalized polyline points for a sparkline of [values] in a [width] x [height] box. Pure, for tests. */
-fun sparklinePoints(values: List<Float>, width: Float, height: Float): List<Offset> {
-    if (values.size < 2) return emptyList()
-    val minV = values.min()
-    val range = (values.max() - minV).takeIf { it > 0f } ?: 1f
-    return values.mapIndexed { index, v ->
-        Offset(
-            x = width * index / (values.size - 1),
-            y = height * (1f - (v - minV) / range),
-        )
-    }
-}
+fun sparklinePoints(values: List<Float>, width: Float, height: Float) : List<Offset> = sparklinePointsBackend(values = values, width = width, height = height)
 
 /**
  * A radial gauge with a large value in the middle. The animated fraction is a
@@ -103,5 +93,19 @@ fun SparklineBackend(values: List<Float>, modifier: Modifier) {
             if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
         }
         drawPath(path, color, style = Stroke(Space.Tiny.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun sparklinePointsBackend(values: List<Float>, width: Float, height: Float) : List<Offset> {
+    if (values.size < 2) return emptyList()
+    val minV = values.min()
+    val range = (values.max() - minV).takeIf { it > 0f } ?: 1f
+    return values.mapIndexed { index, v ->
+        Offset(
+            x = width * index / (values.size - 1),
+            y = height * (1f - (v - minV) / range),
+        )
     }
 }

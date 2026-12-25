@@ -27,23 +27,14 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Clamp a numeric stepper value. Pure, tested. */
-fun stepValue(current: Int, delta: Int, minValue: Int, maxValue: Int): Int {
-    val lo = min(minValue, maxValue)
-    val hi = max(minValue, maxValue)
-    return (current + delta).coerceIn(lo, hi)
-}
+fun stepValue(current: Int, delta: Int, minValue: Int, maxValue: Int) : Int = stepValueBackend(current = current, delta = delta, minValue = minValue, maxValue = maxValue)
 
 /** Toggle a chip in a multi-select set. Pure, tested. */
 fun toggleChip(selected: Set<String>, chip: String): Set<String> =
     if (chip in selected) selected - chip else selected + chip
 
 /** Stacked bar segments normalized to total width. Pure, tested. */
-fun stackFractions(values: List<Float>): List<Float> {
-    val safe = values.map { if (it.isFinite() && it > 0f) it else 0f }
-    val total = safe.sum()
-    if (total <= 0f) return List(values.size) { 0f }
-    return safe.map { it / total }
-}
+fun stackFractions(values: List<Float>) : List<Float> = stackFractionsBackend(values = values)
 
 /** Numeric stepper. */
 @Composable
@@ -140,4 +131,19 @@ fun SkeletonListBackend(rows: Int, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun stepValueBackend(current: Int, delta: Int, minValue: Int, maxValue: Int) : Int {
+    val lo = min(minValue, maxValue)
+    val hi = max(minValue, maxValue)
+    return (current + delta).coerceIn(lo, hi)
+}
+
+fun stackFractionsBackend(values: List<Float>) : List<Float> {
+    val safe = values.map { if (it.isFinite() && it > 0f) it else 0f }
+    val total = safe.sum()
+    if (total <= 0f) return List(values.size) { 0f }
+    return safe.map { it / total }
 }

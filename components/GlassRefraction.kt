@@ -224,33 +224,10 @@ fun Modifier.liquidRim(shape: Shape, lipLight: Float = 1f): Modifier {
 }
 
 /** A soft slanted band of light, [half] either side of [centre] along the sweep (BLOO sheenBrush). */
-private fun sheenBand(size: androidx.compose.ui.geometry.Size, centre: Float, half: Float, peak: Float, light: Color): Brush {
-    val clear = light.copy(alpha = 0f)
-    val norm = kotlin.math.sqrt(1f + GlassValues.SheenSlant * GlassValues.SheenSlant)
-    val ux = 1f / norm
-    val uy = GlassValues.SheenSlant / norm
-    val extent = size.width * ux + size.height * uy
-    return Brush.linearGradient(
-        0f to clear,
-        (centre - half).coerceIn(0f, 1f) to clear,
-        centre.coerceIn(0f, 1f) to light.copy(alpha = peak),
-        (centre + half).coerceIn(0f, 1f) to clear,
-        1f to clear,
-        start = Offset.Zero,
-        end = Offset(ux * extent, uy * extent),
-    )
-}
+private fun sheenBand(size: androidx.compose.ui.geometry.Size, centre: Float, half: Float, peak: Float, light: Color) : Brush = sheenBandBackend(size = size, centre = centre, half = half, peak = peak, light = light)
 
 /** The sheen laid over [veil] as one fill (BLOO `veilWithSheen`): white composited over the veil at each stop. */
-fun veilSheen(veil: Color): Brush {
-    fun over(sheen: Float): Color {
-        val a = sheen + veil.alpha * (1f - sheen)
-        if (a <= 0f) return Color.Transparent
-        fun ch(v: Float) = ((sheen + v * veil.alpha * (1f - sheen)) / a).coerceIn(0f, 1f)
-        return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a.coerceIn(0f, 1f))
-    }
-    return Brush.linearGradient(0f to over(GlassValues.SheenStart), 0.45f to over(GlassValues.SheenMiddle), 1f to over(GlassValues.SheenEnd))
-}
+fun veilSheen(veil: Color) : Brush = veilSheenBackend(veil = veil)
 
 /**
  * An offset, blurred silhouette of [shape] (BLOO `dropShadow`), cut out where
@@ -314,4 +291,33 @@ internal fun rememberHaloTypeBackend() : androidx.compose.material3.Typography {
             t.labelLarge.lit(), t.labelMedium.lit(), t.labelSmall.lit(),
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun sheenBandBackend(size: androidx.compose.ui.geometry.Size, centre: Float, half: Float, peak: Float, light: Color) : Brush {
+    val clear = light.copy(alpha = 0f)
+    val norm = kotlin.math.sqrt(1f + GlassValues.SheenSlant * GlassValues.SheenSlant)
+    val ux = 1f / norm
+    val uy = GlassValues.SheenSlant / norm
+    val extent = size.width * ux + size.height * uy
+    return Brush.linearGradient(
+        0f to clear,
+        (centre - half).coerceIn(0f, 1f) to clear,
+        centre.coerceIn(0f, 1f) to light.copy(alpha = peak),
+        (centre + half).coerceIn(0f, 1f) to clear,
+        1f to clear,
+        start = Offset.Zero,
+        end = Offset(ux * extent, uy * extent),
+    )
+}
+
+fun veilSheenBackend(veil: Color) : Brush {
+    fun over(sheen: Float): Color {
+        val a = sheen + veil.alpha * (1f - sheen)
+        if (a <= 0f) return Color.Transparent
+        fun ch(v: Float) = ((sheen + v * veil.alpha * (1f - sheen)) / a).coerceIn(0f, 1f)
+        return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a.coerceIn(0f, 1f))
+    }
+    return Brush.linearGradient(0f to over(GlassValues.SheenStart), 0.45f to over(GlassValues.SheenMiddle), 1f to over(GlassValues.SheenEnd))
 }

@@ -22,11 +22,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Milestone completion percent. Pure, tested. */
-fun milestonePercent(done: Int, total: Int): Int {
-    if (total <= 0) return 0
-    val d = done.coerceIn(0, total)
-    return ((d * 100f) / total).roundToInt()
-}
+fun milestonePercent(done: Int, total: Int) : Int = milestonePercentBackend(done = done, total = total)
 
 /** Severity mapping. Pure, tested. */
 enum class Severity { INFO, WARN, CRITICAL }
@@ -40,23 +36,10 @@ fun severityFromCode(code: Int): Severity = when {
 data class StorageSlice(val label: String, val bytes: Long)
 
 /** Percent for a slice. Pure, tested. */
-fun slicePercent(bytes: Long, totalBytes: Long): Int {
-    if (totalBytes <= 0L) return 0
-    val b = max(0L, bytes)
-    return ((b * 100f) / totalBytes).roundToInt().coerceIn(0, 100)
-}
+fun slicePercent(bytes: Long, totalBytes: Long) : Int = slicePercentBackend(bytes = bytes, totalBytes = totalBytes)
 
 /** Meeting agenda duration label. Pure, tested. */
-fun durationLabel(minutes: Int): String {
-    val m = max(0, minutes)
-    val h = m / 60
-    val rem = m % 60
-    return when {
-        h == 0 -> "${rem}m"
-        rem == 0 -> "${h}h"
-        else -> "${h}h ${rem}m"
-    }
-}
+fun durationLabel(minutes: Int) : String = durationLabelBackend(minutes = minutes)
 
 /** Milestone checklist card. */
 @Composable
@@ -175,5 +158,30 @@ fun EmptyStateCardBackend(title: String, body: String, action: String, modifier:
                 Text(action, modifier = Modifier.padding(horizontal = Space.Trim, vertical = Space.Small), style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
             }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun milestonePercentBackend(done: Int, total: Int) : Int {
+    if (total <= 0) return 0
+    val d = done.coerceIn(0, total)
+    return ((d * 100f) / total).roundToInt()
+}
+
+fun slicePercentBackend(bytes: Long, totalBytes: Long) : Int {
+    if (totalBytes <= 0L) return 0
+    val b = max(0L, bytes)
+    return ((b * 100f) / totalBytes).roundToInt().coerceIn(0, 100)
+}
+
+fun durationLabelBackend(minutes: Int) : String {
+    val m = max(0, minutes)
+    val h = m / 60
+    val rem = m % 60
+    return when {
+        h == 0 -> "${rem}m"
+        rem == 0 -> "${h}h"
+        else -> "${h}h ${rem}m"
     }
 }

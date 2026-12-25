@@ -19,38 +19,17 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Shorten an ID keeping prefix/suffix. Pure, tested. */
-fun shortId(id: String, head: Int = 6, tail: Int = 4): String {
-    val clean = id.trim()
-    if (clean.length <= head + tail + 1) return clean
-    return clean.take(max(1, head)) + "…" + clean.takeLast(max(1, tail))
-}
+fun shortId(id: String, head: Int = 6, tail: Int = 4) : String = shortIdBackend(id = id, head = head, tail = tail)
 
 /** Pace minutes per km from distance+duration. Pure, tested. */
-fun paceMinPerKm(distanceKm: Float, durationMinutes: Int): Float {
-    val d = distanceKm
-    val t = max(0, durationMinutes)
-    if (d <= 0f) return 0f
-    return t.toFloat() / d
-}
+fun paceMinPerKm(distanceKm: Float, durationMinutes: Int) : Float = paceMinPerKmBackend(distanceKm = distanceKm, durationMinutes = durationMinutes)
 
 /** Format pace as m:ss /km. Pure, tested. */
-fun formatPace(distanceKm: Float, durationMinutes: Int): String {
-    val pace = paceMinPerKm(distanceKm, durationMinutes)
-    if (pace <= 0f) return "--:-- /km"
-    val mins = pace.toInt()
-    val secs = ((pace - mins) * 60).roundToInt().coerceIn(0, 59)
-    return "%d:%02d /km".format(mins, secs)
-}
+fun formatPace(distanceKm: Float, durationMinutes: Int) : String = formatPaceBackend(distanceKm = distanceKm, durationMinutes = durationMinutes)
 
 /** Savings amount/percent. Pure, tested. */
 data class Savings(val saveCents: Int, val percentOff: Int)
-fun calcSavings(originalCents: Int, saleCents: Int): Savings {
-    val orig = max(0, originalCents)
-    val sale = saleCents.coerceIn(0, orig)
-    val save = orig - sale
-    val pct = if (orig == 0) 0 else ((save * 100f) / orig).roundToInt().coerceIn(0, 100)
-    return Savings(save, pct)
-}
+fun calcSavings(originalCents: Int, saleCents: Int) : Savings = calcSavingsBackend(originalCents = originalCents, saleCents = saleCents)
 
 /** HTTP status short label. Pure, tested. */
 fun httpStatusLabel(code: Int): String = when (code) {
@@ -131,4 +110,35 @@ fun HttpStatusCardBackend(codes: List<Int>, modifier: Modifier) {
             codes.forEach { c -> Text(httpStatusLabel(c), style = MaterialTheme.typography.bodySmall) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun shortIdBackend(id: String, head: Int, tail: Int) : String {
+    val clean = id.trim()
+    if (clean.length <= head + tail + 1) return clean
+    return clean.take(max(1, head)) + "…" + clean.takeLast(max(1, tail))
+}
+
+fun paceMinPerKmBackend(distanceKm: Float, durationMinutes: Int) : Float {
+    val d = distanceKm
+    val t = max(0, durationMinutes)
+    if (d <= 0f) return 0f
+    return t.toFloat() / d
+}
+
+fun formatPaceBackend(distanceKm: Float, durationMinutes: Int) : String {
+    val pace = paceMinPerKm(distanceKm, durationMinutes)
+    if (pace <= 0f) return "--:-- /km"
+    val mins = pace.toInt()
+    val secs = ((pace - mins) * 60).roundToInt().coerceIn(0, 59)
+    return "%d:%02d /km".format(mins, secs)
+}
+
+fun calcSavingsBackend(originalCents: Int, saleCents: Int) : Savings {
+    val orig = max(0, originalCents)
+    val sale = saleCents.coerceIn(0, orig)
+    val save = orig - sale
+    val pct = if (orig == 0) 0 else ((save * 100f) / orig).roundToInt().coerceIn(0, 100)
+    return Savings(save, pct)
 }

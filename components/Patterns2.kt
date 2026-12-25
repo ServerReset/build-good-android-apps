@@ -44,11 +44,7 @@ data class BannerItem(val title: String, val body: String, val icon: Int = R.dra
 fun BannerCarousel(items: List<BannerItem>, modifier: Modifier = Modifier, autoAdvanceMs: Long = 3500) = BannerCarouselBackend(items = items, modifier = modifier, autoAdvanceMs = autoAdvanceMs)
 
 /** Adds a query to the front of a history: trimmed, deduped, capped. Pure, tested. */
-fun searchHistoryAdd(history: List<String>, query: String, max: Int = 8): List<String> {
-    val q = query.trim()
-    if (q.isEmpty()) return history
-    return (listOf(q) + history.filterNot { it.equals(q, ignoreCase = true) }).take(max)
-}
+fun searchHistoryAdd(history: List<String>, query: String, max: Int = 8) : List<String> = searchHistoryAddBackend(history = history, query = query, max = max)
 
 /** Recent searches with a clear-all action. */
 @Composable
@@ -178,4 +174,12 @@ fun WaveDividerBackend(modifier: Modifier, color: androidx.compose.ui.graphics.C
         drawPath(path, color, style = Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
     }
     Spacer(Modifier.height(Space.Snug))
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun searchHistoryAddBackend(history: List<String>, query: String, max: Int) : List<String> {
+    val q = query.trim()
+    if (q.isEmpty()) return history
+    return (listOf(q) + history.filterNot { it.equals(q, ignoreCase = true) }).take(max)
 }

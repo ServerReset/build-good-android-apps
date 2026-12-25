@@ -27,30 +27,7 @@ import com.lordreset.fnb58.core.R
  * middle: always shows the first and the last page, with -1 standing for an
  * elided gap. Pure, tested.
  */
-fun paginationWindow(current: Int, total: Int, window: Int = 5): List<Int> {
-    if (total <= 0) return emptyList()
-    if (window <= 0) return listOf(1) + if (total > 1) listOf(-1, total) else emptyList()
-    if (total <= window + 2) return (1..total).toList()
-    val page = current.coerceIn(1, total)
-    val half = window / 2
-    var start = (page - half).coerceAtLeast(1)
-    var end = start + window - 1
-    if (end > total) {
-        end = total
-        start = (end - window + 1).coerceAtLeast(1)
-    }
-    val out = mutableListOf<Int>()
-    if (start > 1) {
-        out.add(1)
-        if (start > 2) out.add(-1)
-    }
-    out.addAll(start..end)
-    if (end < total) {
-        if (end < total - 1) out.add(-1)
-        out.add(total)
-    }
-    return out
-}
+fun paginationWindow(current: Int, total: Int, window: Int = 5) : List<Int> = paginationWindowBackend(current = current, total = total, window = window)
 
 /** A page control: previous, the windowed page pills, next. */
 @Composable
@@ -115,4 +92,31 @@ fun EmojiPickerBackend(emojis: List<String>, selected: String?, onSelect: (Strin
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun paginationWindowBackend(current: Int, total: Int, window: Int) : List<Int> {
+    if (total <= 0) return emptyList()
+    if (window <= 0) return listOf(1) + if (total > 1) listOf(-1, total) else emptyList()
+    if (total <= window + 2) return (1..total).toList()
+    val page = current.coerceIn(1, total)
+    val half = window / 2
+    var start = (page - half).coerceAtLeast(1)
+    var end = start + window - 1
+    if (end > total) {
+        end = total
+        start = (end - window + 1).coerceAtLeast(1)
+    }
+    val out = mutableListOf<Int>()
+    if (start > 1) {
+        out.add(1)
+        if (start > 2) out.add(-1)
+    }
+    out.addAll(start..end)
+    if (end < total) {
+        if (end < total - 1) out.add(-1)
+        out.add(total)
+    }
+    return out
 }

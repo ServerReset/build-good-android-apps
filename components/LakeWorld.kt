@@ -97,22 +97,7 @@ internal fun lakeLook(hour: LakeHour, dark: Boolean): LakeLook = if (dark) when 
 // ---- Colour ------------------------------------------------------------------------
 
 /** OKLCH to sRGB. Colours a screen cannot show lose strength, never hue or lightness. */
-fun oklch(l: Float, chroma: Float, hue: Float): Color {
-    val h = hue * PI.toFloat() / 180f
-    var c = chroma
-    while (true) {
-        val a = c * cos(h); val b = c * sin(h)
-        val x = (l + 0.3963377774f * a + 0.2158037573f * b).pow(3)
-        val y = (l - 0.1055613458f * a - 0.0638541728f * b).pow(3)
-        val z = (l - 0.0894841775f * a - 1.2914855480f * b).pow(3)
-        val rgb = floatArrayOf(4.0767416621f * x - 3.3077115913f * y + 0.2309699292f * z, -1.2684380046f * x + 2.6097574011f * y - 0.3413193965f * z, -0.0041960863f * x - 0.7034186147f * y + 1.7076147010f * z)
-        if (c <= 0.002f || rgb.all { it in -0.002f..1.002f }) {
-            fun g(v: Float) = v.coerceIn(0f, 1f).let { if (it <= 0.0031308f) 12.92f * it else 1.055f * it.pow(1f / 2.4f) - 0.055f }
-            return Color(g(rgb[0]), g(rgb[1]), g(rgb[2]))
-        }
-        c -= 0.004f
-    }
-}
+fun oklch(l: Float, chroma: Float, hue: Float) : Color = oklchBackend(l = l, chroma = chroma, hue = hue)
 
 /** A whole Material scheme grown from an hour's three hues. */
 fun lakeScheme(hour: LakeHour, dark: Boolean): ColorScheme = schemeFromHues(hour.hues, dark)
@@ -121,27 +106,7 @@ fun lakeScheme(hour: LakeHour, dark: Boolean): ColorScheme = schemeFromHues(hour
 fun seededScheme(hue: Float, dark: Boolean): ColorScheme = schemeFromHues(Triple(hue, (hue + 70f) % 360f, (hue + 200f) % 360f), dark)
 
 /** A whole Material scheme grown from three OKLCH hues: primary, secondary, tertiary. */
-fun schemeFromHues(hues: Triple<Float, Float, Float>, dark: Boolean): ColorScheme {
-    val (p, s, t) = hues
-    fun n(l: Float, c: Float = 0.018f) = oklch(l, c, p)
-    return if (dark) darkColorScheme(
-        primary = oklch(0.81f, 0.15f, p), onPrimary = oklch(0.25f, 0.09f, p), primaryContainer = oklch(0.42f, 0.15f, p), onPrimaryContainer = oklch(0.94f, 0.05f, p),
-        secondary = oklch(0.82f, 0.09f, s), onSecondary = oklch(0.26f, 0.06f, s), secondaryContainer = oklch(0.37f, 0.09f, s), onSecondaryContainer = oklch(0.93f, 0.045f, s),
-        tertiary = oklch(0.83f, 0.13f, t), onTertiary = oklch(0.26f, 0.08f, t), tertiaryContainer = oklch(0.42f, 0.13f, t), onTertiaryContainer = oklch(0.94f, 0.05f, t),
-        background = n(0.17f, 0.035f), onBackground = n(0.95f), surface = n(0.17f, 0.035f), onSurface = n(0.95f), surfaceVariant = n(0.36f, 0.05f), onSurfaceVariant = n(0.85f, 0.035f),
-        outline = n(0.67f, 0.04f), outlineVariant = n(0.40f, 0.045f), inverseSurface = n(0.94f, 0.03f), inverseOnSurface = n(0.24f, 0.05f), inversePrimary = oklch(0.50f, 0.18f, p),
-        surfaceDim = n(0.17f, 0.035f), surfaceBright = n(0.38f, 0.05f), surfaceContainerLowest = n(0.14f, 0.03f), surfaceContainerLow = n(0.21f, 0.04f), surfaceContainer = n(0.24f, 0.045f), surfaceContainerHigh = n(0.28f, 0.05f), surfaceContainerHighest = n(0.32f, 0.055f),
-        surfaceTint = oklch(0.81f, 0.15f, p),
-    ) else lightColorScheme(
-        primary = oklch(0.51f, 0.19f, p), onPrimary = Color.White, primaryContainer = oklch(0.88f, 0.08f, p), onPrimaryContainer = oklch(0.28f, 0.10f, p),
-        secondary = oklch(0.50f, 0.12f, s), onSecondary = Color.White, secondaryContainer = oklch(0.91f, 0.06f, s), onSecondaryContainer = oklch(0.28f, 0.08f, s),
-        tertiary = oklch(0.51f, 0.17f, t), onTertiary = Color.White, tertiaryContainer = oklch(0.89f, 0.08f, t), onTertiaryContainer = oklch(0.28f, 0.09f, t),
-        background = n(0.985f, 0.010f), onBackground = n(0.23f, 0.05f), surface = n(0.985f, 0.010f), onSurface = n(0.23f, 0.05f), surfaceVariant = n(0.91f, 0.035f), onSurfaceVariant = n(0.38f, 0.055f),
-        outline = n(0.57f, 0.05f), outlineVariant = n(0.83f, 0.04f), inverseSurface = n(0.27f, 0.07f), inverseOnSurface = n(0.96f, 0.02f), inversePrimary = oklch(0.82f, 0.13f, p),
-        surfaceDim = n(0.89f, 0.03f), surfaceBright = n(0.985f, 0.010f), surfaceContainerLowest = Color.White, surfaceContainerLow = n(0.970f, 0.018f), surfaceContainer = n(0.955f, 0.024f), surfaceContainerHigh = n(0.935f, 0.030f), surfaceContainerHighest = n(0.915f, 0.036f),
-        surfaceTint = oklch(0.51f, 0.19f, p),
-    )
-}
+fun schemeFromHues(hues: Triple<Float, Float, Float>, dark: Boolean) : ColorScheme = schemeFromHuesBackend(hues = hues, dark = dark)
 
 // ---- Type --------------------------------------------------------------------------
 
@@ -183,7 +148,7 @@ fun LakeTheme(hour: LakeHour, content: @Composable () -> Unit) = LakeThemeBacken
 @Composable
 fun LakeScene(hour: LakeHour, modifier: Modifier = Modifier, dark: Boolean = isDarkSurface(), alive: Boolean = true, cabin: Boolean = true, scroll: () -> Float = { 0f }) = LakeSceneBackend(hour = hour, modifier = modifier, dark = dark, alive = alive, cabin = cabin, scroll = scroll)
 
-private fun seeded(i: Int, salt: Int): Float { val v = sin(i * 127.1f + salt * 311.7f) * 43758.547f; return v - kotlin.math.floor(v) }
+private fun seeded(i: Int, salt: Int) : Float = seededBackend(i = i, salt = salt)
 
 private fun DrawScope.drawLake(l: LakeLook, time: Float, scroll: Float, dark: Boolean, home: Boolean, path: Path) {
     val (top, mid, low, far, near) = l.colors
@@ -297,7 +262,7 @@ private val Inks = listOf(
 ).map { p -> p.map { Color(it) } }
 
 /** Which poster a title gets, and in which inks. The same title always gets the same one. */
-fun coverOf(title: String): Pair<Int, Int> { val h = title.fold(7) { a, ch -> a * 31 + ch.code }; return Math.floorMod(h, 6) to Math.floorMod(h / 6 + title.length, Inks.size) }
+fun coverOf(title: String) : Pair<Int, Int> = coverOfBackend(title = title)
 
 /** A small poster for anything that has a name and no picture: six motifs, six sets of ink. */
 @Composable
@@ -383,3 +348,48 @@ fun CoverArtBackend(title: String, modifier: Modifier) {
     val path = remember { Path() }
     Canvas(modifier.fillMaxSize()) { clipRect { drawCover(motif, Inks[ink], path) } }
 }
+
+// Backends: the bodies behind the one-line presets above.
+
+fun oklchBackend(l: Float, chroma: Float, hue: Float) : Color {
+    val h = hue * PI.toFloat() / 180f
+    var c = chroma
+    while (true) {
+        val a = c * cos(h); val b = c * sin(h)
+        val x = (l + 0.3963377774f * a + 0.2158037573f * b).pow(3)
+        val y = (l - 0.1055613458f * a - 0.0638541728f * b).pow(3)
+        val z = (l - 0.0894841775f * a - 1.2914855480f * b).pow(3)
+        val rgb = floatArrayOf(4.0767416621f * x - 3.3077115913f * y + 0.2309699292f * z, -1.2684380046f * x + 2.6097574011f * y - 0.3413193965f * z, -0.0041960863f * x - 0.7034186147f * y + 1.7076147010f * z)
+        if (c <= 0.002f || rgb.all { it in -0.002f..1.002f }) {
+            fun g(v: Float) = v.coerceIn(0f, 1f).let { if (it <= 0.0031308f) 12.92f * it else 1.055f * it.pow(1f / 2.4f) - 0.055f }
+            return Color(g(rgb[0]), g(rgb[1]), g(rgb[2]))
+        }
+        c -= 0.004f
+    }
+}
+
+fun schemeFromHuesBackend(hues: Triple<Float, Float, Float>, dark: Boolean) : ColorScheme {
+    val (p, s, t) = hues
+    fun n(l: Float, c: Float = 0.018f) = oklch(l, c, p)
+    return if (dark) darkColorScheme(
+        primary = oklch(0.81f, 0.15f, p), onPrimary = oklch(0.25f, 0.09f, p), primaryContainer = oklch(0.42f, 0.15f, p), onPrimaryContainer = oklch(0.94f, 0.05f, p),
+        secondary = oklch(0.82f, 0.09f, s), onSecondary = oklch(0.26f, 0.06f, s), secondaryContainer = oklch(0.37f, 0.09f, s), onSecondaryContainer = oklch(0.93f, 0.045f, s),
+        tertiary = oklch(0.83f, 0.13f, t), onTertiary = oklch(0.26f, 0.08f, t), tertiaryContainer = oklch(0.42f, 0.13f, t), onTertiaryContainer = oklch(0.94f, 0.05f, t),
+        background = n(0.17f, 0.035f), onBackground = n(0.95f), surface = n(0.17f, 0.035f), onSurface = n(0.95f), surfaceVariant = n(0.36f, 0.05f), onSurfaceVariant = n(0.85f, 0.035f),
+        outline = n(0.67f, 0.04f), outlineVariant = n(0.40f, 0.045f), inverseSurface = n(0.94f, 0.03f), inverseOnSurface = n(0.24f, 0.05f), inversePrimary = oklch(0.50f, 0.18f, p),
+        surfaceDim = n(0.17f, 0.035f), surfaceBright = n(0.38f, 0.05f), surfaceContainerLowest = n(0.14f, 0.03f), surfaceContainerLow = n(0.21f, 0.04f), surfaceContainer = n(0.24f, 0.045f), surfaceContainerHigh = n(0.28f, 0.05f), surfaceContainerHighest = n(0.32f, 0.055f),
+        surfaceTint = oklch(0.81f, 0.15f, p),
+    ) else lightColorScheme(
+        primary = oklch(0.51f, 0.19f, p), onPrimary = Color.White, primaryContainer = oklch(0.88f, 0.08f, p), onPrimaryContainer = oklch(0.28f, 0.10f, p),
+        secondary = oklch(0.50f, 0.12f, s), onSecondary = Color.White, secondaryContainer = oklch(0.91f, 0.06f, s), onSecondaryContainer = oklch(0.28f, 0.08f, s),
+        tertiary = oklch(0.51f, 0.17f, t), onTertiary = Color.White, tertiaryContainer = oklch(0.89f, 0.08f, t), onTertiaryContainer = oklch(0.28f, 0.09f, t),
+        background = n(0.985f, 0.010f), onBackground = n(0.23f, 0.05f), surface = n(0.985f, 0.010f), onSurface = n(0.23f, 0.05f), surfaceVariant = n(0.91f, 0.035f), onSurfaceVariant = n(0.38f, 0.055f),
+        outline = n(0.57f, 0.05f), outlineVariant = n(0.83f, 0.04f), inverseSurface = n(0.27f, 0.07f), inverseOnSurface = n(0.96f, 0.02f), inversePrimary = oklch(0.82f, 0.13f, p),
+        surfaceDim = n(0.89f, 0.03f), surfaceBright = n(0.985f, 0.010f), surfaceContainerLowest = Color.White, surfaceContainerLow = n(0.970f, 0.018f), surfaceContainer = n(0.955f, 0.024f), surfaceContainerHigh = n(0.935f, 0.030f), surfaceContainerHighest = n(0.915f, 0.036f),
+        surfaceTint = oklch(0.51f, 0.19f, p),
+    )
+}
+
+private fun seededBackend(i: Int, salt: Int) : Float { val v = sin(i * 127.1f + salt * 311.7f) * 43758.547f; return v - kotlin.math.floor(v) }
+
+fun coverOfBackend(title: String) : Pair<Int, Int> { val h = title.fold(7) { a, ch -> a * 31 + ch.code }; return Math.floorMod(h, 6) to Math.floorMod(h / 6 + title.length, Inks.size) }

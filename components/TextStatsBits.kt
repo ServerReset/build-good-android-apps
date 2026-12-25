@@ -21,50 +21,19 @@ import kotlin.math.roundToInt
 data class TextStats(val chars: Int, val words: Int, val lines: Int)
 
 /** Basic text stats. Pure, tested. */
-fun textStats(text: String): TextStats {
-    val chars = text.length
-    val words = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.size
-    val lines = if (text.isEmpty()) 0 else text.lines().size
-    return TextStats(chars, words, lines)
-}
+fun textStats(text: String) : TextStats = textStatsBackend(text = text)
 
 /** Scale a quantity. Pure, tested. */
-fun scaleQuantity(amount: Float, fromServings: Int, toServings: Int): Float {
-    val from = max(1, fromServings)
-    val to = max(0, toServings)
-    return amount * (to.toFloat() / from.toFloat())
-}
+fun scaleQuantity(amount: Float, fromServings: Int, toServings: Int) : Float = scaleQuantityBackend(amount = amount, fromServings = fromServings, toServings = toServings)
 
 /** Carbon kg CO2 estimate for km by mode. Pure, tested. */
-fun carbonKg(distanceKm: Float, mode: String): Float {
-    val d = max(0f, distanceKm)
-    val factor = when (mode.lowercase()) {
-        "car" -> 0.192f
-        "bus" -> 0.105f
-        "train" -> 0.041f
-        "bike", "walk" -> 0f
-        else -> 0.1f
-    }
-    return d * factor
-}
+fun carbonKg(distanceKm: Float, mode: String) : Float = carbonKgBackend(distanceKm = distanceKm, mode = mode)
 
 /** Word-boundary truncation. Pure, tested. */
-fun truncateWords(text: String, maxChars: Int): String {
-    if (maxChars <= 0) return ""
-    if (text.length <= maxChars) return text
-    val cut = text.take(maxChars).trimEnd()
-    val lastSpace = cut.lastIndexOf(' ')
-    val base = if (lastSpace > maxChars / 2) cut.take(lastSpace) else cut
-    return base.trimEnd() + "…"
-}
+fun truncateWords(text: String, maxChars: Int) : String = truncateWordsBackend(text = text, maxChars = maxChars)
 
 /** Dose schedule hours (24h) starting at startHour. Pure, tested. */
-fun doseHours(startHour: Int, timesPerDay: Int): List<Int> {
-    val n = max(1, timesPerDay)
-    val step = 24 / n
-    val start = ((startHour % 24) + 24) % 24
-    return List(n) { i -> (start + i * step) % 24 }
-}
+fun doseHours(startHour: Int, timesPerDay: Int) : List<Int> = doseHoursBackend(startHour = startHour, timesPerDay = timesPerDay)
 
 @Composable
 fun TextStatsCard(text: String, modifier: Modifier = Modifier) = TextStatsCardBackend(text = text, modifier = modifier)
@@ -111,4 +80,47 @@ fun TruncateDoseCardBackend(text: String, startHour: Int, timesPerDay: Int, modi
             Text("Dose hours: ${doseHours(startHour, timesPerDay).joinToString()}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun textStatsBackend(text: String) : TextStats {
+    val chars = text.length
+    val words = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.size
+    val lines = if (text.isEmpty()) 0 else text.lines().size
+    return TextStats(chars, words, lines)
+}
+
+fun scaleQuantityBackend(amount: Float, fromServings: Int, toServings: Int) : Float {
+    val from = max(1, fromServings)
+    val to = max(0, toServings)
+    return amount * (to.toFloat() / from.toFloat())
+}
+
+fun carbonKgBackend(distanceKm: Float, mode: String) : Float {
+    val d = max(0f, distanceKm)
+    val factor = when (mode.lowercase()) {
+        "car" -> 0.192f
+        "bus" -> 0.105f
+        "train" -> 0.041f
+        "bike", "walk" -> 0f
+        else -> 0.1f
+    }
+    return d * factor
+}
+
+fun truncateWordsBackend(text: String, maxChars: Int) : String {
+    if (maxChars <= 0) return ""
+    if (text.length <= maxChars) return text
+    val cut = text.take(maxChars).trimEnd()
+    val lastSpace = cut.lastIndexOf(' ')
+    val base = if (lastSpace > maxChars / 2) cut.take(lastSpace) else cut
+    return base.trimEnd() + "…"
+}
+
+fun doseHoursBackend(startHour: Int, timesPerDay: Int) : List<Int> {
+    val n = max(1, timesPerDay)
+    val step = 24 / n
+    val start = ((startHour % 24) + 24) % 24
+    return List(n) { i -> (start + i * step) % 24 }
 }

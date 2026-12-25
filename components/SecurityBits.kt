@@ -29,61 +29,24 @@ import androidx.compose.ui.unit.dp
 /** Password strength score 0..4 and a label. Pure, tested. */
 data class PasswordStrength(val score: Int, val label: String)
 
-fun passwordStrength(password: String): PasswordStrength {
-    if (password.isEmpty()) return PasswordStrength(0, "Empty")
-    var score = 0
-    if (password.length >= 8) score++
-    if (password.length >= 12) score++
-    if (password.any { it.isDigit() } && password.any { it.isLetter() }) score++
-    if (password.any { !it.isLetterOrDigit() }) score++
-    val label = when (score) {
-        0 -> "Too short"
-        1 -> "Weak"
-        2 -> "Fair"
-        3 -> "Strong"
-        else -> "Very strong"
-    }
-    return PasswordStrength(score.coerceIn(0, 4), label)
-}
+fun passwordStrength(password: String) : PasswordStrength = passwordStrengthBackend(password = password)
 
 /** Formats MMYY digits into MM/YY. Pure, tested. */
-fun formatExpiry(raw: String): String {
-    val digits = raw.filter { it.isDigit() }.take(4)
-    return when {
-        digits.isEmpty() -> ""
-        digits.length <= 2 -> digits
-        else -> digits.take(2) + "/" + digits.drop(2)
-    }
-}
+fun formatExpiry(raw: String) : String = formatExpiryBackend(raw = raw)
 
 /** Basic expiry validation (MM 01-12, YY two digits, not obviously empty). Pure, tested. */
-fun isExpiryPlausible(expiry: String): Boolean {
-    val m = Regex("""^(\d{2})/(\d{2})$""").matchEntire(expiry) ?: return false
-    val month = m.groupValues[1].toInt()
-    return month in 1..12
-}
+fun isExpiryPlausible(expiry: String) : Boolean = isExpiryPlausibleBackend(expiry = expiry)
 
 /** Formats IBAN-like input: uppercase alphanumerics grouped by 4. Pure, tested. */
-fun formatIban(raw: String): String {
-    val clean = raw.filter { it.isLetterOrDigit() }.uppercase().take(34)
-    return clean.chunked(4).joinToString(" ")
-}
+fun formatIban(raw: String) : String = formatIbanBackend(raw = raw)
 
 /** Very light IBAN plausibility check (length 15-34, starts with 2 letters). Pure, tested. */
-fun isIbanPlausible(iban: String): Boolean {
-    val clean = iban.filter { it.isLetterOrDigit() }
-    if (clean.length !in 15..34) return false
-    if (!clean[0].isLetter() || !clean[1].isLetter()) return false
-    return clean.all { it.isLetterOrDigit() }
-}
+fun isIbanPlausible(iban: String) : Boolean = isIbanPlausibleBackend(iban = iban)
 
 /** Coupon validation: uppercase alphanum/hyphen, 4-16 chars. Pure, tested. */
 fun normalizeCoupon(raw: String): String = raw.trim().uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(16)
 
-fun isCouponValid(code: String): Boolean {
-    val c = normalizeCoupon(code)
-    return c.length in 4..16 && c.any { it.isLetter() } && c.any { it.isDigit() || it == '-' || c.length >= 6 }
-}
+fun isCouponValid(code: String) : Boolean = isCouponValidBackend(code = code)
 
 /** A password field with strength meter. */
 @Composable
@@ -170,4 +133,55 @@ fun CouponFieldBackend(value: String, onValueChange: (String) -> Unit, onApply: 
         Spacer(Modifier.width(Space.Small))
         TextButton(onClick = onApply, enabled = valid, modifier = Modifier.padding(top = Space.Small)) { Text("Apply") }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun passwordStrengthBackend(password: String) : PasswordStrength {
+    if (password.isEmpty()) return PasswordStrength(0, "Empty")
+    var score = 0
+    if (password.length >= 8) score++
+    if (password.length >= 12) score++
+    if (password.any { it.isDigit() } && password.any { it.isLetter() }) score++
+    if (password.any { !it.isLetterOrDigit() }) score++
+    val label = when (score) {
+        0 -> "Too short"
+        1 -> "Weak"
+        2 -> "Fair"
+        3 -> "Strong"
+        else -> "Very strong"
+    }
+    return PasswordStrength(score.coerceIn(0, 4), label)
+}
+
+fun formatExpiryBackend(raw: String) : String {
+    val digits = raw.filter { it.isDigit() }.take(4)
+    return when {
+        digits.isEmpty() -> ""
+        digits.length <= 2 -> digits
+        else -> digits.take(2) + "/" + digits.drop(2)
+    }
+}
+
+fun isExpiryPlausibleBackend(expiry: String) : Boolean {
+    val m = Regex("""^(\d{2})/(\d{2})$""").matchEntire(expiry) ?: return false
+    val month = m.groupValues[1].toInt()
+    return month in 1..12
+}
+
+fun formatIbanBackend(raw: String) : String {
+    val clean = raw.filter { it.isLetterOrDigit() }.uppercase().take(34)
+    return clean.chunked(4).joinToString(" ")
+}
+
+fun isIbanPlausibleBackend(iban: String) : Boolean {
+    val clean = iban.filter { it.isLetterOrDigit() }
+    if (clean.length !in 15..34) return false
+    if (!clean[0].isLetter() || !clean[1].isLetter()) return false
+    return clean.all { it.isLetterOrDigit() }
+}
+
+fun isCouponValidBackend(code: String) : Boolean {
+    val c = normalizeCoupon(code)
+    return c.length in 4..16 && c.any { it.isLetter() } && c.any { it.isDigit() || it == '-' || c.length >= 6 }
 }

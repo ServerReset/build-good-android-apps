@@ -30,32 +30,15 @@ import kotlin.math.roundToInt
 /** Invoice/tax calc in cents. Pure, tested. */
 data class InvoiceTotals(val subtotalCents: Int, val taxCents: Int, val discountCents: Int, val totalCents: Int)
 
-fun calcInvoice(subtotalCents: Int, taxRatePercent: Float, discountCents: Int = 0): InvoiceTotals {
-    val sub = max(0, subtotalCents)
-    val discount = discountCents.coerceIn(0, sub)
-    val taxedBase = sub - discount
-    val tax = ((taxedBase * taxRatePercent.coerceAtLeast(0f)) / 100f).roundToInt()
-    val total = max(0, taxedBase + tax)
-    return InvoiceTotals(sub, tax, discount, total)
-}
+fun calcInvoice(subtotalCents: Int, taxRatePercent: Float, discountCents: Int = 0) : InvoiceTotals = calcInvoiceBackend(subtotalCents = subtotalCents, taxRatePercent = taxRatePercent, discountCents = discountCents)
 
 /** Bandwidth usage label/state. Pure, tested. */
 data class BandwidthState(val fraction: Float, val label: String, val overLimit: Boolean)
 
-fun bandwidthState(usedMbps: Float, limitMbps: Float): BandwidthState {
-    val limit = if (limitMbps > 0f) limitMbps else 0f
-    val used = if (usedMbps.isFinite() && usedMbps > 0f) usedMbps else 0f
-    val frac = if (limit <= 0f) 0f else (used / limit).coerceIn(0f, 2f)
-    val label = if (limit <= 0f) "No limit" else "%.1f / %.1f Mbps".format(used, limit)
-    return BandwidthState(frac.coerceIn(0f, 1f), label, used > limit && limit > 0f)
-}
+fun bandwidthState(usedMbps: Float, limitMbps: Float) : BandwidthState = bandwidthStateBackend(usedMbps = usedMbps, limitMbps = limitMbps)
 
 /** Promo badge text. Pure, tested. */
-fun promoBadge(priceCents: Int, compareAtCents: Int): String? {
-    if (priceCents < 0 || compareAtCents <= 0 || priceCents >= compareAtCents) return null
-    val pct = ((compareAtCents - priceCents) * 100f / compareAtCents).roundToInt()
-    return if (pct <= 0) null else "-$pct%"
-}
+fun promoBadge(priceCents: Int, compareAtCents: Int) : String? = promoBadgeBackend(priceCents = priceCents, compareAtCents = compareAtCents)
 
 /** Wizard state helper. Pure, tested. */
 fun wizardCanProceed(step: Int, total: Int, stepValid: Boolean): Boolean = stepValid && step in 0 until total
@@ -187,4 +170,29 @@ fun CommentThreadBackend(node: CommentNode, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun calcInvoiceBackend(subtotalCents: Int, taxRatePercent: Float, discountCents: Int) : InvoiceTotals {
+    val sub = max(0, subtotalCents)
+    val discount = discountCents.coerceIn(0, sub)
+    val taxedBase = sub - discount
+    val tax = ((taxedBase * taxRatePercent.coerceAtLeast(0f)) / 100f).roundToInt()
+    val total = max(0, taxedBase + tax)
+    return InvoiceTotals(sub, tax, discount, total)
+}
+
+fun bandwidthStateBackend(usedMbps: Float, limitMbps: Float) : BandwidthState {
+    val limit = if (limitMbps > 0f) limitMbps else 0f
+    val used = if (usedMbps.isFinite() && usedMbps > 0f) usedMbps else 0f
+    val frac = if (limit <= 0f) 0f else (used / limit).coerceIn(0f, 2f)
+    val label = if (limit <= 0f) "No limit" else "%.1f / %.1f Mbps".format(used, limit)
+    return BandwidthState(frac.coerceIn(0f, 1f), label, used > limit && limit > 0f)
+}
+
+fun promoBadgeBackend(priceCents: Int, compareAtCents: Int) : String? {
+    if (priceCents < 0 || compareAtCents <= 0 || priceCents >= compareAtCents) return null
+    val pct = ((compareAtCents - priceCents) * 100f / compareAtCents).roundToInt()
+    return if (pct <= 0) null else "-$pct%"
 }

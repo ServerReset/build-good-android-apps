@@ -65,13 +65,7 @@ class BurstState {
 }
 
 /** Where a burst piece is at [t] (0..1), in units of reach from the centre, and its turn. Pure, tested. */
-fun burstPiece(index: Int, count: Int, t: Float): Triple<Float, Float, Float> {
-    val jitter = ((index * 7919) % 100) / 100f
-    val angle = (index + jitter * 0.6f) / count * 2f * PI.toFloat() - PI.toFloat() / 2f
-    val out = 1f - (1f - t).pow(3)
-    val far = (0.55f + 0.45f * ((index * 31) % 10) / 10f) * out
-    return Triple(cos(angle) * far, sin(angle) * far + 0.45f * t * t, 300f * t * if (index % 2 == 0) 1f else -1f)
-}
+fun burstPiece(index: Int, count: Int, t: Float) : Triple<Float, Float, Float> = burstPieceBackend(index = index, count = count, t = t)
 
 /** Expressive shapes thrown outwards from the middle when [state] fires. Draws nothing at rest or with motion reduced. */
 @Composable
@@ -99,10 +93,7 @@ data class EmojiChoice(val emoji: String, val name: String)
 val DefaultReactions = listOf(EmojiChoice("❤️", "Love"), EmojiChoice("😂", "Haha"), EmojiChoice("🎉", "Party"), EmojiChoice("😮", "Wow"), EmojiChoice("😢", "Sad"), EmojiChoice("👍", "Like"))
 
 /** How big a dock item is when the finger is [slots] away from it. Pure, tested. */
-fun dockScale(slots: Float, peak: Float = 1.6f): Float {
-    val near = (1f - abs(slots) / 2f).coerceIn(0f, 1f)
-    return 1f + (peak - 1f) * near * near * (3f - 2f * near)
-}
+fun dockScale(slots: Float, peak: Float = 1.6f) : Float = dockScaleBackend(slots = slots, peak = peak)
 
 /** A pill of reactions. Slide along it and they rise under the finger; let go to choose. Tapping works too. */
 @Composable
@@ -124,11 +115,7 @@ fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
 // ---- Rewards ---------------------------------------------------------------------
 
 /** Which of [count] equal slices sits under the pointer at the top after turning clockwise by [degrees]. Pure, tested. */
-fun wheelIndex(degrees: Float, count: Int): Int {
-    if (count <= 0) return -1
-    val back = ((360f - degrees % 360f) % 360f + 360f) % 360f
-    return (back / (360f / count)).toInt().coerceIn(0, count - 1)
-}
+fun wheelIndex(degrees: Float, count: Int) : Int = wheelIndexBackend(degrees = degrees, count = count)
 
 /**
  * A prize wheel. [draw] decides the winner (keep that on the server if it is
@@ -603,4 +590,25 @@ fun ShapeToggleBackend(icon: Int, label: String, checked: Boolean, onCheckedChan
             .clip(MorphShape(rememberMorph(MaterialShapes.Circle, shape), on, 90f * (on - 1f))).background(fill),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(icon), null, Modifier.size(size * 0.42f), tint = ink) }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun burstPieceBackend(index: Int, count: Int, t: Float) : Triple<Float, Float, Float> {
+    val jitter = ((index * 7919) % 100) / 100f
+    val angle = (index + jitter * 0.6f) / count * 2f * PI.toFloat() - PI.toFloat() / 2f
+    val out = 1f - (1f - t).pow(3)
+    val far = (0.55f + 0.45f * ((index * 31) % 10) / 10f) * out
+    return Triple(cos(angle) * far, sin(angle) * far + 0.45f * t * t, 300f * t * if (index % 2 == 0) 1f else -1f)
+}
+
+fun dockScaleBackend(slots: Float, peak: Float) : Float {
+    val near = (1f - abs(slots) / 2f).coerceIn(0f, 1f)
+    return 1f + (peak - 1f) * near * near * (3f - 2f * near)
+}
+
+fun wheelIndexBackend(degrees: Float, count: Int) : Int {
+    if (count <= 0) return -1
+    val back = ((360f - degrees % 360f) % 360f + 360f) % 360f
+    return (back / (360f / count)).toInt().coerceIn(0, count - 1)
 }

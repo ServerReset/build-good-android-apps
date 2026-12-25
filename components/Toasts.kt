@@ -97,37 +97,7 @@ data class ToastClearance(val startInsetPx: Float, val endInsetPx: Float, val bo
  * above itself. The lift is measured against the stack's own content bottom
  * (window minus nav/ime insets and the edge), plus one gap.
  */
-fun toastClearance(
-    barRect: androidx.compose.ui.geometry.Rect?,
-    windowWidthPx: Float,
-    windowHeightPx: Float,
-    imeBottomPx: Float,
-    navBottomPx: Float,
-    baseEdgePx: Float,
-    gapPx: Float,
-    minToastWidthPx: Float = 0f,
-): ToastClearance {
-    if (barRect == null || windowWidthPx <= 0f) return ToastClearance(0f, 0f, 0f)
-    val contentBottom = windowHeightPx - maxOf(imeBottomPx, navBottomPx) - baseEdgePx
-    val lift = ToastClearance(
-        startInsetPx = 0f,
-        endInsetPx = 0f,
-        bottomLiftPx = (contentBottom - barRect.top + gapPx).coerceAtLeast(0f),
-    )
-    val contentWidth = windowWidthPx - 2 * baseEdgePx
-    val frac = ((barRect.left + barRect.right) / 2f) / windowWidthPx
-    return when {
-        frac < 0.34f -> {
-            val inset = (barRect.right + gapPx - baseEdgePx).coerceAtLeast(0f)
-            if (contentWidth - inset < minToastWidthPx) lift else ToastClearance(inset, 0f, 0f)
-        }
-        frac > 0.66f -> {
-            val inset = ((windowWidthPx - baseEdgePx) - (barRect.left - gapPx)).coerceAtLeast(0f)
-            if (contentWidth - inset < minToastWidthPx) lift else ToastClearance(0f, inset, 0f)
-        }
-        else -> lift
-    }
-}
+fun toastClearance(barRect: androidx.compose.ui.geometry.Rect?, windowWidthPx: Float, windowHeightPx: Float, imeBottomPx: Float, navBottomPx: Float, baseEdgePx: Float, gapPx: Float, minToastWidthPx: Float = 0f,) : ToastClearance = toastClearanceBackend(barRect = barRect, windowWidthPx = windowWidthPx, windowHeightPx = windowHeightPx, imeBottomPx = imeBottomPx, navBottomPx = navBottomPx, baseEdgePx = baseEdgePx, gapPx = gapPx, minToastWidthPx = minToastWidthPx)
 
 /** How long a message stays: longer text and errors linger longer, up to a cap (BLOO). */
 fun toastDurationMs(message: String, type: ToastKind): Long =
@@ -400,10 +370,7 @@ private fun BoxScope.ToastSlot(
 private fun ToastCard(entry: ToastEntry, hazeState: HazeState?, onDismiss: () -> Unit, onTap: (() -> Unit)?) = ToastCardBackend(entry = entry, hazeState = hazeState, onDismiss = onDismiss, onTap = onTap)
 
 /** Stack placement math, pure for tests: older-toast offset at fold fraction [expandFrac]. */
-internal fun toastStackOffsetPx(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float): Float {
-    val depth = minOf(slot, 2f)
-    return -depth * peekPx + (-slot * stepPx + depth * peekPx) * expandFrac
-}
+internal fun toastStackOffsetPx(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float) : Float = toastStackOffsetPxBackend(slot = slot, stepPx = stepPx, peekPx = peekPx, expandFrac = expandFrac)
 
 /** Folded depth shrink (pure, tested): deeper in the pile, slightly smaller. */
 internal fun toastFoldShrink(slot: Float, expandFrac: Float): Float =
@@ -602,4 +569,34 @@ private fun ToastCardBackend(entry: ToastEntry, hazeState: HazeState?, onDismiss
             modifier = cardModifier,
         ) { row() }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun toastClearanceBackend(barRect: androidx.compose.ui.geometry.Rect?, windowWidthPx: Float, windowHeightPx: Float, imeBottomPx: Float, navBottomPx: Float, baseEdgePx: Float, gapPx: Float, minToastWidthPx: Float) : ToastClearance {
+    if (barRect == null || windowWidthPx <= 0f) return ToastClearance(0f, 0f, 0f)
+    val contentBottom = windowHeightPx - maxOf(imeBottomPx, navBottomPx) - baseEdgePx
+    val lift = ToastClearance(
+        startInsetPx = 0f,
+        endInsetPx = 0f,
+        bottomLiftPx = (contentBottom - barRect.top + gapPx).coerceAtLeast(0f),
+    )
+    val contentWidth = windowWidthPx - 2 * baseEdgePx
+    val frac = ((barRect.left + barRect.right) / 2f) / windowWidthPx
+    return when {
+        frac < 0.34f -> {
+            val inset = (barRect.right + gapPx - baseEdgePx).coerceAtLeast(0f)
+            if (contentWidth - inset < minToastWidthPx) lift else ToastClearance(inset, 0f, 0f)
+        }
+        frac > 0.66f -> {
+            val inset = ((windowWidthPx - baseEdgePx) - (barRect.left - gapPx)).coerceAtLeast(0f)
+            if (contentWidth - inset < minToastWidthPx) lift else ToastClearance(0f, inset, 0f)
+        }
+        else -> lift
+    }
+}
+
+internal fun toastStackOffsetPxBackend(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float) : Float {
+    val depth = minOf(slot, 2f)
+    return -depth * peekPx + (-slot * stepPx + depth * peekPx) * expandFrac
 }

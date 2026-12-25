@@ -27,17 +27,7 @@ import kotlin.math.roundToInt
 
 /** Battery health percent and label. Pure, tested. */
 data class BatteryHealth(val percent: Int, val label: String)
-fun batteryHealth(designMah: Int, currentMah: Int): BatteryHealth {
-    if (designMah <= 0) return BatteryHealth(0, "Unknown")
-    val pct = ((currentMah.toFloat() / designMah.toFloat()) * 100f).roundToInt().coerceIn(0, 200)
-    val label = when {
-        pct >= 90 -> "Good"
-        pct >= 80 -> "Fair"
-        pct >= 60 -> "Degraded"
-        else -> "Replace"
-    }
-    return BatteryHealth(pct, label)
-}
+fun batteryHealth(designMah: Int, currentMah: Int) : BatteryHealth = batteryHealthBackend(designMah = designMah, currentMah = currentMah)
 
 /** Wi-Fi signal bars 0..4 from dBm. Pure, tested. */
 fun wifiBars(dbm: Int): Int = when {
@@ -49,12 +39,7 @@ fun wifiBars(dbm: Int): Int = when {
 }
 
 /** Formats serial/QR payload into grouped blocks. Pure, tested. */
-fun formatSerial(raw: String, group: Int = 4): String {
-    val clean = raw.filter { it.isLetterOrDigit() }.uppercase()
-    if (clean.isEmpty()) return ""
-    val g = max(1, group)
-    return clean.chunked(g).joinToString("-")
-}
+fun formatSerial(raw: String, group: Int = 4) : String = formatSerialBackend(raw = raw, group = group)
 
 /** CSV preview parse (simple, no quotes). Pure, tested. */
 fun parseCsvPreview(text: String, maxRows: Int = 5): List<List<String>> =
@@ -168,4 +153,25 @@ fun TierComparisonBackend(tiers: List<Tier>, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun batteryHealthBackend(designMah: Int, currentMah: Int) : BatteryHealth {
+    if (designMah <= 0) return BatteryHealth(0, "Unknown")
+    val pct = ((currentMah.toFloat() / designMah.toFloat()) * 100f).roundToInt().coerceIn(0, 200)
+    val label = when {
+        pct >= 90 -> "Good"
+        pct >= 80 -> "Fair"
+        pct >= 60 -> "Degraded"
+        else -> "Replace"
+    }
+    return BatteryHealth(pct, label)
+}
+
+fun formatSerialBackend(raw: String, group: Int) : String {
+    val clean = raw.filter { it.isLetterOrDigit() }.uppercase()
+    if (clean.isEmpty()) return ""
+    val g = max(1, group)
+    return clean.chunked(g).joinToString("-")
 }

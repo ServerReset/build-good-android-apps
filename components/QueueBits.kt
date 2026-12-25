@@ -25,10 +25,7 @@ import kotlin.math.roundToInt
 enum class DownloadState { QUEUED, RUNNING, DONE, FAILED }
 
 /** Progress 0..1 clamped. Pure, tested. */
-fun downloadProgress(downloaded: Long, total: Long): Float {
-    if (total <= 0L) return 0f
-    return (downloaded.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
-}
+fun downloadProgress(downloaded: Long, total: Long) : Float = downloadProgressBackend(downloaded = downloaded, total = total)
 
 /** Queue summary counts. Pure, tested. */
 data class QueueSummary(val queued: Int, val running: Int, val done: Int, val failed: Int)
@@ -40,11 +37,7 @@ fun summarizeQueue(states: List<DownloadState>): QueueSummary = QueueSummary(
 )
 
 /** Filter log lines by level. Pure, tested. */
-fun filterLogs(lines: List<Pair<String, String>>, minLevel: String): List<Pair<String, String>> {
-    val order = listOf("DEBUG", "INFO", "WARN", "ERROR")
-    val minIdx = order.indexOf(minLevel.uppercase()).let { if (it < 0) 0 else it }
-    return lines.filter { (lvl, _) -> order.indexOf(lvl.uppercase()).let { if (it < 0) 0 else it } >= minIdx }
-}
+fun filterLogs(lines: List<Pair<String, String>>, minLevel: String) : List<Pair<String, String>> = filterLogsBackend(lines = lines, minLevel = minLevel)
 
 
 /** Download row. */
@@ -137,4 +130,17 @@ fun LogListBackend(lines: List<Pair<String, String>>, modifier: Modifier) {
             if (lines.isEmpty()) Text("No log entries", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun downloadProgressBackend(downloaded: Long, total: Long) : Float {
+    if (total <= 0L) return 0f
+    return (downloaded.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
+}
+
+fun filterLogsBackend(lines: List<Pair<String, String>>, minLevel: String) : List<Pair<String, String>> {
+    val order = listOf("DEBUG", "INFO", "WARN", "ERROR")
+    val minIdx = order.indexOf(minLevel.uppercase()).let { if (it < 0) 0 else it }
+    return lines.filter { (lvl, _) -> order.indexOf(lvl.uppercase()).let { if (it < 0) 0 else it } >= minIdx }
 }

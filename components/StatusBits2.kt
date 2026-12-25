@@ -28,11 +28,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Uptime percent from booleans (true=up). Pure, tested. */
-fun uptimePercent(samples: List<Boolean>): Float {
-    if (samples.isEmpty()) return 100f
-    val up = samples.count { it }
-    return (up * 100f) / samples.size
-}
+fun uptimePercent(samples: List<Boolean>) : Float = uptimePercentBackend(samples = samples)
 
 /** Macro ring fractions (carb/protein/fat) normalized. Pure, tested. */
 data class MacroSplit(val carbs: Float, val protein: Float, val fat: Float)
@@ -40,30 +36,14 @@ fun macroFractions(m: MacroSplit): List<Float> = normalizeSegments(listOf(m.carb
 
 /** Seat grid state. Pure, tested. */
 enum class SeatState { FREE, TAKEN, SELECTED }
-fun toggleSeat(map: Map<String, SeatState>, seatId: String): Map<String, SeatState> {
-    val cur = map[seatId] ?: SeatState.FREE
-    val next = when (cur) {
-        SeatState.FREE -> SeatState.SELECTED
-        SeatState.SELECTED -> SeatState.FREE
-        SeatState.TAKEN -> SeatState.TAKEN
-    }
-    return map + (seatId to next)
-}
+fun toggleSeat(map: Map<String, SeatState>, seatId: String) : Map<String, SeatState> = toggleSeatBackend(map = map, seatId = seatId)
 fun selectedSeats(map: Map<String, SeatState>): List<String> = map.filterValues { it == SeatState.SELECTED }.keys.sorted()
 
 /** Kanban lane counts. Pure, tested. */
-fun laneCounts(cards: List<Pair<String, String>>, lanes: List<String>): Map<String, Int> {
-    val base = lanes.associateWith { 0 }.toMutableMap()
-    for ((_, lane) in cards) base[lane] = (base[lane] ?: 0) + 1
-    return base
-}
+fun laneCounts(cards: List<Pair<String, String>>, lanes: List<String>) : Map<String, Int> = laneCountsBackend(cards = cards, lanes = lanes)
 
 /** Audio level bars 0..bars from amplitude 0..1. Pure, tested. */
-fun levelBars(amplitude: Float, bars: Int = 8): Int {
-    val b = max(1, bars)
-    val a = if (amplitude.isFinite()) amplitude.coerceIn(0f, 1f) else 0f
-    return (a * b).roundToInt().coerceIn(0, b)
-}
+fun levelBars(amplitude: Float, bars: Int = 8) : Int = levelBarsBackend(amplitude = amplitude, bars = bars)
 
 /** Uptime bar row. */
 @Composable
@@ -185,4 +165,34 @@ fun AudioLevelMeterBackend(amplitude: Float, bars: Int, modifier: Modifier) {
             Box(Modifier.weight(1f).height(h).clip(MaterialTheme.shapes.extraSmall).background(color))
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun uptimePercentBackend(samples: List<Boolean>) : Float {
+    if (samples.isEmpty()) return 100f
+    val up = samples.count { it }
+    return (up * 100f) / samples.size
+}
+
+fun toggleSeatBackend(map: Map<String, SeatState>, seatId: String) : Map<String, SeatState> {
+    val cur = map[seatId] ?: SeatState.FREE
+    val next = when (cur) {
+        SeatState.FREE -> SeatState.SELECTED
+        SeatState.SELECTED -> SeatState.FREE
+        SeatState.TAKEN -> SeatState.TAKEN
+    }
+    return map + (seatId to next)
+}
+
+fun laneCountsBackend(cards: List<Pair<String, String>>, lanes: List<String>) : Map<String, Int> {
+    val base = lanes.associateWith { 0 }.toMutableMap()
+    for ((_, lane) in cards) base[lane] = (base[lane] ?: 0) + 1
+    return base
+}
+
+fun levelBarsBackend(amplitude: Float, bars: Int) : Int {
+    val b = max(1, bars)
+    val a = if (amplitude.isFinite()) amplitude.coerceIn(0f, 1f) else 0f
+    return (a * b).roundToInt().coerceIn(0, b)
 }

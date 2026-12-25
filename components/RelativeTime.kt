@@ -16,16 +16,7 @@ import kotlinx.coroutines.delay
  * pure and unit-tested; null/non-positive [thenMs] -> "" (nothing recorded).
  * Future timestamps (clock skew) read as "just now".
  */
-fun relativeLabel(nowMs: Long, thenMs: Long?): String {
-    if (thenMs == null || thenMs <= 0) return ""
-    val d = nowMs - thenMs
-    return when {
-        d < 60_000L -> "just now"
-        d < 3_600_000L -> "${d / 60_000L} min ago"
-        d < 86_400_000L -> "${d / 3_600_000L} hr ago"
-        else -> "${d / 86_400_000L} day${if (d / 86_400_000L != 1L) "s" else ""} ago"
-    }
-}
+fun relativeLabel(nowMs: Long, thenMs: Long?) : String = relativeLabelBackend(nowMs = nowMs, thenMs = thenMs)
 
 /**
  * [relativeLabel] kept current without a clock in the caller: ticks only as
@@ -60,4 +51,17 @@ fun rememberRelativeTimeBackend(millis: Long?) : String? {
         }
     }
     return label
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun relativeLabelBackend(nowMs: Long, thenMs: Long?) : String {
+    if (thenMs == null || thenMs <= 0) return ""
+    val d = nowMs - thenMs
+    return when {
+        d < 60_000L -> "just now"
+        d < 3_600_000L -> "${d / 60_000L} min ago"
+        d < 86_400_000L -> "${d / 3_600_000L} hr ago"
+        else -> "${d / 86_400_000L} day${if (d / 86_400_000L != 1L) "s" else ""} ago"
+    }
 }

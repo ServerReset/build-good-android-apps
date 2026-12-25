@@ -21,39 +21,13 @@ import kotlin.math.roundToInt
 
 /** Battery cycle health estimate. Pure, tested. */
 data class CycleEstimate(val remainingPercent: Int, val label: String)
-fun cycleEstimate(cycles: Int, ratedCycles: Int = 500): CycleEstimate {
-    val rated = max(1, ratedCycles)
-    val used = max(0, cycles)
-    val remaining = ((1f - (used.toFloat() / rated.toFloat())) * 100f).roundToInt().coerceIn(0, 100)
-    val label = when {
-        remaining >= 80 -> "Healthy"
-        remaining >= 50 -> "Aging"
-        remaining > 0 -> "Low"
-        else -> "End of life"
-    }
-    return CycleEstimate(remaining, label)
-}
+fun cycleEstimate(cycles: Int, ratedCycles: Int = 500) : CycleEstimate = cycleEstimateBackend(cycles = cycles, ratedCycles = ratedCycles)
 
 /** Download ETA in seconds. Pure, tested. */
-fun etaSeconds(remainingBytes: Long, bytesPerSecond: Long): Long {
-    if (bytesPerSecond <= 0L) return Long.MAX_VALUE
-    val rem = max(0L, remainingBytes)
-    return ceil(rem.toDouble() / bytesPerSecond.toDouble()).toLong()
-}
+fun etaSeconds(remainingBytes: Long, bytesPerSecond: Long) : Long = etaSecondsBackend(remainingBytes = remainingBytes, bytesPerSecond = bytesPerSecond)
 
 /** Human ETA label. Pure, tested. */
-fun etaLabel(seconds: Long): String {
-    if (seconds == Long.MAX_VALUE) return "unknown"
-    val s = max(0L, seconds)
-    val m = s / 60
-    val r = s % 60
-    return when {
-        s == 0L -> "done"
-        m == 0L -> "${r}s"
-        m < 60 -> "${m}m ${r}s"
-        else -> "${m / 60}h ${m % 60}m"
-    }
-}
+fun etaLabel(seconds: Long) : String = etaLabelBackend(seconds = seconds)
 
 /** Calendar agenda row model. */
 data class AgendaEvent(val time: String, val title: String, val location: String? = null)
@@ -63,18 +37,7 @@ fun agendaByHour(events: List<AgendaEvent>): Map<String, List<AgendaEvent>> =
     events.groupBy { it.time.substringBefore(":").trim().ifEmpty { "?" } }
 
 /** Dedupe recent searches preserving newest-first. Pure, tested. */
-fun dedupeRecent(items: List<String>, maxItems: Int = 10): List<String> {
-    val out = mutableListOf<String>()
-    val seen = linkedSetOf<String>()
-    for (item in items) {
-        val clean = item.trim()
-        if (clean.isEmpty()) continue
-        val key = clean.lowercase()
-        if (seen.add(key)) out.add(clean)
-        if (out.size >= max(0, maxItems)) break
-    }
-    return out
-}
+fun dedupeRecent(items: List<String>, maxItems: Int = 10) : List<String> = dedupeRecentBackend(items = items, maxItems = maxItems)
 
 /** Tone for status label. Pure, tested. */
 fun statusTone(text: String): String = when (text.lowercase().trim()) {
@@ -163,4 +126,51 @@ fun StatusToneRowBackend(statuses: List<String>, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun cycleEstimateBackend(cycles: Int, ratedCycles: Int) : CycleEstimate {
+    val rated = max(1, ratedCycles)
+    val used = max(0, cycles)
+    val remaining = ((1f - (used.toFloat() / rated.toFloat())) * 100f).roundToInt().coerceIn(0, 100)
+    val label = when {
+        remaining >= 80 -> "Healthy"
+        remaining >= 50 -> "Aging"
+        remaining > 0 -> "Low"
+        else -> "End of life"
+    }
+    return CycleEstimate(remaining, label)
+}
+
+fun etaSecondsBackend(remainingBytes: Long, bytesPerSecond: Long) : Long {
+    if (bytesPerSecond <= 0L) return Long.MAX_VALUE
+    val rem = max(0L, remainingBytes)
+    return ceil(rem.toDouble() / bytesPerSecond.toDouble()).toLong()
+}
+
+fun etaLabelBackend(seconds: Long) : String {
+    if (seconds == Long.MAX_VALUE) return "unknown"
+    val s = max(0L, seconds)
+    val m = s / 60
+    val r = s % 60
+    return when {
+        s == 0L -> "done"
+        m == 0L -> "${r}s"
+        m < 60 -> "${m}m ${r}s"
+        else -> "${m / 60}h ${m % 60}m"
+    }
+}
+
+fun dedupeRecentBackend(items: List<String>, maxItems: Int) : List<String> {
+    val out = mutableListOf<String>()
+    val seen = linkedSetOf<String>()
+    for (item in items) {
+        val clean = item.trim()
+        if (clean.isEmpty()) continue
+        val key = clean.lowercase()
+        if (seen.add(key)) out.add(clean)
+        if (out.size >= max(0, maxItems)) break
+    }
+    return out
 }

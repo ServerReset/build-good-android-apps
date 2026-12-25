@@ -93,70 +93,15 @@ private fun seriesFor(metric: ChartMetric, colors: androidx.compose.material3.Co
     ChartMetric.ENERGY -> listOf(SeriesSpec("Energy", "Wh", colors.primary, { it.wh }, filled = true))
 }
 
-fun visibleSamples(samples: List<Sample>, windowMs: Long?): List<Sample> {
-    if (samples.isEmpty() || windowMs == null) return samples
-    val cutoff = samples.last().t - windowMs
-    val idx = samples.indexOfFirst { it.t >= cutoff }
-    return if (idx < 0) emptyList() else samples.subList(idx, samples.size)
-}
+fun visibleSamples(samples: List<Sample>, windowMs: Long?) : List<Sample> = visibleSamplesBackend(samples = samples, windowMs = windowMs)
 
-private fun downsample(samples: List<Sample>, maxPoints: Int = 420): List<Sample> {
-    if (samples.size <= maxPoints) return samples
-    val stride = (samples.size + maxPoints - 1) / maxPoints
-    val out = ArrayList<Sample>(maxPoints + 1)
-    var i = 0
-    while (i < samples.size) {
-        out += samples[i]
-        i += stride
-    }
-    if (out.last() !== samples.last()) out += samples.last()
-    return out
-}
+private fun downsample(samples: List<Sample>, maxPoints: Int = 420) : List<Sample> = downsampleBackend(samples = samples, maxPoints = maxPoints)
 
-fun buildSelection(
-    samples: List<Sample>,
-    metric: ChartMetric,
-    t1: Long,
-    t2: Long,
-    colors: androidx.compose.material3.ColorScheme,
-): ChartSelection? {
-    val lo = min(t1, t2)
-    val hi = max(t1, t2)
-    val picked = samples.filter { it.t in lo..hi }
-    if (picked.isEmpty()) return null
-    val stats = seriesFor(metric, colors).map { spec ->
-        var sum = 0.0
-        var mn = Double.MAX_VALUE
-        var mx = -Double.MAX_VALUE
-        for (s in picked) {
-            val v = spec.values(s)
-            sum += v
-            mn = min(mn, v)
-            mx = max(mx, v)
-        }
-        SeriesStat(spec.label, spec.unit, sum / picked.size, mn, mx)
-    }
-    return ChartSelection(lo, hi, picked.size, stats)
-}
+fun buildSelection(samples: List<Sample>, metric: ChartMetric, t1: Long, t2: Long, colors: androidx.compose.material3.ColorScheme,) : ChartSelection? = buildSelectionBackend(samples = samples, metric = metric, t1 = t1, t2 = t2, colors = colors)
 
-private fun formatRel(seconds: Long): String {
-    val s = abs(seconds)
-    return when {
-        s < 60 -> "${s}s"
-        s < 3600 -> "%d:%02d".format(s / 60, s % 60)
-        else -> "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
-    }
-}
+private fun formatRel(seconds: Long) : String = formatRelBackend(seconds = seconds)
 
-private fun fmtTick(v: Float, step: Float): String {
-    val d = when {
-        step >= 1f -> 0
-        step >= 0.1f -> 1
-        step >= 0.01f -> 2
-        else -> 3
-    }
-    return String.format(Locale.US, "%.${d}f", v)
-}
+private fun fmtTick(v: Float, step: Float) : String = fmtTickBackend(v = v, step = step)
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -462,4 +407,65 @@ fun MeterChartCardBackend(samples: List<Sample>, modifier: Modifier, title: Stri
     Surface(shape = TileShape, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         chartContent()
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun visibleSamplesBackend(samples: List<Sample>, windowMs: Long?) : List<Sample> {
+    if (samples.isEmpty() || windowMs == null) return samples
+    val cutoff = samples.last().t - windowMs
+    val idx = samples.indexOfFirst { it.t >= cutoff }
+    return if (idx < 0) emptyList() else samples.subList(idx, samples.size)
+}
+
+private fun downsampleBackend(samples: List<Sample>, maxPoints: Int) : List<Sample> {
+    if (samples.size <= maxPoints) return samples
+    val stride = (samples.size + maxPoints - 1) / maxPoints
+    val out = ArrayList<Sample>(maxPoints + 1)
+    var i = 0
+    while (i < samples.size) {
+        out += samples[i]
+        i += stride
+    }
+    if (out.last() !== samples.last()) out += samples.last()
+    return out
+}
+
+fun buildSelectionBackend(samples: List<Sample>, metric: ChartMetric, t1: Long, t2: Long, colors: androidx.compose.material3.ColorScheme) : ChartSelection? {
+    val lo = min(t1, t2)
+    val hi = max(t1, t2)
+    val picked = samples.filter { it.t in lo..hi }
+    if (picked.isEmpty()) return null
+    val stats = seriesFor(metric, colors).map { spec ->
+        var sum = 0.0
+        var mn = Double.MAX_VALUE
+        var mx = -Double.MAX_VALUE
+        for (s in picked) {
+            val v = spec.values(s)
+            sum += v
+            mn = min(mn, v)
+            mx = max(mx, v)
+        }
+        SeriesStat(spec.label, spec.unit, sum / picked.size, mn, mx)
+    }
+    return ChartSelection(lo, hi, picked.size, stats)
+}
+
+private fun formatRelBackend(seconds: Long) : String {
+    val s = abs(seconds)
+    return when {
+        s < 60 -> "${s}s"
+        s < 3600 -> "%d:%02d".format(s / 60, s % 60)
+        else -> "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
+    }
+}
+
+private fun fmtTickBackend(v: Float, step: Float) : String {
+    val d = when {
+        step >= 1f -> 0
+        step >= 0.1f -> 1
+        step >= 0.01f -> 2
+        else -> 3
+    }
+    return String.format(Locale.US, "%.${d}f", v)
 }

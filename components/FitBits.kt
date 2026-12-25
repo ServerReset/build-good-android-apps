@@ -19,32 +19,16 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Epley 1RM estimate. Pure, tested. */
-fun oneRepMaxKg(weightKg: Float, reps: Int): Float {
-    val w = max(0f, weightKg)
-    val r = max(1, reps)
-    if (r == 1) return w
-    return w * (1f + r / 30f)
-}
+fun oneRepMaxKg(weightKg: Float, reps: Int) : Float = oneRepMaxKgBackend(weightKg = weightKg, reps = reps)
 
 /** Yearly savings vs monthly (clamped at 0). Pure, tested. */
 fun yearlySavingsCents(monthlyCents: Int, yearlyCents: Int): Int = max(0, max(0, monthlyCents) * 12 - max(0, yearlyCents))
 
 /** Simple deterministic tags from words. Pure, tested. */
-fun makeTags(text: String, maxTags: Int = 3): List<String> {
-    val words = text.lowercase().split(Regex("[^a-z0-9]+")).filter { it.length >= 4 }
-    val seen = linkedSetOf<String>()
-    for (w in words) { seen.add("#$w"); if (seen.size >= max(0, maxTags)) break }
-    return seen.toList()
-}
+fun makeTags(text: String, maxTags: Int = 3) : List<String> = makeTagsBackend(text = text, maxTags = maxTags)
 
 /** Charge time minutes estimate. Pure, tested. */
-fun chargeMinutesRemaining(currentPercent: Int, targetPercent: Int, percentPerHour: Float): Int {
-    val cur = currentPercent.coerceIn(0, 100)
-    val tgt = targetPercent.coerceIn(cur, 100)
-    val rate = percentPerHour
-    if (rate <= 0f) return Int.MAX_VALUE
-    return (((tgt - cur) / rate) * 60f).roundToInt()
-}
+fun chargeMinutesRemaining(currentPercent: Int, targetPercent: Int, percentPerHour: Float) : Int = chargeMinutesRemainingBackend(currentPercent = currentPercent, targetPercent = targetPercent, percentPerHour = percentPerHour)
 
 /** Waitlist count. Pure, tested. */
 fun waitlistCount(signups: Int, capacity: Int): Int = max(0, signups - max(0, capacity))
@@ -94,4 +78,28 @@ fun ChargeWaitCardBackend(currentPercent: Int, targetPercent: Int, percentPerHou
             Column { Text("Waitlist ${waitlistCount(signups, capacity)}", style = MaterialTheme.typography.titleSmall); Text("$signups / $capacity", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun oneRepMaxKgBackend(weightKg: Float, reps: Int) : Float {
+    val w = max(0f, weightKg)
+    val r = max(1, reps)
+    if (r == 1) return w
+    return w * (1f + r / 30f)
+}
+
+fun makeTagsBackend(text: String, maxTags: Int) : List<String> {
+    val words = text.lowercase().split(Regex("[^a-z0-9]+")).filter { it.length >= 4 }
+    val seen = linkedSetOf<String>()
+    for (w in words) { seen.add("#$w"); if (seen.size >= max(0, maxTags)) break }
+    return seen.toList()
+}
+
+fun chargeMinutesRemainingBackend(currentPercent: Int, targetPercent: Int, percentPerHour: Float) : Int {
+    val cur = currentPercent.coerceIn(0, 100)
+    val tgt = targetPercent.coerceIn(cur, 100)
+    val rate = percentPerHour
+    if (rate <= 0f) return Int.MAX_VALUE
+    return (((tgt - cur) / rate) * 60f).roundToInt()
 }

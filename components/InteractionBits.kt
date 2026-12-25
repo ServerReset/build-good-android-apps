@@ -35,10 +35,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.isActive
 
 /** Width share per segment of a stacked bar, normalized to 1. Pure, tested. */
-fun segmentShares(values: List<Float>): List<Float> {
-    val total = values.sum()
-    return if (total <= 0f) values.map { 0f } else values.map { (it / total).coerceIn(0f, 1f) }
-}
+fun segmentShares(values: List<Float>) : List<Float> = segmentSharesBackend(values = values)
 
 /** Progress of a hold that completes at [holdMs], 0..1. Pure, tested. */
 fun holdFraction(elapsedMs: Long, holdMs: Long): Float =
@@ -164,4 +161,11 @@ fun SegmentedProgressBackend(values: List<Float>, modifier: Modifier, height: an
             )
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun segmentSharesBackend(values: List<Float>) : List<Float> {
+    val total = values.sum()
+    return if (total <= 0f) values.map { 0f } else values.map { (it / total).coerceIn(0f, 1f) }
 }

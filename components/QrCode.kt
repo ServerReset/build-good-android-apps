@@ -46,7 +46,32 @@ private object Gf {
     fun mul(a: Int, b: Int) = if (a == 0 || b == 0) 0 else exp[log[a] + log[b]]
 }
 
-private fun errorBytes(data: IntArray, n: Int): IntArray {
+private fun errorBytes(data: IntArray, n: Int) : IntArray = errorBytesBackend(data = data, n = n)
+
+/** The dark modules of a QR code for [text], as rows; null when it does not fit in version 10. */
+fun qrMatrix(text: String) : List<BooleanArray>? = qrMatrixBackend(text = text)
+
+/** A scannable code. Always dark on white with its quiet zone, in either theme: scanners need both. */
+@Composable
+fun QrCode(text: String, label: String, modifier: Modifier = Modifier) = QrCodeBackend(text = text, label = label, modifier = modifier)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun QrCodeBackend(text: String, label: String, modifier: Modifier) {
+    val m = remember(text) { qrMatrix(text) } ?: return
+    Canvas(
+        modifier.aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Large)).background(Color.White).padding(Space.Wide)
+            .semantics { contentDescription = label },
+    ) {
+        val s = size.width / m.size
+        m.forEachIndexed { r, row -> row.forEachIndexed { c, on -> if (on) drawRect(Art.QrInk, Offset(c * s, r * s), Size(s + 0.5f, s + 0.5f)) } }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+private fun errorBytesBackend(data: IntArray, n: Int) : IntArray {
     var gen = intArrayOf(1)
     for (i in 0 until n) {
         val next = IntArray(gen.size + 1)
@@ -63,8 +88,7 @@ private fun errorBytes(data: IntArray, n: Int): IntArray {
     return rem
 }
 
-/** The dark modules of a QR code for [text], as rows; null when it does not fit in version 10. */
-fun qrMatrix(text: String): List<BooleanArray>? {
+fun qrMatrixBackend(text: String) : List<BooleanArray>? {
     val bytes = text.encodeToByteArray()
     val version = (1..10).firstOrNull { 4 + (if (it < 10) 8 else 16) + bytes.size * 8 <= dataBytes(it) * 8 } ?: return null
     val capacity = dataBytes(version)
@@ -166,22 +190,4 @@ fun qrMatrix(text: String): List<BooleanArray>? {
     flip(best)
     format(best)
     return dark
-}
-
-/** A scannable code. Always dark on white with its quiet zone, in either theme: scanners need both. */
-@Composable
-fun QrCode(text: String, label: String, modifier: Modifier = Modifier) = QrCodeBackend(text = text, label = label, modifier = modifier)
-
-// Backends: the bodies behind the one-line presets above.
-
-@Composable
-fun QrCodeBackend(text: String, label: String, modifier: Modifier) {
-    val m = remember(text) { qrMatrix(text) } ?: return
-    Canvas(
-        modifier.aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Large)).background(Color.White).padding(Space.Wide)
-            .semantics { contentDescription = label },
-    ) {
-        val s = size.width / m.size
-        m.forEachIndexed { r, row -> row.forEachIndexed { c, on -> if (on) drawRect(Art.QrInk, Offset(c * s, r * s), Size(s + 0.5f, s + 0.5f)) } }
-    }
 }

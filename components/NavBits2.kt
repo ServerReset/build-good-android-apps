@@ -36,10 +36,7 @@ import com.lordreset.fnb58.core.R
 import kotlinx.coroutines.delay
 
 /** Title size of a collapsing hero at [collapse] (0 = open, 1 = collapsed). Pure, tested. */
-fun heroTitleSp(collapse: Float): Float {
-    val t = collapse.coerceIn(0f, 1f)
-    return 28f + (20f - 28f) * t
-}
+fun heroTitleSp(collapse: Float) : Float = heroTitleSpBackend(collapse = collapse)
 
 /** "time left" text for a countdown. Pure, tested. */
 fun countdownText(remainingSec: Int): String = formatElapsed(remainingSec.coerceAtLeast(0) * 1000L)
@@ -153,4 +150,11 @@ fun CountdownChipBackend(startSec: Int, modifier: Modifier) {
             Text(countdownText(remaining), style = MaterialTheme.typography.labelMedium)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun heroTitleSpBackend(collapse: Float) : Float {
+    val t = collapse.coerceIn(0f, 1f)
+    return 28f + (20f - 28f) * t
 }

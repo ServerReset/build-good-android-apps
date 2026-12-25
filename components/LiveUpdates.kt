@@ -174,7 +174,14 @@ fun emaStep(previous: Double, next: Double, alpha: Double = 0.4): Double =
     previous + (next - previous) * alpha.coerceIn(0.0, 1.0)
 
 /** Shade body: voltage · current · temperature · integrated energy (+ recording/alerts). Pure, tested. */
-fun liveBody(s: LiveSnapshot): String {
+fun liveBody(s: LiveSnapshot) : String = liveBodyBackend(s = s)
+
+/** Progress 0..10000 of [powerW] toward [maxW] (clamped). Pure, tested. */
+fun liveProgress(powerW: Double, maxW: Double) : Int = liveProgressBackend(powerW = powerW, maxW = maxW)
+
+// Backends: the bodies behind the one-line presets above.
+
+fun liveBodyBackend(s: LiveSnapshot) : String {
     val parts = mutableListOf(
         String.format(Locale.US, "%.2f V · %.2f A", s.voltageV, s.currentA),
     )
@@ -186,8 +193,7 @@ fun liveBody(s: LiveSnapshot): String {
     return parts.joinToString(" · ")
 }
 
-/** Progress 0..10000 of [powerW] toward [maxW] (clamped). Pure, tested. */
-fun liveProgress(powerW: Double, maxW: Double): Int {
+fun liveProgressBackend(powerW: Double, maxW: Double) : Int {
     if (maxW <= 0.0 || powerW <= 0.0) return 0
     return (powerW / maxW * 10_000.0).toInt().coerceIn(0, 10_000)
 }

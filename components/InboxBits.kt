@@ -18,50 +18,20 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Normalize subject by stripping Re:/Fwd: prefixes. Pure, tested. */
-fun normalizeSubject(subject: String): String {
-    var s = subject.trim()
-    val re = Regex("""^(?i:(re|fwd|fw)\s*:\s*)+""")
-    s = s.replace(re, "").trim()
-    return s
-}
+fun normalizeSubject(subject: String) : String = normalizeSubjectBackend(subject = subject)
 
 /** Step goal progress percent. Pure, tested. */
-fun stepGoalPercent(steps: Int, goal: Int): Int {
-    if (goal <= 0) return 0
-    return ((max(0, steps) * 100f) / goal).roundToInt().coerceIn(0, 200)
-}
+fun stepGoalPercent(steps: Int, goal: Int) : Int = stepGoalPercentBackend(steps = steps, goal = goal)
 
 /** Parking cost in cents (ceil to hour blocks). Pure, tested. */
-fun parkingCostCents(minutes: Int, centsPerHour: Int): Int {
-    val m = max(0, minutes)
-    val rate = max(0, centsPerHour)
-    val hours = (m + 59) / 60 // ceil
-    return hours * rate
-}
+fun parkingCostCents(minutes: Int, centsPerHour: Int) : Int = parkingCostCentsBackend(minutes = minutes, centsPerHour = centsPerHour)
 
 /** Split a payment into interest and principal. Pure, tested. */
 data class PaymentSplit(val interestCents: Int, val principalCents: Int)
-fun paymentSplit(balanceCents: Int, monthlyRatePercent: Float, paymentCents: Int): PaymentSplit {
-    val bal = max(0, balanceCents)
-    val pay = max(0, paymentCents)
-    val interest = ((bal * monthlyRatePercent.coerceAtLeast(0f)) / 100f).roundToInt().coerceAtMost(pay)
-    val principal = (pay - interest).coerceAtMost(bal)
-    return PaymentSplit(interest, principal)
-}
+fun paymentSplit(balanceCents: Int, monthlyRatePercent: Float, paymentCents: Int) : PaymentSplit = paymentSplitBackend(balanceCents = balanceCents, monthlyRatePercent = monthlyRatePercent, paymentCents = paymentCents)
 
 /** Dedupe filename by adding (n) suffix. Pure, tested. */
-fun dedupeName(name: String, existing: Set<String>): String {
-    if (name !in existing) return name
-    val dot = name.lastIndexOf('.')
-    val base = if (dot > 0) name.substring(0, dot) else name
-    val ext = if (dot > 0) name.substring(dot) else ""
-    var n = 2
-    while (true) {
-        val candidate = "$base ($n)$ext"
-        if (candidate !in existing) return candidate
-        n++
-    }
-}
+fun dedupeName(name: String, existing: Set<String>) : String = dedupeNameBackend(name = name, existing = existing)
 
 @Composable
 fun SubjectStepsCard(subject: String, steps: Int, goal: Int, modifier: Modifier = Modifier) = SubjectStepsCardBackend(subject = subject, steps = steps, goal = goal, modifier = modifier)
@@ -105,5 +75,47 @@ fun DedupeCardBackend(name: String, existing: List<String>, modifier: Modifier) 
         Column(Modifier.padding(Space.Roomy)) {
             Text("Save as: ${dedupeName(name, existing.toSet())}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun normalizeSubjectBackend(subject: String) : String {
+    var s = subject.trim()
+    val re = Regex("""^(?i:(re|fwd|fw)\s*:\s*)+""")
+    s = s.replace(re, "").trim()
+    return s
+}
+
+fun stepGoalPercentBackend(steps: Int, goal: Int) : Int {
+    if (goal <= 0) return 0
+    return ((max(0, steps) * 100f) / goal).roundToInt().coerceIn(0, 200)
+}
+
+fun parkingCostCentsBackend(minutes: Int, centsPerHour: Int) : Int {
+    val m = max(0, minutes)
+    val rate = max(0, centsPerHour)
+    val hours = (m + 59) / 60 // ceil
+    return hours * rate
+}
+
+fun paymentSplitBackend(balanceCents: Int, monthlyRatePercent: Float, paymentCents: Int) : PaymentSplit {
+    val bal = max(0, balanceCents)
+    val pay = max(0, paymentCents)
+    val interest = ((bal * monthlyRatePercent.coerceAtLeast(0f)) / 100f).roundToInt().coerceAtMost(pay)
+    val principal = (pay - interest).coerceAtMost(bal)
+    return PaymentSplit(interest, principal)
+}
+
+fun dedupeNameBackend(name: String, existing: Set<String>) : String {
+    if (name !in existing) return name
+    val dot = name.lastIndexOf('.')
+    val base = if (dot > 0) name.substring(0, dot) else name
+    val ext = if (dot > 0) name.substring(dot) else ""
+    var n = 2
+    while (true) {
+        val candidate = "$base ($n)$ext"
+        if (candidate !in existing) return candidate
+        n++
     }
 }

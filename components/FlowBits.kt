@@ -35,16 +35,7 @@ import kotlinx.coroutines.launch
  * Inclusive-exclusive ranges of [query] inside [text], case-insensitive, all
  * occurrences, empty query -> none. Pure, so it is unit-tested.
  */
-fun highlightRanges(text: String, query: String): List<IntRange> {
-    if (query.isEmpty()) return emptyList()
-    val ranges = mutableListOf<IntRange>()
-    var start = text.indexOf(query, ignoreCase = true)
-    while (start >= 0) {
-        ranges.add(start until (start + query.length))
-        start = text.indexOf(query, start + query.length.coerceAtLeast(1), ignoreCase = true)
-    }
-    return ranges
-}
+fun highlightRanges(text: String, query: String) : List<IntRange> = highlightRangesBackend(text = text, query = query)
 
 /** Builds the annotated string with every match bolded - pure, tested. */
 fun highlighted(text: String, query: String, style: SpanStyle = SpanStyle(fontWeight = FontWeight.Bold)): AnnotatedString =
@@ -157,4 +148,17 @@ fun UpdateCardBackend(version: String, notes: String, onInstall: () -> Unit, mod
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun highlightRangesBackend(text: String, query: String) : List<IntRange> {
+    if (query.isEmpty()) return emptyList()
+    val ranges = mutableListOf<IntRange>()
+    var start = text.indexOf(query, ignoreCase = true)
+    while (start >= 0) {
+        ranges.add(start until (start + query.length))
+        start = text.indexOf(query, start + query.length.coerceAtLeast(1), ignoreCase = true)
+    }
+    return ranges
 }

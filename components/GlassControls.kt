@@ -118,24 +118,13 @@ import kotlin.math.roundToInt
 fun lensStretch(velocity: Float): Float = 1f + (abs(velocity) / 40f).coerceAtMost(0.28f)
 
 /** Which of [count] equal slots a touch at [x] falls in. */
-fun slotAt(x: Float, width: Float, count: Int, rtl: Boolean = false): Int {
-    if (count <= 0 || width <= 0f) return 0
-    val i = (x / (width / count)).toInt().coerceIn(0, count - 1)
-    return if (rtl) count - 1 - i else i
-}
+fun slotAt(x: Float, width: Float, count: Int, rtl: Boolean = false) : Int = slotAtBackend(x = x, width = width, count = count, rtl = rtl)
 
 /** Value under a pointer at [fraction] of the track, snapped to [steps] inner stops (0 = continuous). */
-fun trackValue(fraction: Float, range: ClosedFloatingPointRange<Float>, steps: Int = 0): Float {
-    val f = fraction.coerceIn(0f, 1f)
-    val snapped = if (steps > 0) (f * (steps + 1)).roundToInt() / (steps + 1f) else f
-    return range.start + snapped * (range.endInclusive - range.start)
-}
+fun trackValue(fraction: Float, range: ClosedFloatingPointRange<Float>, steps: Int = 0) : Float = trackValueBackend(fraction = fraction, range = range, steps = steps)
 
 /** Where [value] sits in [range], 0..1; an empty range reads as 0. */
-fun trackFraction(value: Float, range: ClosedFloatingPointRange<Float>): Float {
-    val span = range.endInclusive - range.start
-    return if (span <= 0f) 0f else ((value - range.start) / span).coerceIn(0f, 1f)
-}
+fun trackFraction(value: Float, range: ClosedFloatingPointRange<Float>) : Float = trackFractionBackend(value = value, range = range)
 
 // ---- Buttons ------------------------------------------------------------------
 
@@ -225,23 +214,7 @@ fun segmentWeights(count: Int, pos: Float, ratio: Float): FloatArray =
 fun segmentStretch(count: Int): Float = when { count <= 2 -> 1.6f; count == 3 -> 1.5f; count == 4 -> 1.35f; else -> 1.2f }
 
 /** Widths filling [free]: by weight, but never narrower than the words need while there is room for them all. */
-fun segmentWidths(free: Float, weights: FloatArray, naturals: FloatArray): FloatArray {
-    val need = naturals.sum()
-    if (need >= free) return FloatArray(weights.size) { free * naturals[it] / need.coerceAtLeast(0.01f) }
-    val out = FloatArray(weights.size)
-    val pinned = BooleanArray(weights.size)
-    repeat(weights.size) {
-        val taken = weights.indices.filter { pinned[it] }.sumOf { naturals[it].toDouble() }.toFloat()
-        val total = weights.indices.filter { !pinned[it] }.sumOf { weights[it].toDouble() }.toFloat().coerceAtLeast(0.01f)
-        var again = false
-        for (i in weights.indices) {
-            out[i] = if (pinned[i]) naturals[i] else (free - taken) * weights[i] / total
-            if (!pinned[i] && out[i] < naturals[i]) { pinned[i] = true; again = true }
-        }
-        if (!again) return out
-    }
-    return out
-}
+fun segmentWidths(free: Float, weights: FloatArray, naturals: FloatArray) : FloatArray = segmentWidthsBackend(free = free, weights = weights, naturals = naturals)
 
 /** Pick one of a few. The chosen one stretches, the rest make room; tap, or drag the highlight along. */
 @Composable
@@ -869,4 +842,41 @@ fun GlassLevelBackend(value: Float, onValueChange: (Float) -> Unit, icon: Int, l
             tint = if (at > 0.2f) c.onPrimary else LocalContentColor.current,
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun slotAtBackend(x: Float, width: Float, count: Int, rtl: Boolean) : Int {
+    if (count <= 0 || width <= 0f) return 0
+    val i = (x / (width / count)).toInt().coerceIn(0, count - 1)
+    return if (rtl) count - 1 - i else i
+}
+
+fun trackValueBackend(fraction: Float, range: ClosedFloatingPointRange<Float>, steps: Int) : Float {
+    val f = fraction.coerceIn(0f, 1f)
+    val snapped = if (steps > 0) (f * (steps + 1)).roundToInt() / (steps + 1f) else f
+    return range.start + snapped * (range.endInclusive - range.start)
+}
+
+fun trackFractionBackend(value: Float, range: ClosedFloatingPointRange<Float>) : Float {
+    val span = range.endInclusive - range.start
+    return if (span <= 0f) 0f else ((value - range.start) / span).coerceIn(0f, 1f)
+}
+
+fun segmentWidthsBackend(free: Float, weights: FloatArray, naturals: FloatArray) : FloatArray {
+    val need = naturals.sum()
+    if (need >= free) return FloatArray(weights.size) { free * naturals[it] / need.coerceAtLeast(0.01f) }
+    val out = FloatArray(weights.size)
+    val pinned = BooleanArray(weights.size)
+    repeat(weights.size) {
+        val taken = weights.indices.filter { pinned[it] }.sumOf { naturals[it].toDouble() }.toFloat()
+        val total = weights.indices.filter { !pinned[it] }.sumOf { weights[it].toDouble() }.toFloat().coerceAtLeast(0.01f)
+        var again = false
+        for (i in weights.indices) {
+            out[i] = if (pinned[i]) naturals[i] else (free - taken) * weights[i] / total
+            if (!pinned[i] && out[i] < naturals[i]) { pinned[i] = true; again = true }
+        }
+        if (!again) return out
+    }
+    return out
 }

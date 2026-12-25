@@ -20,49 +20,23 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Volumetric weight in kg (cm, divisor). Pure, tested. */
-fun volumetricWeightKg(lengthCm: Float, widthCm: Float, heightCm: Float, divisor: Int = 5000): Float {
-    val l = max(0f, lengthCm); val w = max(0f, widthCm); val h = max(0f, heightCm)
-    val d = max(1, divisor)
-    return (l * w * h) / d
-}
+fun volumetricWeightKg(lengthCm: Float, widthCm: Float, heightCm: Float, divisor: Int = 5000) : Float = volumetricWeightKgBackend(lengthCm = lengthCm, widthCm = widthCm, heightCm = heightCm, divisor = divisor)
 
 /** Billable shipping weight is max(actual, volumetric). Pure, tested. */
 fun billableWeightKg(actualKg: Float, volumetricKg: Float): Float = max(max(0f, actualKg), max(0f, volumetricKg))
 
 /** Price after successive discounts (percent). Pure, tested. */
-fun applyDiscounts(cents: Int, discountsPercent: List<Int>): Int {
-    var price = max(0, cents).toDouble()
-    for (p in discountsPercent) {
-        val d = p.coerceIn(0, 100)
-        price = price * (100 - d) / 100.0
-    }
-    return price.roundToInt()
-}
+fun applyDiscounts(cents: Int, discountsPercent: List<Int>) : Int = applyDiscountsBackend(cents = cents, discountsPercent = discountsPercent)
 
 /** Reading progress percent and remaining pages. Pure, tested. */
 data class ReadingProgress(val percent: Int, val remainingPages: Int)
-fun readingProgress(currentPage: Int, totalPages: Int): ReadingProgress {
-    val total = max(1, totalPages)
-    val cur = currentPage.coerceIn(0, total)
-    val pct = ((cur * 100f) / total).roundToInt().coerceIn(0, 100)
-    return ReadingProgress(pct, total - cur)
-}
+fun readingProgress(currentPage: Int, totalPages: Int) : ReadingProgress = readingProgressBackend(currentPage = currentPage, totalPages = totalPages)
 
 /** Sanitize filename to safe chars. Pure, tested. */
-fun safeFilename(name: String): String {
-    val cleaned = name.trim().map { c -> if (c.isLetterOrDigit() || c == '.' || c == '-' || c == '_') c else '_' }.joinToString("")
-    val collapsed = cleaned.replace(Regex("_+"), "_").replace("_.", ".").replace("._", ".").trim('_', '.')
-    return collapsed.ifEmpty { "file" }
-}
+fun safeFilename(name: String) : String = safeFilenameBackend(name = name)
 
 /** UTC offset label. Pure, tested. */
-fun utcOffsetLabel(offsetMinutes: Int): String {
-    val sign = if (offsetMinutes >= 0) "+" else "-"
-    val abs = abs(offsetMinutes)
-    val h = abs / 60
-    val m = abs % 60
-    return "UTC%s%02d:%02d".format(sign, h, m)
-}
+fun utcOffsetLabel(offsetMinutes: Int) : String = utcOffsetLabelBackend(offsetMinutes = offsetMinutes)
 
 @Composable
 fun ShippingWeightCard(actualKg: Float, l: Float, w: Float, h: Float, modifier: Modifier = Modifier) = ShippingWeightCardBackend(actualKg = actualKg, l = l, w = w, h = h, modifier = modifier)
@@ -113,4 +87,42 @@ fun ReadingFilenameCardBackend(currentPage: Int, totalPages: Int, filename: Stri
             Text(utcOffsetLabel(offsetMinutes), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun volumetricWeightKgBackend(lengthCm: Float, widthCm: Float, heightCm: Float, divisor: Int) : Float {
+    val l = max(0f, lengthCm); val w = max(0f, widthCm); val h = max(0f, heightCm)
+    val d = max(1, divisor)
+    return (l * w * h) / d
+}
+
+fun applyDiscountsBackend(cents: Int, discountsPercent: List<Int>) : Int {
+    var price = max(0, cents).toDouble()
+    for (p in discountsPercent) {
+        val d = p.coerceIn(0, 100)
+        price = price * (100 - d) / 100.0
+    }
+    return price.roundToInt()
+}
+
+fun readingProgressBackend(currentPage: Int, totalPages: Int) : ReadingProgress {
+    val total = max(1, totalPages)
+    val cur = currentPage.coerceIn(0, total)
+    val pct = ((cur * 100f) / total).roundToInt().coerceIn(0, 100)
+    return ReadingProgress(pct, total - cur)
+}
+
+fun safeFilenameBackend(name: String) : String {
+    val cleaned = name.trim().map { c -> if (c.isLetterOrDigit() || c == '.' || c == '-' || c == '_') c else '_' }.joinToString("")
+    val collapsed = cleaned.replace(Regex("_+"), "_").replace("_.", ".").replace("._", ".").trim('_', '.')
+    return collapsed.ifEmpty { "file" }
+}
+
+fun utcOffsetLabelBackend(offsetMinutes: Int) : String {
+    val sign = if (offsetMinutes >= 0) "+" else "-"
+    val abs = abs(offsetMinutes)
+    val h = abs / 60
+    val m = abs % 60
+    return "UTC%s%02d:%02d".format(sign, h, m)
 }

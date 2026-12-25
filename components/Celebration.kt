@@ -21,14 +21,7 @@ import androidx.compose.ui.unit.dp
  * returns its x (0..1 across the width), its y (0..1 down), a speed and a spin.
  * A stable hash of the index keeps every piece in its own lane. Pure, tested.
  */
-fun confettiParticle(index: Int, phase: Float): Triple<Float, Float, Float> {
-    val seed = ((index * 2654435761L) and 0xFFFF).toFloat() / 0xFFFF
-    val speed = 0.6f + ((index * 37) % 50) / 100f
-    val x = seed
-    val y = ((phase * speed + seed) % 1f)
-    val spin = phase * 360f * (1 + index % 5)
-    return Triple(x, y, spin)
-}
+fun confettiParticle(index: Int, phase: Float) : Triple<Float, Float, Float> = confettiParticleBackend(index = index, phase = phase)
 
 /**
  * A celebration burst over a strip: colored pieces falling and spinning. The
@@ -70,4 +63,15 @@ fun ConfettiBackend(modifier: Modifier, count: Int, active: Boolean) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun confettiParticleBackend(index: Int, phase: Float) : Triple<Float, Float, Float> {
+    val seed = ((index * 2654435761L) and 0xFFFF).toFloat() / 0xFFFF
+    val speed = 0.6f + ((index * 37) % 50) / 100f
+    val x = seed
+    val y = ((phase * speed + seed) % 1f)
+    val spin = phase * 360f * (1 + index % 5)
+    return Triple(x, y, spin)
 }

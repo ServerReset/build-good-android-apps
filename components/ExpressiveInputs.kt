@@ -52,13 +52,7 @@ internal fun FieldShell(label: String, focused: Boolean, modifier: Modifier = Mo
 fun ExpressiveField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", helper: String? = null, error: String? = null, minLines: Int = 1, maxChars: Int? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default) = ExpressiveFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, helper = helper, error = error, minLines = minLines, maxChars = maxChars, keyboardOptions = keyboardOptions)
 
 /** Suggestions for [query]: starts-with first, then contains, never the exact text again. Pure, tested. */
-fun rankSuggestions(query: String, options: List<String>, limit: Int = 5): List<String> {
-    val q = query.trim()
-    if (q.isEmpty()) return emptyList()
-    val hits = options.filter { it.contains(q, ignoreCase = true) && !it.equals(q, ignoreCase = true) }
-    val (starts, rest) = hits.partition { it.startsWith(q, ignoreCase = true) }
-    return (starts + rest).take(limit)
-}
+fun rankSuggestions(query: String, options: List<String>, limit: Int = 5) : List<String> = rankSuggestionsBackend(query = query, options = options, limit = limit)
 
 /** Free text with suggestions opening under it as part of the same surface. */
 @Composable
@@ -78,12 +72,7 @@ fun WheelPicker(items: List<String>, selected: Int, onSelect: (Int) -> Unit, lab
 fun WheelTimePicker(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier) = WheelTimePickerBackend(hour = hour, minute = minute, onChange = onChange, modifier = modifier)
 
 /** Degrees clockwise from the dial's start (lower left, 270 of travel) for a touch relative to the centre. Pure, tested. */
-fun dialFraction(dx: Float, dy: Float): Float {
-    val deg = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
-    val fromStart = ((deg - 135f) % 360f + 360f) % 360f
-    // The dead zone at the foot belongs to whichever end is nearer.
-    return if (fromStart > 270f) (if (fromStart < 315f) 1f else 0f) else fromStart / 270f
-}
+fun dialFraction(dx: Float, dy: Float) : Float = dialFractionBackend(dx = dx, dy = dy)
 
 /** A round dial for one value (thermostat, gain). Drag anywhere on it. */
 @Composable
@@ -104,10 +93,7 @@ internal fun Modifier.keyNudge(range: ClosedFloatingPointRange<Float>, steps: In
     }
 
 /** Hue 0..360 and saturation 0..1 for a touch on a wheel of [radius]. Pure, tested. */
-fun wheelColor(dx: Float, dy: Float, radius: Float): Pair<Float, Float> {
-    val hue = ((Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) + 360) % 360).toFloat()
-    return hue to if (radius <= 0f) 0f else (hypot(dx, dy) / radius).coerceIn(0f, 1f)
-}
+fun wheelColor(dx: Float, dy: Float, radius: Float) : Pair<Float, Float> = wheelColorBackend(dx = dx, dy = dy, radius = radius)
 
 /** The full colour wheel: angle is hue, distance is saturation. Pair with a slider for brightness. */
 @Composable
@@ -576,4 +562,26 @@ fun SwipeToConfirmBackend(label: String, onConfirm: () -> Unit, modifier: Modifi
     }
     ShapeBurst(burst, Modifier.matchParentSize(), reach = 170.dp)
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun rankSuggestionsBackend(query: String, options: List<String>, limit: Int) : List<String> {
+    val q = query.trim()
+    if (q.isEmpty()) return emptyList()
+    val hits = options.filter { it.contains(q, ignoreCase = true) && !it.equals(q, ignoreCase = true) }
+    val (starts, rest) = hits.partition { it.startsWith(q, ignoreCase = true) }
+    return (starts + rest).take(limit)
+}
+
+fun dialFractionBackend(dx: Float, dy: Float) : Float {
+    val deg = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
+    val fromStart = ((deg - 135f) % 360f + 360f) % 360f
+    // The dead zone at the foot belongs to whichever end is nearer.
+    return if (fromStart > 270f) (if (fromStart < 315f) 1f else 0f) else fromStart / 270f
+}
+
+fun wheelColorBackend(dx: Float, dy: Float, radius: Float) : Pair<Float, Float> {
+    val hue = ((Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) + 360) % 360).toFloat()
+    return hue to if (radius <= 0f) 0f else (hypot(dx, dy) / radius).coerceIn(0f, 1f)
 }

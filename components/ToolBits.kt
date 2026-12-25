@@ -36,17 +36,10 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /** WCAG relative luminance of an opaque colour. Pure, tested. */
-fun relativeLuminance(color: Color): Float {
-    fun channel(v: Float): Float = if (v <= 0.03928f) v / 12.92f else ((v + 0.055f) / 1.055f).pow(2.4f)
-    return 0.2126f * channel(color.red) + 0.7152f * channel(color.green) + 0.0722f * channel(color.blue)
-}
+fun relativeLuminance(color: Color) : Float = relativeLuminanceBackend(color = color)
 
 /** WCAG contrast ratio between two colours (1..21, order-independent). Pure, tested. */
-fun contrastRatio(a: Color, b: Color): Float {
-    val la = relativeLuminance(a)
-    val lb = relativeLuminance(b)
-    return (max(la, lb) + 0.05f) / (min(la, lb) + 0.05f)
-}
+fun contrastRatio(a: Color, b: Color) : Float = contrastRatioBackend(a = a, b = b)
 
 /** The WCAG grade for a ratio: AAA >= 7, AA >= 4.5, AA large text >= 3, else fail. Pure, tested. */
 fun contrastGrade(ratio: Float): String = when {
@@ -189,4 +182,17 @@ fun BeforeAfterSliderBackend(modifier: Modifier, beforeColor: Color, afterColor:
         )
     }
     Spacer(Modifier.height(Space.Tiny))
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun relativeLuminanceBackend(color: Color) : Float {
+    fun channel(v: Float): Float = if (v <= 0.03928f) v / 12.92f else ((v + 0.055f) / 1.055f).pow(2.4f)
+    return 0.2126f * channel(color.red) + 0.7152f * channel(color.green) + 0.0722f * channel(color.blue)
+}
+
+fun contrastRatioBackend(a: Color, b: Color) : Float {
+    val la = relativeLuminance(a)
+    val lb = relativeLuminance(b)
+    return (max(la, lb) + 0.05f) / (min(la, lb) + 0.05f)
 }

@@ -20,28 +20,13 @@ import androidx.compose.ui.text.input.VisualTransformation
  * Digits typed become cents-first money: "1" -> "$0.01", "123" -> "$1.23".
  * Non-digits are ignored and the length is capped. Pure, tested.
  */
-fun formatCurrencyInput(raw: String): String {
-    val digits = raw.filter { it.isDigit() }.trimStart('0').take(11)
-    if (digits.isEmpty()) return ""
-    val cents = digits.toLong()
-    return "$%d.%02d".format(cents / 100, cents % 100)
-}
+fun formatCurrencyInput(raw: String) : String = formatCurrencyInputBackend(raw = raw)
 
 /**
  * A US phone number from any input: "(555) 123-4567" once it has enough
  * digits, grouped progressively while typing. Pure, tested.
  */
-fun formatUsPhone(raw: String): String {
-    var digits = raw.filter { it.isDigit() }
-    // a leading country code is dropped, not grouped
-    if (digits.startsWith("1") && digits.length > 10) digits = digits.drop(1)
-    digits = digits.take(10)
-    return when {
-        digits.length < 4 -> digits
-        digits.length < 7 -> "(${digits.take(3)}) ${digits.drop(3)}"
-        else -> "(${digits.take(3)}) ${digits.drop(3).take(3)}-${digits.drop(6)}"
-    }
-}
+fun formatUsPhone(raw: String) : String = formatUsPhoneBackend(raw = raw)
 
 /** A money field that formats while you type. */
 @Composable
@@ -97,4 +82,25 @@ fun PasswordFieldBackend(value: String, onValueChange: (String) -> Unit, modifie
         },
         modifier = modifier.fillMaxWidth(),
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun formatCurrencyInputBackend(raw: String) : String {
+    val digits = raw.filter { it.isDigit() }.trimStart('0').take(11)
+    if (digits.isEmpty()) return ""
+    val cents = digits.toLong()
+    return "$%d.%02d".format(cents / 100, cents % 100)
+}
+
+fun formatUsPhoneBackend(raw: String) : String {
+    var digits = raw.filter { it.isDigit() }
+    // a leading country code is dropped, not grouped
+    if (digits.startsWith("1") && digits.length > 10) digits = digits.drop(1)
+    digits = digits.take(10)
+    return when {
+        digits.length < 4 -> digits
+        digits.length < 7 -> "(${digits.take(3)}) ${digits.drop(3)}"
+        else -> "(${digits.take(3)}) ${digits.drop(3).take(3)}-${digits.drop(6)}"
+    }
 }

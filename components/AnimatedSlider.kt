@@ -74,23 +74,13 @@ import kotlin.math.roundToInt
 const val EdgeOverscrollFraction = 0.07f
 
 /** How far past a hard limit a dragged value may travel, given the overshoot (BLOO rubberBand). Pure, tested. */
-fun rubberBand(extra: Float, limit: Float): Float {
-    if (extra <= 0f || limit <= 0f) return 0f
-    return limit * (1f - 1f / (1f + extra / limit))
-}
+fun rubberBand(extra: Float, limit: Float) : Float = rubberBandBackend(extra = extra, limit = limit)
 
 /**
  * Quantizes [v] to the nearest of `steps + 1` equal increments across
  * [range] (0 steps = plain clamp). Pure, tested.
  */
-fun snapToStep(v: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Float {
-    if (steps <= 0) return v.coerceIn(range.start, range.endInclusive)
-    val inc = (range.endInclusive - range.start) / (steps + 1)
-    // A zero-span range has one position (dividing by a zero increment gives NaN, and NaN.roundToInt() throws).
-    if (inc <= 0f) return range.start
-    val snapped = range.start + (v - range.start).div(inc).roundToInt() * inc
-    return snapped.coerceIn(range.start, range.endInclusive)
-}
+fun snapToStep(v: Float, range: ClosedFloatingPointRange<Float>, steps: Int) : Float = snapToStepBackend(v = v, range = range, steps = steps)
 
 private const val SliderFillTail = 0.82f
 private const val SliderGlow = 0.38f
@@ -399,4 +389,20 @@ fun SliderEndsBackend(start: String?, end: String?, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun rubberBandBackend(extra: Float, limit: Float) : Float {
+    if (extra <= 0f || limit <= 0f) return 0f
+    return limit * (1f - 1f / (1f + extra / limit))
+}
+
+fun snapToStepBackend(v: Float, range: ClosedFloatingPointRange<Float>, steps: Int) : Float {
+    if (steps <= 0) return v.coerceIn(range.start, range.endInclusive)
+    val inc = (range.endInclusive - range.start) / (steps + 1)
+    // A zero-span range has one position (dividing by a zero increment gives NaN, and NaN.roundToInt() throws).
+    if (inc <= 0f) return range.start
+    val snapped = range.start + (v - range.start).div(inc).roundToInt() * inc
+    return snapped.coerceIn(range.start, range.endInclusive)
 }

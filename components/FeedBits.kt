@@ -28,11 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.lordreset.fnb58.core.R
 
 /** Vote share per option, 0..1. Pure, tested (empty and all-zero votes stay at 0). */
-fun pollFractions(votes: List<Int>): List<Float> {
-    val total = votes.sum()
-    if (total <= 0) return votes.map { 0f }
-    return votes.map { it.toFloat() / total }
-}
+fun pollFractions(votes: List<Int>) : List<Float> = pollFractionsBackend(votes = votes)
 
 /**
  * A notification row: tinted icon disc (a dot when unread), title and body,
@@ -153,4 +149,12 @@ fun ProfileStatsBackend(stats: List<Pair<String, String>>, modifier: Modifier) {
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun pollFractionsBackend(votes: List<Int>) : List<Float> {
+    val total = votes.sum()
+    if (total <= 0) return votes.map { 0f }
+    return votes.map { it.toFloat() / total }
 }

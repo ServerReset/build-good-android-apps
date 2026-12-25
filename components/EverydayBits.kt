@@ -19,19 +19,10 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Fuel cost for a trip. Pure, tested. */
-fun fuelCostCents(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int): Int {
-    val d = max(0f, distanceKm)
-    val eff = if (kmPerLiter > 0f) kmPerLiter else 1f
-    val price = max(0, priceCentsPerLiter)
-    return ((d / eff) * price).roundToInt()
-}
+fun fuelCostCents(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int) : Int = fuelCostCentsBackend(distanceKm = distanceKm, kmPerLiter = kmPerLiter, priceCentsPerLiter = priceCentsPerLiter)
 
 /** Data cap remaining percent. Pure, tested. */
-fun capRemainingPercent(usedMb: Int, capMb: Int): Int {
-    if (capMb <= 0) return 0
-    val used = usedMb.coerceIn(0, capMb)
-    return (((capMb - used) * 100f) / capMb).roundToInt()
-}
+fun capRemainingPercent(usedMb: Int, capMb: Int) : Int = capRemainingPercentBackend(usedMb = usedMb, capMb = capMb)
 
 /** Priority label. Pure, tested. */
 fun priorityLabel(priority: Int): String = when (priority.coerceIn(0, 4)) {
@@ -43,17 +34,10 @@ fun priorityLabel(priority: Int): String = when (priority.coerceIn(0, 4)) {
 }
 
 /** Deterministic color index from name (for avatar backgrounds). Pure, tested. */
-fun nameColorIndex(name: String, paletteSize: Int): Int {
-    val n = max(1, paletteSize)
-    val sum = name.trim().fold(0) { acc, c -> acc + c.code }
-    return abs(sum) % n
-}
+fun nameColorIndex(name: String, paletteSize: Int) : Int = nameColorIndexBackend(name = name, paletteSize = paletteSize)
 
 /** Rest timer preset label. Pure, tested. */
-fun restPresetLabel(seconds: Int): String {
-    val s = max(0, seconds)
-    return if (s % 60 == 0) "${s / 60}:00" else "${s / 60}:${"%02d".format(s % 60)}"
-}
+fun restPresetLabel(seconds: Int) : String = restPresetLabelBackend(seconds = seconds)
 
 @Composable
 fun FuelCard(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int, modifier: Modifier = Modifier) = FuelCardBackend(distanceKm = distanceKm, kmPerLiter = kmPerLiter, priceCentsPerLiter = priceCentsPerLiter, modifier = modifier)
@@ -115,4 +99,30 @@ fun NameColorCardBackend(names: List<String>, modifier: Modifier) {
             names.forEach { n -> Text("$n -> ${palette[nameColorIndex(n, palette.size)]}", style = MaterialTheme.typography.bodySmall) }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun fuelCostCentsBackend(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int) : Int {
+    val d = max(0f, distanceKm)
+    val eff = if (kmPerLiter > 0f) kmPerLiter else 1f
+    val price = max(0, priceCentsPerLiter)
+    return ((d / eff) * price).roundToInt()
+}
+
+fun capRemainingPercentBackend(usedMb: Int, capMb: Int) : Int {
+    if (capMb <= 0) return 0
+    val used = usedMb.coerceIn(0, capMb)
+    return (((capMb - used) * 100f) / capMb).roundToInt()
+}
+
+fun nameColorIndexBackend(name: String, paletteSize: Int) : Int {
+    val n = max(1, paletteSize)
+    val sum = name.trim().fold(0) { acc, c -> acc + c.code }
+    return abs(sum) % n
+}
+
+fun restPresetLabelBackend(seconds: Int) : String {
+    val s = max(0, seconds)
+    return if (s % 60 == 0) "${s / 60}:00" else "${s / 60}:${"%02d".format(s % 60)}"
 }

@@ -56,13 +56,7 @@ fun revealDurationMs(lineCount: Int): Int =
     (lineCount * MsPerLine).coerceIn(MinRevealMs, MaxRevealMs)
 
 /** How many of [lineCount] lines are revealed at [progress]: line i shows once progress*count passes i. Pure, tested. */
-fun revealedLineCount(progress: Float, lineCount: Int): Int {
-    if (lineCount <= 0) return 0
-    var shown = 0
-    val p = progress.coerceIn(0f, 1f)
-    while (shown < lineCount && p * lineCount > shown) shown++
-    return shown
-}
+fun revealedLineCount(progress: Float, lineCount: Int) : Int = revealedLineCountBackend(progress = progress, lineCount = lineCount)
 
 /**
  * Whether the text entrance may play right now: full-motion tier and
@@ -178,4 +172,14 @@ fun RevealTextBackend(text: String, modifier: Modifier, color: Color, textAlign:
         onTextLayout = onLayout,
         style = style,
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun revealedLineCountBackend(progress: Float, lineCount: Int) : Int {
+    if (lineCount <= 0) return 0
+    var shown = 0
+    val p = progress.coerceIn(0f, 1f)
+    while (shown < lineCount && p * lineCount > shown) shown++
+    return shown
 }

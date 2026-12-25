@@ -46,15 +46,7 @@ data class PaletteCommand(
  * Case-insensitive match on the title, the hint or any keyword; an empty query
  * returns everything, order kept. Pure, so it is unit-tested.
  */
-fun filterCommands(query: String, commands: List<PaletteCommand>): List<PaletteCommand> {
-    val q = query.trim().lowercase()
-    if (q.isEmpty()) return commands
-    return commands.filter { command ->
-        command.title.lowercase().contains(q) ||
-            command.hint.lowercase().contains(q) ||
-            command.keywords.any { it.lowercase().contains(q) }
-    }
-}
+fun filterCommands(query: String, commands: List<PaletteCommand>) : List<PaletteCommand> = filterCommandsBackend(query = query, commands = commands)
 
 /** A key cap, for shortcuts: the little rounded box around "Ctrl K". */
 @Composable
@@ -152,5 +144,17 @@ fun CommandPaletteBackend(visible: Boolean, commands: List<PaletteCommand>, onDi
                 }
             }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun filterCommandsBackend(query: String, commands: List<PaletteCommand>) : List<PaletteCommand> {
+    val q = query.trim().lowercase()
+    if (q.isEmpty()) return commands
+    return commands.filter { command ->
+        command.title.lowercase().contains(q) ||
+            command.hint.lowercase().contains(q) ||
+            command.keywords.any { it.lowercase().contains(q) }
     }
 }

@@ -30,21 +30,7 @@ internal data class MetricTileColors(val tile: Color, val value: Color)
  * (alert outranks any tint); a specified [valueColor] is contrast-guarded
  * against the tile band; unspecified inherits the surface content color.
  */
-internal fun metricTileColors(
-    alert: Boolean,
-    valueColor: Color,
-    container: Color,
-    errorContainer: Color,
-    error: Color,
-): MetricTileColors {
-    val tile = if (alert) errorContainer else container
-    val value = when {
-        alert -> error
-        valueColor != Color.Unspecified -> valueColor.readableOn(bandOf(tile))
-        else -> Color.Unspecified
-    }
-    return MetricTileColors(tile, value)
-}
+internal fun metricTileColors(alert: Boolean, valueColor: Color, container: Color, errorContainer: Color, error: Color,) : MetricTileColors = metricTileColorsBackend(alert = alert, valueColor = valueColor, container = container, errorContainer = errorContainer, error = error)
 
 /**
  * One live-reading stat tile (icon + label, tabular value + unit, footnote)
@@ -89,4 +75,16 @@ fun MetricTileBackend(icon: Int, label: String, value: String, footnote: String,
             Text(footnote, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun metricTileColorsBackend(alert: Boolean, valueColor: Color, container: Color, errorContainer: Color, error: Color) : MetricTileColors {
+    val tile = if (alert) errorContainer else container
+    val value = when {
+        alert -> error
+        valueColor != Color.Unspecified -> valueColor.readableOn(bandOf(tile))
+        else -> Color.Unspecified
+    }
+    return MetricTileColors(tile, value)
 }

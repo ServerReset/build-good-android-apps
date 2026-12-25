@@ -34,52 +34,20 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Gauge level 0..segments-1 from value/min/max. Pure, tested. */
-fun gaugeLevel(value: Float, minValue: Float, maxValue: Float, segments: Int): Int {
-    val segs = max(1, segments)
-    if (maxValue <= minValue) return 0
-    val frac = ((value - minValue) / (maxValue - minValue)).coerceIn(0f, 1f)
-    val level = (frac * segs).roundToInt()
-    return level.coerceIn(0, segs)
-}
+fun gaugeLevel(value: Float, minValue: Float, maxValue: Float, segments: Int) : Int = gaugeLevelBackend(value = value, minValue = minValue, maxValue = maxValue, segments = segments)
 
 /** Carousel next index (wraps). Pure, tested. */
-fun carouselNext(current: Int, size: Int): Int {
-    if (size <= 0) return 0
-    return ((current % size) + size) % size
-}
-fun carouselAdvance(current: Int, delta: Int, size: Int): Int {
-    if (size <= 0) return 0
-    val base = ((current % size) + size) % size
-    return ((base + delta) % size + size) % size
-}
+fun carouselNext(current: Int, size: Int) : Int = carouselNextBackend(current = current, size = size)
+fun carouselAdvance(current: Int, delta: Int, size: Int) : Int = carouselAdvanceBackend(current = current, delta = delta, size = size)
 
 /** Masks digits except last N. Pure, tested. */
-fun maskDigits(raw: String, visibleTail: Int = 4, maskChar: Char = '•'): String {
-    val digits = raw.filter { it.isDigit() }
-    if (digits.isEmpty()) return ""
-    val tail = visibleTail.coerceIn(0, digits.length)
-    val head = digits.length - tail
-    return maskChar.toString().repeat(head) + digits.takeLast(tail)
-}
+fun maskDigits(raw: String, visibleTail: Int = 4, maskChar: Char = '•') : String = maskDigitsBackend(raw = raw, visibleTail = visibleTail, maskChar = maskChar)
 
 /** Formats SSN as ***-**-1234 style (masked, last 4 visible). Pure, tested. */
-fun formatMaskedSsn(raw: String): String {
-    val digits = raw.filter { it.isDigit() }.take(9)
-    if (digits.isEmpty()) return ""
-    val masked = maskDigits(digits, visibleTail = 4)
-    val padded = masked.padStart(digits.length, '•')
-    return when {
-        padded.length <= 3 -> padded
-        padded.length <= 5 -> padded.take(3) + "-" + padded.drop(3)
-        else -> padded.take(3) + "-" + padded.drop(3).take(2) + "-" + padded.drop(5)
-    }
-}
+fun formatMaskedSsn(raw: String) : String = formatMaskedSsnBackend(raw = raw)
 
 /** Formats PIN as bullets for entered count. Pure, tested. */
-fun formatPinBullets(raw: String, length: Int = 4): String {
-    val count = raw.filter { it.isDigit() }.take(length).length
-    return "•".repeat(count)
-}
+fun formatPinBullets(raw: String, length: Int = 4) : String = formatPinBulletsBackend(raw = raw, length = length)
 
 /** Order tracking step. */
 data class TrackStep(val label: String, val time: String?, val done: Boolean)
@@ -216,4 +184,50 @@ fun SettingsMatrixBackend(rows: List<Triple<String, String, Boolean>>, onToggle:
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun gaugeLevelBackend(value: Float, minValue: Float, maxValue: Float, segments: Int) : Int {
+    val segs = max(1, segments)
+    if (maxValue <= minValue) return 0
+    val frac = ((value - minValue) / (maxValue - minValue)).coerceIn(0f, 1f)
+    val level = (frac * segs).roundToInt()
+    return level.coerceIn(0, segs)
+}
+
+fun carouselNextBackend(current: Int, size: Int) : Int {
+    if (size <= 0) return 0
+    return ((current % size) + size) % size
+}
+
+fun carouselAdvanceBackend(current: Int, delta: Int, size: Int) : Int {
+    if (size <= 0) return 0
+    val base = ((current % size) + size) % size
+    return ((base + delta) % size + size) % size
+}
+
+fun maskDigitsBackend(raw: String, visibleTail: Int, maskChar: Char) : String {
+    val digits = raw.filter { it.isDigit() }
+    if (digits.isEmpty()) return ""
+    val tail = visibleTail.coerceIn(0, digits.length)
+    val head = digits.length - tail
+    return maskChar.toString().repeat(head) + digits.takeLast(tail)
+}
+
+fun formatMaskedSsnBackend(raw: String) : String {
+    val digits = raw.filter { it.isDigit() }.take(9)
+    if (digits.isEmpty()) return ""
+    val masked = maskDigits(digits, visibleTail = 4)
+    val padded = masked.padStart(digits.length, '•')
+    return when {
+        padded.length <= 3 -> padded
+        padded.length <= 5 -> padded.take(3) + "-" + padded.drop(3)
+        else -> padded.take(3) + "-" + padded.drop(3).take(2) + "-" + padded.drop(5)
+    }
+}
+
+fun formatPinBulletsBackend(raw: String, length: Int) : String {
+    val count = raw.filter { it.isDigit() }.take(length).length
+    return "•".repeat(count)
 }

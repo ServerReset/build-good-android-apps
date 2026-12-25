@@ -24,34 +24,16 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Formats seconds delta as "just now", "Nm ago", "Nh ago", "Nd ago". Pure, tested. */
-fun timeAgo(secondsAgo: Long): String {
-    val s = abs(secondsAgo)
-    return when {
-        s < 45 -> "just now"
-        s < 90 -> "1m ago"
-        s < 3600 -> "${(s / 60)}m ago"
-        s < 5400 -> "1h ago"
-        s < 86400 -> "${(s / 3600)}h ago"
-        s < 172800 -> "1d ago"
-        else -> "${(s / 86400)}d ago"
-    }
-}
+fun timeAgo(secondsAgo: Long) : String = timeAgoBackend(secondsAgo = secondsAgo)
 
 /** Receipt line total calculation. Pure, tested. */
 data class ReceiptLine(val label: String, val amountCents: Int, val isTotal: Boolean = false)
 
 fun receiptSubtotal(lines: List<ReceiptLine>): Int = lines.filter { !it.isTotal }.sumOf { it.amountCents }
-fun formatCents(cents: Int): String {
-    val sign = if (cents < 0) "-" else ""
-    val a = abs(cents)
-    return "%s$%d.%02d".format(sign, a / 100, a % 100)
-}
+fun formatCents(cents: Int) : String = formatCentsBackend(cents = cents)
 
 /** Quota fraction 0..1 clamped. Pure, tested. */
-fun quotaFraction(used: Long, total: Long): Float {
-    if (total <= 0L) return 0f
-    return (used.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
-}
+fun quotaFraction(used: Long, total: Long) : Float = quotaFractionBackend(used = used, total = total)
 
 /** Quota label like "3.2 GB of 10 GB used". Pure, tested. */
 fun quotaLabel(usedBytes: Long, totalBytes: Long): String =
@@ -63,15 +45,7 @@ fun clampRating(value: Int, maxStars: Int = 5): Int = value.coerceIn(0, max(maxS
 /** Simple address validation. Pure, tested. */
 data class AddressInput(val line1: String, val city: String, val state: String, val zip: String)
 
-fun validateAddress(a: AddressInput): List<String> {
-    val errors = mutableListOf<String>()
-    if (a.line1.trim().length < 4) errors += "Address line required"
-    if (a.city.trim().length < 2) errors += "City required"
-    if (a.state.trim().length !in 2..32) errors += "State required"
-    val zip = a.zip.trim()
-    if (!Regex("""^\d{5}(-\d{4})?$""").matches(zip)) errors += "ZIP must be 12345 or 12345-6789"
-    return errors
-}
+fun validateAddress(a: AddressInput) : List<String> = validateAddressBackend(a = a)
 
 /** Receipt/breakdown card. */
 @Composable
@@ -197,4 +171,40 @@ fun CheckoutSummaryBackend(items: List<Pair<String, String>>, total: String, mod
             }
         }
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun timeAgoBackend(secondsAgo: Long) : String {
+    val s = abs(secondsAgo)
+    return when {
+        s < 45 -> "just now"
+        s < 90 -> "1m ago"
+        s < 3600 -> "${(s / 60)}m ago"
+        s < 5400 -> "1h ago"
+        s < 86400 -> "${(s / 3600)}h ago"
+        s < 172800 -> "1d ago"
+        else -> "${(s / 86400)}d ago"
+    }
+}
+
+fun formatCentsBackend(cents: Int) : String {
+    val sign = if (cents < 0) "-" else ""
+    val a = abs(cents)
+    return "%s$%d.%02d".format(sign, a / 100, a % 100)
+}
+
+fun quotaFractionBackend(used: Long, total: Long) : Float {
+    if (total <= 0L) return 0f
+    return (used.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
+}
+
+fun validateAddressBackend(a: AddressInput) : List<String> {
+    val errors = mutableListOf<String>()
+    if (a.line1.trim().length < 4) errors += "Address line required"
+    if (a.city.trim().length < 2) errors += "City required"
+    if (a.state.trim().length !in 2..32) errors += "State required"
+    val zip = a.zip.trim()
+    if (!Regex("""^\d{5}(-\d{4})?$""").matches(zip)) errors += "ZIP must be 12345 or 12345-6789"
+    return errors
 }

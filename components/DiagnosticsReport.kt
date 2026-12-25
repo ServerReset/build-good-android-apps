@@ -46,19 +46,7 @@ fun diagnosticsHeader(
  * newest-first). Empty when nothing was captured this session - the wire
  * log is in-memory only, unlike the rotating event log.
  */
-fun wireLogSection(entries: List<WireEntry>): String {
-    if (entries.isEmpty()) return ""
-    val chronological = entries.asReversed()
-    return buildString {
-        appendLine()
-        appendLine("===== Wire log (recent ${chronological.size}) =====")
-        chronological.forEach { e ->
-            val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(e.timeMs))
-            appendLine("$time ${if (e.tx) "TX" else "RX"} ${e.label}")
-            appendLine("  ${e.bytesHex}")
-        }
-    }
-}
+fun wireLogSection(entries: List<WireEntry>) : String = wireLogSectionBackend(entries = entries)
 
 /**
  * Current settings as key=value lines for the export appendix: thresholds,
@@ -82,3 +70,19 @@ fun settingsSection(settings: AppSettings): String = buildString {
 private fun fmt1(v: Float): String = String.format(Locale.US, "%.1f", v)
 
 private fun fmt2(v: Float): String = String.format(Locale.US, "%.2f", v)
+
+// Backends: the bodies behind the one-line presets above.
+
+fun wireLogSectionBackend(entries: List<WireEntry>) : String {
+    if (entries.isEmpty()) return ""
+    val chronological = entries.asReversed()
+    return buildString {
+        appendLine()
+        appendLine("===== Wire log (recent ${chronological.size}) =====")
+        chronological.forEach { e ->
+            val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(e.timeMs))
+            appendLine("$time ${if (e.tx) "TX" else "RX"} ${e.label}")
+            appendLine("  ${e.bytesHex}")
+        }
+    }
+}

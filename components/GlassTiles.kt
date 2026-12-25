@@ -51,12 +51,7 @@ fun GlassControlTile(@DrawableRes icon: Int, label: String, checked: Boolean, on
 data class NowPlaying(val title: String, val artist: String, val lengthMs: Long)
 
 /** m:ss, or h:mm:ss from an hour up. Pure, tested. */
-fun playTime(ms: Long): String {
-    val s = (ms / 1000).coerceAtLeast(0)
-    val h = s / 3600
-    val m = s % 3600 / 60
-    return if (h > 0) "%d:%02d:%02d".format(java.util.Locale.ROOT, h, m, s % 60) else "%d:%02d".format(java.util.Locale.ROOT, m, s % 60)
-}
+fun playTime(ms: Long) : String = playTimeBackend(ms = ms)
 
 /** The full player: art, a scrubber that swells under the finger, and transport in descending weight. */
 @Composable
@@ -316,4 +311,13 @@ private fun CallToggleBackend(icon: Int, label: String, on: Boolean, onChange: (
             .semantics { contentDescription = label }.focusRing(focused, shape),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(icon), null, Modifier.size(26.dp), tint = if (on) c.inverseOnSurface else c.onSurface) }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun playTimeBackend(ms: Long) : String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    val h = s / 3600
+    val m = s % 3600 / 60
+    return if (h > 0) "%d:%02d:%02d".format(java.util.Locale.ROOT, h, m, s % 60) else "%d:%02d".format(java.util.Locale.ROOT, m, s % 60)
 }

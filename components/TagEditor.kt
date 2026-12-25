@@ -30,11 +30,7 @@ import com.lordreset.fnb58.core.R
  * Adds the comma-separated tags in [raw] to [existing]: trimmed, empties dropped,
  * case-insensitive duplicates skipped, order kept. Pure, so it is unit-tested.
  */
-fun normalizedTags(existing: List<String>, raw: String): List<String> {
-    val added = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-    return existing + added.filter { candidate -> existing.none { it.equals(candidate, ignoreCase = true) } }
-        .filterIndexed { index, candidate -> added.take(index).none { it.equals(candidate, ignoreCase = true) } }
-}
+fun normalizedTags(existing: List<String>, raw: String) : List<String> = normalizedTagsBackend(existing = existing, raw = raw)
 
 /**
  * Editable tags: each tag is an input chip (tap the chip or its x to remove),
@@ -88,4 +84,12 @@ fun TagEditorBackend(tags: List<String>, onTagsChange: (List<String>) -> Unit, m
             textStyle = MaterialTheme.typography.bodyMedium,
         )
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun normalizedTagsBackend(existing: List<String>, raw: String) : List<String> {
+    val added = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    return existing + added.filter { candidate -> existing.none { it.equals(candidate, ignoreCase = true) } }
+        .filterIndexed { index, candidate -> added.take(index).none { it.equals(candidate, ignoreCase = true) } }
 }
