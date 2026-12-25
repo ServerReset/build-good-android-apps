@@ -219,11 +219,11 @@ fun GlassTopBar(
     ) {
         if (onBack != null) GlassIconButton(R.drawable.ic_arrow_back, "Back", onBack)
         Column(Modifier.weight(1f)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                // Beside a row of buttons, huge type shrinks before it is cut.
+            Text(title, Modifier.semantics { heading() }.then(if (isLargeType()) Modifier.heightIn(max = if (subtitle == null) 68.dp else 60.dp) else Modifier), style = MaterialTheme.typography.titleLarge.copy(lineHeight = if (isLargeType()) 1.05.em else MaterialTheme.typography.titleLarge.lineHeight), maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis,
+                // Beside a row of buttons, huge type takes a second line and shrinks before it is cut.
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, MaterialTheme.typography.titleLarge.fontSize, 1.sp))
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                CappedType(1.3f) { Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         when (actions.size) {

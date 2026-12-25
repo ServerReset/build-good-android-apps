@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.*
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +69,13 @@ fun Paywall(
                         .selectable(on, role = Role.RadioButton) { onSelect(i) }.padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    androidx.compose.material3.RadioButton(on, null)
+                    val pick by animateFloatAsState(if (on) 1f else 0f, liquidSpring(0.42f, 380f), label = "planPick")
+                    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(24.dp).border(2.dp, c.outline, CircleShape))
+                        Box(Modifier.matchParentSize().graphicsLayer { scaleX = pick; scaleY = pick; rotationZ = 120f * (pick - 1f) }.clip(MaterialShapes.Cookie7Sided.toShape()).background(c.primary), contentAlignment = Alignment.Center) {
+                            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = c.onPrimary)
+                        }
+                    }
                     SpreadRow(Modifier.weight(1f).padding(start = 14.dp)) {
                     Column {
                         Text(p.name, style = MaterialTheme.typography.titleMedium)
@@ -131,7 +139,7 @@ fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Mod
                 }
                 Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
                     // Trouble is shorter as well as another colour.
-                    history.forEach { h -> Box(Modifier.weight(1f).fillMaxHeight(when (h) { ServiceHealth.UP -> 1f; ServiceHealth.SLOW -> 0.7f; else -> 0.4f }).clip(RoundedCornerShape(3.dp)).background(ink(h))) }
+                    history.forEach { h -> Box(Modifier.weight(1f).fillMaxHeight(when (h) { ServiceHealth.UP -> 1f; ServiceHealth.SLOW -> 0.7f; else -> 0.4f }).clip(GlassPill).background(ink(h))) }
                 }
             }
         }
@@ -145,10 +153,12 @@ data class Release(val version: String, val date: String, val changes: List<Pair
 @Composable
 fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
+    val kinds = releases.flatMap { it.changes }.map { it.first }.distinct()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         releases.forEachIndexed { r, rel ->
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    ShapeBadge(if (r == 0) R.drawable.ic_rocket_launch else R.drawable.ic_check, Modifier.padding(end = 12.dp), shape = if (r == 0) MaterialShapes.Sunny else MaterialShapes.Cookie4Sided, tone = if (r == 0) ShapeTone.VIVID else ShapeTone.NEUTRAL, size = 44.dp)
                     Text(rel.version, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                     if (r == 0) Text("New", Modifier.padding(start = 10.dp).clip(GlassPill).background(c.primary).padding(horizontal = 10.dp, vertical = 3.dp), color = c.onPrimary, style = MaterialTheme.typography.labelMedium)
                     Spacer(Modifier.weight(1f))
@@ -156,7 +166,9 @@ fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) {
                 }
                 rel.changes.forEach { (kind, text) ->
                     Row {
-                        Text(kind, Modifier.width(84.dp).clip(GlassPill).background(c.secondaryContainer).padding(vertical = 4.dp), color = c.onSecondaryContainer, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                        // Each kind of change keeps its own colour from one release to the next.
+                        val (fill, ink) = toneColors(ShapeTone.entries[kinds.indexOf(kind) % 3])
+                        Text(kind, Modifier.width(84.dp).clip(GlassPill).background(fill).padding(vertical = 4.dp), color = ink, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                         Text(text, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
                     }
                 }

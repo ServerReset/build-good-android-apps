@@ -150,7 +150,17 @@ fun ExpressiveHero(
         ) }
         Column(Modifier.padding(28.dp).fillMaxWidth(0.88f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = ink.copy(alpha = 0.86f))
-            Text(headline, Modifier.semantics { heading() }, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.ExtraBold, color = ink)
+            // A word is never broken in two: if the longest does not fit, all the letters shrink until it does.
+            val big = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold)
+            val measurer = rememberTextMeasurer()
+            BoxWithConstraints {
+                val room = constraints.maxWidth
+                val fit = remember(headline, big, room, LocalDensity.current) {
+                    val widest = headline.split(' ', '\n').maxOf { measurer.measure(it, big, softWrap = false, maxLines = 1).size.width }
+                    if (widest <= room) 1f else room.toFloat() / widest * 0.98f
+                }
+                Text(headline, Modifier.semantics { heading() }, style = big.copy(fontSize = big.fontSize * fit, lineHeight = big.lineHeight * fit), color = ink)
+            }
             if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyLarge, color = ink.copy(alpha = 0.86f))
             if (action != null) Box(Modifier.padding(top = 12.dp)) { action() }
         }
@@ -350,11 +360,33 @@ fun FlipCard(
     val c = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (flipped) 180f else 0f, liquidSpring(0.75f, 180f), label = "flip")
     val showBack = turn > 90f
+    // Each side has its own pattern, like the back of a playing card.
+    val print = (if (showBack) MaterialShapes.Sunny else MaterialShapes.Clover4Leaf).toShape()
+    val ink = if (showBack) c.onTertiaryContainer else c.onPrimaryContainer
     Box(
         modifier.fillMaxWidth().heightIn(min = 180.dp)
-            .graphicsLayer { rotationY = turn; cameraDistance = 14f * density }
+            .graphicsLayer { rotationY = turn; cameraDistance = 14f * density; val lift = 1f - 0.1f * sin(turn / 180f * PI.toFloat()); scaleX = lift; scaleY = lift }
             .clip(RoundedCornerShape(44.dp))
             .background(if (showBack) c.tertiaryContainer else c.primaryContainer)
+            .drawBehind {
+                val d = 26.dp.toPx(); val step = 54.dp.toPx(); val o = print.createOutline(Size(d, d), layoutDirection, this)
+                var row = 0
+                var y = -d / 2
+                while (y < size.height) {
+                    var x = if (row % 2 == 0) -d / 2 else step / 2 - d / 2
+                    while (x < size.width) {
+                        // Fades towards the middle, where the words are.
+                        val off = Offset((x + d / 2 - center.x) / center.x, (y + d / 2 - center.y) / center.y).getDistance()
+                        val a = ((off - 0.55f) * 0.32f).coerceIn(0f, 0.2f)
+                        if (a > 0f) translate(x, y) { drawOutline(o, ink, alpha = a) }
+                        x += step
+                    }
+                    y += step * 0.8f; row++
+                }
+                // Light runs across the face as it turns.
+                val shine = sin(turn / 180f * PI.toFloat())
+                if (shine > 0.02f) { val at = size.width * turn / 180f; drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.42f * shine), Color.Transparent), Offset(at - 90.dp.toPx(), 0f), Offset(at + 90.dp.toPx(), size.height * 0.5f))) }
+            }
             .clickable(onClickLabel = "Flip", role = Role.Button, onClick = onFlip),
         contentAlignment = Alignment.Center,
     ) {
@@ -429,6 +461,16 @@ fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
     }
 }
 
+/** A small golden crown with a jewel on each point. */
+@Composable
+private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = 2.dp).size(44.dp, 30.dp)) {
+    val w = size.width; val h = size.height; val r = 3.dp.toPx()
+    val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
+    val gold = Brush.verticalGradient(listOf(Color(0xFFFFD84D), Color(0xFFF29A1F)))
+    drawPath(p, gold); drawPath(p, gold, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+    listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Color(0xFFFF5D73), r, it) }
+}
+
 /** First, second and third as steps, winner in the middle. */
 @Composable
 fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modifier) {
@@ -438,13 +480,16 @@ fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modif
             val name = names.getOrNull(i)
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (name != null) {
+                    if (i == 0) Crown(Modifier.popIn(delayMillis = 420L).wiggle())
                     ShapeAvatar(name, Modifier.popIn(delayMillis = 120L * (2 - i)), size = if (i == 0) 84.dp else 60.dp)
                     Text(name, Modifier.padding(top = 6.dp).clearAndSetSemantics { }, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(scores.getOrElse(i) { "" }, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
                     Box(
                         Modifier.padding(top = 8.dp).fillMaxWidth().height(listOf(112, 78, 54)[i].dp)
                             .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomStart = 12.dp, bottomEnd = 12.dp))
-                            .background(if (i == 0) c.primary else c.secondaryContainer),
+                            .background(if (i == 0) c.primary else c.secondaryContainer)
+                            // The winner's step has rays, as if a light stood behind it.
+                            .drawBehind { if (i == 0) repeat(9) { k -> val g = PI.toFloat() * (1.04f + 0.115f * k); drawPath(Path().apply { moveTo(center.x, size.height); val far = size.height * 1.6f; lineTo(center.x + cos(g) * far, size.height + sin(g) * far); lineTo(center.x + cos(g + 0.14f) * far, size.height + sin(g + 0.14f) * far); close() }, c.onPrimary.copy(alpha = 0.13f)) } },
                         contentAlignment = Alignment.Center,
                     ) { Text("${i + 1}", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = if (i == 0) c.onPrimary else c.onSecondaryContainer) }
                 }
@@ -457,7 +502,11 @@ fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modif
 @Composable
 fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.surfaceContainer).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val burst = remember { BurstState() }
+    var before by remember { mutableStateOf(picked) }
+    LaunchedEffect(picked) { if (picked != before && picked == correct) burst.fire(); before = picked }
+    Box(modifier) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(44.dp)).background(c.surfaceContainer).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(question, style = MaterialTheme.typography.titleLarge)
         answers.forEachIndexed { i, a ->
             val right = picked != null && i == correct
@@ -475,12 +524,23 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
                     .fillMaxWidth().heightIn(min = 60.dp).liquidPress(interaction, GlassPill).background(fill)
                     .selectable(picked == i, interaction, null, enabled = picked == null, role = Role.RadioButton) { onPick(i) }
                     .semantics { if (right) stateDescription = "Correct answer" else if (wrong) stateDescription = "Your answer, wrong" }
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(a, Modifier.weight(1f), color = ink, style = MaterialTheme.typography.bodyLarge)
-                if (right || wrong) Icon(painterResource(if (right) R.drawable.ic_check_circle else R.drawable.ic_close), null, Modifier.padding(start = 10.dp), tint = ink)
+                // A letter in a shape, which bursts into a tick or a cross when the answer is known.
+                val told by animateFloatAsState(if (right || wrong) 1f else 0f, liquidSpring(0.45f, 320f), label = "quizTold")
+                Box(
+                    Modifier.size(42.dp).clip(MorphShape(rememberMorph(if (i % 2 == 0) MaterialShapes.Cookie4Sided else MaterialShapes.Clover4Leaf, if (wrong) MaterialShapes.Cookie4Sided else MaterialShapes.SoftBurst), told, 90f * told))
+                        .background(if (right) c.onPrimary else if (wrong) c.onErrorContainer else c.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (right || wrong) Icon(painterResource(if (right) R.drawable.ic_check else R.drawable.ic_close), null, Modifier.size(22.dp), tint = fill)
+                    else CappedType(1.2f) { Text(('A' + i % 26).toString(), Modifier.clearAndSetSemantics { }, color = c.onPrimaryContainer, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold) }
+                }
+                Text(a, Modifier.weight(1f).padding(start = 14.dp, end = 10.dp), color = ink, style = MaterialTheme.typography.bodyLarge)
             }
         }
+    }
+    ShapeBurst(burst, Modifier.matchParentSize(), reach = 200.dp)
     }
 }

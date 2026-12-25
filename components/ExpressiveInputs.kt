@@ -361,12 +361,17 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
     val spring = liquidSpring<Float>(0.6f)
     val fire by rememberUpdatedState(onConfirm)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    BoxWithConstraints(
-        modifier.fillMaxWidth().height(68.dp).clip(GlassPill).background(c.primaryContainer)
-            .semantics(mergeDescendants = true) { contentDescription = if (done) doneLabel else label; role = Role.Button; onClick(label) { if (!done) { done = true; fire() }; true } }
-            .clip(GlassPill),
-        contentAlignment = Alignment.CenterStart,
+    val burst = remember { BurstState() }
+    LaunchedEffect(done) { if (done) burst.fire() }
+    val calm = LocalReduceMotion.current
+    val beckon = if (calm) null else rememberInfiniteTransition(label = "beckon").animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "beckonAt")
+    val pop by animateFloatAsState(if (done) 1f else 0f, liquidSpring(0.4f, 260f), label = "swipeDone")
+    val wheel = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.SoftBurst)
+    Box(
+        modifier.fillMaxWidth().height(68.dp)
+            .semantics(mergeDescendants = true) { contentDescription = if (done) doneLabel else label; role = Role.Button; onClick(label) { if (!done) { done = true; fire() }; true } },
     ) {
+    BoxWithConstraints(Modifier.matchParentSize().clip(GlassPill).background(c.primaryContainer), contentAlignment = Alignment.CenterStart) {
         val travel = (constraints.maxWidth - with(LocalDensity.current) { 68.dp.toPx() }).coerceAtLeast(1f)
         val at = if (done) travel else x.value
         val grab = with(LocalDensity.current) { 84.dp.toPx() }
@@ -381,16 +386,33 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
                 onDragStopped = { if (held && x.value > travel * 0.82f) { done = true; fire() } else x.settle(0f, spring); held = false },
             ),
         )
-        Box(Modifier.fillMaxHeight().width(with(LocalDensity.current) { (at + 68.dp.toPx()).toDp() }).background(c.primary, GlassPill))
+        Box(Modifier.fillMaxHeight().width(with(LocalDensity.current) { (at + 68.dp.toPx()).toDp() }).background(Brush.horizontalGradient(listOf(lerp(c.primary, c.primaryContainer, 0.35f), c.primary)), GlassPill))
+        // Arrows run ahead of the thumb to show the way, and thin out as it nears the end.
+        if (!done) Canvas(Modifier.matchParentSize()) {
+            scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
+                val left = 1f - at / travel
+                repeat(3) { k ->
+                    val x = size.width - 58.dp.toPx() + k * 13.dp.toPx(); val a = 5.dp.toPx()
+                    val lit = beckon?.let { 1f - abs(it.value * 1.6f - 0.3f - k * 0.25f).coerceIn(0f, 1f) } ?: 0.5f
+                    drawPath(Path().apply { moveTo(x, center.y - a); lineTo(x + a, center.y); lineTo(x, center.y + a) }, c.onPrimaryContainer, alpha = (0.18f + 0.62f * lit) * left, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+            }
+        }
         CappedType(1.4f) { Text(
-            if (done) doneLabel else label, Modifier.fillMaxWidth().padding(start = 72.dp, end = 20.dp).clearAndSetSemantics { },
+            if (done) doneLabel else label, Modifier.fillMaxWidth().padding(start = 72.dp, end = if (done) 72.dp else 62.dp)
+                // The words step aside as the thumb reaches them.
+                .graphicsLayer { alpha = if (done) 1f else (1f - x.value / travel * 3f).coerceIn(0f, 1f) }.clearAndSetSemantics { },
             color = if (at > travel / 2) c.onPrimary else c.onPrimaryContainer, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
         ) }
         Box(
             Modifier.offset { IntOffset(at.roundToInt(), 0) }.padding(6.dp).size(56.dp)
-                .drawBehind { drawLens(0f, 0f, size.width, size.height, c.surfaceContainerLowest) },
+                
+                // It rolls as it is dragged, and bursts open on arrival.
+                .drawBehind { drawOutline(MorphShape(wheel, pop.coerceIn(0f, 1f), at / (size.width / 2f) * 57.3f).createOutline(size, layoutDirection, this), c.surfaceContainerLowest) },
             contentAlignment = Alignment.Center,
         ) { Icon(painterResource(if (done) R.drawable.ic_check else icon), null, tint = c.primary) }
+    }
+    ShapeBurst(burst, Modifier.matchParentSize(), reach = 170.dp)
     }
 }
 
@@ -406,18 +428,33 @@ fun HistogramRange(
             Text(label, style = MaterialTheme.typography.titleSmall)
             Text("${format(selected.start)} to ${format(selected.endInclusive)}", style = MaterialTheme.typography.labelLarge, color = c.primary)
         }
-        Canvas(Modifier.padding(top = 12.dp, start = 8.dp, end = 8.dp).fillMaxWidth().height(72.dp)) {
+        val lit = counts.indices.map { i -> animateFloatAsState(if (range.start + (i + 0.5f) / counts.size * (range.endInclusive - range.start) in selected) 1f else 0f, liquidSpring(0.8f, 420f), label = "histogramBar") }
+        Canvas(Modifier.padding(top = 12.dp, start = 8.dp, end = 8.dp).fillMaxWidth().height(88.dp)) {
             val top = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
-            val gap = 2.dp.toPx()
+            val gap = 4.dp.toPx()
             val w = size.width / counts.size.coerceAtLeast(1)
             // The slider below runs right to left when the page does; so must the bars.
             scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) { counts.forEachIndexed { i, n ->
-                val mid = range.start + (i + 0.5f) / counts.size * (range.endInclusive - range.start)
                 val h = size.height * n / top
-                drawRoundRect(if (mid in selected) c.primary else c.surfaceContainerHighest, Offset(i * w + gap / 2, size.height - h), Size(w - gap, h), CornerRadius(4.dp.toPx()))
+                val on = lit[i].value
+                val r = CornerRadius((w - gap) / 2)
+                val bar = Path().apply { addRoundRect(RoundRect(Rect(i * w + gap / 2, size.height - h, (i + 1) * w - gap / 2, size.height), topLeft = r, topRight = r, bottomLeft = CornerRadius(5.dp.toPx()), bottomRight = CornerRadius(5.dp.toPx()))) }
+                drawPath(bar, c.surfaceContainerHighest)
+                // Colour rises through the bar as the span reaches it; the height never lies.
+                clipPath(bar) { drawRect(Brush.verticalGradient(listOf(lerp(c.primary, c.tertiary, 0.55f), c.primary), 0f, size.height), Offset(i * w, size.height - h * on), Size(w, h * on)) }
             } }
         }
-        androidx.compose.material3.RangeSlider(value = selected, onValueChange = onSelectedChange, valueRange = range, modifier = Modifier.semantics { contentDescription = label })
+        val knob = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie7Sided)
+        @Composable fun handle(v: Float) = Box(Modifier.size(34.dp).drawBehind {
+            drawOutline(MorphShape(knob, 0f, 400f * trackFraction(v, range)).createOutline(size, layoutDirection, this), c.primary)
+            drawCircle(c.onPrimary, 5.dp.toPx())
+        })
+        val state = remember(range) { androidx.compose.material3.RangeSliderState(selected.start, selected.endInclusive, 0, range) }
+        state.startValue = selected.start; state.endValue = selected.endInclusive
+        androidx.compose.material3.RangeSlider(
+            state, onSelectedChange, Modifier.semantics { contentDescription = label },
+            startThumb = { handle(it.startValue) }, endThumb = { handle(it.endValue) },
+        )
     }
 }
 

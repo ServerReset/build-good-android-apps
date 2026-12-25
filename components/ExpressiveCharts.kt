@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.*
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -336,17 +337,25 @@ fun FunnelChart(title: String, stages: List<ChartSlice>, modifier: Modifier = Mo
     val top = stages.firstOrNull()?.value?.coerceAtLeast(0.001f) ?: 1f
     fun kept(i: Int) = if (i == 0) "" else "${(stages[i].value / stages[i - 1].value.coerceAtLeast(0.001f) * 100).roundToInt()}% kept"
     ChartCard(title, listOf("", "Count", "Kept"), stages.mapIndexed { i, s -> listOf(s.name, compactNumber(s.value), kept(i).removeSuffix(" kept")) }, modifier, subtitle) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column {
             stages.forEachIndexed { i, s ->
+                val now = (s.value / top).coerceIn(0.01f, 1f)
                 Column(Modifier.semantics(mergeDescendants = true) { }) {
-                    SpreadRow {
+                    // What is lost pours away: a pale stream narrows from the last bar to this one.
+                    SpreadRow(Modifier.drawBehind {
+                        if (i == 0) return@drawBehind
+                        val from = (stages[i - 1].value / top).coerceIn(0.01f, 1f) * size.width; val to = now * size.width
+                        scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
+                            drawPath(Path().apply { moveTo(0f, 0f); lineTo(from, 0f); cubicTo(from, size.height * 0.6f, to, size.height * 0.4f, to, size.height); lineTo(0f, size.height); close() }, c.primary.copy(alpha = 0.14f))
+                        }
+                    }.padding(vertical = 10.dp, horizontal = 10.dp)) {
                         Text(s.name, style = MaterialTheme.typography.bodyLarge)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(kept(i), Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                             Text(compactNumber(s.value), style = MaterialTheme.typography.titleSmall)
                         }
                     }
-                    Box(Modifier.padding(top = 6.dp).fillMaxWidth(((s.value / top).coerceIn(0.01f, 1f))).height(18.dp).clip(RoundedCornerShape(topEnd = 9.dp, bottomEnd = 9.dp, topStart = 3.dp, bottomStart = 3.dp)).background(c.primary))
+                    Box(Modifier.fillMaxWidth(now).height(26.dp).clip(RoundedCornerShape(topEnd = 13.dp, bottomEnd = 13.dp, topStart = 6.dp, bottomStart = 6.dp)).background(c.primary))
                 }
             }
         }
@@ -543,20 +552,27 @@ fun BulletChart(label: String, value: Float, target: Float, max: Float, modifier
                 Text("target ${format(target)}", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             }
         }
-        Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(28.dp)) {
+        val star = androidx.compose.material3.MaterialShapes.Sunny.toShape()
+        Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(30.dp)) {
             scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
             val m = max.coerceAtLeast(0.001f)
             var from = 0f
             (bands + 1f).forEachIndexed { i, b ->
                 val w = size.width * (b - from) - if (i < bands.size) 2.dp.toPx() else 0f
-                drawRect(lerp(c.surfaceContainerHighest, c.surfaceContainer, i / bands.size.coerceAtLeast(1).toFloat()), Offset(size.width * from, 0f), Size(w, size.height))
+                val ends = CornerRadius(size.height / 2); val mid = CornerRadius(4.dp.toPx())
+                val first = if (i == 0) ends else mid; val last = if (i == bands.size) ends else mid
+                drawPath(Path().apply { addRoundRect(RoundRect(Rect(Offset(size.width * from, 0f), Size(w, size.height)), first, last, last, first)) }, lerp(c.surfaceContainerHighest, c.surfaceContainer, i / bands.size.coerceAtLeast(1).toFloat()))
                 from = b
             }
-            val r = CornerRadius(4.dp.toPx())
-            val bar = Path().apply { addRoundRect(RoundRect(Rect(0f, size.height * 0.3f, size.width * (value / m).coerceIn(0f, 1f), size.height * 0.7f), topRight = r, bottomRight = r)) }
-            drawPath(bar, c.primary)
-            val x = size.width * (target / m).coerceIn(0f, 1f)
-            drawLine(c.onSurface, Offset(x, size.height * 0.1f), Offset(x, size.height * 0.9f), 3.dp.toPx(), StrokeCap.Round)
+            val inset = size.height * 0.25f
+            val long = (size.width * (value / m).coerceIn(0f, 1f) - inset).coerceAtLeast(size.height * 0.5f)
+            drawRoundRect(c.primary, Offset(inset, inset), Size(long, size.height * 0.5f), CornerRadius(size.height / 4))
+            // The target is a star to reach: hollow until it is passed.
+            val x = (size.width * (target / m).coerceIn(0f, 1f)).coerceIn(size.height / 2, size.width - size.height / 2); val d = size.height * 0.92f
+            translate(x - d / 2, (size.height - d) / 2) {
+                val o = star.createOutline(Size(d, d), layoutDirection, this)
+                drawOutline(o, if (value >= target) c.tertiary else c.surface); drawOutline(o, if (value >= target) c.surface else c.onSurface, style = Stroke(2.dp.toPx()))
+            }
             }
         }
     }

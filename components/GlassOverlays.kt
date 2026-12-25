@@ -501,7 +501,8 @@ fun GlassLiveActivity(
     ) {
         Column(Modifier.animateContentSize(liquidSpring(0.7f, 380f)).padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(painterResource(icon), null, Modifier.size(22.dp), tint = c.primary)
+                val stir by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.45f, 260f), label = "activityStir")
+                ShapeBadge(icon, tone = ShapeTone.VIVID, size = 36.dp, excite = stir)
                 Text(title, Modifier.weight(1f, fill = expanded), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(status, style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1)
                 if (progress != null && !expanded) {

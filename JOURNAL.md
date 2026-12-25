@@ -8,6 +8,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 - **Sliders never looked held while dragged:** the press gesture is cancelled after the drag starts, and its late "released" won. **Rule:** track press and drag separately and OR them.
 - **White text vanished over a white moon:** scheme contrast tests passed because they never looked at the scene. **Rule:** test ink against the backdrop's colours too, and dim bright shapes that text scrolls across.
 
+- **"Unlock" broke into "Unloc / k" at large type:** automatic text sizing checks height and overflow, not broken words. **Rule:** for display text, measure the longest word and shrink until it fits.
+
 ## 2026-12-25 — Glass kit from BLOO, checked by rendering everything
 
 - **Starter could not launch:** the manifest said `.MainActivity`, but the namespace is `com.lordreset.fnb58.core`, so it named a class that does not exist. The build passed; lint caught it. Rule: use the full class name when namespace and package differ, and keep a test that launches from the icon.

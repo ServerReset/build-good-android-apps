@@ -511,6 +511,33 @@ class GlassUiTest {
         rule.onNodeWithContentDescription("Red").assertIsNotSelected()
     }
 
+    @Test fun priceRangeMovesByFingerAndFollowsItsValue() {
+        var r by mutableStateOf(60f..180f)
+        rule.setContent { TestTheme(still = true) { GlassHost { HistogramRange(listOf(1, 3, 6, 11, 6, 3), r, { r = it }, 0f..300f, "Price", Modifier.testTag("range")) } } }
+        rule.onNodeWithTag("range").performTouchInput { swipe(Offset(width * 0.6f, height - 24f), Offset(width * 0.8f, height - 24f), 300) }
+        rule.runOnIdle { assertEquals(60f, r.start, 0.5f); assertTrue("end went to ${r.endInclusive}", r.endInclusive in 215f..265f); r = 30f..90f }
+        rule.onNodeWithText("30 to 90").assertExists()
+    }
+
+    @Test fun livelyMoments() {
+        rule.mainClock.autoAdvance = false
+        var flipped by mutableStateOf(false); var picked by mutableStateOf<Int?>(null)
+        rule.setContent { TestTheme { GlassHost { Column(Modifier.padding(20.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.dp)) {
+            FlipCard(flipped, { flipped = !flipped }, Modifier.testTag("flip"), front = { androidx.compose.material3.Text("Front") }, back = { androidx.compose.material3.Text("Back") })
+            QuizCard("Most moons?", listOf("Jupiter", "Saturn"), 1, picked, { picked = it })
+            SwipeToConfirm("Slide to pay", {}, Modifier.testTag("pay"), doneLabel = "Paid")
+        } } } }
+        rule.mainClock.advanceTimeBy(900)
+        rule.onNodeWithTag("pay").performTouchInput { down(Offset(40f, centerY)); repeat(10) { moveBy(Offset(width * 0.05f, 0f)) } }
+        rule.onNodeWithTag("flip").performSemanticsAction(SemanticsActions.OnClick)
+        rule.mainClock.advanceTimeBy(130); rule.onRoot().shoot("held-lively-1")
+        rule.onNodeWithTag("pay").performTouchInput { repeat(8) { moveBy(Offset(width * 0.05f, 0f)) }; up() }
+        rule.onNodeWithText("Saturn").performSemanticsAction(SemanticsActions.OnClick)
+        rule.mainClock.advanceTimeBy(260); rule.onRoot().shoot("held-lively-2")
+        assertEquals(1, picked); assertEquals(true, flipped)
+        rule.onNodeWithContentDescription("Paid").assertExists()
+    }
+
     @Test fun aDragStillCountsAsHeld() {
         val seen = mutableListOf<Boolean>()
         rule.setContent { TestTheme(still = true) { Box(Modifier.size(300.dp, 60.dp).testTag("track").heldProbe { seen += it }) } }

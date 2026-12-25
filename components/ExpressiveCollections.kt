@@ -156,7 +156,7 @@ fun ListFooter(state: ListTail, onRetry: () -> Unit, modifier: Modifier = Modifi
                 androidx.compose.material3.FilledTonalButton(onRetry) { Text("Try again") }
             }
             ListTail.END -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(20.dp), tint = c.primary)
+                ShapeBadge(R.drawable.ic_check, Modifier.popIn(), tone = ShapeTone.TERTIARY, size = 36.dp)
                 Text(endText, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
             }
         }
