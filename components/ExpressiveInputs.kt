@@ -456,8 +456,9 @@ fun HistogramRange(
         })
         val state = remember(range) { androidx.compose.material3.RangeSliderState(selected.start, selected.endInclusive, 0, range) }
         state.startValue = selected.start; state.endValue = selected.endInclusive
+        val touch = rememberTouch()
         androidx.compose.material3.RangeSlider(
-            state, onSelectedChange, Modifier.semantics { contentDescription = label },
+            state, { r -> if (r != selected) touch(Touch.TICK); onSelectedChange(r) }, Modifier.semantics { contentDescription = label },
             startThumb = { handle(it.startValue) }, endThumb = { handle(it.endValue) },
         )
     }

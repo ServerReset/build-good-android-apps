@@ -42,6 +42,8 @@ import com.lordreset.fnb58.ui.components.ShortcutsDialog
 import com.lordreset.fnb58.ui.components.LocalCascade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.CoroutineScope
+import androidx.compose.animation.core.AnimationVector1D
 import kotlin.math.sin
 import com.lordreset.fnb58.ui.components.rememberTempColor
 import com.lordreset.fnb58.ui.components.rememberPressGrowInteraction
@@ -241,6 +243,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.TimePickerState
+import androidx.compose.material3.WideNavigationRailState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
@@ -254,6 +259,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.lordreset.fnb58.ui.components.LocalReduceMotion
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.Stable
+import com.lordreset.fnb58.ui.components.AdaptiveState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -716,7 +722,7 @@ fun ComponentsGalleryScreen(
     var myVote by g::myVote
     var savingDemo by g::savingDemo
     var showProgress by g::showProgress
-    var myReaction by remember { mutableStateOf<String?>(null) }
+    var myReaction by g::myReaction
     var pillTab by g::pillTab
     var heroCollapse by g::heroCollapse
     var page by g::page
@@ -725,7 +731,7 @@ fun ComponentsGalleryScreen(
     var history by g::history
     var wizardStep by g::wizardStep
     var themeSel by g::themeSel
-    var nps by remember { mutableStateOf<Int?>(null) }
+    var nps by g::nps
     var recording by g::recording
     var playing2 by g::playing2
     var playerPos by g::playerPos
@@ -801,64 +807,48 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Buttons", ::ButtonsSection)
 
-        gallerySection("FABs — tap the FAB to cycle pair/record/stop") { FabsTapTheFabToCyclePairRecordStopSection(g) }
+        gallerySection("FABs — tap the FAB to cycle pair/record/stop") { FabsTapTheFabToCyclePairRecordStopSection2(g) }
 
         gallerySection("Chips & tags", ::ChipsTagsSection)
 
-        gallerySection("Switches & slider") { SwitchesSliderSection(g, modifier) }
+        gallerySection("Switches & slider") { SwitchesSliderSection2(g, modifier) }
 
-        gallerySection("Text field") { TextFieldSection(g, modifier) }
+        gallerySection("Text field") { TextFieldSection2(g, modifier) }
 
         gallerySection("Progress", ::ProgressSection)
-        gallerySection("Segmented (PressGrowthGroup)") { SegmentedPressgrowthgroupSection(g) }
+        gallerySection("Segmented (PressGrowthGroup)") { SegmentedPressgrowthgroupSection2(g) }
 
-        gallerySection("Split button + menu") { SplitButtonMenuSection(g) }
+        gallerySection("Split button + menu") { SplitButtonMenuSection2(g) }
 
-        gallerySection("Tabs (stock, in-page sub-navigation)") { TabsStockInPageSubNavigationSection(g) }
+        gallerySection("Tabs (stock, in-page sub-navigation)") { TabsStockInPageSubNavigationSection2(g) }
 
-        gallerySection("Range slider (stock)") { RangeSliderStockSection(g, modifier) }
+        gallerySection("Range slider (stock)") { RangeSliderStockSection2(g, modifier) }
 
-        gallerySection("Dialog & sheet") { DialogSheetSection(g) }
+        gallerySection("Dialog & sheet") { DialogSheetSection2(g) }
 
         gallerySection("Skeleton loading", ::SkeletonLoadingSection)
 
 
-        gallerySection("Selection (stock checkbox & radio)") { SelectionStockCheckboxRadioSection(g) }
+        gallerySection("Selection (stock checkbox & radio)") { SelectionStockCheckboxRadioSection2(g) }
 
-        gallerySection("Pickers (stock date & time)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MorphButton(onClick = { showDate = true }) { Text("Date") }
-                MorphButton(
-                    onClick = { showTime = true },
-                    containerColor = colors.secondaryContainer,
-                    contentColor = colors.onSecondaryContainer,
-                ) { Text("Time") }
-            }
-            val dateText = dateState.selectedDateMillis?.let { ms ->
-                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
-                    timeZone = java.util.TimeZone.getTimeZone("UTC")
-                }.format(java.util.Date(ms))
-            } ?: "none picked"
-            Text("Date: $dateText", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Text("Time: %02d:%02d".format(timeState.hour, timeState.minute), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
+        gallerySection("Pickers (stock date & time)") { PickersStockDateTimeSection(g, dateState, timeState) }
 
-        gallerySection("Toast (app ToastState)") { ToastAppToaststateSection(g, onToast) }
+        gallerySection("Toast (app ToastState)") { ToastAppToaststateSection2(g, onToast) }
 
-        gallerySection("FAB menu (custom pattern)") { FabMenuCustomPatternSection(g, onToast) }
+        gallerySection("FAB menu (custom pattern)") { FabMenuCustomPatternSection2(g, onToast) }
 
-        gallerySection("Standalone menu") { StandaloneMenuSection(g, onToast) }
+        gallerySection("Standalone menu") { StandaloneMenuSection2(g, onToast) }
 
-        gallerySection("Navigation drawer (stock)") { NavigationDrawerStockSection(g) }
+        gallerySection("Navigation drawer (stock)") { NavigationDrawerStockSection2(g) }
 
 
         gallerySection("Tooltip (stock)", ::TooltipStockSection)
 
-        gallerySection("List items + animated delete") { ListItemsAnimatedDeleteSection(g, modifier) }
+        gallerySection("List items + animated delete") { ListItemsAnimatedDeleteSection2(g, modifier) }
 
-        gallerySection("Rolling number + reveal text") { RollingNumberRevealTextSection(g) }
+        gallerySection("Rolling number + reveal text") { RollingNumberRevealTextSection2(g) }
 
-        gallerySection("Glass card shell") { GlassCardShellSection(g, modifier) }
+        gallerySection("Glass card shell") { GlassCardShellSection2(g, modifier) }
 
 
         gallerySection("Loading indicators (expressive)", ::LoadingIndicatorsExpressiveSection)
@@ -867,267 +857,85 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Color roles (Material You)", ::ColorRolesMaterialYouSection)
 
-        gallerySection("App bars (stock)") { AppBarsStockSection(g) }
+        gallerySection("App bars (stock)") { AppBarsStockSection2(g) }
 
         gallerySection("Snackbar (stock)", ::SnackbarStockSection)
 
         gallerySection("Swipe to dismiss (stock)", ::SwipeToDismissStockSection)
 
-        gallerySection("Search bar (stock)") { SearchBarStockSection(g, modifier) }
+        gallerySection("Search bar (stock)") { SearchBarStockSection2(g, modifier) }
 
 
-        gallerySection("Toggle button group (expressive)") { ToggleButtonGroupExpressiveSection(g) }
+        gallerySection("Toggle button group (expressive)") { ToggleButtonGroupExpressiveSection2(g) }
 
         gallerySection("Icon buttons (stock)", ::IconButtonsStockSection)
 
         gallerySection("Badges (stock)", ::BadgesStockSection)
 
-        gallerySection("Exposed dropdown (stock)") { ExposedDropdownStockSection(g, modifier) }
+        gallerySection("Exposed dropdown (stock)") { ExposedDropdownStockSection2(g, modifier) }
 
-        gallerySection("Dialog variants (stock)") { DialogVariantsStockSection(g) }
+        gallerySection("Dialog variants (stock)") { DialogVariantsStockSection2(g) }
 
-        gallerySection("Rich tooltip (stock)") { RichTooltipStockSection(g) }
+        gallerySection("Rich tooltip (stock)") { RichTooltipStockSection2(g) }
 
-        gallerySection("Segmented buttons (stock)") { SegmentedButtonsStockSection(g) }
+        gallerySection("Segmented buttons (stock)") { SegmentedButtonsStockSection2(g) }
 
-        gallerySection("Chips (stock, more)") { ChipsStockMoreSection(g, modifier) }
+        gallerySection("Chips (stock, more)") { ChipsStockMoreSection2(g, modifier) }
 
-        gallerySection("Progress (stock)") { ProgressStockSection(g, modifier) }
+        gallerySection("Progress (stock)") { ProgressStockSection2(g, modifier) }
 
-        gallerySection("Navigation rail (stock)") { NavigationRailStockSection(g, modifier) }
+        gallerySection("Navigation rail (stock)") { NavigationRailStockSection2(g, modifier) }
 
         gallerySection("Buttons (stock)", ::ButtonsStockSection)
 
 
-        gallerySection("Cards (stock)") { CardsStockSection(g, modifier) }
+        gallerySection("Cards (stock)") { CardsStockSection2(g, modifier) }
 
         gallerySection("Short navigation bar (stock)", ::ShortNavigationBarStockSection)
 
-        gallerySection("Wide navigation rail (stock)") {
-            WideNavigationRail(
-                state = wideRailState,
-                modifier = Modifier.height(300.dp),
-                header = {
-                    Text(
-                        "Menu",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                },
-            ) {
-                val railExpanded = wideRailState.targetValue == WideNavigationRailValue.Expanded
-                listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
-                    .forEachIndexed { i, (label, icon) ->
-                        WideNavigationRailItem(
-                            selected = wideRailIndex == i,
-                            onClick = { wideRailIndex = i },
-                            icon = { Icon(painterResource(icon), null) },
-                            label = { Text(label) },
-                            railExpanded = railExpanded,
-                        )
-                    }
-            }
-        }
+        gallerySection("Wide navigation rail (stock)") { WideNavigationRailStockSection(g, modifier, wideRailState) }
 
         gallerySection("Dividers (stock)", ::DividersStockSection)
 
         gallerySection("Extended FAB (stock)", ::ExtendedFabStockSection)
 
-        gallerySection("Basic alert dialog (stock)") { BasicAlertDialogStockSection(g) }
+        gallerySection("Basic alert dialog (stock)") { BasicAlertDialogStockSection2(g) }
 
 
-        gallerySection("Adaptive layout (BLOO)") {
-            Text(
-                "${adaptive.mode.label} · ${adaptive.widthDp.toInt()} × ${adaptive.heightDp.toInt()} dp",
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                "Content max ${adaptive.contentMaxWidth.value.toInt()} dp · rail expanded ${adaptive.railExpanded} · two-pane logs ${adaptive.useTwoPaneLogs}",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-            adaptive.hinge.label?.let {
-                Text("Hinge: $it", style = MaterialTheme.typography.bodySmall, color = colors.primary)
-            }
-            val columns = when (adaptive.mode) {
-                LayoutMode.COMPACT -> 1
-                LayoutMode.MEDIUM -> 2
-                LayoutMode.EXPANDED -> 3
-            }
-            Text(
-                "This block reflows: $columns column(s)",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                repeat(columns) { i ->
-                    Surface(
-                        shape = TileShape,
-                        color = colors.secondaryContainer,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(
-                            "Pane ${i + 1}",
-                            Modifier.padding(12.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSecondaryContainer,
-                        )
-                    }
-                }
-            }
-        }
+        gallerySection("Adaptive layout (BLOO)") { AdaptiveLayoutBlooSection(g, modifier, adaptive) }
 
-        gallerySection("Metric tiles (BLOO)") {
-            val tempColor = rememberTempColor(36.5)
-            val metrics: List<@Composable (Modifier) -> Unit> = listOf(
-                { m ->
-                    MetricTile(
-                        icon = R.drawable.ic_bolt, label = "Voltage", value = "20.02", unit = "V",
-                        footnote = "avg 19.87 · max 20.31", container = colors.surfaceContainerHigh, modifier = m,
-                    )
-                },
-                { m ->
-                    MetricTile(
-                        icon = R.drawable.ic_flash_on, label = "Power", value = "40.1", unit = "W",
-                        footnote = "peak 41.8 W", container = colors.surfaceContainerHigh, modifier = m,
-                    )
-                },
-                { m ->
-                    MetricTile(
-                        icon = R.drawable.ic_thermostat, label = "Temperature", value = "36.5", unit = "°C",
-                        footnote = "warm", container = colors.surfaceContainerHigh, modifier = m,
-                        valueColor = tempColor,
-                    )
-                },
-                { m ->
-                    MetricTile(
-                        icon = R.drawable.ic_battery_full, label = "Capacity", value = "1.24", unit = "Ah",
-                        footnote = "over limit", container = colors.errorContainer, modifier = m, alert = true,
-                    )
-                },
-            )
-            val metricColumns = if (adaptive.mode == LayoutMode.COMPACT) 1 else 2
-            metrics.chunked(metricColumns).forEach { rowItems ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    rowItems.forEach { tile -> Box(Modifier.weight(1f)) { tile(Modifier.fillMaxWidth()) } }
-                    repeat(metricColumns - rowItems.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
+        gallerySection("Metric tiles (BLOO)") { MetricTilesBlooSection(g, modifier, adaptive) }
 
         gallerySection("Press-grow box (BLOO)", ::PressGrowBoxBlooSection)
 
         gallerySection("Relative time + update badge (BLOO)", ::RelativeTimeUpdateBadgeBlooSection)
 
-        gallerySection("Legible text on glass (BLOO)") { LegibleTextOnGlassBlooSection(g, modifier) }
+        gallerySection("Legible text on glass (BLOO)") { LegibleTextOnGlassBlooSection2(g, modifier) }
 
         gallerySection("Meter chart (BLOO)", ::MeterChartBlooSection)
 
 
         gallerySection("Top bar (BLOO)", ::TopBarBlooSection)
 
-        gallerySection("Floating bar (BLOO)") {
-            val destinations = if (adaptive.mode == LayoutMode.COMPACT) {
-                listOf(
-                    "Meter" to R.drawable.ic_bolt,
-                    "Logs" to R.drawable.ic_flag,
-                    "Settings" to R.drawable.ic_more_vert,
-                )
-            } else {
-                listOf(
-                    "Meter" to R.drawable.ic_bolt,
-                    "Lab" to R.drawable.ic_flash_on,
-                    "Logs" to R.drawable.ic_flag,
-                    "Settings" to R.drawable.ic_more_vert,
-                )
-            }
-            Text(
-                if (adaptive.mode == LayoutMode.COMPACT) {
-                    "Horizontal bar · 3 destinations on compact"
-                } else {
-                    "Horizontal bar · 4 destinations + vertical bar from medium up"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-            StudioHorizontalFloatingBar(
-                tabs = destinations,
-                selectedTab = barTab.coerceAtMost(destinations.lastIndex),
-                onSelectTab = { barTab = it },
-                primary = PrimaryAction(
-                    icon = R.drawable.ic_bluetooth_searching,
-                    label = "Scan",
-                    onClick = {},
-                ),
-                showPair = adaptive.isWide,
-                onPair = {},
-            )
-            if (adaptive.isWide) {
-                Row(Modifier.height(320.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    StudioVerticalFloatingBar(
-                        primary = PrimaryAction(
-                            icon = R.drawable.ic_fiber_manual_record,
-                            label = "Record",
-                            onClick = {},
-                        ),
-                        showPair = true,
-                        onPair = {},
-                        onShowShortcuts = { showShortcuts = true },
-                    )
-                    Text(
-                        "Vertical bar for medium/expanded windows",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                    )
-                }
-            }
-        }
+        gallerySection("Floating bar (BLOO)") { FloatingBarBlooSection(g, modifier, adaptive) }
 
-        gallerySection("Keyboard shortcuts (BLOO)") { KeyboardShortcutsBlooSection(g) }
+        gallerySection("Keyboard shortcuts (BLOO)") { KeyboardShortcutsBlooSection2(g) }
 
-        gallerySection("Motion entrance (BLOO)") { MotionEntranceBlooSection(g, modifier) }
+        gallerySection("Motion entrance (BLOO)") { MotionEntranceBlooSection2(g, modifier) }
 
-        gallerySection("Cascade (BLOO)") {
-            val cascade = remember { newCascade { cascadeProgress.value } }
-            CompositionLocalProvider(LocalCascade provides cascade) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(4) { i ->
-                        Surface(
-                            shape = TileShape,
-                            color = colors.tertiaryContainer,
-                            modifier = Modifier.fillMaxWidth().cascadeItem(),
-                        ) {
-                            Text(
-                                "Cascade ${i + 1}",
-                                Modifier.padding(12.dp),
-                                color = colors.onTertiaryContainer,
-                            )
-                        }
-                    }
-                }
-            }
-            MorphButton(
-                onClick = {
-                    cascadeScope.launch {
-                        cascadeProgress.snapTo(0f)
-                        cascadeProgress.animateTo(1f, tween(Timing.GLIDE))
-                    }
-                },
-            ) { Text("Replay cascade") }
-        }
+        gallerySection("Cascade (BLOO)") { CascadeBlooSection(g, modifier, cascadeProgress, cascadeScope) }
 
         gallerySection("Accessibility (BLOO)", ::AccessibilityBlooSection)
 
 
-        gallerySection("Tilt (BLOO)") { TiltBlooSection(g, modifier) }
+        gallerySection("Tilt (BLOO)") { TiltBlooSection2(g, modifier) }
 
-        gallerySection("Toasts pile (BLOO)") { ToastsPileBlooSection(g, onToast) }
+        gallerySection("Toasts pile (BLOO)") { ToastsPileBlooSection2(g, onToast) }
 
 
-        gallerySection("Device sheet (BLOO)") { DeviceSheetBlooSection(g) }
+        gallerySection("Device sheet (BLOO)") { DeviceSheetBlooSection2(g) }
 
-        gallerySection("Liquid glass surface (BLOO)") { LiquidGlassSurfaceBlooSection(g, modifier) }
+        gallerySection("Liquid glass surface (BLOO)") { LiquidGlassSurfaceBlooSection2(g, modifier) }
 
 
         gallerySection("Bottom app bar (stock)", ::BottomAppBarStockSection)
@@ -1136,19 +944,19 @@ fun ComponentsGalleryScreen(
 
         gallerySection("FAB sizes (stock)", ::FabSizesStockSection)
 
-        gallerySection("Icon button matrix (stock)") { IconButtonMatrixStockSection(g) }
+        gallerySection("Icon button matrix (stock)") { IconButtonMatrixStockSection2(g) }
 
         gallerySection("Chip matrix (stock)", ::ChipMatrixStockSection)
 
-        gallerySection("Toggle buttons (stock)") { ToggleButtonsStockSection(g) }
+        gallerySection("Toggle buttons (stock)") { ToggleButtonsStockSection2(g) }
 
         gallerySection("Top app bars (stock variants)", ::TopAppBarsStockVariantsSection)
 
-        gallerySection("Tabs (stock variants)") { TabsStockVariantsSection(g) }
+        gallerySection("Tabs (stock variants)") { TabsStockVariantsSection2(g) }
 
         gallerySection("Drawer variants (stock)", ::DrawerVariantsStockSection)
 
-        gallerySection("Text fields (stock)") { TextFieldsStockSection(g, modifier) }
+        gallerySection("Text fields (stock)") { TextFieldsStockSection2(g, modifier) }
 
         gallerySection("Tri-state + drag handle (stock)", ::TriStateDragHandleStockSection)
 
@@ -1163,7 +971,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Modal wide navigation rail (stock)", ::ModalWideNavigationRailStockSection)
 
-        gallerySection("Menu item variants (stock)") { MenuItemVariantsStockSection(g) }
+        gallerySection("Menu item variants (stock)") { MenuItemVariantsStockSection2(g) }
 
         gallerySection("Bottom sheet scaffold (stock)", ::BottomSheetScaffoldStockSection)
 
@@ -1171,26 +979,26 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Date range picker (stock)", ::DateRangePickerStockSection)
 
-        gallerySection("Scrollable tab rows (stock)") { ScrollableTabRowsStockSection(g) }
+        gallerySection("Scrollable tab rows (stock)") { ScrollableTabRowsStockSection2(g) }
 
 
-        gallerySection("FAB menu + toggle (stock expressive)") { FabMenuToggleStockExpressiveSection(g) }
+        gallerySection("FAB menu + toggle (stock expressive)") { FabMenuToggleStockExpressiveSection2(g) }
 
         gallerySection("Segmented list items (stock)", ::SegmentedListItemsStockSection)
 
-        gallerySection("Scrim (stock)") { ScrimStockSection(g, modifier) }
+        gallerySection("Scrim (stock)") { ScrimStockSection2(g, modifier) }
 
         gallerySection("Expanded search bar (stock)", ::ExpandedSearchBarStockSection)
 
 
-        gallerySection("App bar row + column (expressive)") { AppBarRowColumnExpressiveSection(g) }
+        gallerySection("App bar row + column (expressive)") { AppBarRowColumnExpressiveSection2(g) }
 
 
-        gallerySection("Empty & error states (BLOO)") { EmptyErrorStatesBlooSection(g, onToast) }
+        gallerySection("Empty & error states (BLOO)") { EmptyErrorStatesBlooSection2(g, onToast) }
 
-        gallerySection("Settings group (BLOO)") { SettingsGroupBlooSection(g, onToast) }
+        gallerySection("Settings group (BLOO)") { SettingsGroupBlooSection2(g, onToast) }
 
-        gallerySection("Chat bubbles (BLOO)") { ChatBubblesBlooSection(g) }
+        gallerySection("Chat bubbles (BLOO)") { ChatBubblesBlooSection2(g) }
 
         gallerySection("Data table (BLOO)", ::DataTableBlooSection)
 
@@ -1201,21 +1009,21 @@ fun ComponentsGalleryScreen(
         gallerySection("Gauge + sparkline (BLOO)", ::GaugeSparklineBlooSection)
 
 
-        gallerySection("Notices (BLOO)") { NoticesBlooSection(g, onToast) }
+        gallerySection("Notices (BLOO)") { NoticesBlooSection2(g, onToast) }
 
-        gallerySection("Stat cards (BLOO)") { StatCardsBlooSection(g, modifier) }
+        gallerySection("Stat cards (BLOO)") { StatCardsBlooSection2(g, modifier) }
 
-        gallerySection("Quantity stepper (BLOO)") { QuantityStepperBlooSection(g) }
+        gallerySection("Quantity stepper (BLOO)") { QuantityStepperBlooSection2(g) }
 
-        gallerySection("PIN input (BLOO)") { PinInputBlooSection(g, onToast) }
+        gallerySection("PIN input (BLOO)") { PinInputBlooSection2(g, onToast) }
 
         gallerySection("Rating (BLOO)", ::RatingBlooSection)
 
-        gallerySection("Media player (BLOO)") { MediaPlayerBlooSection(g) }
+        gallerySection("Media player (BLOO)") { MediaPlayerBlooSection2(g) }
 
-        gallerySection("Onboarding pager (BLOO)") { OnboardingPagerBlooSection(g, onToast) }
+        gallerySection("Onboarding pager (BLOO)") { OnboardingPagerBlooSection2(g, onToast) }
 
-        gallerySection("Code block (BLOO)") { CodeBlockBlooSection(g, onToast) }
+        gallerySection("Code block (BLOO)") { CodeBlockBlooSection2(g, onToast) }
 
 
         gallerySection("Map + popup (BLOO)", ::MapPopupBlooSection)
@@ -1224,7 +1032,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Calendar heatmap (BLOO)", ::CalendarHeatmapBlooSection)
 
-        gallerySection("Avatar header (BLOO)") { AvatarHeaderBlooSection(g, onToast) }
+        gallerySection("Avatar header (BLOO)") { AvatarHeaderBlooSection2(g, onToast) }
 
 
 
@@ -1233,103 +1041,95 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Charts (BLOO)", ::ChartsBlooSection)
 
-        gallerySection("Avatar stack + file row (BLOO)") { AvatarStackFileRowBlooSection(g, onToast) }
+        gallerySection("Avatar stack + file row (BLOO)") { AvatarStackFileRowBlooSection2(g, onToast) }
 
-        gallerySection("Detail rows + breadcrumbs (BLOO)") { DetailRowsBreadcrumbsBlooSection(g, onToast) }
+        gallerySection("Detail rows + breadcrumbs (BLOO)") { DetailRowsBreadcrumbsBlooSection2(g, onToast) }
 
-        gallerySection("Checklist (BLOO)") { ChecklistBlooSection(g) }
+        gallerySection("Checklist (BLOO)") { ChecklistBlooSection2(g) }
 
-        gallerySection("Password + chat input (BLOO)") { PasswordChatInputBlooSection(g, onToast) }
+        gallerySection("Password + chat input (BLOO)") { PasswordChatInputBlooSection2(g, onToast) }
 
         gallerySection("Expandable card (BLOO)", ::ExpandableCardBlooSection)
 
-        gallerySection("Feed rows (BLOO)") { FeedRowsBlooSection(g, onToast) }
+        gallerySection("Feed rows (BLOO)") { FeedRowsBlooSection2(g, onToast) }
 
-        gallerySection("Poll (BLOO)") { PollBlooSection(g, onToast) }
+        gallerySection("Poll (BLOO)") { PollBlooSection2(g, onToast) }
 
         gallerySection("Live indicators (BLOO)", ::LiveIndicatorsBlooSection)
 
         gallerySection("Date navigator (BLOO)", ::DateNavigatorBlooSection)
 
-        gallerySection("Command palette (BLOO)") { CommandPaletteBlooSection(g) }
+        gallerySection("Command palette (BLOO)") { CommandPaletteBlooSection2(g) }
 
-        gallerySection("Plans + order (BLOO)") { PlansOrderBlooSection(g, modifier, onToast) }
+        gallerySection("Plans + order (BLOO)") { PlansOrderBlooSection2(g, modifier, onToast) }
 
-        gallerySection("Sign-in + permission (BLOO)") { SignInPermissionBlooSection(g, onToast) }
+        gallerySection("Sign-in + permission (BLOO)") { SignInPermissionBlooSection2(g, onToast) }
 
         gallerySection("Number pad + swatches (BLOO)", ::NumberPadSwatchesBlooSection)
 
-        gallerySection("Timer + carousel (BLOO)") { TimerCarouselBlooSection(g, modifier) }
+        gallerySection("Timer + carousel (BLOO)") { TimerCarouselBlooSection2(g, modifier) }
 
-        gallerySection("Hold to confirm + success (BLOO)") { HoldToConfirmSuccessBlooSection(g, onToast) }
+        gallerySection("Hold to confirm + success (BLOO)") { HoldToConfirmSuccessBlooSection2(g, onToast) }
 
-        gallerySection("Selection bar + photo grid (BLOO)") { SelectionBarPhotoGridBlooSection(g, onToast) }
+        gallerySection("Selection bar + photo grid (BLOO)") { SelectionBarPhotoGridBlooSection2(g, onToast) }
 
-        gallerySection("Call controls (BLOO)") { CallControlsBlooSection(g, onToast) }
+        gallerySection("Call controls (BLOO)") { CallControlsBlooSection2(g, onToast) }
 
         gallerySection("Ticket + segmented progress (BLOO)", ::TicketSegmentedProgressBlooSection)
 
-        gallerySection("Sticky headers + collapsing panel (BLOO)") { StickyHeadersCollapsingPanelBlooSection(g, onToast) }
+        gallerySection("Sticky headers + collapsing panel (BLOO)") { StickyHeadersCollapsingPanelBlooSection2(g, onToast) }
 
-        gallerySection("Vote + share (BLOO)") { VoteShareBlooSection(g, onToast) }
+        gallerySection("Vote + share (BLOO)") { VoteShareBlooSection2(g, onToast) }
 
-        gallerySection("Copyable + typing + loading (BLOO)") { CopyableTypingLoadingBlooSection(g, onToast) }
+        gallerySection("Copyable + typing + loading (BLOO)") { CopyableTypingLoadingBlooSection2(g, onToast) }
 
         gallerySection("Comparison table (BLOO)", ::ComparisonTableBlooSection)
 
-        gallerySection("Section header + reactions (BLOO)") {
-            SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
-            Spacer(Modifier.height(6.dp))
-            ReactionRow(
-                reactions = listOf(Reaction("👍", 12), Reaction("🔥", 4), Reaction("🤯", 1)),
-                myReaction = myReaction,
-                onToggle = { myReaction = if (myReaction == it) null else it },
-            )
-        }
+        gallerySection("Section header + reactions (BLOO)") { SectionHeaderReactionsBlooSection(g, onToast) }
 
         gallerySection("Presence avatars (BLOO)", ::PresenceAvatarsBlooSection)
 
         gallerySection("Swipe tabs (BLOO)", ::SwipeTabsBlooSection)
 
-        gallerySection("Progress dialog + update (BLOO)") { ProgressDialogUpdateBlooSection(g, onToast) }
+        gallerySection("Progress dialog + update (BLOO)") { ProgressDialogUpdateBlooSection2(g, onToast) }
 
-        gallerySection("Search highlight (BLOO)") { SearchHighlightBlooSection(g) }
+        gallerySection("Search highlight (BLOO)") { SearchHighlightBlooSection2(g) }
 
         gallerySection("Chat rows (BLOO)", ::ChatRowsBlooSection)
 
-        gallerySection("Transfers (BLOO)") { TransfersBlooSection(g, onToast) }
+        gallerySection("Transfers (BLOO)") { TransfersBlooSection2(g, onToast) }
 
-        gallerySection("Stories + pill tabs (BLOO)") { StoriesPillTabsBlooSection(g, onToast) }
+        gallerySection("Stories + pill tabs (BLOO)") { StoriesPillTabsBlooSection2(g, onToast) }
 
-        gallerySection("Collapsing hero + countdown (BLOO)") { CollapsingHeroCountdownBlooSection(g) }
+        gallerySection("Collapsing hero + countdown (BLOO)") { CollapsingHeroCountdownBlooSection2(g) }
 
         gallerySection("Language rows (BLOO)", ::LanguageRowsBlooSection)
 
         gallerySection("Inline edit (BLOO)", ::InlineEditBlooSection)
 
-        gallerySection("Camera viewfinder (BLOO)") { CameraViewfinderBlooSection(g, onToast) }
+        gallerySection("Camera viewfinder (BLOO)") { CameraViewfinderBlooSection2(g, onToast) }
 
-        gallerySection("Media: audio + video (BLOO)") { MediaAudioVideoBlooSection(g, onToast) }
+        gallerySection("Media: audio + video (BLOO)") { MediaAudioVideoBlooSection2(g, onToast) }
 
         gallerySection("Pull quote (BLOO)", ::PullQuoteBlooSection)
 
         gallerySection("Emoji picker (BLOO)", ::EmojiPickerBlooSection)
 
-        gallerySection("Pagination (BLOO)") { PaginationBlooSection(g) }
+        gallerySection("Pagination (BLOO)") { PaginationBlooSection2(g) }
 
         gallerySection("Searchable settings (BLOO)", ::SearchableSettingsBlooSection)
 
-        gallerySection("Toggle group (BLOO)") { ToggleGroupBlooSection(g) }
+        gallerySection("Toggle group (BLOO)") { ToggleGroupBlooSection2(g) }
 
         gallerySection("Vertical stepper + contents (BLOO)", ::VerticalStepperContentsBlooSection)
 
-        gallerySection("Thumbnails + tag cloud + avatar (BLOO)") { ThumbnailsTagCloudAvatarBlooSection(g, onToast) }
+        gallerySection("Thumbnails + tag cloud + avatar (BLOO)") { ThumbnailsTagCloudAvatarBlooSection2(g, onToast) }
 
         gallerySection("Banner carousel (BLOO)", ::BannerCarouselBlooSection)
 
-        gallerySection("Search history (BLOO)") { SearchHistoryBlooSection(g, onToast) }
+        gallerySection("Search history (BLOO)") { SearchHistoryBlooSection2(g, onToast) }
 
-        gallerySection("Success screen (BLOO)") { SuccessScreenBlooSection(g, onToast) }
+        gallerySection("Success screen (BLOO)") { SuccessScreenBlooSection2(g, onToast) }
 
         gallerySection("Diff block (BLOO)", ::DiffBlockBlooSection)
 
@@ -1341,7 +1141,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Month calendar (BLOO)", ::MonthCalendarBlooSection)
 
-        gallerySection("Wallet card (BLOO)") { WalletCardBlooSection(g) }
+        gallerySection("Wallet card (BLOO)") { WalletCardBlooSection2(g) }
 
         gallerySection("Image pager (BLOO)", ::ImagePagerBlooSection)
 
@@ -1349,50 +1149,41 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Compass + battery (BLOO)", ::CompassBatteryBlooSection)
 
-        gallerySection("Connection card (BLOO)") { ConnectionCardBlooSection(g, onToast) }
+        gallerySection("Connection card (BLOO)") { ConnectionCardBlooSection2(g, onToast) }
 
-        gallerySection("Weather + album (BLOO)") { WeatherAlbumBlooSection(g, modifier, onToast) }
+        gallerySection("Weather + album (BLOO)") { WeatherAlbumBlooSection2(g, modifier, onToast) }
 
         gallerySection("Achievements + quest (BLOO)", ::AchievementsQuestBlooSection)
 
-        gallerySection("Kanban board (BLOO)") { KanbanBoardBlooSection(g, onToast) }
+        gallerySection("Kanban board (BLOO)") { KanbanBoardBlooSection2(g, onToast) }
 
         gallerySection("Chat separators + events (BLOO)", ::ChatSeparatorsEventsBlooSection)
 
-        gallerySection("Profile cover + themes (BLOO)") { ProfileCoverThemesBlooSection(g, onToast) }
+        gallerySection("Profile cover + themes (BLOO)") { ProfileCoverThemesBlooSection2(g, onToast) }
 
         gallerySection("Activity rings + progress (BLOO)", ::ActivityRingsProgressBlooSection)
 
-        gallerySection("Wizard card (BLOO)") { WizardCardBlooSection(g, onToast) }
+        gallerySection("Wizard card (BLOO)") { WizardCardBlooSection2(g, onToast) }
 
         gallerySection("Reorderable list (BLOO)", ::ReorderableListBlooSection)
 
-        gallerySection("Typography specimen (BLOO)") { TypographySpecimenBlooSection(g) }
+        gallerySection("Typography specimen (BLOO)") { TypographySpecimenBlooSection2(g) }
 
         gallerySection("Surface levels (BLOO)", ::SurfaceLevelsBlooSection)
 
-        gallerySection("Icon grid (BLOO)") { IconGridBlooSection(g, modifier) }
+        gallerySection("Icon grid (BLOO)") { IconGridBlooSection2(g, modifier) }
 
         gallerySection("Signature pad (BLOO)", ::SignaturePadBlooSection)
 
-        gallerySection("Marquee + divider (BLOO)") { MarqueeDividerBlooSection(g) }
+        gallerySection("Marquee + divider (BLOO)") { MarqueeDividerBlooSection2(g) }
 
-        gallerySection("Call grid (BLOO)") { CallGridBlooSection(g) }
+        gallerySection("Call grid (BLOO)") { CallGridBlooSection2(g) }
 
         gallerySection("Music queue (BLOO)", ::MusicQueueBlooSection)
 
         gallerySection("Zoomable image (BLOO)", ::ZoomableImageBlooSection)
 
-        gallerySection("Coach mark + NPS (BLOO)") {
-            CoachMark(
-                title = "New: the style FAB",
-                message = "The FAB at the bottom right filters the gallery by component style.",
-                onDismiss = { onToast("Got it") },
-                onSkip = { onToast("Skipped") },
-            )
-            Spacer(Modifier.height(10.dp))
-            NpsScale(selected = nps, onSelect = { nps = it })
-        }
+        gallerySection("Coach mark + NPS (BLOO)") { CoachMarkNpsBlooSection(g, onToast) }
 
         gallerySection("Survey (BLOO)", ::SurveyBlooSection)
 
@@ -1402,13 +1193,13 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Ad banner (BLOO)", ::AdBannerBlooSection)
 
-        gallerySection("Split pane (BLOO)") { SplitPaneBlooSection(g, modifier) }
+        gallerySection("Split pane (BLOO)") { SplitPaneBlooSection2(g, modifier) }
 
         gallerySection("Trim bar (BLOO)", ::TrimBarBlooSection)
 
-        gallerySection("Trend + recorder (BLOO)") { TrendRecorderBlooSection(g) }
+        gallerySection("Trend + recorder (BLOO)") { TrendRecorderBlooSection2(g) }
 
-        gallerySection("Player (BLOO)") { PlayerBlooSection(g) }
+        gallerySection("Player (BLOO)") { PlayerBlooSection2(g) }
 
         gallerySection("Hue slider + weather strip (BLOO)", ::HueSliderWeatherStripBlooSection)
 
@@ -1428,19 +1219,19 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Vertical timeline (BLOO)", ::VerticalTimelineBlooSection)
 
-        gallerySection("OTP + inbox (BLOO)") { OtpInboxBlooSection(g, modifier) }
+        gallerySection("OTP + inbox (BLOO)") { OtpInboxBlooSection2(g, modifier) }
 
         gallerySection("Stopwatch + transfer (BLOO)", ::StopwatchTransferBlooSection)
 
         gallerySection("Swatches + segments (BLOO)", ::SwatchesSegmentsBlooSection)
 
-        gallerySection("FAQ + metrics (BLOO)") { FaqMetricsBlooSection(g) }
+        gallerySection("FAQ + metrics (BLOO)") { FaqMetricsBlooSection2(g) }
 
         gallerySection("Tags (BLOO)", ::TagsBlooSection)
 
-        gallerySection("Credit card (BLOO)") { CreditCardBlooSection(g) }
+        gallerySection("Credit card (BLOO)") { CreditCardBlooSection2(g) }
 
-        gallerySection("Pagination, page numbers (BLOO)") { PaginationPageNumbersBlooSection(g) }
+        gallerySection("Pagination, page numbers (BLOO)") { PaginationPageNumbersBlooSection2(g) }
 
         gallerySection("Avatars + breadcrumbs (BLOO)", ::AvatarsBreadcrumbsBlooSection)
 
@@ -1450,13 +1241,13 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Password strength (BLOO)", ::PasswordStrengthBlooSection)
 
-        gallerySection("Payment fields (BLOO)") { PaymentFieldsBlooSection(g) }
+        gallerySection("Payment fields (BLOO)") { PaymentFieldsBlooSection2(g) }
 
-        gallerySection("Coupon (BLOO)") { CouponBlooSection(g) }
+        gallerySection("Coupon (BLOO)") { CouponBlooSection2(g) }
 
-        gallerySection("Numeric stepper (BLOO)") { NumericStepperBlooSection(g) }
+        gallerySection("Numeric stepper (BLOO)") { NumericStepperBlooSection2(g) }
 
-        gallerySection("Filter chips (BLOO)") { FilterChipsBlooSection(g) }
+        gallerySection("Filter chips (BLOO)") { FilterChipsBlooSection2(g) }
 
         gallerySection("Stacked bar (BLOO)", ::StackedBarBlooSection)
 
@@ -1522,17 +1313,17 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Time slots (BLOO)", ::TimeSlotsBlooSection)
 
-        gallerySection("Milestones (BLOO)") { MilestonesBlooSection(g) }
+        gallerySection("Milestones (BLOO)") { MilestonesBlooSection2(g) }
 
         gallerySection("Severity banners (BLOO)", ::SeverityBannersBlooSection)
 
         gallerySection("Storage + agenda (BLOO)", ::StorageAgendaBlooSection)
 
-        gallerySection("Empty state (BLOO)") { EmptyStateBlooSection(g) }
+        gallerySection("Empty state (BLOO)") { EmptyStateBlooSection2(g) }
 
-        gallerySection("Redaction + reading (BLOO)") { RedactionReadingBlooSection(g) }
+        gallerySection("Redaction + reading (BLOO)") { RedactionReadingBlooSection2(g) }
 
-        gallerySection("Ops summary (BLOO)") { OpsSummaryBlooSection(g) }
+        gallerySection("Ops summary (BLOO)") { OpsSummaryBlooSection2(g) }
 
         gallerySection("Cycle + ETA (BLOO)", ::CycleEtaBlooSection)
 
@@ -1558,7 +1349,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Roman + temp (BLOO)", ::RomanTempBlooSection)
 
-        gallerySection("Ellipsis + rank (BLOO)") { EllipsisRankBlooSection(g) }
+        gallerySection("Ellipsis + rank (BLOO)") { EllipsisRankBlooSection2(g) }
 
         gallerySection("ID + pace (BLOO)", ::IdPaceBlooSection)
 
@@ -1614,7 +1405,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("1RM (BLOO)", ::RmBlooSection)
 
-        gallerySection("Subscription + tags (BLOO)") { SubscriptionTagsBlooSection(g) }
+        gallerySection("Subscription + tags (BLOO)") { SubscriptionTagsBlooSection2(g) }
 
         gallerySection("Charge + waitlist (BLOO)", ::ChargeWaitlistBlooSection)
 
@@ -1624,11 +1415,11 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Category sums (BLOO)", ::CategorySumsBlooSection)
 
-        gallerySection("Text stats (BLOO)") { TextStatsBlooSection(g) }
+        gallerySection("Text stats (BLOO)") { TextStatsBlooSection2(g) }
 
         gallerySection("Recipe + carbon (BLOO)", ::RecipeCarbonBlooSection)
 
-        gallerySection("Truncate + dose (BLOO)") { TruncateDoseBlooSection(g) }
+        gallerySection("Truncate + dose (BLOO)") { TruncateDoseBlooSection2(g) }
 
         gallerySection("Latency + chunks (BLOO)", ::LatencyChunksBlooSection)
 
@@ -4349,6 +4140,8 @@ private fun TimeSlotsBlooSection() {
 
 @Stable
 class GalleryState {
+    var nps by mutableStateOf<Int?>(null)
+    var myReaction by mutableStateOf<String?>(null)
     var glassOn by mutableStateOf(true)
     var fabState by mutableIntStateOf(0)
     var switchA by mutableStateOf(true)
@@ -6300,5 +6093,826 @@ private fun TextStatsBlooSection(g: GalleryState) {
 private fun TruncateDoseBlooSection(g: GalleryState) {
     var text by g::text
             TruncateDoseCard(text = "Take with food and water after breakfast for best results.", startHour = 8, timesPerDay = 3)
+        
+}
+
+@Composable
+private fun FabsTapTheFabToCyclePairRecordStopSection2(g: GalleryState) {
+ FabsTapTheFabToCyclePairRecordStopSection(g) 
+}
+
+@Composable
+private fun SwitchesSliderSection2(g: GalleryState, modifier: Modifier) {
+ SwitchesSliderSection(g, modifier) 
+}
+
+@Composable
+private fun TextFieldSection2(g: GalleryState, modifier: Modifier) {
+ TextFieldSection(g, modifier) 
+}
+
+@Composable
+private fun SegmentedPressgrowthgroupSection2(g: GalleryState) {
+ SegmentedPressgrowthgroupSection(g) 
+}
+
+@Composable
+private fun SplitButtonMenuSection2(g: GalleryState) {
+ SplitButtonMenuSection(g) 
+}
+
+@Composable
+private fun TabsStockInPageSubNavigationSection2(g: GalleryState) {
+ TabsStockInPageSubNavigationSection(g) 
+}
+
+@Composable
+private fun RangeSliderStockSection2(g: GalleryState, modifier: Modifier) {
+ RangeSliderStockSection(g, modifier) 
+}
+
+@Composable
+private fun DialogSheetSection2(g: GalleryState) {
+ DialogSheetSection(g) 
+}
+
+@Composable
+private fun SelectionStockCheckboxRadioSection2(g: GalleryState) {
+ SelectionStockCheckboxRadioSection(g) 
+}
+
+@Composable
+private fun PickersStockDateTimeSection(g: GalleryState, dateState: DatePickerState, timeState: TimePickerState) {
+    val colors = MaterialTheme.colorScheme
+    var showTime by g::showTime
+    var showDate by g::showDate
+    var text by g::text
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MorphButton(onClick = { showDate = true }) { Text("Date") }
+                MorphButton(
+                    onClick = { showTime = true },
+                    containerColor = colors.secondaryContainer,
+                    contentColor = colors.onSecondaryContainer,
+                ) { Text("Time") }
+            }
+            val dateText = dateState.selectedDateMillis?.let { ms ->
+                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }.format(java.util.Date(ms))
+            } ?: "none picked"
+            Text("Date: $dateText", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text("Time: %02d:%02d".format(timeState.hour, timeState.minute), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        
+}
+
+@Composable
+private fun ToastAppToaststateSection2(g: GalleryState, onToast: (String) -> Unit) {
+ ToastAppToaststateSection(g, onToast) 
+}
+
+@Composable
+private fun FabMenuCustomPatternSection2(g: GalleryState, onToast: (String) -> Unit) {
+ FabMenuCustomPatternSection(g, onToast) 
+}
+
+@Composable
+private fun StandaloneMenuSection2(g: GalleryState, onToast: (String) -> Unit) {
+ StandaloneMenuSection(g, onToast) 
+}
+
+@Composable
+private fun NavigationDrawerStockSection2(g: GalleryState) {
+ NavigationDrawerStockSection(g) 
+}
+
+@Composable
+private fun ListItemsAnimatedDeleteSection2(g: GalleryState, modifier: Modifier) {
+ ListItemsAnimatedDeleteSection(g, modifier) 
+}
+
+@Composable
+private fun RollingNumberRevealTextSection2(g: GalleryState) {
+ RollingNumberRevealTextSection(g) 
+}
+
+@Composable
+private fun GlassCardShellSection2(g: GalleryState, modifier: Modifier) {
+ GlassCardShellSection(g, modifier) 
+}
+
+@Composable
+private fun AppBarsStockSection2(g: GalleryState) {
+ AppBarsStockSection(g) 
+}
+
+@Composable
+private fun SearchBarStockSection2(g: GalleryState, modifier: Modifier) {
+ SearchBarStockSection(g, modifier) 
+}
+
+@Composable
+private fun ToggleButtonGroupExpressiveSection2(g: GalleryState) {
+ ToggleButtonGroupExpressiveSection(g) 
+}
+
+@Composable
+private fun ExposedDropdownStockSection2(g: GalleryState, modifier: Modifier) {
+ ExposedDropdownStockSection(g, modifier) 
+}
+
+@Composable
+private fun DialogVariantsStockSection2(g: GalleryState) {
+ DialogVariantsStockSection(g) 
+}
+
+@Composable
+private fun RichTooltipStockSection2(g: GalleryState) {
+ RichTooltipStockSection(g) 
+}
+
+@Composable
+private fun SegmentedButtonsStockSection2(g: GalleryState) {
+ SegmentedButtonsStockSection(g) 
+}
+
+@Composable
+private fun ChipsStockMoreSection2(g: GalleryState, modifier: Modifier) {
+ ChipsStockMoreSection(g, modifier) 
+}
+
+@Composable
+private fun ProgressStockSection2(g: GalleryState, modifier: Modifier) {
+ ProgressStockSection(g, modifier) 
+}
+
+@Composable
+private fun NavigationRailStockSection2(g: GalleryState, modifier: Modifier) {
+ NavigationRailStockSection(g, modifier) 
+}
+
+@Composable
+private fun CardsStockSection2(g: GalleryState, modifier: Modifier) {
+ CardsStockSection(g, modifier) 
+}
+
+@Composable
+private fun WideNavigationRailStockSection(g: GalleryState, modifier: Modifier, wideRailState: WideNavigationRailState) {
+    var wideRailIndex by g::wideRailIndex
+            WideNavigationRail(
+                state = wideRailState,
+                modifier = Modifier.height(300.dp),
+                header = {
+                    Text(
+                        "Menu",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                },
+            ) {
+                val railExpanded = wideRailState.targetValue == WideNavigationRailValue.Expanded
+                listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
+                    .forEachIndexed { i, (label, icon) ->
+                        WideNavigationRailItem(
+                            selected = wideRailIndex == i,
+                            onClick = { wideRailIndex = i },
+                            icon = { Icon(painterResource(icon), null) },
+                            label = { Text(label) },
+                            railExpanded = railExpanded,
+                        )
+                    }
+            }
+        
+}
+
+@Composable
+private fun BasicAlertDialogStockSection2(g: GalleryState) {
+ BasicAlertDialogStockSection(g) 
+}
+
+@Composable
+private fun LegibleTextOnGlassBlooSection2(g: GalleryState, modifier: Modifier) {
+ LegibleTextOnGlassBlooSection(g, modifier) 
+}
+
+@Composable
+private fun KeyboardShortcutsBlooSection2(g: GalleryState) {
+ KeyboardShortcutsBlooSection(g) 
+}
+
+@Composable
+private fun MotionEntranceBlooSection2(g: GalleryState, modifier: Modifier) {
+ MotionEntranceBlooSection(g, modifier) 
+}
+
+@Composable
+private fun TiltBlooSection2(g: GalleryState, modifier: Modifier) {
+ TiltBlooSection(g, modifier) 
+}
+
+@Composable
+private fun ToastsPileBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ ToastsPileBlooSection(g, onToast) 
+}
+
+@Composable
+private fun DeviceSheetBlooSection2(g: GalleryState) {
+ DeviceSheetBlooSection(g) 
+}
+
+@Composable
+private fun LiquidGlassSurfaceBlooSection2(g: GalleryState, modifier: Modifier) {
+ LiquidGlassSurfaceBlooSection(g, modifier) 
+}
+
+@Composable
+private fun IconButtonMatrixStockSection2(g: GalleryState) {
+ IconButtonMatrixStockSection(g) 
+}
+
+@Composable
+private fun ToggleButtonsStockSection2(g: GalleryState) {
+ ToggleButtonsStockSection(g) 
+}
+
+@Composable
+private fun TabsStockVariantsSection2(g: GalleryState) {
+ TabsStockVariantsSection(g) 
+}
+
+@Composable
+private fun TextFieldsStockSection2(g: GalleryState, modifier: Modifier) {
+ TextFieldsStockSection(g, modifier) 
+}
+
+@Composable
+private fun MenuItemVariantsStockSection2(g: GalleryState) {
+ MenuItemVariantsStockSection(g) 
+}
+
+@Composable
+private fun ScrollableTabRowsStockSection2(g: GalleryState) {
+ ScrollableTabRowsStockSection(g) 
+}
+
+@Composable
+private fun FabMenuToggleStockExpressiveSection2(g: GalleryState) {
+ FabMenuToggleStockExpressiveSection(g) 
+}
+
+@Composable
+private fun ScrimStockSection2(g: GalleryState, modifier: Modifier) {
+ ScrimStockSection(g, modifier) 
+}
+
+@Composable
+private fun AppBarRowColumnExpressiveSection2(g: GalleryState) {
+ AppBarRowColumnExpressiveSection(g) 
+}
+
+@Composable
+private fun EmptyErrorStatesBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ EmptyErrorStatesBlooSection(g, onToast) 
+}
+
+@Composable
+private fun SettingsGroupBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ SettingsGroupBlooSection(g, onToast) 
+}
+
+@Composable
+private fun ChatBubblesBlooSection2(g: GalleryState) {
+ ChatBubblesBlooSection(g) 
+}
+
+@Composable
+private fun NoticesBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ NoticesBlooSection(g, onToast) 
+}
+
+@Composable
+private fun StatCardsBlooSection2(g: GalleryState, modifier: Modifier) {
+ StatCardsBlooSection(g, modifier) 
+}
+
+@Composable
+private fun QuantityStepperBlooSection2(g: GalleryState) {
+ QuantityStepperBlooSection(g) 
+}
+
+@Composable
+private fun PinInputBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ PinInputBlooSection(g, onToast) 
+}
+
+@Composable
+private fun MediaPlayerBlooSection2(g: GalleryState) {
+ MediaPlayerBlooSection(g) 
+}
+
+@Composable
+private fun OnboardingPagerBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ OnboardingPagerBlooSection(g, onToast) 
+}
+
+@Composable
+private fun CodeBlockBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ CodeBlockBlooSection(g, onToast) 
+}
+
+@Composable
+private fun AvatarHeaderBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ AvatarHeaderBlooSection(g, onToast) 
+}
+
+@Composable
+private fun AvatarStackFileRowBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ AvatarStackFileRowBlooSection(g, onToast) 
+}
+
+@Composable
+private fun DetailRowsBreadcrumbsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ DetailRowsBreadcrumbsBlooSection(g, onToast) 
+}
+
+@Composable
+private fun ChecklistBlooSection2(g: GalleryState) {
+ ChecklistBlooSection(g) 
+}
+
+@Composable
+private fun PasswordChatInputBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ PasswordChatInputBlooSection(g, onToast) 
+}
+
+@Composable
+private fun FeedRowsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ FeedRowsBlooSection(g, onToast) 
+}
+
+@Composable
+private fun PollBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ PollBlooSection(g, onToast) 
+}
+
+@Composable
+private fun CommandPaletteBlooSection2(g: GalleryState) {
+ CommandPaletteBlooSection(g) 
+}
+
+@Composable
+private fun PlansOrderBlooSection2(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
+ PlansOrderBlooSection(g, modifier, onToast) 
+}
+
+@Composable
+private fun SignInPermissionBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ SignInPermissionBlooSection(g, onToast) 
+}
+
+@Composable
+private fun TimerCarouselBlooSection2(g: GalleryState, modifier: Modifier) {
+ TimerCarouselBlooSection(g, modifier) 
+}
+
+@Composable
+private fun HoldToConfirmSuccessBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ HoldToConfirmSuccessBlooSection(g, onToast) 
+}
+
+@Composable
+private fun SelectionBarPhotoGridBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ SelectionBarPhotoGridBlooSection(g, onToast) 
+}
+
+@Composable
+private fun CallControlsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ CallControlsBlooSection(g, onToast) 
+}
+
+@Composable
+private fun StickyHeadersCollapsingPanelBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ StickyHeadersCollapsingPanelBlooSection(g, onToast) 
+}
+
+@Composable
+private fun VoteShareBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ VoteShareBlooSection(g, onToast) 
+}
+
+@Composable
+private fun CopyableTypingLoadingBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ CopyableTypingLoadingBlooSection(g, onToast) 
+}
+
+@Composable
+private fun ProgressDialogUpdateBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ ProgressDialogUpdateBlooSection(g, onToast) 
+}
+
+@Composable
+private fun SearchHighlightBlooSection2(g: GalleryState) {
+ SearchHighlightBlooSection(g) 
+}
+
+@Composable
+private fun TransfersBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ TransfersBlooSection(g, onToast) 
+}
+
+@Composable
+private fun StoriesPillTabsBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ StoriesPillTabsBlooSection(g, onToast) 
+}
+
+@Composable
+private fun CollapsingHeroCountdownBlooSection2(g: GalleryState) {
+ CollapsingHeroCountdownBlooSection(g) 
+}
+
+@Composable
+private fun CameraViewfinderBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ CameraViewfinderBlooSection(g, onToast) 
+}
+
+@Composable
+private fun MediaAudioVideoBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ MediaAudioVideoBlooSection(g, onToast) 
+}
+
+@Composable
+private fun PaginationBlooSection2(g: GalleryState) {
+ PaginationBlooSection(g) 
+}
+
+@Composable
+private fun ToggleGroupBlooSection2(g: GalleryState) {
+ ToggleGroupBlooSection(g) 
+}
+
+@Composable
+private fun ThumbnailsTagCloudAvatarBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ ThumbnailsTagCloudAvatarBlooSection(g, onToast) 
+}
+
+@Composable
+private fun SearchHistoryBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ SearchHistoryBlooSection(g, onToast) 
+}
+
+@Composable
+private fun SuccessScreenBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ SuccessScreenBlooSection(g, onToast) 
+}
+
+@Composable
+private fun WalletCardBlooSection2(g: GalleryState) {
+ WalletCardBlooSection(g) 
+}
+
+@Composable
+private fun ConnectionCardBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ ConnectionCardBlooSection(g, onToast) 
+}
+
+@Composable
+private fun WeatherAlbumBlooSection2(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
+ WeatherAlbumBlooSection(g, modifier, onToast) 
+}
+
+@Composable
+private fun KanbanBoardBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ KanbanBoardBlooSection(g, onToast) 
+}
+
+@Composable
+private fun ProfileCoverThemesBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ ProfileCoverThemesBlooSection(g, onToast) 
+}
+
+@Composable
+private fun WizardCardBlooSection2(g: GalleryState, onToast: (String) -> Unit) {
+ WizardCardBlooSection(g, onToast) 
+}
+
+@Composable
+private fun TypographySpecimenBlooSection2(g: GalleryState) {
+ TypographySpecimenBlooSection(g) 
+}
+
+@Composable
+private fun IconGridBlooSection2(g: GalleryState, modifier: Modifier) {
+ IconGridBlooSection(g, modifier) 
+}
+
+@Composable
+private fun MarqueeDividerBlooSection2(g: GalleryState) {
+ MarqueeDividerBlooSection(g) 
+}
+
+@Composable
+private fun CallGridBlooSection2(g: GalleryState) {
+ CallGridBlooSection(g) 
+}
+
+@Composable
+private fun SplitPaneBlooSection2(g: GalleryState, modifier: Modifier) {
+ SplitPaneBlooSection(g, modifier) 
+}
+
+@Composable
+private fun TrendRecorderBlooSection2(g: GalleryState) {
+ TrendRecorderBlooSection(g) 
+}
+
+@Composable
+private fun PlayerBlooSection2(g: GalleryState) {
+ PlayerBlooSection(g) 
+}
+
+@Composable
+private fun OtpInboxBlooSection2(g: GalleryState, modifier: Modifier) {
+ OtpInboxBlooSection(g, modifier) 
+}
+
+@Composable
+private fun FaqMetricsBlooSection2(g: GalleryState) {
+ FaqMetricsBlooSection(g) 
+}
+
+@Composable
+private fun CreditCardBlooSection2(g: GalleryState) {
+ CreditCardBlooSection(g) 
+}
+
+@Composable
+private fun PaginationPageNumbersBlooSection2(g: GalleryState) {
+ PaginationPageNumbersBlooSection(g) 
+}
+
+@Composable
+private fun PaymentFieldsBlooSection2(g: GalleryState) {
+ PaymentFieldsBlooSection(g) 
+}
+
+@Composable
+private fun CouponBlooSection2(g: GalleryState) {
+ CouponBlooSection(g) 
+}
+
+@Composable
+private fun NumericStepperBlooSection2(g: GalleryState) {
+ NumericStepperBlooSection(g) 
+}
+
+@Composable
+private fun FilterChipsBlooSection2(g: GalleryState) {
+ FilterChipsBlooSection(g) 
+}
+
+@Composable
+private fun MilestonesBlooSection2(g: GalleryState) {
+ MilestonesBlooSection(g) 
+}
+
+@Composable
+private fun EmptyStateBlooSection2(g: GalleryState) {
+ EmptyStateBlooSection(g) 
+}
+
+@Composable
+private fun RedactionReadingBlooSection2(g: GalleryState) {
+ RedactionReadingBlooSection(g) 
+}
+
+@Composable
+private fun OpsSummaryBlooSection2(g: GalleryState) {
+ OpsSummaryBlooSection(g) 
+}
+
+@Composable
+private fun EllipsisRankBlooSection2(g: GalleryState) {
+ EllipsisRankBlooSection(g) 
+}
+
+@Composable
+private fun SubscriptionTagsBlooSection2(g: GalleryState) {
+ SubscriptionTagsBlooSection(g) 
+}
+
+@Composable
+private fun TextStatsBlooSection2(g: GalleryState) {
+ TextStatsBlooSection(g) 
+}
+
+@Composable
+private fun TruncateDoseBlooSection2(g: GalleryState) {
+ TruncateDoseBlooSection(g) 
+}
+
+@Composable
+private fun AdaptiveLayoutBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
+    val colors = MaterialTheme.colorScheme
+            Text(
+                "${adaptive.mode.label} · ${adaptive.widthDp.toInt()} × ${adaptive.heightDp.toInt()} dp",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                "Content max ${adaptive.contentMaxWidth.value.toInt()} dp · rail expanded ${adaptive.railExpanded} · two-pane logs ${adaptive.useTwoPaneLogs}",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            adaptive.hinge.label?.let {
+                Text("Hinge: $it", style = MaterialTheme.typography.bodySmall, color = colors.primary)
+            }
+            val columns = when (adaptive.mode) {
+                LayoutMode.COMPACT -> 1
+                LayoutMode.MEDIUM -> 2
+                LayoutMode.EXPANDED -> 3
+            }
+            Text(
+                "This block reflows: $columns column(s)",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                repeat(columns) { i ->
+                    Surface(
+                        shape = TileShape,
+                        color = colors.secondaryContainer,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            "Pane ${i + 1}",
+                            Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+        
+}
+
+@Composable
+private fun MetricTilesBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
+    val colors = MaterialTheme.colorScheme
+            val tempColor = rememberTempColor(36.5)
+            val metrics: List<@Composable (Modifier) -> Unit> = listOf(
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_bolt, label = "Voltage", value = "20.02", unit = "V",
+                        footnote = "avg 19.87 · max 20.31", container = colors.surfaceContainerHigh, modifier = m,
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_flash_on, label = "Power", value = "40.1", unit = "W",
+                        footnote = "peak 41.8 W", container = colors.surfaceContainerHigh, modifier = m,
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_thermostat, label = "Temperature", value = "36.5", unit = "°C",
+                        footnote = "warm", container = colors.surfaceContainerHigh, modifier = m,
+                        valueColor = tempColor,
+                    )
+                },
+                { m ->
+                    MetricTile(
+                        icon = R.drawable.ic_battery_full, label = "Capacity", value = "1.24", unit = "Ah",
+                        footnote = "over limit", container = colors.errorContainer, modifier = m, alert = true,
+                    )
+                },
+            )
+            val metricColumns = if (adaptive.mode == LayoutMode.COMPACT) 1 else 2
+            metrics.chunked(metricColumns).forEach { rowItems ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    rowItems.forEach { tile -> Box(Modifier.weight(1f)) { tile(Modifier.fillMaxWidth()) } }
+                    repeat(metricColumns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        
+}
+
+@Composable
+private fun FloatingBarBlooSection(g: GalleryState, modifier: Modifier, adaptive: AdaptiveState) {
+    val colors = MaterialTheme.colorScheme
+    var barTab by g::barTab
+    var showShortcuts by g::showShortcuts
+            val destinations = if (adaptive.mode == LayoutMode.COMPACT) {
+                listOf(
+                    "Meter" to R.drawable.ic_bolt,
+                    "Logs" to R.drawable.ic_flag,
+                    "Settings" to R.drawable.ic_more_vert,
+                )
+            } else {
+                listOf(
+                    "Meter" to R.drawable.ic_bolt,
+                    "Lab" to R.drawable.ic_flash_on,
+                    "Logs" to R.drawable.ic_flag,
+                    "Settings" to R.drawable.ic_more_vert,
+                )
+            }
+            Text(
+                if (adaptive.mode == LayoutMode.COMPACT) {
+                    "Horizontal bar · 3 destinations on compact"
+                } else {
+                    "Horizontal bar · 4 destinations + vertical bar from medium up"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            StudioHorizontalFloatingBar(
+                tabs = destinations,
+                selectedTab = barTab.coerceAtMost(destinations.lastIndex),
+                onSelectTab = { barTab = it },
+                primary = PrimaryAction(
+                    icon = R.drawable.ic_bluetooth_searching,
+                    label = "Scan",
+                    onClick = {},
+                ),
+                showPair = adaptive.isWide,
+                onPair = {},
+            )
+            if (adaptive.isWide) {
+                Row(Modifier.height(320.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    StudioVerticalFloatingBar(
+                        primary = PrimaryAction(
+                            icon = R.drawable.ic_fiber_manual_record,
+                            label = "Record",
+                            onClick = {},
+                        ),
+                        showPair = true,
+                        onPair = {},
+                        onShowShortcuts = { showShortcuts = true },
+                    )
+                    Text(
+                        "Vertical bar for medium/expanded windows",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                }
+            }
+        
+}
+
+@Composable
+private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgress: Animatable<Float, AnimationVector1D>, cascadeScope: CoroutineScope) {
+    val colors = MaterialTheme.colorScheme
+            val cascade = remember { newCascade { cascadeProgress.value } }
+            CompositionLocalProvider(LocalCascade provides cascade) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(4) { i ->
+                        Surface(
+                            shape = TileShape,
+                            color = colors.tertiaryContainer,
+                            modifier = Modifier.fillMaxWidth().cascadeItem(),
+                        ) {
+                            Text(
+                                "Cascade ${i + 1}",
+                                Modifier.padding(12.dp),
+                                color = colors.onTertiaryContainer,
+                            )
+                        }
+                    }
+                }
+            }
+            MorphButton(
+                onClick = {
+                    cascadeScope.launch {
+                        cascadeProgress.snapTo(0f)
+                        cascadeProgress.animateTo(1f, tween(Timing.GLIDE))
+                    }
+                },
+            ) { Text("Replay cascade") }
+        
+}
+
+@Composable
+private fun SectionHeaderReactionsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+    var myReaction by g::myReaction
+            SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
+            Spacer(Modifier.height(6.dp))
+            ReactionRow(
+                reactions = listOf(Reaction("👍", 12), Reaction("🔥", 4), Reaction("🤯", 1)),
+                myReaction = myReaction,
+                onToggle = { myReaction = if (myReaction == it) null else it },
+            )
+        
+}
+
+@Composable
+private fun CoachMarkNpsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
+    var nps by g::nps
+    var filters by g::filters
+            CoachMark(
+                title = "New: the style FAB",
+                message = "The FAB at the bottom right filters the gallery by component style.",
+                onDismiss = { onToast("Got it") },
+                onSkip = { onToast("Skipped") },
+            )
+            Spacer(Modifier.height(10.dp))
+            NpsScale(selected = nps, onSelect = { nps = it })
         
 }
