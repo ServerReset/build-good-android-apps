@@ -122,7 +122,7 @@ fun GlassTabBar(
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             // Two pieces of glass at one place: the full bar and its folded form.
-            val fold by animateFloatAsState(if (minimized) 1f else 0f, liquidSpring(0.74f, 420f), label = "tabFold")
+            val fold by animateFloatAsState(if (minimized) 1f else 0f, motion(Feel.STANDARD), label = "tabFold")
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val full = maxWidth
                 val width = lerp(full, 64.dp, fold.coerceIn(0f, 1.05f)).coerceAtLeast(56.dp)
@@ -164,8 +164,8 @@ fun GlassTabBar(
 private fun TabFace(d: GlassDestination, active: Boolean) {
     val c = MaterialTheme.colorScheme
     val glass = glassOn()
-    val ink by animateColorAsState(if (!active) c.onSurface else if (glass) c.onPrimaryContainer else c.onPrimary, liquidSpring(1f), label = "tabInk")
-    val pop by animateFloatAsState(if (active) 1.08f else 0.92f, liquidSpring(0.32f), label = "tabPop")
+    val ink by animateColorAsState(if (!active) c.onSurface else if (glass) c.onPrimaryContainer else c.onPrimary, motion(Feel.FADE), label = "tabInk")
+    val pop by animateFloatAsState(if (active) 1.08f else 0.92f, motion(Feel.EXPRESSIVE), label = "tabPop")
     CappedType {
     Column(
         // No merging here: the slot around it is the tab, and takes this name.
@@ -208,7 +208,7 @@ fun GlassTopBar(
     scrim: Boolean = true,
 ) {
     val c = MaterialTheme.colorScheme
-    val veil by animateFloatAsState(if (scrim) 1f else 0f, liquidSpring(1f, 300f), label = "topVeil")
+    val veil by animateFloatAsState(if (scrim) 1f else 0f, motion(Feel.FADE), label = "topVeil")
     Row(
         modifier
             .fillMaxWidth()
@@ -249,8 +249,8 @@ fun GlassSideRail(
 ) {
     val c = MaterialTheme.colorScheme
     val glass = glassOn()
-    val width by animateDpAsState(if (expanded) 220.dp else 76.dp, liquidSpring(0.8f), label = "railWidth")
-    val at by animateFloatAsState(selected.toFloat(), liquidSpring(0.68f, 380f), label = "railAt")
+    val width by animateDpAsState(if (expanded) 220.dp else 76.dp, motion(Feel.STANDARD), label = "railWidth")
+    val at by animateFloatAsState(selected.toFloat(), motion(Feel.STANDARD), label = "railAt")
     GlassPanel(modifier.width(width), RoundedCornerShape(38.dp)) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (header != null) { header(); Spacer(Modifier.height(12.dp)) }
@@ -375,7 +375,7 @@ fun GlassFabMenu(
     @DrawableRes icon: Int = R.drawable.ic_add,
     label: String = "Create",
 ) {
-    val turn by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.55f), label = "fabTurn")
+    val turn by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "fabTurn")
     Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         actions.forEachIndexed { i, a ->
             val wait = if (expanded) (actions.lastIndex - i) * 35 else i * 20

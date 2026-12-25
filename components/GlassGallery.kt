@@ -461,7 +461,7 @@ fun glassParts(): List<GlassPart> = listOf(
             GlassAccessoryBar(listOf(R.drawable.ic_format_bold to "Bold", R.drawable.ic_format_italic to "Italic", R.drawable.ic_format_underlined to "Underline", R.drawable.ic_format_list_bulleted to "List", R.drawable.ic_link to "Link", R.drawable.ic_image to "Image").map { (i, l) -> GlassAction(i, l) {} }, done = {})
         }
     },
-    GlassPart("Page dots") { var p by remember { mutableIntStateOf(1) }; val at by animateFloatAsState(p.toFloat(), liquidSpring(), label = "dots"); Flow { GlassPageDots(5, at); GlassButton("Next page", { p = (p + 1) % 5 }) } },
+    GlassPart("Page dots") { var p by remember { mutableIntStateOf(1) }; val at by animateFloatAsState(p.toFloat(), motion(Feel.STANDARD), label = "dots"); Flow { GlassPageDots(5, at); GlassButton("Next page", { p = (p + 1) % 5 }) } },
     GlassPart("FAB menu") { var o by remember { mutableStateOf(false) }; Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { GlassFabMenu(o, { o = it }, listOf(GlassAction(R.drawable.ic_image, "Photo") {}, GlassAction(R.drawable.ic_edit, "Note") {}, GlassAction(R.drawable.ic_mic, "Voice memo") {})) } },
     GlassPart("Call bar") { var m by remember { mutableStateOf(true) }; var v by remember { mutableStateOf(false) }; var s by remember { mutableStateOf(false) }; GlassCallBar(m, { m = it }, v, { v = it }, s, { s = it }, {}) },
     GlassPart("Side rail") { var i by remember { mutableIntStateOf(1) }; Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { GlassSideRail(Tabs.take(3), i, { i = it }); GlassSideRail(Tabs.take(3), i, { i = it }, expanded = true) } },

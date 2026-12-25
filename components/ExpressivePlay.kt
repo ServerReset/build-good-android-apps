@@ -135,7 +135,7 @@ fun SplitAction(
     moreLabel: String = "More options",
 ) {
     var open by remember { mutableStateOf(false) }
-    val f by animateFloatAsState(if (open) 1f else 0f, liquidSpring(0.45f, 420f), label = "split")
+    val f by animateFloatAsState(if (open) 1f else 0f, motion(Feel.EXPRESSIVE), label = "split")
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
         GlassPanel(Modifier.weight(1f, fill = false).heightIn(min = 60.dp), RoundedCornerShape(30.dp, 8.dp, 8.dp, 30.dp), tone, 4.dp, onClick = onClick) {
             Row(Modifier.padding(start = 24.dp, end = 18.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -167,10 +167,10 @@ fun ShapeToggle(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val on by animateFloatAsState(if (checked) 1f else 0f, liquidSpring(0.38f, 260f), label = "toggleOn")
-    val held by animateFloatAsState(if (pressed) 1f else 0f, liquidSpring(0.5f, 800f), label = "toggleHeld")
-    val fill by animateColorAsState(if (checked) c.primary else c.secondaryContainer, liquidSpring(1f), label = "toggleFill")
-    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSecondaryContainer, liquidSpring(1f), label = "toggleInk")
+    val on by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "toggleOn")
+    val held by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.QUICK), label = "toggleHeld")
+    val fill by animateColorAsState(if (checked) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "toggleFill")
+    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "toggleInk")
     Box(
         modifier.size(size)
             .toggleable(checked, interaction, null, role = Role.Switch, onValueChange = onCheckedChange)
@@ -226,8 +226,8 @@ fun ReactionBar(
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
                 val pressed by interaction.collectIsPressedAsState()
-                val size by animateFloatAsState(finger?.let { dockScale(it - i) } ?: if (pressed) 1.5f else if (on) 1.2f else 1f, liquidSpring(0.45f, 500f), label = "reaction")
-                val bloom by animateFloatAsState(if (on) 1f else 0f, liquidSpring(0.4f, 300f), label = "reactionOn")
+                val size by animateFloatAsState(finger?.let { dockScale(it - i) } ?: if (pressed) 1.5f else if (on) 1.2f else 1f, motion(Feel.EXPRESSIVE), label = "reaction")
+                val bloom by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "reactionOn")
                 Box(
                     Modifier.size(GlassMetrics.Control).selectable(on, interaction, null, role = Role.RadioButton) { pick(if (on) null else i) }
                         .semantics { contentDescription = r.name }.focusRing(focused, CircleShape),
@@ -272,7 +272,7 @@ fun ShapeRating(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = M
                 LaunchedEffect(on) {
                     if (calm) return@LaunchedEffect f.snapTo(if (on) 1f else 0f)
                     if (on) delay(45L * i)
-                    f.animateTo(if (on) 1f else 0f, spring(0.34f, 340f))
+                    f.animateTo(if (on) 1f else 0f, Feel.EXPRESSIVE.spring())
                 }
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
@@ -305,7 +305,7 @@ fun moodName(value: Float): String = Moods[(value.coerceIn(0f, 1f) * Moods.lastI
 fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, question: String = "How do you feel?") {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
-    val m by animateFloatAsState(value.coerceIn(0f, 1f), liquidSpring(0.5f, 300f), label = "mood")
+    val m by animateFloatAsState(value.coerceIn(0f, 1f), motion(Feel.EXPRESSIVE), label = "mood")
     val fill = if (m < 0.5f) lerp(c.errorContainer, c.surfaceContainerHighest, (m * 2f).coerceIn(0f, 1f)) else lerp(c.surfaceContainerHighest, c.primary, (m * 2f - 1f).coerceIn(0f, 1f))
     // Swaps where the fill is still light enough for the dark ink, or already strong enough for the light one.
     val ink by animateColorAsState(if (value >= 0.7f) c.onPrimary else c.onSurface, label = "moodInk")
@@ -322,7 +322,7 @@ fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
         Box(
             Modifier.size(168.dp).graphicsLayer { rotationZ = giggle.value; val s = 1f + abs(giggle.value) / 160f; scaleX = s; scaleY = s }
                 .clip(shape).background(fill)
-                .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Tickle", role = Role.Button) { if (!calm) scope.launch { giggle.animateTo(0f, spring(0.18f, 500f), initialVelocity = 420f) } }
+                .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Tickle", role = Role.Button) { if (!calm) scope.launch { giggle.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 420f) } }
                 .semantics { contentDescription = "Face, ${moodName(value)}" }
                 .drawBehind {
                     val w = size.width
@@ -458,7 +458,7 @@ fun ScratchCard(
     val grid = remember { ScratchGrid() }
     val trail = remember { Path() }
     var strokes by remember { mutableIntStateOf(0) }
-    val foil by animateFloatAsState(if (revealed) 0f else 1f, liquidSpring(1f, 200f), label = "foil")
+    val foil by animateFloatAsState(if (revealed) 0f else 1f, motion(Feel.BROAD), label = "foil")
     val burst = remember { BurstState() }
     val done by rememberUpdatedState(onReveal)
     var was by remember { mutableStateOf(revealed) }
@@ -539,7 +539,7 @@ fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier,
 fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = null) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
-    val at by animateFloatAsState(progress.coerceIn(0f, 1f), liquidSpring(0.7f, 120f), label = "wavyAt")
+    val at by animateFloatAsState(progress.coerceIn(0f, 1f), motion(Feel.BROAD), label = "wavyAt")
     val phase = if (calm) null else rememberInfiniteTransition(label = "wavy").animateFloat(0f, 2f * PI.toFloat(), infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "wavyPhase")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier.fillMaxWidth().height(24.dp).semantics { if (label != null) contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) }) {

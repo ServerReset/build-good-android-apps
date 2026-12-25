@@ -341,7 +341,7 @@ fun GlassPanel(
     val tier = LocalPowerTier.current
     val lens = glass && !nested
     val dim by animateFloatAsState(if (enabled) 1f else 0.42f, label = "glassEnabled")
-    val squeeze by animateFloatAsState(if (pressed && !glass && onClick != null) 1f else 0f, liquidSpring(0.5f, 700f), label = "glassSqueeze")
+    val squeeze by animateFloatAsState(if (pressed && !glass && onClick != null) 1f else 0f, motion(Feel.QUICK), label = "glassSqueeze")
     @Suppress("NAME_SHADOWING") val shape = shape.towards(GlassMetrics.PressCorner, squeeze)
     val veil by animateColorAsState(
         when {
@@ -497,8 +497,8 @@ fun GlassOverlay(modal: Boolean = false, content: @Composable BoxScope.() -> Uni
 fun GlassPresence(
     visible: Boolean,
     modal: Boolean = false,
-    enter: AnimationSpec<Float> = liquidSpring(0.72f, 420f),
-    exit: AnimationSpec<Float> = liquidSpring(1f, 900f),
+    enter: AnimationSpec<Float> = motion(Feel.STANDARD),
+    exit: AnimationSpec<Float> = motion(Feel.QUICK),
     content: @Composable BoxScope.(progress: State<Float>) -> Unit,
 ) {
     val progress = remember { Animatable(0f) }

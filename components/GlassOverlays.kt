@@ -159,7 +159,7 @@ fun GlassMenu(
                 ) {
                     if (item.icon != null) {
                         // The badge bursts under the finger.
-                        val stir by animateFloatAsState(if (pressed) 1f else 0f, liquidSpring(0.45f, 420f), label = "menuStir")
+                        val stir by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.EXPRESSIVE), label = "menuStir")
                         ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 36.dp, excite = stir)
                         Spacer(Modifier.width(12.dp))
                     }
@@ -228,7 +228,7 @@ fun GlassSheet(
     GlassPresence(visible, modal = true) { progress ->
         androidx.activity.compose.BackHandler(onBack = onDismiss)
         val height = rememberDragSpring(detents.minOf { it.fraction })
-        val settle = liquidSpring<Float>(0.78f, 380f)
+        val settle = motion<Float>(Feel.STANDARD)
         var windowPx by remember { mutableFloatStateOf(1f) }
         var stops by remember { mutableStateOf(detents) }
         val drag = rememberDraggableState { d -> height.dragBy(-d / windowPx, 0.05f, 0.95f) }
@@ -500,15 +500,15 @@ fun GlassLiveActivity(
     details: @Composable ColumnScope.() -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val radius by animateDpAsState(if (expanded) 40.dp else 28.dp, liquidSpring(), label = "activityRadius")
+    val radius by animateDpAsState(if (expanded) 40.dp else 28.dp, motion(Feel.STANDARD), label = "activityRadius")
     GlassPanel(
         modifier.widthIn(max = 420.dp),
         RoundedCornerShape(radius), GlassTone.THICK,
         onClick = { onExpandedChange(!expanded) },
     ) {
-        Column(Modifier.animateContentSize(liquidSpring(0.7f, 380f)).padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(Modifier.animateContentSize(motion(Feel.STANDARD)).padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val stir by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.45f, 260f), label = "activityStir")
+                val stir by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "activityStir")
                 ShapeBadge(icon, tone = ShapeTone.VIVID, size = 36.dp, excite = stir)
                 Text(title, Modifier.weight(1f, fill = expanded), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(status, style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1)
@@ -535,7 +535,7 @@ fun GlassTour(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> Unit, o
     GlassPresence(stop != null, modal = true) { progress ->
         val shown = stop ?: stops.lastOrNull() ?: return@GlassPresence
         androidx.activity.compose.BackHandler(onBack = onDone)
-        val hole by animateRectAsState(shown.bounds, liquidSpring(0.8f, 300f), label = "tourHole")
+        val hole by animateRectAsState(shown.bounds, motion(Feel.STANDARD), label = "tourHole")
         BoxWithConstraints(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { } }) {
             Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = progress.value.coerceIn(0f, 1f) }) {
                 drawRect(Color.Black.copy(alpha = 0.62f))

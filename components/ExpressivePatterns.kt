@@ -62,14 +62,14 @@ fun Paywall(
             plans.forEachIndexed { i, p ->
                 val on = i == selected
                 val fill by animateColorAsState(if (on) c.primaryContainer else c.surfaceContainer, label = "planFill")
-                val radius by animateDpAsState(if (on) 32.dp else 20.dp, liquidSpring(), label = "planRadius")
+                val radius by animateDpAsState(if (on) 32.dp else 20.dp, motion(Feel.STANDARD), label = "planRadius")
                 val shape = RoundedCornerShape(radius)
                 Row(
                     Modifier.fillMaxWidth().clip(shape).background(fill).border(2.dp, if (on) c.primary else Color.Transparent, shape)
                         .selectable(on, role = Role.RadioButton) { onSelect(i) }.padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val pick by animateFloatAsState(if (on) 1f else 0f, liquidSpring(0.42f, 380f), label = "planPick")
+                    val pick by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "planPick")
                     Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(24.dp).border(2.dp, c.outline, CircleShape))
                         Box(Modifier.matchParentSize().graphicsLayer { scaleX = pick; scaleY = pick; rotationZ = 120f * (pick - 1f) }.clip(MaterialShapes.Cookie7Sided.toShape()).background(c.primary), contentAlignment = Alignment.Center) {
@@ -266,7 +266,7 @@ fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> 
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.onSurface), maxLines = 5, cursorBrush = SolidColor(c.primary),
                     decorationBox = { f -> if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant); f() },
                 )
-                AnimatedVisibility(value.isNotBlank(), enter = scaleIn(liquidSpring(0.5f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+                AnimatedVisibility(value.isNotBlank(), enter = scaleIn(motion(Feel.EXPRESSIVE)) + fadeIn(), exit = scaleOut() + fadeOut()) {
                     GlassPanel(Modifier.padding(2.dp).size(48.dp), GlassPill, GlassTone.PROMINENT, onClick = onSend, contentDescription = "Send") { Icon(painterResource(R.drawable.ic_send), null, Modifier.size(22.dp)) }
                 }
             }

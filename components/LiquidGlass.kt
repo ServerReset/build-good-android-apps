@@ -394,14 +394,7 @@ fun LiquidGlassSurface(
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
         // Reduced motion: settle without the spring (BLOO bouncySprings gate).
-        animationSpec = if (LocalReduceMotion.current) {
-            androidx.compose.animation.core.tween(120)
-        } else {
-            androidx.compose.animation.core.spring(
-                dampingRatio = 0.55f,
-                stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
-            )
-        },
+        animationSpec = motion(Feel.EXPRESSIVE),
         label = "glassPressScale",
     )
     val clickableModifier = if (onClick != null) {

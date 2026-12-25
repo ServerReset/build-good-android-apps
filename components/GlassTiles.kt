@@ -57,16 +57,16 @@ fun GlassControlTile(
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
     // On = rounder; the M3 Expressive shape change says "on" without relying on colour.
-    val radius by animateDpAsState(if (pressed) 20.dp else if (checked) 40.dp else 26.dp, liquidSpring(0.5f), label = "tileRadius")
+    val radius by animateDpAsState(if (pressed) 20.dp else if (checked) 40.dp else 26.dp, motion(Feel.EXPRESSIVE), label = "tileRadius")
     val shape = RoundedCornerShape(radius.coerceAtLeast(0.dp))
     // The icon sits on a shape that blooms and turns as the tile comes on.
-    val bloom by animateFloatAsState(if (checked) 1f else 0f, liquidSpring(0.42f, 260f), label = "tileBloom")
+    val bloom by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "tileBloom")
     val face = MorphShape(rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided), bloom, 80f * bloom)
-    val disc by animateColorAsState(if (checked) c.onPrimary else c.onSurface.copy(alpha = 0.10f), liquidSpring(1f), label = "tileDisc")
-    val glyph by animateColorAsState(if (checked) c.primary else c.onSurface, liquidSpring(1f), label = "tileGlyph")
+    val disc by animateColorAsState(if (checked) c.onPrimary else c.onSurface.copy(alpha = 0.10f), motion(Feel.FADE), label = "tileDisc")
+    val glyph by animateColorAsState(if (checked) c.primary else c.onSurface, motion(Feel.FADE), label = "tileGlyph")
     val badge: @Composable () -> Unit = { Box(Modifier.size(42.dp).clip(face).background(disc), contentAlignment = Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = glyph) } }
-    val fill by animateColorAsState(if (checked) c.primary else Color.Transparent, liquidSpring(1f), label = "tileFill")
-    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSurface, liquidSpring(1f), label = "tileInk")
+    val fill by animateColorAsState(if (checked) c.primary else Color.Transparent, motion(Feel.FADE), label = "tileFill")
+    val ink by animateColorAsState(if (checked) c.onPrimary else c.onSurface, motion(Feel.FADE), label = "tileInk")
     GlassPanel(
         modifier
             .heightIn(min = 72.dp)
@@ -146,7 +146,7 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bloom by animateFloatAsState(if (pressed) 0.35f else if (playing) 1f else 0f, liquidSpring(0.4f, 300f), label = "playShape")
+    val bloom by animateFloatAsState(if (pressed) 0.35f else if (playing) 1f else 0f, motion(Feel.EXPRESSIVE), label = "playShape")
     val turn = if (playing && !calm) rememberInfiniteTransition(label = "play").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "playTurn") else null
     val sheen = if (glassOn()) 0.30f else 0f
     Box(
@@ -161,7 +161,7 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
                 .clip(MorphShape(rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided), bloom)).background(c.primary),
         )
         if (sheen > 0f) Box(Modifier.matchParentSize().padding(size * 0.08f).clip(CircleShape).background(Brush.verticalGradient(0f to Color.White.copy(alpha = sheen), 0.55f to Color.Transparent)))
-        val spring = liquidSpring<Float>(0.5f)
+        val spring = motion<Float>(Feel.EXPRESSIVE)
         AnimatedContent(playing, transitionSpec = { (scaleIn(spring) + fadeIn()) togetherWith (scaleOut() + fadeOut()) }, label = "playIcon") {
             Icon(painterResource(if (it) R.drawable.ic_pause else R.drawable.ic_play_arrow), null, Modifier.size(size * 0.46f), tint = c.onPrimary)
         }
@@ -226,7 +226,7 @@ private fun CallToggle(@DrawableRes icon: Int, label: String, on: Boolean, onCha
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     // On is a soft square, off is round.
-    val square by animateFloatAsState(if (on) 1f else 0f, liquidSpring(0.45f), label = "callShape")
+    val square by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "callShape")
     val shape = GlassPill.towards(20.dp, square)
     Box(
         Modifier.size(60.dp).liquidPress(interaction, shape, 0.08f).background(fill)
@@ -276,7 +276,7 @@ fun LikeButton(liked: Boolean, onLikedChange: (Boolean) -> Unit, modifier: Modif
     val burst = remember { BurstState() }
     var was by remember { mutableStateOf(liked) }
     LaunchedEffect(liked) { if (liked && !was) burst.fire(); was = liked }
-    val pop by animateFloatAsState(if (liked) 1.08f else 0.82f, liquidSpring(0.32f, 600f), label = "likePop")
+    val pop by animateFloatAsState(if (liked) 1.08f else 0.82f, motion(Feel.EXPRESSIVE), label = "likePop")
     Box(
         modifier.size(48.dp).toggleable(liked, interaction, null, true, Role.Checkbox, onLikedChange)
             .semantics { contentDescription = "Like" }.focusRing(focused, CircleShape),
@@ -298,7 +298,7 @@ fun GlassLoupe(modifier: Modifier = Modifier, size: Dp = 132.dp, content: @Compo
     var held by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val swell by animateFloatAsState(if (held) 1f else 0f, liquidSpring(0.32f, 300f), label = "loupe")
+    val swell by animateFloatAsState(if (held) 1f else 0f, motion(Feel.EXPRESSIVE), label = "loupe")
     fun move(dx: Float, dy: Float) { at = Offset((at.x + dx).coerceIn(0f, 1f), (at.y + dy).coerceIn(0f, 1f)) }
     Box(modifier.clip(GlassPanelShape).onSizeChanged { box = it }) {
         Box(Modifier.matchParentSize().hazeSource(haze), content = content)

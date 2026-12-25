@@ -51,7 +51,7 @@ fun UpdateBadged(
         } else {
             AnimatedVisibility(
                 visible = visible,
-                enter = scaleIn(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+                enter = scaleIn(motion(Feel.STANDARD)) + fadeIn(),
                 exit = scaleOut() + fadeOut(),
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp),
             ) {

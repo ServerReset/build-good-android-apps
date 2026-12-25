@@ -46,7 +46,7 @@ fun Compass(heading: Float, modifier: Modifier = Modifier, size: Dp = 112.dp) {
     val turn = remember { Animatable(heading) }
     LaunchedEffect(heading, reduce) {
         val goal = turn.value + shortestTurn(turn.value, heading)
-        if (reduce) turn.snapTo(goal) else turn.animateTo(goal, spring(0.68f, Spring.StiffnessMediumLow))
+        if (reduce) turn.snapTo(goal) else turn.animateTo(goal, Feel.STANDARD.spring())
     }
     val degrees = heading.roundToInt().mod(360)
     Box(

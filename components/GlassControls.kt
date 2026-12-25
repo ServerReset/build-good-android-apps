@@ -166,10 +166,10 @@ fun GlassButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
-    val morph by animateFloatAsState(if (pressed && enabled) 1f else 0f, liquidSpring(0.5f, 380f), label = "buttonMorph")
+    val morph by animateFloatAsState(if (pressed && enabled) 1f else 0f, motion(Feel.EXPRESSIVE), label = "buttonMorph")
     val (fill, ink) = buttonColors(tone)
     val shape = RoundedCornerShape((50f - 22f * morph).roundToInt().coerceIn(0, 50))
-    val face by animateColorAsState(if (enabled) fill else c.onSurface.copy(alpha = 0.06f), liquidSpring(1f), label = "buttonFill")
+    val face by animateColorAsState(if (enabled) fill else c.onSurface.copy(alpha = 0.06f), motion(Feel.FADE), label = "buttonFill")
     Box(
         modifier
             .defaultMinSize(minHeight = 52.dp)
@@ -252,7 +252,7 @@ internal fun GlassClusterItem(action: GlassAction, modifier: Modifier = Modifier
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
     // The held one takes a little room from the others, as in an M3 Expressive button group.
-    val wide by animateDpAsState(if (pressed) 60.dp else GlassMetrics.Control, liquidSpring(0.5f, 800f), label = "clusterWide")
+    val wide by animateDpAsState(if (pressed) 60.dp else GlassMetrics.Control, motion(Feel.QUICK), label = "clusterWide")
     Box(
         modifier
             .size(wide.coerceAtLeast(GlassMetrics.Control), GlassMetrics.Control)
@@ -299,9 +299,9 @@ fun GlassChip(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
-    val morph by animateFloatAsState(if (selected || pressed) 1f else 0f, liquidSpring(0.45f, 380f), label = "chipMorph")
-    val fill by animateColorAsState(if (selected) c.primary else c.secondaryContainer, liquidSpring(1f), label = "chipFill")
-    val ink by animateColorAsState(if (selected) c.onPrimary else c.onSecondaryContainer, liquidSpring(1f), label = "chipInk")
+    val morph by animateFloatAsState(if (selected || pressed) 1f else 0f, motion(Feel.EXPRESSIVE), label = "chipMorph")
+    val fill by animateColorAsState(if (selected) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "chipFill")
+    val ink by animateColorAsState(if (selected) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "chipInk")
     val shape = RoundedCornerShape((50f - 22f * morph).roundToInt().coerceIn(0, 50))
     Row(
         modifier
@@ -372,7 +372,7 @@ internal fun LiquidSelector(
     LaunchedEffect(selected, count, dragging) {
         if (dragging) return@LaunchedEffect
         val to = selected.coerceIn(0, count - 1).toFloat()
-        pos.settle(to, if (calm) snap() else spring(0.58f, 360f))
+        pos.settle(to, if (calm) snap() else Feel.EXPRESSIVE.spring())
     }
     val active = pos.target.roundToInt().coerceIn(0, count - 1)
     // While it moves, the highlight is a real drop of glass: the labels it passes bend at its rim.
@@ -396,13 +396,13 @@ internal fun LiquidSelector(
                 Orientation.Horizontal,
                 onDragStarted = {
                     dragging = true
-                    if (!calm) scope.launch { lift.animateTo(1f, spring(0.6f, 700f)) }
+                    if (!calm) scope.launch { lift.animateTo(1f, Feel.QUICK.spring()) }
                 },
                 onDragStopped = {
                     val to = pos.value.roundToInt().coerceIn(0, count - 1)
                     dragging = false
                     if (to != selected) pick(to)
-                    scope.launch { lift.animateTo(0f, spring(0.7f, 500f)) }
+                    scope.launch { lift.animateTo(0f, Feel.STANDARD.spring()) }
                 },
             )
             .drawBehind {
@@ -497,7 +497,7 @@ fun GlassSegmented(
     val now by rememberUpdatedState(selected)
     val pos = rememberDragSpring(selected.coerceIn(0, n - 1).toFloat(), n)
     var dragging by remember { mutableStateOf(false) }
-    LaunchedEffect(selected, n, dragging) { if (!dragging) pos.settle(selected.coerceIn(0, n - 1).toFloat(), if (calm) snap() else spring(0.62f, 320f)) }
+    LaunchedEffect(selected, n, dragging) { if (!dragging) pos.settle(selected.coerceIn(0, n - 1).toFloat(), if (calm) snap() else Feel.EXPRESSIVE.spring()) }
     val widths = remember(n) { FloatArray(n) }
     val lit = pos.target.roundToInt().coerceIn(0, n - 1)
     GlassPanel(modifier.fillMaxWidth(), GlassPill, elevation = 3.dp) {
@@ -506,7 +506,7 @@ fun GlassSegmented(
                 options.forEachIndexed { i, text ->
                     val interaction = remember { MutableInteractionSource() }
                     val focused by interaction.collectIsFocusedAsState()
-                    val ink by animateColorAsState(if (i == lit) c.onPrimary else c.onSurfaceVariant, liquidSpring(1f), label = "segInk")
+                    val ink by animateColorAsState(if (i == lit) c.onPrimary else c.onSurfaceVariant, motion(Feel.FADE), label = "segInk")
                     Row(
                         Modifier.selectable(i == selected, interaction, indication = null, role = Role.Tab) { pick(i) }.focusRing(focused, GlassPill).padding(horizontal = 14.dp),
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
@@ -598,10 +598,10 @@ fun GlassSwitch(
 @Composable
 internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed: Boolean = false) {
     val c = MaterialTheme.colorScheme
-    val at by animateFloatAsState(if (checked) 1f else 0f, liquidSpring(0.6f, 420f), label = "switchAt")
-    val wide by animateFloatAsState(if (pressed) 1f else 0f, liquidSpring(0.6f, 900f), label = "switchWide")
-    val track by animateColorAsState(if (checked) c.primary else c.secondaryContainer, liquidSpring(1f), label = "switchTrack")
-    val thumb by animateColorAsState(if (checked) c.onPrimary else c.onSurfaceVariant, liquidSpring(1f), label = "switchThumb")
+    val at by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "switchAt")
+    val wide by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.QUICK), label = "switchWide")
+    val track by animateColorAsState(if (checked) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "switchTrack")
+    val thumb by animateColorAsState(if (checked) c.onPrimary else c.onSurfaceVariant, motion(Feel.FADE), label = "switchThumb")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val morph = rememberMorph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Cookie7Sided)
     val tick = remember { androidx.compose.ui.graphics.Path() }
@@ -758,15 +758,15 @@ fun GlassSlider(
 ) {
     val c = MaterialTheme.colorScheme
     val calm = LocalReduceMotion.current
-    val swell by animateFloatAsState(if (wavy) 1f else 0f, liquidSpring(0.8f, 200f), label = "sliderWave")
+    val swell by animateFloatAsState(if (wavy) 1f else 0f, motion(Feel.BROAD), label = "sliderWave")
     val phase = if (wavy && !calm) rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "wavePhase") else null
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var held by remember { mutableStateOf(false) }
     var over by remember { mutableFloatStateOf(0f) }
-    val lift by animateFloatAsState(if (held) 1f else 0f, liquidSpring(0.6f, 700f), label = "sliderLift")
-    val at by animateFloatAsState(trackFraction(value, range), if (held && steps == 0) snap() else liquidSpring(0.75f, 500f), label = "sliderAt")
-    val pull by animateFloatAsState(over, if (held) snap() else liquidSpring(0.4f, 400f), label = "sliderPull")
+    val lift by animateFloatAsState(if (held) 1f else 0f, motion(Feel.QUICK), label = "sliderLift")
+    val at by animateFloatAsState(trackFraction(value, range), if (held && steps == 0) snap() else motion(Feel.STANDARD), label = "sliderAt")
+    val pull by animateFloatAsState(over, if (held) snap() else motion(Feel.EXPRESSIVE), label = "sliderPull")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val lane = LocalContentColor.current.copy(alpha = 0.13f)
     val tail = accent.copy(alpha = 0.72f)
@@ -858,9 +858,9 @@ fun GlassLevel(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var held by remember { mutableStateOf(false) }
-    val swell by animateFloatAsState(if (held) 1f else 0f, liquidSpring(0.5f, 500f), label = "levelSwell")
-    val at by animateFloatAsState(value.coerceIn(0f, 1f), if (held) androidx.compose.animation.core.snap() else liquidSpring(0.8f), label = "levelAt")
-    val lag by animateFloatAsState(value.coerceIn(0f, 1f), spring(0.16f, 90f), label = "levelLag")
+    val swell by animateFloatAsState(if (held) 1f else 0f, motion(Feel.EXPRESSIVE), label = "levelSwell")
+    val at by animateFloatAsState(value.coerceIn(0f, 1f), if (held) androidx.compose.animation.core.snap() else motion(Feel.STANDARD), label = "levelAt")
+    val lag by animateFloatAsState(value.coerceIn(0f, 1f), motion(Feel.BROAD), label = "levelLag")
     val pool = remember { androidx.compose.ui.graphics.Path() }
     val shape = RoundedCornerShape(36.dp)
     GlassPanel(

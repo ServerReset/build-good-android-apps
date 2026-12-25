@@ -147,7 +147,7 @@ fun AutocompleteField(value: String, onValueChange: (String) -> Unit, options: L
 fun MultiSelectField(options: List<String>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit, label: String, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
-    val turn by animateFloatAsState(if (open) 180f else 0f, liquidSpring(), label = "multiTurn")
+    val turn by animateFloatAsState(if (open) 180f else 0f, motion(Feel.STANDARD), label = "multiTurn")
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(c.surfaceContainerHighest)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.DropdownList, onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(horizontal = 18.dp, vertical = 8.dp),
@@ -255,7 +255,7 @@ fun DialKnob(
     val focused by interaction.collectIsFocusedAsState()
     val set by rememberUpdatedState(onValueChange)
     val now by rememberUpdatedState(value)
-    val f by animateFloatAsState(trackFraction(value, range), liquidSpring(0.8f, 600f), label = "dial")
+    val f by animateFloatAsState(trackFraction(value, range), motion(Feel.QUICK), label = "dial")
     val knob = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie7Sided)
     Box(
         modifier.size(size)
@@ -358,14 +358,14 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
     val c = MaterialTheme.colorScheme
     val x = rememberDragSpring(0f)
     var done by remember { mutableStateOf(false) }
-    val spring = liquidSpring<Float>(0.6f)
+    val spring = motion<Float>(Feel.EXPRESSIVE)
     val fire by rememberUpdatedState(onConfirm)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val burst = remember { BurstState() }
     LaunchedEffect(done) { if (done) burst.fire() }
     val calm = LocalReduceMotion.current
     val beckon = if (calm) null else rememberInfiniteTransition(label = "beckon").animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "beckonAt")
-    val pop by animateFloatAsState(if (done) 1f else 0f, liquidSpring(0.4f, 260f), label = "swipeDone")
+    val pop by animateFloatAsState(if (done) 1f else 0f, motion(Feel.EXPRESSIVE), label = "swipeDone")
     val wheel = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.SoftBurst)
     Box(
         modifier.fillMaxWidth().height(68.dp)
@@ -428,7 +428,7 @@ fun HistogramRange(
             Text(label, style = MaterialTheme.typography.titleSmall)
             Text("${format(selected.start)} to ${format(selected.endInclusive)}", style = MaterialTheme.typography.labelLarge, color = c.primary)
         }
-        val lit = counts.indices.map { i -> animateFloatAsState(if (range.start + (i + 0.5f) / counts.size * (range.endInclusive - range.start) in selected) 1f else 0f, liquidSpring(0.8f, 420f), label = "histogramBar") }
+        val lit = counts.indices.map { i -> animateFloatAsState(if (range.start + (i + 0.5f) / counts.size * (range.endInclusive - range.start) in selected) 1f else 0f, motion(Feel.STANDARD), label = "histogramBar") }
         Canvas(Modifier.padding(top = 12.dp, start = 8.dp, end = 8.dp).fillMaxWidth().height(88.dp)) {
             val top = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
             val gap = 4.dp.toPx()
@@ -463,8 +463,8 @@ fun HistogramRange(
 fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, modifier: Modifier = Modifier, recentre: Boolean = false) {
     val c = MaterialTheme.colorScheme
     val set by rememberUpdatedState(onChange)
-    val px by animateFloatAsState(x.coerceIn(-1f, 1f), liquidSpring(0.7f, 900f), label = "padX")
-    val py by animateFloatAsState(y.coerceIn(-1f, 1f), liquidSpring(0.7f, 900f), label = "padY")
+    val px by animateFloatAsState(x.coerceIn(-1f, 1f), motion(Feel.QUICK), label = "padX")
+    val py by animateFloatAsState(y.coerceIn(-1f, 1f), motion(Feel.QUICK), label = "padY")
     Canvas(
         modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(44.dp)).background(c.surfaceContainerHigh)
             .semantics {
@@ -536,7 +536,7 @@ fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifi
 /** The bar that appears when a form has changes, and leaves when it does not. */
 @Composable
 fun SaveBar(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifier: Modifier = Modifier, message: String = "Unsaved changes") {
-    AnimatedVisibility(visible, modifier, enter = slideInVertically(liquidSpring()) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+    AnimatedVisibility(visible, modifier, enter = slideInVertically(motion(Feel.STANDARD)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val large = isLargeType()
         GlassPanel(Modifier.fillMaxWidth(), if (large) RoundedCornerShape(52.dp) else GlassPill, GlassTone.THICK) {
             if (large) Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -156,7 +156,7 @@ fun ButtonCluster(buttons: List<ClusterButton>, modifier: Modifier = Modifier, o
     val presses = buttons.indices.map { i ->
         val down by sources[i].collectIsPressedAsState()
         LaunchedEffect(down) { onPressChange(i, down) }
-        animateFloatAsState(if (down && buttons[i].enabled) 1f else 0f, liquidSpring(0.5f, 380f), label = "clusterPress")
+        animateFloatAsState(if (down && buttons[i].enabled) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterPress")
     }
     Layout(
         modifier = modifier,
@@ -185,13 +185,13 @@ fun ButtonCluster(buttons: List<ClusterButton>, modifier: Modifier = Modifier, o
 @Composable
 private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: () -> Float, interaction: MutableInteractionSource) {
     val c = MaterialTheme.colorScheme
-    val fill by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.05f) else if (b.active) c.primary else c.secondaryContainer, liquidSpring(1f), label = "clusterFill")
-    val ink by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.38f) else if (b.active) c.onPrimary else c.onSecondaryContainer, liquidSpring(1f), label = "clusterInk")
+    val fill by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.05f) else if (b.active) c.primary else c.secondaryContainer, motion(Feel.FADE), label = "clusterFill")
+    val ink by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.38f) else if (b.active) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "clusterInk")
     val p = press().coerceIn(-0.4f, 1.4f)
     val outer = CornerSize((50f - 22f * p).roundToInt().coerceIn(0, 50))
     val seam = CornerSize(10.dp + 6.dp * p)
     // One of a kind: the open state squares it off, the way a chip does when it is chosen.
-    val alone by animateFloatAsState(if (first && last && b.active) 1f else 0f, liquidSpring(0.55f, 300f), label = "clusterAlone")
+    val alone by animateFloatAsState(if (first && last && b.active) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterAlone")
     val shape = if (first && last) RoundedCornerShape((50f - 22f * maxOf(p, alone)).roundToInt().coerceIn(0, 50))
     else RoundedCornerShape(topStart = if (first) outer else seam, bottomStart = if (first) outer else seam, topEnd = if (last) outer else seam, bottomEnd = if (last) outer else seam)
     val focused by interaction.collectIsFocusedAsState()
@@ -247,13 +247,13 @@ fun Pebble(
     shape: androidx.graphics.shapes.RoundedPolygon = androidx.compose.material3.MaterialShapes.Cookie9Sided,
     content: @Composable () -> Unit = {},
 ) {
-    val excite by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.38f, 180f), label = "pebbleBadge")
+    val excite by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "pebbleBadge")
     var header by remember { mutableIntStateOf(0) }
     var chevron by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val pill = if (header > 0) with(density) { (header / 2f).toDp() } else 40.dp
     // Rounds off to its own header, so shut it is exactly a pill whatever the type size.
-    val corner by animateDpAsState(if (expanded || chevron) PebbleRadius else maxOf(pill, PebbleRadius), liquidSpring(if (expanded) 0.6f else 0.8f, 200f), label = "pebbleCorner")
+    val corner by animateDpAsState(if (expanded || chevron) PebbleRadius else maxOf(pill, PebbleRadius), if (expanded) motion(Feel.EXPRESSIVE) else motion(Feel.BROAD), label = "pebbleCorner")
     GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(corner.coerceAtLeast(0.dp)), elevation = 6.dp, contentAlignment = Alignment.TopStart) {
         Column {
             PebbleHeader(
@@ -317,7 +317,7 @@ private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: Li
 @Composable
 private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () -> Unit) {
     val calm = LocalReduceMotion.current
-    AnimatedVisibility(expanded, enter = expandVertically(liquidSpring(0.8f, 260f), Alignment.Top, clip = false), exit = shrinkVertically(liquidSpring(1f, 380f), Alignment.Top, clip = false)) {
+    AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Top, clip = false), exit = shrinkVertically(motion(Feel.FADE), Alignment.Top, clip = false)) {
         val at = transition.animateFloat(
             { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(420, 60, LinearEasing) else tween(110, easing = LinearEasing) },
             label = "pebbleRows",
@@ -359,8 +359,8 @@ fun LevelBar(
     track: Color = LocalContentColor.current.copy(alpha = 0.36f),
     label: String = "Level",
 ) {
-    val at by animateFloatAsState(fraction.coerceIn(0f, 1f), liquidSpring(0.7f, 200f), label = "level")
-    val stop by animateFloatAsState(limit ?: 1f, liquidSpring(0.9f, 300f), label = "levelLimit")
+    val at by animateFloatAsState(fraction.coerceIn(0f, 1f), motion(Feel.BROAD), label = "level")
+    val stop by animateFloatAsState(limit ?: 1f, motion(Feel.FADE), label = "levelLimit")
     val flow = if (live && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID) {
         rememberInfiniteTransition(label = "fizz").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "fizzAt")
     } else null
@@ -418,7 +418,7 @@ fun HeroPebble(
     art: (@Composable () -> Unit)? = null,
 ) {
     val c = MaterialTheme.colorScheme
-    val open by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.72f, 240f), label = "heroOpen")
+    val open by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.BROAD), label = "heroOpen")
     val shape = RoundedCornerShape(36.dp)
     val type = MaterialTheme.typography
     val dark = isDarkSurface()
@@ -447,7 +447,7 @@ fun HeroPebble(
                 Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp).semantics(mergeDescendants = true) {},
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AnimatedVisibility(expanded, enter = expandVertically(liquidSpring(0.7f, 260f), Alignment.Bottom), exit = shrinkVertically(liquidSpring(1f, 400f), Alignment.Bottom)) {
+                AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Bottom), exit = shrinkVertically(motion(Feel.FADE), Alignment.Bottom)) {
                     Column {
                     art?.invoke()
                     FlowRow(
@@ -526,7 +526,7 @@ private fun readable(tint: Color): Color = lerp(tint, MaterialTheme.colorScheme.
 fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier = Modifier, most: Int = 3) {
     val words = listOf("Low", "Medium", "High")
     val text = if (value == 0) "Off" else (words.getOrNull(kotlin.math.abs(value) - 1) ?: "${kotlin.math.abs(value)}") + if (value < 0) " cool" else " heat"
-    val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Cool else Warm, liquidSpring(1f), label = "warmCool")
+    val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Cool else Warm, motion(Feel.FADE), label = "warmCool")
     val surface = MaterialTheme.colorScheme.onSurface
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(surface.copy(alpha = 0.05f)).padding(12.dp)) {
         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -565,8 +565,8 @@ fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolea
     val manager = LocalFocusManager.current
     val wide = open || query.isNotEmpty()
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val width by animateDpAsState(if (wide) maxWidth else minOf(168.dp, maxWidth), liquidSpring(0.66f, 320f), label = "searchWidth")
-        val glow by animateFloatAsState(if (wide) 1f else 0f, liquidSpring(1f), label = "searchGlow")
+        val width by animateDpAsState(if (wide) maxWidth else minOf(168.dp, maxWidth), motion(Feel.STANDARD), label = "searchWidth")
+        val glow by animateFloatAsState(if (wide) 1f else 0f, motion(Feel.FADE), label = "searchGlow")
         LaunchedEffect(open) { if (open) runCatching { focus.requestFocus() } else manager.clearFocus() }
         GlassPanel(
             Modifier.width(width.coerceIn(0.dp, maxWidth)).heightIn(min = 56.dp)

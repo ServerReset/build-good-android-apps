@@ -54,12 +54,12 @@ fun flattenTree(roots: List<TreeNode>, open: Set<String>): List<Pair<TreeNode, I
 @Composable
 fun TreeView(roots: List<TreeNode>, open: Set<String>, onOpenChange: (Set<String>) -> Unit, modifier: Modifier = Modifier, selected: String? = null, onSelect: (TreeNode) -> Unit = {}) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().animateContentSize(liquidSpring(0.85f))) {
+    Column(modifier.fillMaxWidth().animateContentSize(motion(Feel.STANDARD))) {
         flattenTree(roots, open).forEach { (n, depth) ->
             key(n.id) {
                 val branch = n.children.isNotEmpty()
                 val isOpen = n.id in open
-                val turn by animateFloatAsState(if (isOpen) 90f else 0f, liquidSpring(), label = "treeTurn")
+                val turn by animateFloatAsState(if (isOpen) 90f else 0f, motion(Feel.STANDARD), label = "treeTurn")
                 val on = n.id == selected
                 Row(
                     Modifier.fillMaxWidth().padding(start = (depth * 20).dp).heightIn(min = 48.dp).clip(GlassPill)
@@ -136,7 +136,7 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
 /** Appears once the list has been scrolled away from its end; carries what arrived meanwhile. */
 @Composable
 fun JumpToLatest(visible: Boolean, unread: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    AnimatedVisibility(visible, modifier, enter = scaleIn(liquidSpring(0.55f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+    AnimatedVisibility(visible, modifier, enter = scaleIn(motion(Feel.EXPRESSIVE)) + fadeIn(), exit = scaleOut() + fadeOut()) {
         if (unread > 0) GlassButton(if (unread == 1) "1 new message" else "${badgeText(unread)} new messages", onClick, icon = R.drawable.ic_keyboard_arrow_down, tone = GlassTone.PROMINENT)
         else GlassIconButton(R.drawable.ic_keyboard_arrow_down, "Jump to latest", onClick)
     }
@@ -199,7 +199,7 @@ fun swipeVerdict(dx: Float, width: Float, velocity: Float): Int = when {
 @Composable
 fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modifier = Modifier, passLabel: String = "Pass", keepLabel: String = "Keep", empty: @Composable () -> Unit = {}, card: @Composable BoxScope.(T) -> Unit) {
     val c = MaterialTheme.colorScheme
-    val settle = liquidSpring<Float>(0.62f)
+    val settle = motion<Float>(Feel.EXPRESSIVE)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
             if (items.isEmpty()) empty()

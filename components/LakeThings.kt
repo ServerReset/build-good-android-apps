@@ -61,8 +61,8 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
     val c = MaterialTheme.colorScheme
     val dark = isDarkSurface()
     val calm = LocalReduceMotion.current
-    val fill by animateFloatAsState(level.coerceIn(0f, 1f), liquidSpring(0.7f, 120f), label = "carLevel")
-    val plug by animateFloatAsState(if (charging) 1f else 0f, liquidSpring(0.6f, 160f), label = "carPlug")
+    val fill by animateFloatAsState(level.coerceIn(0f, 1f), motion(Feel.BROAD), label = "carLevel")
+    val plug by animateFloatAsState(if (charging) 1f else 0f, motion(Feel.BROAD), label = "carPlug")
     val flow = loop(charging, 1500, "carFlow")
     val idle = loop(true, 2600, "carIdle")
     val roll = loop(driving, 700, "carRoll")
@@ -71,8 +71,8 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
     val lamps = remember { Animatable(0f) }
     LaunchedEffect(honks) {
         if (honks == 0) return@LaunchedEffect
-        launch { beep.snapTo(0f); beep.animateTo(1f, spring(0.45f, 500f)); beep.animateTo(0f, tween(260, 700)) }
-        if (!calm) { hop.snapTo(0f); hop.animateTo(0f, spring(0.28f, 420f), initialVelocity = 9f) }
+        launch { beep.snapTo(0f); beep.animateTo(1f, Feel.EXPRESSIVE.spring()); beep.animateTo(0f, tween(260, 700)) }
+        if (!calm) { hop.snapTo(0f); hop.animateTo(0f, Feel.EXPRESSIVE.spring(), initialVelocity = 9f) }
     }
     LaunchedEffect(flashes) { if (flashes > 0) repeat(2) { lamps.animateTo(1f, tween(90)); lamps.animateTo(0f, tween(220)) } }
     val glassTint = lerp(Color(0xFF9FDCFF), Color(0xFFFFB37A), warmth.coerceIn(0f, 1f))
@@ -173,8 +173,8 @@ private fun DrawScope.dog(at: Offset, flap: Float, path: Path) {
 /** A blown-glass lamp. Tap it on; the light takes the colour of the glass, and a moth finds it. */
 @Composable
 fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Modifier = Modifier, label: String = "Lamp") {
-    val glow by animateFloatAsState(if (on) 1f else 0f, liquidSpring(0.38f, 220f), label = "lampGlow")
-    val color by animateColorAsState(tint, liquidSpring(1f, 200f), label = "lampTint")
+    val glow by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "lampGlow")
+    val color by animateColorAsState(tint, motion(Feel.BROAD), label = "lampTint")
     val fly = loop(on, 5200, "moth")
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -207,7 +207,7 @@ fun BloomSwatches(colors: List<Pair<String, Color>>, selected: Int, onSelect: (I
     val ring = MaterialTheme.colorScheme.onSurface
     Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         colors.forEachIndexed { i, (name, color) ->
-            val at by animateFloatAsState(if (i == selected) 1f else 0f, liquidSpring(0.36f, 320f), label = "bloom")
+            val at by animateFloatAsState(if (i == selected) 1f else 0f, motion(Feel.EXPRESSIVE), label = "bloom")
             val morph = rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie7Sided)
             val source = remember { MutableInteractionSource() }
             val focused by source.collectIsFocusedAsState()
@@ -229,7 +229,7 @@ fun TurningCover(playing: Boolean, modifier: Modifier = Modifier, size: Dp = 220
     val c = MaterialTheme.colorScheme
     val angle = remember { Animatable(0f) }
     LaunchedEffect(playing, calm) { if (playing && !calm) while (true) angle.animateTo(angle.value + 360f, tween(24_000, easing = LinearEasing)) }
-    val big by animateFloatAsState(if (playing) 1f else 0.88f, liquidSpring(0.4f, 200f), label = "coverBig")
+    val big by animateFloatAsState(if (playing) 1f else 0.88f, motion(Feel.BROAD), label = "coverBig")
     val morph = rememberMorph(MaterialShapes.Cookie12Sided, MaterialShapes.Cookie12Sided)
     Box(modifier.size(size).graphicsLayer { scaleX = big; scaleY = big }, contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = -angle.value * 0.6f; clip = true; shape = MorphShape(morph, 0f) }.background(Brush.sweepGradient(listOf(c.primary, c.tertiary, c.secondary, c.primary))))

@@ -201,10 +201,10 @@ fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: 
             val pressed by interaction.collectIsPressedAsState()
             val focused by interaction.collectIsFocusedAsState()
             val (t, b) = groupCorners(i, rows.size)
-            val top by animateDpAsState(if (pressed) 38.dp else t.dp, liquidSpring(0.5f), label = "rowTop")
-            val bottom by animateDpAsState(if (pressed) 38.dp else b.dp, liquidSpring(0.5f), label = "rowBottom")
+            val top by animateDpAsState(if (pressed) 38.dp else t.dp, motion(Feel.EXPRESSIVE), label = "rowTop")
+            val bottom by animateDpAsState(if (pressed) 38.dp else b.dp, motion(Feel.EXPRESSIVE), label = "rowBottom")
             // A held row (or a switched-on one) wakes its badge up.
-            val excite by animateFloatAsState(if (pressed) 1f else if (row.checked == true) 0.6f else 0f, liquidSpring(0.38f, 300f), label = "rowExcite")
+            val excite by animateFloatAsState(if (pressed) 1f else if (row.checked == true) 0.6f else 0f, motion(Feel.EXPRESSIVE), label = "rowExcite")
             val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
             val tap = when {
                 row.checked != null && row.onCheckedChange != null ->
@@ -312,7 +312,7 @@ fun ShapeGoal(
 ) {
     val c = MaterialTheme.colorScheme
     val f = progress.coerceIn(0f, 1f)
-    val level by animateFloatAsState(f, liquidSpring(0.7f, 120f), label = "goalLevel")
+    val level by animateFloatAsState(f, motion(Feel.BROAD), label = "goalLevel")
     val calm = LocalReduceMotion.current
     val wave = if (calm || f >= 1f) null else rememberInfiniteTransition(label = "goal").animateFloat(
         0f, 2f * PI.toFloat(), infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "goalWave",
@@ -358,7 +358,7 @@ fun FlipCard(
     back: @Composable BoxScope.() -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val turn by animateFloatAsState(if (flipped) 180f else 0f, liquidSpring(0.75f, 180f), label = "flip")
+    val turn by animateFloatAsState(if (flipped) 180f else 0f, motion(Feel.BROAD), label = "flip")
     val showBack = turn > 90f
     // Each side has its own pattern, like the back of a playing card.
     val print = (if (showBack) MaterialShapes.Sunny else MaterialShapes.Clover4Leaf).toShape()
@@ -422,7 +422,7 @@ fun AchievementBadge(
 internal fun Modifier.popIn(key: Any? = Unit, delayMillis: Long = 0): Modifier {
     if (LocalReduceMotion.current) return this
     val s = remember { Animatable(0.6f) }
-    LaunchedEffect(key) { s.snapTo(0.6f); delay(delayMillis); s.animateTo(1f, spring(0.36f, 260f)) }
+    LaunchedEffect(key) { s.snapTo(0.6f); delay(delayMillis); s.animateTo(1f, Feel.EXPRESSIVE.spring()) }
     return graphicsLayer { scaleX = s.value; scaleY = s.value }
 }
 
@@ -518,7 +518,7 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
             val calm = LocalReduceMotion.current
             var settled by remember { mutableStateOf(picked != null) }
             // Wrong shakes its head, right jumps.
-            LaunchedEffect(picked) { if (picked == i && !settled && !calm) { shake.animateTo(0f, spring(0.25f, 700f), initialVelocity = 260f) }; settled = picked != null }
+            LaunchedEffect(picked) { if (picked == i && !settled && !calm) { shake.animateTo(0f, Feel.QUICK.spring(), initialVelocity = 260f) }; settled = picked != null }
             Row(
                 Modifier.graphicsLayer { if (right) translationY = -abs(shake.value) * density else translationX = shake.value * density }
                     .fillMaxWidth().heightIn(min = 60.dp).liquidPress(interaction, GlassPill).background(fill)
@@ -528,7 +528,7 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // A letter in a shape, which bursts into a tick or a cross when the answer is known.
-                val told by animateFloatAsState(if (right || wrong) 1f else 0f, liquidSpring(0.45f, 320f), label = "quizTold")
+                val told by animateFloatAsState(if (right || wrong) 1f else 0f, motion(Feel.EXPRESSIVE), label = "quizTold")
                 Box(
                     Modifier.size(42.dp).clip(MorphShape(rememberMorph(if (i % 2 == 0) MaterialShapes.Cookie4Sided else MaterialShapes.Clover4Leaf, if (wrong) MaterialShapes.Cookie4Sided else MaterialShapes.SoftBurst), told, 90f * told))
                         .background(if (right) c.onPrimary else if (wrong) c.onErrorContainer else c.primaryContainer),

@@ -270,7 +270,7 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
     // The pile's openness, animated; each slot's layer reads it per frame.
     val expandFrac by animateFloatAsState(
         targetValue = if (expandedNow) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion(Feel.STANDARD),
         label = "toastExpand",
     )
     // Fanned out, backgrounded, or held: the clocks stand still so toasts can be read/handled.

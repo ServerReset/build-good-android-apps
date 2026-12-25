@@ -222,7 +222,7 @@ private fun DestinationButton(label: String, icon: Int, selected: Boolean, onCli
     val colors = MaterialTheme.colorScheme
     val selectedBg by androidx.compose.animation.animateColorAsState(
         targetValue = if (selected) colors.secondaryContainer else colors.surface.copy(alpha = 0f),
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion(Feel.STANDARD),
         label = "destinationSelectedBg",
     )
     // Press feedback without ripple (app-wide ripple is off, BLOO-style):

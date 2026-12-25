@@ -138,7 +138,7 @@ private fun Modifier.fabEntrance(): Modifier {
     LaunchedEffect(Unit) { appeared = true }
     val entranceScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (appeared) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion(Feel.EXPRESSIVE),
         label = "fabEntranceScale",
     )
     return this.graphicsLayer {
@@ -166,7 +166,7 @@ private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion(Feel.EXPRESSIVE),
         label = "glassFabPressScale",
     )
     Box(
@@ -256,7 +256,7 @@ fun ExtendedFab(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion(Feel.EXPRESSIVE),
         label = "extFabPressScale",
     )
     Box(

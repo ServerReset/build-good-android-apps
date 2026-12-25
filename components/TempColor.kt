@@ -58,7 +58,7 @@ fun rememberTempColor(celsius: Double?): Color {
         animationSpec = if (LocalReduceMotion.current) {
             androidx.compose.animation.core.snap()
         } else {
-            spring(stiffness = Spring.StiffnessMediumLow)
+            motion(Feel.STANDARD)
         },
         label = "tempColor",
     )

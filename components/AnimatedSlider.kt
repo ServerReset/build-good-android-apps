@@ -92,8 +92,6 @@ fun snapToStep(v: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Fl
     return snapped.coerceIn(range.start, range.endInclusive)
 }
 
-private const val SettleDamping = 0.75f
-private const val BounceDamping = 0.6f
 private const val SliderFillTail = 0.82f
 private const val SliderGlow = 0.38f
 
@@ -138,14 +136,14 @@ fun AnimatedSlider(
     LaunchedEffect(value) {
         if (!dragging && !settling && anim.value != value) {
             if (currentReduceMotion) anim.snapTo(value)
-            else anim.animateTo(value, animationSpec = spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
+            else anim.animateTo(value, animationSpec = Feel.STANDARD.spring())
         }
     }
 
     // 0 at rest, 1 while held: the thumb narrows, glows, and nearby dots swell.
     val press by animateFloatAsState(
         targetValue = if (dragging) 1f else 0f,
-        animationSpec = spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium),
+        animationSpec = motion(Feel.EXPRESSIVE),
         label = "sliderPress",
     )
     val thumbH = 44.dp
@@ -192,7 +190,7 @@ fun AnimatedSlider(
                 if (currentReduceMotion) {
                     anim.snapTo(target)
                 } else {
-                    anim.animateTo(target, animationSpec = spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
+                    anim.animateTo(target, animationSpec = Feel.STANDARD.spring())
                 }
             } finally {
                 settling = false
