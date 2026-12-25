@@ -173,7 +173,7 @@ fun qrMatrix(text: String): List<BooleanArray>? {
 fun QrCode(text: String, label: String, modifier: Modifier = Modifier) {
     val m = remember(text) { qrMatrix(text) } ?: return
     Canvas(
-        modifier.aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Large)).background(Color.White).padding(20.dp)
+        modifier.aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Large)).background(Color.White).padding(Space.Wide)
             .semantics { contentDescription = label },
     ) {
         val s = size.width / m.size

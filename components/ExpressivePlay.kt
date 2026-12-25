@@ -113,7 +113,7 @@ fun BigAction(
     val burst = remember { BurstState() }
     Box(modifier.zIndex(1f), contentAlignment = Alignment.Center) {
         GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), tone), modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp), onClick = { if (celebrate) burst.fire(); onClick() }) {
-            Row(Modifier.padding(horizontal = 32.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.padding(horizontal = Space.Airy, vertical = Space.Wide), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
                 if (icon != null) Icon(painterResource(icon), null, Modifier.size(36.dp))
                 Text(label, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
             }
@@ -136,16 +136,16 @@ fun SplitAction(
     var open by remember { mutableStateOf(false) }
     val f by animateFloatAsState(if (open) 1f else 0f, motion(Feel.EXPRESSIVE), label = "split")
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone), modifier = Modifier.weight(1f, fill = false).heightIn(min = 60.dp), elevation = 4.dp, onClick = onClick) {
-            Row(Modifier.padding(start = 24.dp, end = 18.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (icon != null) Icon(painterResource(icon), null, Modifier.size(24.dp))
+        GlassPanel(style = glass(RoundedCornerShape(StudioShape.Field, StudioShape.Tiny, StudioShape.Tiny, StudioShape.Field), tone), modifier = Modifier.weight(1f, fill = false).heightIn(min = 60.dp), elevation = Space.Snug, onClick = onClick) {
+            Row(Modifier.padding(start = Space.Loose, end = 18.dp, top = Space.Medium, bottom = Space.Medium), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(Space.Loose))
                 Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         GlassMenu(open, { open = false }, more) {
             val seam = (8f + 22f * f).coerceAtLeast(0f).dp
-            GlassPanel(style = glass(RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone), modifier = Modifier.size(60.dp), elevation = 4.dp, onClick = { open = !open }, contentDescription = moreLabel) {
-                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), null, Modifier.size(28.dp).graphicsLayer { rotationZ = 180f * f })
+            GlassPanel(style = glass(RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone), modifier = Modifier.size(60.dp), elevation = Space.Snug, onClick = { open = !open }, contentDescription = moreLabel) {
+                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), null, Modifier.size(Space.Deep).graphicsLayer { rotationZ = 180f * f })
             }
         }
     }
@@ -208,10 +208,10 @@ fun ReactionBar(
     var finger by remember { mutableStateOf<Float?>(null) }
     val pick by rememberUpdatedState(onSelect)
     // The tray clips; the emoji stand on top of it so they can rise out.
-    Box(modifier.padding(top = 20.dp).width(IntrinsicSize.Min), contentAlignment = Alignment.Center) {
+    Box(modifier.padding(top = Space.Wide).width(IntrinsicSize.Min), contentAlignment = Alignment.Center) {
         GlassPanel(style = GlassRole.PILL, modifier = Modifier.matchParentSize()) { }
         Row(
-            Modifier.padding(horizontal = 8.dp, vertical = 6.dp).selectableGroup().pointerInput(reactions.size, rtl) {
+            Modifier.padding(horizontal = Space.Small, vertical = Space.Cozy).selectableGroup().pointerInput(reactions.size, rtl) {
                 fun slot(x: Float) = (if (rtl) size.width - x else x) / size.width * reactions.size - 0.5f
                 detectHorizontalDragGestures(
                     onDragStart = { finger = slot(it.x) },
@@ -283,10 +283,10 @@ fun ShapeRating(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = M
                 ) {
                     val s = f.value
                     Box(
-                        Modifier.size(56.dp).graphicsLayer { val z = 0.80f + 0.20f * s; scaleX = z; scaleY = z }
+                        Modifier.size(Space.Ledge).graphicsLayer { val z = 0.80f + 0.20f * s; scaleX = z; scaleY = z }
                             .clip(MorphShape(morph, s, 72f * s)).background(lerp(c.surfaceContainerHighest, c.primary, s.coerceIn(0f, 1f))),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(painterResource(R.drawable.ic_star), null, Modifier.size(28.dp), tint = lerp(c.onSurfaceVariant, c.onPrimary, s.coerceIn(0f, 1f))) }
+                    ) { Icon(painterResource(R.drawable.ic_star), null, Modifier.size(Space.Deep), tint = lerp(c.onSurfaceVariant, c.onPrimary, s.coerceIn(0f, 1f))) }
                 }
             }
         }
@@ -316,7 +316,7 @@ fun MoodPicker(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier 
     val blink = if (calm) null else rememberInfiniteTransition(label = "blink").animateFloat(
         1f, 1f, infiniteRepeatable(keyframes { durationMillis = Timing.BLINK_LOOP; 1f at 0; 1f at Timing.BLINK_CLOSE; 0.08f at Timing.BLINK_LID_DOWN; 1f at Timing.BLINK_OPEN }), label = "blinkLid",
     )
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(Space.Loose), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
         Text(question, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Box(
             Modifier.size(168.dp).graphicsLayer { rotationZ = giggle.value; val s = 1f + abs(giggle.value) / 160f; scaleX = s; scaleY = s }
@@ -391,7 +391,7 @@ fun SpinWheel(
             won = target; burst.fire(); tell(target)
         }
     }
-    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Trim)) {
         Box(Modifier.zIndex(1f).widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize().semantics { contentDescription = "Prize wheel: " + prizes.joinToString() }) {
                 val d = size.width
@@ -413,13 +413,13 @@ fun SpinWheel(
                 // The pointer: a drop hanging in from the rim.
                 val w = d * 0.075f
                 val drop = Path().apply { moveTo(center.x, d * 0.15f); cubicTo(center.x - w * 0.5f, d * 0.09f, center.x - w, d * 0.07f, center.x - w, d * 0.035f); arcTo(Rect(center.x - w, -d * 0.03f, center.x + w, d * 0.10f), 180f, 180f, false); cubicTo(center.x + w, d * 0.07f, center.x + w * 0.5f, d * 0.09f, center.x, d * 0.15f); close() }
-                drawPath(drop, c.surface, style = Stroke(6.dp.toPx(), join = StrokeJoin.Round))
+                drawPath(drop, c.surface, style = Stroke(Space.Cozy.toPx(), join = StrokeJoin.Round))
                 drawPath(drop, c.error)
             }
             val interaction = remember { MutableInteractionSource() }
             val focused by interaction.collectIsFocusedAsState()
             Box(
-                Modifier.size(84.dp).liquidPress(interaction, CircleShape, 0.12f).background(c.surface).padding(6.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(c.inverseSurface)
+                Modifier.size(84.dp).liquidPress(interaction, CircleShape, 0.12f).background(c.surface).padding(Space.Cozy).clip(MaterialShapes.Cookie9Sided.toShape()).background(c.inverseSurface)
                     .clickable(interaction, null, enabled = enabled, role = Role.Button) { spin() }.focusRing(focused, CircleShape),
                 contentAlignment = Alignment.Center,
             ) { CappedType(1.1f) { Text("Spin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = c.inverseOnSurface) } }
@@ -502,7 +502,7 @@ fun ScratchCard(
                     y += step
                 }
             }
-            Row(Modifier.clip(GlassPill).background(c.primary).padding(horizontal = 20.dp, vertical = 10.dp).clearAndSetSemantics { }) { Text(hint, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onPrimary) }
+            Row(Modifier.clip(GlassPill).background(c.primary).padding(horizontal = Space.Wide, vertical = Space.Compact).clearAndSetSemantics { }) { Text(hint, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onPrimary) }
             Canvas(Modifier.matchParentSize()) { if (strokes > 0) drawPath(trail, Color.Black, style = Stroke(52.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Clear) }
         }
         ShapeBurst(burst, Modifier.matchParentSize(), pieces = 32, reach = 180.dp)
@@ -518,14 +518,14 @@ fun LevelCard(level: Int, points: Int, goal: Int, modifier: Modifier = Modifier,
     val f = if (goal > 0) (points.toFloat() / goal).coerceIn(0f, 1f) else 1f
     val left = (goal - points).coerceAtLeast(0)
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.primaryContainer).padding(20.dp).semantics(mergeDescendants = true) { },
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.primaryContainer).padding(Space.Wide).semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Box(Modifier.size(88.dp).popIn(level), contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize().graphicsLayer { rotationZ = turn?.value ?: 0f }.clip(MaterialShapes.Cookie12Sided.toShape()).background(c.primary))
             CappedType(1.1f) { Text("$level", Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = c.onPrimary) }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = c.onPrimaryContainer)
             WavyBar(f)
             Text(if (left == 0) "Level up!" else "%,d %s to go".format(java.util.Locale.ROOT, left, unit), style = MaterialTheme.typography.bodyLarge, color = c.onPrimaryContainer)
@@ -541,7 +541,7 @@ fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = nul
     val at by animateFloatAsState(progress.coerceIn(0f, 1f), motion(Feel.BROAD), label = "wavyAt")
     val phase = if (calm) null else rememberInfiniteTransition(label = "wavy").animateFloat(0f, 2f * PI.toFloat(), infiniteRepeatable(tween(Timing.PULSE, easing = LinearEasing)), label = "wavyPhase")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(modifier.fillMaxWidth().height(24.dp).semantics { if (label != null) contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) }) {
+    Canvas(modifier.fillMaxWidth().height(Space.Loose).semantics { if (label != null) contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) }) {
         val th = 9.dp.toPx()
         val y = size.height / 2
         val end = th / 2 + (size.width - th) * at.coerceIn(0f, 1f)
@@ -555,7 +555,7 @@ fun WavyBar(progress: Float, modifier: Modifier = Modifier, label: String? = nul
             val ease = minOf(1f, x / len, (size.width - end) / len + 0.25f)
             val py = y + 5.dp.toPx() * ease * sin(x / len * 2f * PI.toFloat() - (phase?.value ?: 0f))
             if (path.isEmpty) path.moveTo(fx(x), py) else path.lineTo(fx(x), py)
-            x += 2.dp.toPx()
+            x += Space.Tiny.toPx()
         }
         drawPath(path, c.primary, style = Stroke(th, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
@@ -579,9 +579,9 @@ fun <T> ShapeCarousel(
     val list = rememberLazyListState()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val side = ((maxWidth - size) / 2).coerceAtLeast(0.dp)
+        val side = ((maxWidth - size) / 2).coerceAtLeast(Space.None)
         LazyRow(
-            state = list, contentPadding = PaddingValues(horizontal = minOf(side, 24.dp)), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            state = list, contentPadding = PaddingValues(horizontal = minOf(side, Space.Loose)), horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
             flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(list),
         ) {
             items(items.size) { i ->
@@ -597,11 +597,11 @@ fun <T> ShapeCarousel(
                         val s = 1f - 0.10f * abs(off)
                         scaleX = s; scaleY = s
                         if (!calm) rotationZ = off * if (rtl) -5f else 5f
-                    }.liquidPress(interaction, RoundedCornerShape(StudioShape.Huge)).clickable(interaction, null, role = Role.Button) { onClick(item) }.focusRing(focused, RoundedCornerShape(StudioShape.Huge)).padding(bottom = 8.dp),
+                    }.liquidPress(interaction, RoundedCornerShape(StudioShape.Huge)).clickable(interaction, null, role = Role.Button) { onClick(item) }.focusRing(focused, RoundedCornerShape(StudioShape.Huge)).padding(bottom = Space.Small),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Box(Modifier.size(size).padding(4.dp).clip(CarouselShapes[i % CarouselShapes.size].toShape())) { picture(item) }
-                    Text(label(item), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Box(Modifier.size(size).padding(Space.Snug).clip(CarouselShapes[i % CarouselShapes.size].toShape())) { picture(item) }
+                    Text(label(item), Modifier.padding(horizontal = Space.Medium, vertical = Space.Cozy), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

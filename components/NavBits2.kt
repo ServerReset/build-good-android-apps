@@ -57,7 +57,7 @@ fun CollapsingHeroHeader(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = Space.Snug, vertical = Space.Cozy)) {
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium.copy(fontSize = heroTitleSp(collapse).sp),
@@ -81,7 +81,7 @@ fun StoryRow(
     onOpen: (String) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
-    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 4.dp)) {
+    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Medium), contentPadding = PaddingValues(horizontal = Space.Snug)) {
         items(names, key = { it }) { name ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val ringColor = if (name in unseen) colors.primary else colors.outlineVariant
@@ -89,14 +89,14 @@ fun StoryRow(
                     Modifier
                         .size(60.dp)
                         .border(3.dp, ringColor, CircleShape)
-                        .padding(4.dp)
+                        .padding(Space.Snug)
                         .background(colors.secondaryContainer, CircleShape)
                         .clickable { onOpen(name) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(avatarInitials(name), style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
                 }
-                Spacer(Modifier.width(2.dp))
+                Spacer(Modifier.width(Space.Tiny))
                 Text(
                     name.substringBefore(' '),
                     style = MaterialTheme.typography.labelSmall,
@@ -117,7 +117,7 @@ fun PillTabs(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         items(labels.size) { index ->
             val active = index == selected
             Surface(
@@ -128,7 +128,7 @@ fun PillTabs(
             ) {
                 Text(
                     labels[index],
-                    Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    Modifier.padding(horizontal = Space.Trim, vertical = 7.dp),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -151,9 +151,9 @@ fun CountdownChip(
         }
     }
     Surface(shape = CircleShape, color = colors.tertiaryContainer, contentColor = colors.onTertiaryContainer, modifier = modifier) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_timer), null, Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
+        Row(Modifier.padding(horizontal = Space.Compact, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_timer), null, Modifier.size(Space.Trim))
+            Spacer(Modifier.width(Space.Snug))
             Text(countdownText(remaining), style = MaterialTheme.typography.labelMedium)
         }
     }

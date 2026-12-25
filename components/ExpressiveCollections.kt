@@ -64,15 +64,15 @@ fun TreeView(roots: List<TreeNode>, open: Set<String>, onOpenChange: (Set<String
                 val turn by animateFloatAsState(if (isOpen) 90f else 0f, motion(Feel.STANDARD), label = "treeTurn")
                 val on = n.id == selected
                 Row(
-                    Modifier.fillMaxWidth().padding(start = (depth * 20).dp).heightIn(min = 48.dp).clip(GlassPill)
+                    Modifier.fillMaxWidth().padding(start = (depth * 20).dp).heightIn(min = Space.Broad).clip(GlassPill)
                         .background(if (on) c.secondaryContainer else Color.Transparent)
                         .clickable(role = Role.Button) { if (branch) onOpenChange(if (isOpen) open - n.id else open + n.id); onSelect(n) }
                         .semantics { if (branch) stateDescription = if (isOpen) "Expanded" else "Collapsed"; this.selected = on }
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = Space.Medium),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (branch) Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(22.dp).graphicsLayer { rotationZ = turn }, tint = c.onSurfaceVariant) else Spacer(Modifier.width(22.dp))
-                    Icon(painterResource(n.icon ?: if (branch) (if (isOpen) R.drawable.ic_folder_open else R.drawable.ic_folder) else R.drawable.ic_description), null, Modifier.padding(horizontal = 10.dp).size(22.dp), tint = if (branch) c.primary else c.onSurfaceVariant)
+                    Icon(painterResource(n.icon ?: if (branch) (if (isOpen) R.drawable.ic_folder_open else R.drawable.ic_folder) else R.drawable.ic_description), null, Modifier.padding(horizontal = Space.Compact).size(22.dp), tint = if (branch) c.primary else c.onSurfaceVariant)
                     Text(n.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -103,20 +103,20 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf<Char?>(null) }
     Box(modifier) {
-        LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(end = 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(end = Space.Gap)) {
             items(sorted.size) { i ->
                 val first = index.values.contains(i)
-                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(StudioShape.Dialog)).clickable(role = Role.Button) { onClick(sorted[i]) }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (first) letters[index.values.indexOf(i)].toString() else "", Modifier.width(28.dp).clearAndSetSemantics { }, style = MaterialTheme.typography.titleMedium, color = c.primary)
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(StudioShape.Dialog)).clickable(role = Role.Button) { onClick(sorted[i]) }.padding(horizontal = Space.Small), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (first) letters[index.values.indexOf(i)].toString() else "", Modifier.width(Space.Deep).clearAndSetSemantics { }, style = MaterialTheme.typography.titleMedium, color = c.primary)
                     ShapeAvatar(sorted[i], Modifier.clearAndSetSemantics { }, 42.dp)
-                    Text(sorted[i], Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(sorted[i], Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         if (letters.size > 1) {
-            GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.CenterEnd).padding(vertical = 8.dp).width(32.dp), elevation = 3.dp) {
+            GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.CenterEnd).padding(vertical = Space.Small).width(Space.Airy), elevation = 3.dp) {
                 Column(
-                    Modifier.padding(vertical = 8.dp).clearAndSetSemantics { }.pointerInput(letters) {
+                    Modifier.padding(vertical = Space.Small).clearAndSetSemantics { }.pointerInput(letters) {
                         awaitEachGesture {
                             val down = awaitFirstDown()
                             fun at(y: Float) { val l = letters[slotAt(y, size.height.toFloat(), letters.size)]; if (l != held) { held = l; scope.launch { list.scrollToItem(index.getValue(l)) } } }
@@ -126,7 +126,7 @@ fun AlphabetList(names: List<String>, modifier: Modifier = Modifier, onClick: (S
                         }
                     },
                     horizontalAlignment = Alignment.CenterHorizontally,
-                ) { CappedType(1.15f) { Column(horizontalAlignment = Alignment.CenterHorizontally) { letters.forEach { Text(it.toString(), Modifier.width(32.dp), style = MaterialTheme.typography.labelSmall, color = if (it == held) c.primary else c.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) } } } }
+                ) { CappedType(1.15f) { Column(horizontalAlignment = Alignment.CenterHorizontally) { letters.forEach { Text(it.toString(), Modifier.width(Space.Airy), style = MaterialTheme.typography.labelSmall, color = if (it == held) c.primary else c.onSurface, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) } } } }
             }
         }
         held?.let {
@@ -153,11 +153,11 @@ fun ListFooter(state: ListTail, onRetry: () -> Unit, modifier: Modifier = Modifi
     Box(modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.Center) {
         when (state) {
             ListTail.LOADING -> @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class) androidx.compose.material3.LoadingIndicator(Modifier.semantics { contentDescription = "Loading more" })
-            ListTail.ERROR -> @OptIn(ExperimentalLayoutApi::class) FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            ListTail.ERROR -> @OptIn(ExperimentalLayoutApi::class) FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Medium, Alignment.CenterHorizontally)) {
                 Text("Couldn't load more", style = MaterialTheme.typography.bodyLarge)
                 androidx.compose.material3.FilledTonalButton(onRetry) { Text("Try again") }
             }
-            ListTail.END -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ListTail.END -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 ShapeBadge(R.drawable.ic_check, Modifier.popIn(), tone = ShapeTone.TERTIARY, size = 36.dp)
                 Text(endText, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
             }
@@ -175,7 +175,7 @@ fun masonryColumns(heights: List<Int>, columns: Int): List<Int> {
 
 /** Uneven tiles packed into columns that follow the width. */
 @Composable
-fun Masonry(modifier: Modifier = Modifier, minColumn: Dp = 156.dp, gap: Dp = 12.dp, content: @Composable () -> Unit) {
+fun Masonry(modifier: Modifier = Modifier, minColumn: Dp = 156.dp, gap: Dp = Space.Medium, content: @Composable () -> Unit) {
     Layout(content, modifier) { items, con ->
         val g = gap.roundToPx()
         val cols = ((con.maxWidth + g) / (minColumn.roundToPx() + g)).coerceAtLeast(1)
@@ -202,7 +202,7 @@ fun swipeVerdict(dx: Float, width: Float, velocity: Float): Int = when {
 fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modifier = Modifier, passLabel: String = "Pass", keepLabel: String = "Keep", empty: @Composable () -> Unit = {}, card: @Composable BoxScope.(T) -> Unit) {
     val c = MaterialTheme.colorScheme
     val settle = motion<Float>(Feel.EXPRESSIVE)
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Wide)) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
             if (items.isEmpty()) empty()
             val width = constraints.maxWidth.toFloat()
@@ -223,9 +223,9 @@ fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modi
                                 ),
                             ),
                     ) { Box(
-                        Modifier.fillMaxSize().padding(bottom = 24.dp).graphicsLayer {
+                        Modifier.fillMaxSize().padding(bottom = Space.Loose).graphicsLayer {
                             translationX = x.value; rotationZ = x.value / width * 14f
-                            translationY = back * 12.dp.toPx(); scaleX = 1f - 0.06f * back
+                            translationY = back * Space.Medium.toPx(); scaleX = 1f - 0.06f * back
                             transformOrigin = TransformOrigin(0.5f, 1f)
                         }.clip(RoundedCornerShape(StudioShape.Showcase)).background(c.surfaceContainerHigh),
                     ) {
@@ -236,8 +236,8 @@ fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modi
                             val lean = (x.value / (width * 0.33f)).coerceIn(-1f, 1f)
                             Text(
                                 if (lean > 0) keepLabel else passLabel,
-                                Modifier.align(if (lean > 0) Alignment.TopStart else Alignment.TopEnd).padding(20.dp).graphicsLayer { alpha = abs(lean) }
-                                    .clip(GlassPill).background(if (lean > 0) c.primary else c.error).padding(horizontal = 16.dp, vertical = 8.dp).clearAndSetSemantics { },
+                                Modifier.align(if (lean > 0) Alignment.TopStart else Alignment.TopEnd).padding(Space.Wide).graphicsLayer { alpha = abs(lean) }
+                                    .clip(GlassPill).background(if (lean > 0) c.primary else c.error).padding(horizontal = Space.Roomy, vertical = Space.Small).clearAndSetSemantics { },
                                 color = if (lean > 0) c.onPrimary else c.onError, style = MaterialTheme.typography.titleMedium,
                             )
                         }
@@ -245,9 +245,9 @@ fun <T> SwipeDeck(items: List<T>, onSwiped: (T, Boolean) -> Unit, modifier: Modi
                 }
             }
         }
-        if (items.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            GlassIconButton(R.drawable.ic_close, passLabel, { onSwiped(items.first(), false) }, size = 64.dp)
-            GlassIconButton(R.drawable.ic_favorite, keepLabel, { onSwiped(items.first(), true) }, size = 64.dp, tone = GlassTone.PROMINENT)
+        if (items.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(Space.Loose)) {
+            GlassIconButton(R.drawable.ic_close, passLabel, { onSwiped(items.first(), false) }, size = Space.Vast)
+            GlassIconButton(R.drawable.ic_favorite, keepLabel, { onSwiped(items.first(), true) }, size = Space.Vast, tone = GlassTone.PROMINENT)
         }
     }
 }
@@ -279,18 +279,18 @@ fun eventLanes(events: List<DayEvent>): List<Pair<Int, Int>> {
 
 /** A day as a column of hours with events in place and a line at [now]. */
 @Composable
-fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int = 8, to: Int = 18, now: Int? = null, hourHeight: Dp = 64.dp, onClick: (DayEvent) -> Unit = {}) {
+fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int = 8, to: Int = 18, now: Int? = null, hourHeight: Dp = Space.Vast, onClick: (DayEvent) -> Unit = {}) {
     val c = MaterialTheme.colorScheme
     val lanes = remember(events) { eventLanes(events) }
     val big = LocalDensity.current.fontScale.coerceIn(1f, 2f)
     val rowHeight = hourHeight * big
     val time = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
     fun clock(m: Int) = "%d:%02d".format(java.util.Locale.ROOT, m / 60, m % 60)
-    Row(modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Column(Modifier.width(48.dp * big)) { for (h in from until to) Box(Modifier.height(rowHeight)) { Text(clock(h * 60), Modifier.offset(y = (-8).dp), style = time, color = c.onSurfaceVariant, maxLines = 1, softWrap = false) } }
+    Row(modifier.fillMaxWidth().padding(top = Space.Small)) {
+        Column(Modifier.width(Space.Broad * big)) { for (h in from until to) Box(Modifier.height(rowHeight)) { Text(clock(h * 60), Modifier.offset(y = (-8).dp), style = time, color = c.onSurfaceVariant, maxLines = 1, softWrap = false) } }
         BoxWithConstraints(
             Modifier.weight(1f).height(rowHeight * (to - from)).drawBehind {
-                for (h in 0..to - from) drawLine(c.outlineVariant, Offset(0f, rowHeight.toPx() * h), Offset(size.width, rowHeight.toPx() * h), 1.dp.toPx())
+                for (h in 0..to - from) drawLine(c.outlineVariant, Offset(0f, rowHeight.toPx() * h), Offset(size.width, rowHeight.toPx() * h), Space.Hairline.toPx())
             },
         ) {
             val w = maxWidth
@@ -300,18 +300,18 @@ fun DaySchedule(events: List<DayEvent>, modifier: Modifier = Modifier, from: Int
                 val s = e.start.coerceAtLeast(from * 60); val f = e.end.coerceAtMost(to * 60)
                 if (f <= s) return@forEachIndexed
                 Column(
-                    Modifier.offset(w / count * lane, rowHeight * ((s - from * 60) / 60f)).size(w / count, rowHeight * ((f - s) / 60f)).padding(2.dp)
+                    Modifier.offset(w / count * lane, rowHeight * ((s - from * 60) / 60f)).size(w / count, rowHeight * ((f - s) / 60f)).padding(Space.Tiny)
                         .clip(RoundedCornerShape(StudioShape.Nested)).background(fill).clickable(role = Role.Button) { onClick(e) }
                         .semantics(mergeDescendants = true) { contentDescription = "${e.title}, ${clock(e.start)} to ${clock(e.end)}" + (e.place?.let { ", $it" } ?: "") }
-                        .padding(horizontal = 12.dp, vertical = if (f - s <= 30) 2.dp else 8.dp),
+                        .padding(horizontal = Space.Medium, vertical = if (f - s <= 30) Space.Tiny else Space.Small),
                 ) {
                     Text(e.title, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (f - s > 45) Text(clock(e.start) + " to " + clock(e.end) + (e.place?.let { "  ·  $it" } ?: ""), Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodySmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (now != null && now in from * 60..to * 60) Canvas(Modifier.fillMaxWidth().height(8.dp).offset(y = rowHeight * ((now - from * 60) / 60f) - 4.dp).semantics { contentDescription = "Now, ${clock(now)}" }) {
-                drawLine(c.error, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2.dp.toPx())
-                drawCircle(c.error, 4.dp.toPx(), Offset(0f, size.height / 2))
+            if (now != null && now in from * 60..to * 60) Canvas(Modifier.fillMaxWidth().height(Space.Small).offset(y = rowHeight * ((now - from * 60) / 60f) - Space.Snug).semantics { contentDescription = "Now, ${clock(now)}" }) {
+                drawLine(c.error, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), Space.Tiny.toPx())
+                drawCircle(c.error, Space.Snug.toPx(), Offset(0f, size.height / 2))
             }
         }
     }
@@ -332,32 +332,32 @@ fun moveCard(board: Map<String, List<BoardTask>>, id: String, to: String): Map<S
 @Composable
 fun BoardView(board: Map<String, List<BoardTask>>, onMove: (id: String, to: String) -> Unit, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
         board.forEach { (name, cards) ->
-            Column(Modifier.width(240.dp).clip(RoundedCornerShape(StudioShape.Hero)).background(c.surfaceContainerLow).padding(12.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+            Column(Modifier.width(240.dp).clip(RoundedCornerShape(StudioShape.Hero)).background(c.surfaceContainerLow).padding(Space.Medium).animateContentSize(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+                Row(Modifier.padding(horizontal = Space.Small, vertical = Space.Snug)) {
                     Text(name, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text("${cards.size}", style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 }
                 cards.forEach { card ->
                     key(card.id) {
                         var menu by remember { mutableStateOf(false) }
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(c.surfaceContainerHighest).padding(start = 14.dp, bottom = 12.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(c.surfaceContainerHighest).padding(start = Space.Trim, bottom = Space.Medium)) {
                             Row(verticalAlignment = Alignment.Top) {
-                                Text(card.title, Modifier.weight(1f).padding(top = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                                Text(card.title, Modifier.weight(1f).padding(top = Space.Medium), style = MaterialTheme.typography.bodyLarge)
                                 GlassMenu(menu, { menu = false }, board.keys.filter { it != name }.map { GlassMenuItem("Move to $it", R.drawable.ic_arrow_forward) { onMove(card.id, it) } }) {
                                     androidx.compose.material3.IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_more_vert), "Move ${card.title}") }
                                 }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (card.tag != null) Text(card.tag, Modifier.clip(GlassPill).background(c.tertiaryContainer).padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelMedium, color = c.onTertiaryContainer)
+                                if (card.tag != null) Text(card.tag, Modifier.clip(GlassPill).background(c.tertiaryContainer).padding(horizontal = Space.Compact, vertical = 3.dp), style = MaterialTheme.typography.labelMedium, color = c.onTertiaryContainer)
                                 Spacer(Modifier.weight(1f))
-                                if (card.owner != null) ShapeAvatar(card.owner, Modifier.padding(end = 12.dp), 28.dp)
+                                if (card.owner != null) ShapeAvatar(card.owner, Modifier.padding(end = Space.Medium), Space.Deep)
                             }
                         }
                     }
                 }
-                if (cards.isEmpty()) Text("Nothing here", Modifier.padding(8.dp), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                if (cards.isEmpty()) Text("Nothing here", Modifier.padding(Space.Small), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             }
         }
     }

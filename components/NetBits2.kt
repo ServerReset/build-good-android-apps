@@ -57,7 +57,7 @@ fun initialsFromEmail(email: String): String {
 fun LatencyChunksCard(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("${ms}ms ${latencyLabel(ms)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("latency", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("${chunkCount(totalBytes, chunkBytes)} chunks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("of ${chunkBytes / 1024} KB", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -68,7 +68,7 @@ fun LatencyChunksCard(ms: Int, totalBytes: Long, chunkBytes: Int, modifier: Modi
 fun SolarMilestoneCard(solarKwh: Float, usedKwh: Float, done: Int, total: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Self-consumption ${selfConsumptionPercent(solarKwh, usedKwh)}%", style = MaterialTheme.typography.titleSmall)
             Text("${milestonesRemaining(done, total)} milestones remaining", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -79,7 +79,7 @@ fun SolarMilestoneCard(solarKwh: Float, usedKwh: Float, done: Int, total: Int, m
 fun InitialsCard(emails: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             emails.forEach { e -> Text("$e -> ${initialsFromEmail(e)}", style = MaterialTheme.typography.bodySmall) }
         }
     }

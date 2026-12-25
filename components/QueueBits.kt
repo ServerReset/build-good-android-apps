@@ -52,12 +52,12 @@ fun filterLogs(lines: List<Pair<String, String>>, minLevel: String): List<Pair<S
 fun DownloadRow(name: String, downloaded: Long, total: Long, state: DownloadState, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val p = downloadProgress(downloaded, total)
-    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(vertical = Space.Cozy)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(state.name.lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelSmall, color = when(state){DownloadState.FAILED->colors.error; DownloadState.DONE->colors.primary; else->colors.onSurfaceVariant})
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
         Text("${(p*100).roundToInt()}% · ${formatBytes(downloaded)} / ${formatBytes(total)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
     }
@@ -68,7 +68,7 @@ fun DownloadRow(name: String, downloaded: Long, total: Long, state: DownloadStat
 fun QueueSummaryCard(summary: QueueSummary, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("Queued" to summary.queued, "Running" to summary.running, "Done" to summary.done, "Failed" to summary.failed).forEach { (k,v) ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("$v", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text(k, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             }
@@ -81,12 +81,12 @@ fun QueueSummaryCard(summary: QueueSummary, modifier: Modifier = Modifier) {
 fun PermissionRationale(title: String, reason: String, onAllow: () -> Unit, onDeny: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(reason, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(Space.Compact))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 TextButton(onClick = onDeny) { Text("Not now") }
                 TextButton(onClick = onAllow) { Text("Allow") }
             }
@@ -99,9 +99,9 @@ fun PermissionRationale(title: String, reason: String, onAllow: () -> Unit, onDe
 fun ReleaseNoteCard(version: String, notes: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("What's new in $version", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             notes.forEach { n -> Text("• $n", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
     }
@@ -112,7 +112,7 @@ fun ReleaseNoteCard(version: String, notes: List<String>, modifier: Modifier = M
 fun LogList(lines: List<Pair<String, String>>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Space.Medium), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             lines.forEach { (lvl, msg) ->
                 val c = when(lvl.uppercase()) { "ERROR" -> colors.error; "WARN" -> colors.tertiary; else -> colors.onSurfaceVariant }
                 Text("[$lvl] $msg", style = MaterialTheme.typography.labelSmall, color = c)

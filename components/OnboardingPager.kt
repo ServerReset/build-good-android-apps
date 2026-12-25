@@ -46,12 +46,12 @@ fun OnboardingPager(
         Box(Modifier.height(170.dp)) {
             HorizontalPager(state = pagerState) { index ->
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = Space.Roomy),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(pages[index].title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Space.Small))
                     Text(
                         pages[index].body,
                         style = MaterialTheme.typography.bodyMedium,
@@ -61,20 +61,20 @@ fun OnboardingPager(
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Space.Compact))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             repeat(pages.size) { index ->
                 val current = pagerState.currentPage == index
-                val width by animateDpAsState(if (current) 22.dp else 8.dp, label = "dot")
+                val width by animateDpAsState(if (current) 22.dp else Space.Small, label = "dot")
                 Box(
                     Modifier
                         .padding(horizontal = 3.dp)
-                        .size(width = width, height = 8.dp)
+                        .size(width = width, height = Space.Small)
                         .background(if (current) colors.primary else colors.outlineVariant, CircleShape),
                 )
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(Space.Trim))
         MorphButton(
             onClick = {
                 if (pagerState.currentPage < pages.lastIndex) {

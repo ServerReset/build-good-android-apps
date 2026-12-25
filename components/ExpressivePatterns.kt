@@ -55,30 +55,30 @@ fun Paywall(
     onSubscribe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier, terms: String = "Cancel any time.",
 ) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Roomy)) {
         ExpressiveHero("Go further", title, tone = ShapeTone.TERTIARY)
         benefits.forEach { (icon, text) ->
-            Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(icon, tone = ShapeTone.TERTIARY, size = 40.dp); Text(text, Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge) }
+            Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(icon, tone = ShapeTone.TERTIARY, size = Space.Gap); Text(text, Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge) }
         }
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             plans.forEachIndexed { i, p ->
                 val on = i == selected
                 val fill by animateColorAsState(if (on) c.primaryContainer else c.surfaceContainer, label = "planFill")
-                val radius by animateDpAsState(if (on) 32.dp else 20.dp, motion(Feel.STANDARD), label = "planRadius")
+                val radius by animateDpAsState(if (on) Space.Airy else Space.Wide, motion(Feel.STANDARD), label = "planRadius")
                 val shape = RoundedCornerShape(radius)
                 Row(
-                    Modifier.fillMaxWidth().clip(shape).background(fill).border(2.dp, if (on) c.primary else Color.Transparent, shape)
+                    Modifier.fillMaxWidth().clip(shape).background(fill).border(Space.Tiny, if (on) c.primary else Color.Transparent, shape)
                         .selectable(on, role = Role.RadioButton) { onSelect(i) }.padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val pick by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "planPick")
-                    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(24.dp).border(2.dp, c.outline, CircleShape))
+                    Box(Modifier.size(Space.Airy), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(Space.Loose).border(Space.Tiny, c.outline, CircleShape))
                         Box(Modifier.matchParentSize().graphicsLayer { scaleX = pick; scaleY = pick; rotationZ = 120f * (pick - 1f) }.clip(MaterialShapes.Cookie7Sided.toShape()).background(c.primary), contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = c.onPrimary)
+                            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(Space.Wide), tint = c.onPrimary)
                         }
                     }
-                    SpreadRow(Modifier.weight(1f).padding(start = 14.dp)) {
+                    SpreadRow(Modifier.weight(1f).padding(start = Space.Trim)) {
                     Column {
                         Text(p.name, style = MaterialTheme.typography.titleMedium)
                         if (p.note != null) Text(p.note, style = MaterialTheme.typography.bodyMedium, color = if (on) c.onPrimaryContainer else c.onSurfaceVariant)
@@ -98,8 +98,8 @@ fun Paywall(
 @Composable
 fun ConsentCard(title: String, text: String, onAccept: () -> Unit, onReject: () -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
     GlassPanel(style = GlassRole.HERO, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_cookie, size = 44.dp); Text(title, Modifier.padding(start = 14.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
+        Column(Modifier.padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
+            Row(verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_cookie, size = 44.dp); Text(title, Modifier.padding(start = Space.Trim).semantics { heading() }, style = MaterialTheme.typography.titleLarge) }
             Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ButtonPair(
                 first = { GlassButton("Reject all", onReject, it, tone = GlassTone.PROMINENT) },
@@ -124,10 +124,10 @@ fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Mod
         ServiceHealth.DOWN -> c.error
     }
     val worst = services.mapNotNull { it.second.lastOrNull() }.maxOrNull() ?: ServiceHealth.UP
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Roomy)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ShapeBadge(if (worst == ServiceHealth.UP) R.drawable.ic_check else R.drawable.ic_warning, tone = if (worst == ServiceHealth.DOWN) ShapeTone.ERROR else ShapeTone.PRIMARY)
-            Text(if (worst == ServiceHealth.UP) "All systems operational" else "Some systems need attention", Modifier.padding(start = 14.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(if (worst == ServiceHealth.UP) "All systems operational" else "Some systems need attention", Modifier.padding(start = Space.Trim).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         }
         services.forEach { (name, history) ->
             val now = history.lastOrNull() ?: ServiceHealth.UP
@@ -136,10 +136,10 @@ fun StatusBoard(services: List<Pair<String, List<ServiceHealth>>>, modifier: Mod
                     Text(name, style = MaterialTheme.typography.bodyLarge)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(when (now) { ServiceHealth.UP -> R.drawable.ic_check_circle; ServiceHealth.SLOW -> R.drawable.ic_warning; else -> R.drawable.ic_close }), null, Modifier.size(18.dp), tint = ink(now))
-                    Text(now.label, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
+                    Text(now.label, Modifier.padding(start = Space.Cozy), style = MaterialTheme.typography.labelLarge)
                     }
                 }
-                Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.padding(top = Space.Small).fillMaxWidth().height(Space.Loose), horizontalArrangement = Arrangement.spacedBy(Space.Tiny), verticalAlignment = Alignment.Bottom) {
                     // Trouble is shorter as well as another colour.
                     history.forEach { h -> Box(Modifier.weight(1f).fillMaxHeight(when (h) { ServiceHealth.UP -> 1f; ServiceHealth.SLOW -> 0.7f; else -> 0.4f }).clip(GlassPill).background(ink(h))) }
                 }
@@ -156,13 +156,13 @@ data class Release(val version: String, val date: String, val changes: List<Pair
 fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val kinds = releases.flatMap { it.changes }.map { it.first }.distinct()
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Wide)) {
         releases.forEachIndexed { r, rel ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ShapeBadge(if (r == 0) R.drawable.ic_rocket_launch else R.drawable.ic_check, Modifier.padding(end = 12.dp), shape = if (r == 0) MaterialShapes.Sunny else MaterialShapes.Cookie4Sided, tone = if (r == 0) ShapeTone.VIVID else ShapeTone.NEUTRAL, size = 44.dp)
+                    ShapeBadge(if (r == 0) R.drawable.ic_rocket_launch else R.drawable.ic_check, Modifier.padding(end = Space.Medium), shape = if (r == 0) MaterialShapes.Sunny else MaterialShapes.Cookie4Sided, tone = if (r == 0) ShapeTone.VIVID else ShapeTone.NEUTRAL, size = 44.dp)
                     Text(rel.version, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                    if (r == 0) Text("New", Modifier.padding(start = 10.dp).clip(GlassPill).background(c.primary).padding(horizontal = 10.dp, vertical = 3.dp), color = c.onPrimary, style = MaterialTheme.typography.labelMedium)
+                    if (r == 0) Text("New", Modifier.padding(start = Space.Compact).clip(GlassPill).background(c.primary).padding(horizontal = Space.Compact, vertical = 3.dp), color = c.onPrimary, style = MaterialTheme.typography.labelMedium)
                     Spacer(Modifier.weight(1f))
                     Text(rel.date, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 }
@@ -170,8 +170,8 @@ fun WhatsNew(releases: List<Release>, modifier: Modifier = Modifier) {
                     Row {
                         // Each kind of change keeps its own colour from one release to the next.
                         val (fill, ink) = toneColors(ShapeTone.entries[kinds.indexOf(kind) % 3])
-                        Text(kind, Modifier.width(84.dp).clip(GlassPill).background(fill).padding(vertical = 4.dp), color = ink, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-                        Text(text, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                        Text(kind, Modifier.width(84.dp).clip(GlassPill).background(fill).padding(vertical = Space.Snug), color = ink, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                        Text(text, Modifier.padding(start = Space.Medium), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
@@ -190,20 +190,20 @@ private val HourSpread = object : Arrangement.Horizontal {
 @Composable
 fun WeatherNow(place: String, degrees: Int, summary: String, @DrawableRes icon: Int, hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(24.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Showcase)).background(Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))).padding(Space.Loose)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(place, style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
                 Text("$degrees°", style = MaterialTheme.typography.displayLarge, color = c.onPrimaryContainer)
                 Text(summary, style = MaterialTheme.typography.bodyLarge, color = c.onPrimaryContainer)
             }
-            ShapeBadge(icon, shape = androidx.compose.material3.MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = if (isLargeType()) 64.dp else 104.dp)
+            ShapeBadge(icon, shape = androidx.compose.material3.MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = if (isLargeType()) Space.Vast else 104.dp)
         }
         // The hours spread across the card when they fit, and scroll when they do not.
         BoxWithConstraints(Modifier.padding(top = 18.dp).fillMaxWidth()) {
         Row(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth), horizontalArrangement = HourSpread) {
             hours.forEach { (time, ic, deg) ->
-                Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
                     Text(time, style = MaterialTheme.typography.labelMedium, color = c.onPrimaryContainer)
                     Icon(painterResource(ic), null, tint = c.onPrimaryContainer)
                     Text("$deg°", style = MaterialTheme.typography.titleSmall, color = c.onPrimaryContainer)
@@ -222,20 +222,20 @@ fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<St
     Column(modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(RoundedCornerShape(StudioShape.Showcase)).background(c.primary)) {
         // Its own poster across the top, like any ticket worth keeping.
         Box(Modifier.fillMaxWidth().height(132.dp)) { CoverArt(title) }
-        Column(Modifier.padding(24.dp)) {
+        Column(Modifier.padding(Space.Loose)) {
             Text(subtitle, style = MaterialTheme.typography.labelLarge, color = c.onPrimary)
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, color = c.onPrimary)
-            Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(top = Space.Roomy).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 fields.forEach { (k, v) ->
                     Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }) { Text(k, style = MaterialTheme.typography.labelMedium, color = c.onPrimary); Text(v, style = MaterialTheme.typography.titleMedium, color = c.onPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
-        Canvas(Modifier.fillMaxWidth().height(24.dp)) {
-            drawCircle(Color.Black, 12.dp.toPx(), Offset(0f, size.height / 2), blendMode = BlendMode.Clear); drawCircle(Color.Black, 12.dp.toPx(), Offset(size.width, size.height / 2), blendMode = BlendMode.Clear)
-            drawLine(c.onPrimary.copy(alpha = 0.5f), Offset(24.dp.toPx(), size.height / 2), Offset(size.width - 24.dp.toPx(), size.height / 2), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())))
+        Canvas(Modifier.fillMaxWidth().height(Space.Loose)) {
+            drawCircle(Color.Black, Space.Medium.toPx(), Offset(0f, size.height / 2), blendMode = BlendMode.Clear); drawCircle(Color.Black, Space.Medium.toPx(), Offset(size.width, size.height / 2), blendMode = BlendMode.Clear)
+            drawLine(c.onPrimary.copy(alpha = 0.5f), Offset(Space.Loose.toPx(), size.height / 2), Offset(size.width - Space.Loose.toPx(), size.height / 2), Space.Tiny.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(Space.Cozy.toPx(), Space.Cozy.toPx())))
         }
-        QrCode(code, "Code for $title", Modifier.align(Alignment.CenterHorizontally).padding(20.dp).width(200.dp))
+        QrCode(code, "Code for $title", Modifier.align(Alignment.CenterHorizontally).padding(Space.Wide).width(200.dp))
     }
 }
 
@@ -244,11 +244,11 @@ fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<St
 fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: () -> Unit, modifier: Modifier = Modifier, buyLabel: String = "Add to cart") {
     GlassPanel(style = GlassRole.SHOWCASE, modifier = modifier.fillMaxWidth()) {
         // The price is what must never be cut, so with large type the button takes its own line.
-        if (isLargeType()) Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SpreadRow { Text(price, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1); GlassStepper(quantity, onQuantity, "Quantity", range = 1..9) }
+        if (isLargeType()) Column(Modifier.padding(Space.Compact), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+            SpreadRow { Text(price, Modifier.padding(start = Space.Compact), style = MaterialTheme.typography.titleLarge, maxLines = 1); GlassStepper(quantity, onQuantity, "Quantity", range = 1..9) }
             GlassButton(buyLabel, onBuy, Modifier.fillMaxWidth(), tone = GlassTone.PROMINENT)
-        } else Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(price, Modifier.padding(start = 10.dp).weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+        } else Row(Modifier.padding(Space.Compact), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
+            Text(price, Modifier.padding(start = Space.Compact).weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
             GlassStepper(quantity, onQuantity, "Quantity", range = 1..9)
             GlassButton(buyLabel, onBuy, tone = GlassTone.PROMINENT)
         }
@@ -259,17 +259,17 @@ fun GlassBuyBar(price: String, quantity: Int, onQuantity: (Int) -> Unit, onBuy: 
 @Composable
 fun GlassComposer(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit, modifier: Modifier = Modifier, placeholder: String = "Message", onAttach: (() -> Unit)? = null) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         if (onAttach != null) GlassIconButton(R.drawable.ic_add, "Attach", onAttach, size = 52.dp)
         GlassPanel(style = GlassRole.TILE, modifier = Modifier.weight(1f).heightIn(min = 52.dp), contentAlignment = Alignment.CenterStart) {
             Row(verticalAlignment = Alignment.Bottom) {
                 BasicTextField(
-                    value, onValueChange, Modifier.weight(1f).padding(horizontal = 18.dp, vertical = 14.dp).semantics { contentDescription = placeholder },
+                    value, onValueChange, Modifier.weight(1f).padding(horizontal = 18.dp, vertical = Space.Trim).semantics { contentDescription = placeholder },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.onSurface), maxLines = 5, cursorBrush = SolidColor(c.primary),
                     decorationBox = { f -> if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant); f() },
                 )
                 AnimatedVisibility(value.isNotBlank(), enter = scaleIn(motion(Feel.EXPRESSIVE)) + fadeIn(), exit = scaleOut() + fadeOut()) {
-                    GlassPanel(style = GlassRole.PILL_PROMINENT, modifier = Modifier.padding(2.dp).size(48.dp), onClick = onSend, contentDescription = "Send") { Icon(painterResource(R.drawable.ic_send), null, Modifier.size(22.dp)) }
+                    GlassPanel(style = GlassRole.PILL_PROMINENT, modifier = Modifier.padding(Space.Tiny).size(Space.Broad), onClick = onSend, contentDescription = "Send") { Icon(painterResource(R.drawable.ic_send), null, Modifier.size(22.dp)) }
                 }
             }
         }
@@ -284,16 +284,16 @@ fun bubbleRun(senders: List<Boolean>, index: Int): Pair<Boolean, Boolean> =
 @Composable
 fun RunBubble(text: String, mine: Boolean, first: Boolean, last: Boolean, modifier: Modifier = Modifier, time: String? = null, reaction: String? = null) {
     val c = MaterialTheme.colorScheme
-    val big = 26.dp; val tight = 8.dp
+    val big = 26.dp; val tight = Space.Small
     val shape = if (mine) RoundedCornerShape(big, if (first) big else tight, if (last) big else tight, big) else RoundedCornerShape(if (first) big else tight, big, big, if (last) big else tight)
     Column(modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         Box {
             Text(
-                text, Modifier.padding(bottom = if (reaction != null) 12.dp else 0.dp).widthIn(max = 280.dp).clip(shape).background(if (mine) Brush.linearGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.55f))) else SolidColor(c.surfaceContainerHighest)).padding(horizontal = 16.dp, vertical = 10.dp),
+                text, Modifier.padding(bottom = if (reaction != null) Space.Medium else Space.None).widthIn(max = 280.dp).clip(shape).background(if (mine) Brush.linearGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.55f))) else SolidColor(c.surfaceContainerHighest)).padding(horizontal = Space.Roomy, vertical = Space.Compact),
                 color = if (mine) c.onPrimary else c.onSurface, style = MaterialTheme.typography.bodyLarge,
             )
-            if (reaction != null) Text(reaction, Modifier.align(if (mine) Alignment.BottomStart else Alignment.BottomEnd).padding(horizontal = 8.dp).clip(GlassPill).background(c.surface).border(1.dp, c.outlineVariant, GlassPill).padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)
+            if (reaction != null) Text(reaction, Modifier.align(if (mine) Alignment.BottomStart else Alignment.BottomEnd).padding(horizontal = Space.Small).clip(GlassPill).background(c.surface).border(Space.Hairline, c.outlineVariant, GlassPill).padding(horizontal = Space.Small, vertical = Space.Tiny), style = MaterialTheme.typography.labelMedium)
         }
-        if (last && time != null) Text(time, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+        if (last && time != null) Text(time, Modifier.padding(horizontal = Space.Small, vertical = Space.Snug), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
     }
 }

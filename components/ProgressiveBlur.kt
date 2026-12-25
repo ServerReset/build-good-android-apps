@@ -43,7 +43,7 @@ fun ProgressiveBlur(
     edge: BlurEdge,
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
-    blur: Dp = 8.dp,
+    blur: Dp = Space.Small,
     fuzzSides: Boolean = false,
 ) {
     BoxWithConstraints(

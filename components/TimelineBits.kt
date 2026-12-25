@@ -49,14 +49,14 @@ fun VerticalTimeline(
         steps.forEachIndexed { i, label ->
             val state = states[i]
             Row(Modifier.fillMaxWidth()) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(32.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(Space.Airy)) {
                     val dotColor = when (state) {
                         StepState.DONE -> colors.primary
                         StepState.CURRENT -> colors.primary
                         StepState.TODO -> colors.outlineVariant
                     }
                     Box(
-                        Modifier.size(20.dp).clip(CircleShape).background(dotColor),
+                        Modifier.size(Space.Wide).clip(CircleShape).background(dotColor),
                         contentAlignment = Alignment.Center,
                     ) {
                         val mark = when (state) {
@@ -68,14 +68,14 @@ fun VerticalTimeline(
                     }
                     if (i != steps.lastIndex) {
                         Box(
-                            Modifier.width(2.dp).height(28.dp).background(
+                            Modifier.width(Space.Tiny).height(Space.Deep).background(
                                 if (state == StepState.DONE) colors.primary else colors.outlineVariant,
                             ),
                         )
                     }
                 }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.padding(bottom = if (i == steps.lastIndex) 0.dp else 12.dp)) {
+                Spacer(Modifier.width(Space.Compact))
+                Column(Modifier.padding(bottom = if (i == steps.lastIndex) Space.None else Space.Medium)) {
                     Text(
                         label,
                         style = MaterialTheme.typography.bodyMedium,
@@ -112,7 +112,7 @@ fun OtpCodeDisplay(
 ) {
     val colors = MaterialTheme.colorScheme
     val slots = otpSlots(code, length)
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.CenterHorizontally)) {
         slots.forEach { ch ->
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -142,14 +142,14 @@ fun InboxItem(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier.fillMaxWidth().padding(vertical = Space.Small),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape)
+            Modifier.padding(top = Space.Cozy).size(Space.Small).clip(CircleShape)
                 .background(if (unread) colors.primary else Color.Transparent),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Space.Compact))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

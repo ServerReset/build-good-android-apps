@@ -50,21 +50,21 @@ fun NotificationRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().padding(vertical = 10.dp),
+        modifier.fillMaxWidth().padding(vertical = Space.Compact),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.size(40.dp).background(colors.primaryContainer, CircleShape),
+            Modifier.size(Space.Gap).background(colors.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(icon), null, Modifier.size(20.dp), tint = colors.onPrimaryContainer)
+            Icon(painterResource(icon), null, Modifier.size(Space.Wide), tint = colors.onPrimaryContainer)
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.Medium))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (unread) {
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Space.Cozy))
                     Box(Modifier.size(7.dp).background(colors.primary, CircleShape))
                 }
                 Spacer(Modifier.weight(1f))
@@ -91,14 +91,14 @@ fun ProductRow(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Small), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(52.dp).clip(MaterialTheme.shapes.small).background(colors.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(icon), null, Modifier.size(24.dp), tint = colors.onSecondaryContainer)
+            Icon(painterResource(icon), null, Modifier.size(Space.Loose), tint = colors.onSecondaryContainer)
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.Medium))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -126,7 +126,7 @@ fun PollOption(
         Box(
             Modifier
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = Space.Trim, vertical = Space.Compact),
         ) {
             Box(
                 Modifier
@@ -137,7 +137,7 @@ fun PollOption(
                     ),
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(2.dp))
+                Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(Space.Tiny))
                 Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
                     (fraction * 100).toInt().toString() + "%",

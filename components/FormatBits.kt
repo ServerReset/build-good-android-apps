@@ -104,7 +104,7 @@ fun StopwatchCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(Space.Roomy), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 formatStopwatch(elapsedMs),
                 style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
@@ -112,7 +112,7 @@ fun StopwatchCard(
             )
             Text(if (running) "Running" else "Paused", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             if (laps.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Space.Compact))
                 laps.takeLast(3).reversed().forEachIndexed { i, lap ->
                     val prev = laps.getOrNull(laps.size - 1 - i - 1) ?: 0L
                     val delta = lap - prev
@@ -135,7 +135,7 @@ fun TransferStatsCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(formatBytes(bytes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text("Transferred", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -157,13 +157,13 @@ fun SwatchRow(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
         colors.forEachIndexed { i, c ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onSelect(i) }) {
                 Box(
-                    Modifier.size(if (i == selected) 40.dp else 34.dp).clip(CircleShape).background(c),
+                    Modifier.size(if (i == selected) Space.Gap else 34.dp).clip(CircleShape).background(c),
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Space.Snug))
                 Text(colorToHex(c), style = MaterialTheme.typography.labelSmall, color = if (i == selected) scheme.primary else scheme.onSurfaceVariant)
             }
         }
@@ -177,10 +177,10 @@ fun SegmentedProgress(
     modifier: Modifier = Modifier,
 ) {
     val fracs = normalizeSegments(segments.map { it.first })
-    Row(modifier.fillMaxWidth().height(12.dp).clip(MaterialTheme.shapes.small)) {
+    Row(modifier.fillMaxWidth().height(Space.Medium).clip(MaterialTheme.shapes.small)) {
         segments.forEachIndexed { i, (_, color) ->
             val f = fracs.getOrElse(i) { 0f }
-            if (f > 0f) Box(Modifier.weight(f).height(12.dp).background(color))
+            if (f > 0f) Box(Modifier.weight(f).height(Space.Medium).background(color))
         }
     }
 }

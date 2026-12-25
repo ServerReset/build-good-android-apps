@@ -45,8 +45,8 @@ fun DiffBlock(lines: List<DiffLine>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val (added, removed) = diffCounts(lines)
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHighest, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(vertical = 6.dp)) {
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
+        Column(Modifier.padding(vertical = Space.Cozy)) {
+            Row(Modifier.padding(horizontal = Space.Medium, vertical = Space.Tiny)) {
                 Text(
                     "diff",
                     Modifier.weight(1f),
@@ -65,10 +65,10 @@ fun DiffBlock(lines: List<DiffLine>, modifier: Modifier = Modifier) {
                     DiffKind.ADDED -> Triple(colors.primaryContainer.copy(alpha = 0.5f), colors.onSurface, "+")
                     DiffKind.REMOVED -> Triple(colors.errorContainer.copy(alpha = 0.5f), colors.onSurface, "−")
                 }
-                Row(Modifier.fillMaxWidth().background(bg).padding(horizontal = 12.dp, vertical = 1.dp)) {
+                Row(Modifier.fillMaxWidth().background(bg).padding(horizontal = Space.Medium, vertical = Space.Hairline)) {
                     Text(
                         mark,
-                        Modifier.width(14.dp),
+                        Modifier.width(Space.Trim),
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                         color = fg,
                     )
@@ -98,14 +98,14 @@ fun RatingSummary(
             Text("%.1f".format(average), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
             Text("$total votes", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Space.Roomy))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             distribution.forEachIndexed { index, count ->
                 val stars = distribution.size - index
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("$stars", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                    Spacer(Modifier.width(4.dp))
-                    Box(Modifier.weight(1f).height(6.dp).background(colors.surfaceContainerHighest, MaterialTheme.shapes.extraSmall)) {
+                    Spacer(Modifier.width(Space.Snug))
+                    Box(Modifier.weight(1f).height(Space.Cozy).background(colors.surfaceContainerHighest, MaterialTheme.shapes.extraSmall)) {
                         Box(
                             Modifier
                                 .fillMaxSize(fraction = count.toFloat() / total)
@@ -123,7 +123,7 @@ fun RatingSummary(
 fun SegmentedRing(
     values: List<Float>,
     modifier: Modifier = Modifier,
-    ringWidth: androidx.compose.ui.unit.Dp = 14.dp,
+    ringWidth: androidx.compose.ui.unit.Dp = Space.Trim,
     center: @Composable () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme

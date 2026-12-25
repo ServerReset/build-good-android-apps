@@ -135,10 +135,10 @@ fun ShortcutsDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         icon = {
             Box(
-                Modifier.size(56.dp).clip(CircleShape).background(colors.primaryContainer),
+                Modifier.size(Space.Ledge).clip(CircleShape).background(colors.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_keyboard), contentDescription = null, Modifier.size(28.dp), tint = colors.onPrimaryContainer)
+                Icon(painterResource(R.drawable.ic_keyboard), contentDescription = null, Modifier.size(Space.Deep), tint = colors.onPrimaryContainer)
             }
         },
         title = "Keyboard & mouse",
@@ -149,7 +149,7 @@ fun ShortcutsDialog(onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(Space.Trim))
                 shortcutRows.forEach { row ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 5.dp),
@@ -163,10 +163,10 @@ fun ShortcutsDialog(onDismiss: () -> Unit) {
                             Text(
                                 row.keys,
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = Space.Small, vertical = Space.Snug),
                             )
                         }
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(Space.Medium))
                         Text(row.action, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     }
                 }

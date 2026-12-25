@@ -59,7 +59,7 @@ fun SignInForm(
             supportingText = if (email.isNotEmpty() && !emailOk) ({ Text("Enter a valid address") }) else null,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
@@ -69,11 +69,11 @@ fun SignInForm(
             supportingText = { Text("At least 8 characters") },
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Space.Medium))
         MorphButton(onClick = { onSubmit(email.trim(), password) }, enabled = canSubmit, modifier = Modifier.fillMaxWidth()) {
             Text("Sign in")
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
             androidx.compose.material3.TextButton(onClick = onForgot) { Text("Forgot password?") }
         }
@@ -103,15 +103,15 @@ fun PermissionCard(
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(icon), null, Modifier.size(26.dp), tint = colors.primary)
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Space.Compact))
                 Text(title, style = MaterialTheme.typography.titleMedium)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Text(message, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Space.Trim))
             Row {
                 MorphButton(onClick = onAllow, modifier = Modifier.weight(1f)) { Text("Allow") }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.Small))
                 androidx.compose.material3.TextButton(onClick = onDeny) { Text("Not now") }
             }
         }

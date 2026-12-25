@@ -72,7 +72,7 @@ fun gradeLabel(score: Int): String {
 fun RedactionCard(email: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Contact", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
             Text(redactEmail(email), style = MaterialTheme.typography.titleMedium)
         }
@@ -84,7 +84,7 @@ fun RedactionCard(email: String, modifier: Modifier = Modifier) {
 fun ReadingStatsCard(text: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
             Column { Text("${wordCount(text)}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("words", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("${readingMinutes(text)} min", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("read time", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -97,9 +97,9 @@ fun OpsCard(wipCount: Int, wipLimit: Int, score: Int, totalCents: Int, qty: Floa
     val colors = MaterialTheme.colorScheme
     val wip = wipStatus(wipCount, wipLimit)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Ops summary", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Text("WIP: $wipCount/$wipLimit (${wip.name.lowercase().replace('_',' ')})", style = MaterialTheme.typography.bodySmall, color = if (wip == WipStatus.OVER) colors.error else colors.onSurface)
             Text("Score: $score (${gradeLabel(score)})", style = MaterialTheme.typography.bodySmall)
             Text("Unit price: ${formatCents(unitPriceCents(totalCents, qty))}", style = MaterialTheme.typography.bodySmall)

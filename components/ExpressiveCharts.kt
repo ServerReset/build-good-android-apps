@@ -103,7 +103,7 @@ fun ChartCard(
 ) {
     val c = MaterialTheme.colorScheme
     var table by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
@@ -119,7 +119,7 @@ fun ChartCard(
                     Row(Modifier.semantics(mergeDescendants = true) { }) {
                         cells.forEachIndexed { i, cell ->
                             Text(
-                                cell, Modifier.width(if (i == 0) 120.dp else 84.dp).padding(vertical = 8.dp),
+                                cell, Modifier.width(if (i == 0) 120.dp else 84.dp).padding(vertical = Space.Small),
                                 style = (if (r == 0) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium).copy(fontFeatureSettings = "tnum"),
                                 color = if (r == 0) c.onSurfaceVariant else c.onSurface, textAlign = if (i == 0) TextAlign.Start else TextAlign.End,
                             )
@@ -137,10 +137,10 @@ fun ChartCard(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChartLegend(items: List<Pair<String, Color>>) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
         items.forEach { (name, color) ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(10.dp).background(color, CircleShape))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
+                Box(Modifier.size(Space.Compact).background(color, CircleShape))
                 Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -201,22 +201,22 @@ fun TrendChart(title: String, labels: List<String>, series: List<ChartSeries>, m
         ) {
             val l = axis.toPx()
             val foot = footRoom.toPx()
-            val head = 8.dp.toPx()
+            val head = Space.Small.toPx()
             val h = size.height - foot - head
-            val w = size.width - l - 6.dp.toPx()
+            val w = size.width - l - Space.Cozy.toPx()
             val ticks = niceTicks(top)
             fun y(value: Float) = head + h * (1 - value / ticks.last())
             fun x(i: Int) = l + if (n <= 1) w / 2 else w * i / (n - 1)
             ticks.forEach {
-                drawLine(c.outlineVariant.copy(alpha = 0.6f), Offset(l, y(it)), Offset(l + w, y(it)), 1.dp.toPx())
+                drawLine(c.outlineVariant.copy(alpha = 0.6f), Offset(l, y(it)), Offset(l + w, y(it)), Space.Hairline.toPx())
                 val t = measurer.measure(compactNumber(it), tick)
-                drawText(t, topLeft = Offset(l - t.size.width - 8.dp.toPx(), y(it) - t.size.height / 2))
+                drawText(t, topLeft = Offset(l - t.size.width - Space.Small.toPx(), y(it) - t.size.height / 2))
             }
             val widest = labels.maxOfOrNull { measurer.measure(it, tick).size.width } ?: 0
-            val every = maxOf(ceil(n / 7f).toInt(), labelStep(n, widest + 10.dp.toPx(), w))
+            val every = maxOf(ceil(n / 7f).toInt(), labelStep(n, widest + Space.Compact.toPx(), w))
             for (i in 0 until n step every) {
                 val t = measurer.measure(labels.getOrElse(i) { "" }, tick)
-                drawText(t, topLeft = Offset((x(i) - t.size.width / 2).coerceIn(l - 8.dp.toPx(), size.width - t.size.width), size.height - t.size.height))
+                drawText(t, topLeft = Offset((x(i) - t.size.width / 2).coerceIn(l - Space.Small.toPx(), size.width - t.size.width), size.height - t.size.height))
             }
             // Stacked areas paint top-down so each surface-coloured edge separates neighbours.
             shown.indices.reversed().forEach { s ->
@@ -226,11 +226,11 @@ fun TrendChart(title: String, labels: List<String>, series: List<ChartSeries>, m
                     val area = Path().apply { addPath(line); for (i in n - 1 downTo 0) lineTo(x(i), y(base(s, i))); close() }
                     drawPath(area, colors[s].copy(alpha = if (stacked) 0.85f else 0.12f))
                 }
-                drawPath(line, if (stacked) c.surfaceContainerLow else colors[s], style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(line, if (stacked) c.surfaceContainerLow else colors[s], style = Stroke(Space.Tiny.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
             val i = at ?: (n - 1)
             if (i in 0 until n) {
-                if (at != null) drawLine(c.onSurfaceVariant, Offset(x(i), head), Offset(x(i), head + h), 1.dp.toPx())
+                if (at != null) drawLine(c.onSurfaceVariant, Offset(x(i), head), Offset(x(i), head + h), Space.Hairline.toPx())
                 if (!stacked || at != null) shown.indices.forEach { s ->
                     val p = Offset(x(i), y(base(s, i) + v(s, i)))
                     drawCircle(c.surfaceContainerLow, 6.5.dp.toPx(), p)
@@ -267,24 +267,24 @@ fun GroupedBarChart(title: String, groups: List<String>, series: List<ChartSerie
         ) {
             val l = axis.toPx()
             val foot = footRoom.toPx()
-            val head = 8.dp.toPx()
+            val head = Space.Small.toPx()
             val h = size.height - foot - head
             val slot = (size.width - l) / groups.size.coerceAtLeast(1)
             val ticks = niceTicks(top)
             fun y(v: Float) = head + h * (1 - v / ticks.last())
             ticks.forEach {
-                drawLine(c.outlineVariant.copy(alpha = 0.6f), Offset(l, y(it)), Offset(size.width, y(it)), 1.dp.toPx())
+                drawLine(c.outlineVariant.copy(alpha = 0.6f), Offset(l, y(it)), Offset(size.width, y(it)), Space.Hairline.toPx())
                 val t = measurer.measure(compactNumber(it), tick)
-                drawText(t, topLeft = Offset(l - t.size.width - 8.dp.toPx(), y(it) - t.size.height / 2))
+                drawText(t, topLeft = Offset(l - t.size.width - Space.Small.toPx(), y(it) - t.size.height / 2))
             }
-            val gap = 2.dp.toPx()
-            val bw = minOf(24.dp.toPx(), (slot * 0.72f - gap * (shown.size - 1)) / shown.size.coerceAtLeast(1))
-            val wide = (groups.maxOfOrNull { measurer.measure(it, tick).size.width } ?: 0) + 8.dp.toPx()
+            val gap = Space.Tiny.toPx()
+            val bw = minOf(Space.Loose.toPx(), (slot * 0.72f - gap * (shown.size - 1)) / shown.size.coerceAtLeast(1))
+            val wide = (groups.maxOfOrNull { measurer.measure(it, tick).size.width } ?: 0) + Space.Small.toPx()
             groups.forEachIndexed { g, name ->
                 val start = l + slot * g + (slot - bw * shown.size - gap * (shown.size - 1)) / 2
                 shown.forEachIndexed { s, ser ->
                     val v = ser.values.getOrElse(g) { 0f }
-                    val r = CornerRadius(4.dp.toPx())
+                    val r = CornerRadius(Space.Snug.toPx())
                     val p = Path().apply { addRoundRect(RoundRect(Rect(start + s * (bw + gap), y(v), start + s * (bw + gap) + bw, y(0f)), topLeft = r, topRight = r)) }
                     drawPath(p, colors[s].copy(alpha = if (picked == null || picked == g) 1f else 0.35f))
                 }
@@ -311,22 +311,22 @@ fun RadarChart(title: String, axes: List<String>, series: List<ChartSeries>, max
             // The web gives way to its labels, not the other way round.
             val tall = measurer.measure(axes[0], label).size.height
             val wide = axes.maxOf { measurer.measure(it, label).size.width }
-            val r = minOf(size.height / 2 - tall - 12.dp.toPx(), size.width / 2 - wide - 4.dp.toPx()).coerceAtLeast(56.dp.toPx())
+            val r = minOf(size.height / 2 - tall - Space.Medium.toPx(), size.width / 2 - wide - Space.Snug.toPx()).coerceAtLeast(Space.Ledge.toPx())
             fun at(i: Int, f: Float): Offset { val a = -PI / 2 + 2 * PI * i / axes.size; return center + Offset((cos(a) * r * f).toFloat(), (sin(a) * r * f).toFloat()) }
             fun ring(f: (Int) -> Float) = Path().apply { axes.indices.forEach { i -> val p = at(i, f(i)); if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }; close() }
-            for (k in 1..4) drawPath(ring { k / 4f }, c.outlineVariant.copy(alpha = 0.7f), style = Stroke(1.dp.toPx()))
+            for (k in 1..4) drawPath(ring { k / 4f }, c.outlineVariant.copy(alpha = 0.7f), style = Stroke(Space.Hairline.toPx()))
             axes.forEachIndexed { i, a ->
-                drawLine(c.outlineVariant.copy(alpha = 0.7f), center, at(i, 1f), 1.dp.toPx())
+                drawLine(c.outlineVariant.copy(alpha = 0.7f), center, at(i, 1f), Space.Hairline.toPx())
                 val t = measurer.measure(a, label)
-                val p = at(i, 1f + 16.dp.toPx() / r)
-                val dx = when { abs(p.x - center.x) < 4f -> -t.size.width / 2f; p.x < center.x -> -t.size.width + 8.dp.toPx(); else -> -8.dp.toPx() }
+                val p = at(i, 1f + Space.Roomy.toPx() / r)
+                val dx = when { abs(p.x - center.x) < 4f -> -t.size.width / 2f; p.x < center.x -> -t.size.width + Space.Small.toPx(); else -> -Space.Small.toPx() }
                 drawText(t, topLeft = Offset((p.x + dx).coerceIn(0f, size.width - t.size.width), p.y - t.size.height / 2))
             }
             shown.forEachIndexed { s, ser ->
                 val f = { i: Int -> (ser.values.getOrElse(i) { 0f } / max.coerceAtLeast(0.001f)).coerceIn(0f, 1f) }
                 drawPath(ring(f), colors[s].copy(alpha = 0.14f))
-                drawPath(ring(f), colors[s], style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
-                axes.indices.forEach { drawCircle(c.surfaceContainerLow, 6.dp.toPx(), at(it, f(it))); drawCircle(colors[s], 4.dp.toPx(), at(it, f(it))) }
+                drawPath(ring(f), colors[s], style = Stroke(Space.Tiny.toPx(), join = StrokeJoin.Round))
+                axes.indices.forEach { drawCircle(c.surfaceContainerLow, Space.Cozy.toPx(), at(it, f(it))); drawCircle(colors[s], Space.Snug.toPx(), at(it, f(it))) }
             }
         }
     }
@@ -350,14 +350,14 @@ fun FunnelChart(title: String, stages: List<ChartSlice>, modifier: Modifier = Mo
                         scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
                             drawPath(Path().apply { moveTo(0f, 0f); lineTo(from, 0f); cubicTo(from, size.height * 0.6f, to, size.height * 0.4f, to, size.height); lineTo(0f, size.height); close() }, c.primary.copy(alpha = 0.14f))
                         }
-                    }.padding(vertical = 10.dp, horizontal = 10.dp)) {
+                    }.padding(vertical = Space.Compact, horizontal = Space.Compact)) {
                         Text(s.name, style = MaterialTheme.typography.bodyLarge)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(kept(i), Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                            Text(kept(i), Modifier.padding(end = Space.Medium), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                             Text(compactNumber(s.value), style = MaterialTheme.typography.titleSmall)
                         }
                     }
-                    Box(Modifier.fillMaxWidth(now).height(26.dp).clip(RoundedCornerShape(topEnd = 13.dp, bottomEnd = 13.dp, topStart = 6.dp, bottomStart = 6.dp)).background(c.primary))
+                    Box(Modifier.fillMaxWidth(now).height(26.dp).clip(RoundedCornerShape(topEnd = 13.dp, bottomEnd = 13.dp, topStart = Space.Cozy, bottomStart = Space.Cozy)).background(c.primary))
                 }
             }
         }
@@ -403,13 +403,13 @@ fun TreemapChart(title: String, parts: List<ChartSlice>, modifier: Modifier = Mo
     ChartCard(title, listOf("", "Value"), parts.sortedByDescending { it.value }.map { listOf(it.name, format(it.value)) }, modifier, subtitle) {
         Canvas(Modifier.fillMaxWidth().height(220.dp).semantics { contentDescription = "$title: " + parts.joinToString { it.name + " " + format(it.value) } }) {
             squarify(parts.map { it.value }, Rect(Offset.Zero, size)).forEachIndexed { i, r0 ->
-                val r = r0.deflate(1.dp.toPx())
+                val r = r0.deflate(Space.Hairline.toPx())
                 if (r.width <= 0f || r.height <= 0f) return@forEachIndexed
                 val f = parts[i].value / max
                 val fill = lerp(c.primaryContainer, c.primary, f * f)
                 val ink = if (contrast(fill, c.onPrimary) >= contrast(fill, c.onPrimaryContainer)) c.onPrimary else c.onPrimaryContainer
-                drawRoundRect(fill, r.topLeft, r.size, CornerRadius(minOf(12.dp.toPx(), r.minDimension / 3)))
-                val pad = 10.dp.toPx()
+                drawRoundRect(fill, r.topLeft, r.size, CornerRadius(minOf(Space.Medium.toPx(), r.minDimension / 3)))
+                val pad = Space.Compact.toPx()
                 val a = measurer.measure(parts[i].name, name.copy(color = ink))
                 val b = measurer.measure(format(parts[i].value), sub.copy(color = ink))
                 if (a.size.width + 2 * pad <= r.width && a.size.height + 2 * pad <= r.height) {
@@ -448,20 +448,20 @@ fun ScatterChart(title: String, points: List<ScatterPoint>, xName: String, yName
         Canvas(
             Modifier.fillMaxWidth().height(220.dp).semantics { contentDescription = "$title, ${points.size} points" }.pointerInput(points) {
                 detectTapGestures { t ->
-                    val l = axis.toPx(); val h = size.height - footRoom.toPx() - 8.dp.toPx(); val w = size.width - l - 10.dp.toPx()
-                    picked = points.indices.minByOrNull { i -> (Offset(l + w * points[i].x / xt.last(), 8.dp.toPx() + h * (1 - points[i].y / yt.last())) - t).getDistance() }
-                        ?.takeIf { i -> (Offset(l + w * points[i].x / xt.last(), 8.dp.toPx() + h * (1 - points[i].y / yt.last())) - t).getDistance() < 32.dp.toPx() }
+                    val l = axis.toPx(); val h = size.height - footRoom.toPx() - Space.Small.toPx(); val w = size.width - l - Space.Compact.toPx()
+                    picked = points.indices.minByOrNull { i -> (Offset(l + w * points[i].x / xt.last(), Space.Small.toPx() + h * (1 - points[i].y / yt.last())) - t).getDistance() }
+                        ?.takeIf { i -> (Offset(l + w * points[i].x / xt.last(), Space.Small.toPx() + h * (1 - points[i].y / yt.last())) - t).getDistance() < Space.Airy.toPx() }
                 }
             },
         ) {
-            val l = axis.toPx(); val head = 8.dp.toPx(); val h = size.height - footRoom.toPx() - head; val w = size.width - l - 10.dp.toPx()
+            val l = axis.toPx(); val head = Space.Small.toPx(); val h = size.height - footRoom.toPx() - head; val w = size.width - l - Space.Compact.toPx()
             fun p(x: Float, y: Float) = Offset(l + w * x / xt.last(), head + h * (1 - y / yt.last()))
-            yt.forEach { v -> drawLine(c.outlineVariant.copy(alpha = 0.6f), p(0f, v), p(xt.last(), v), 1.dp.toPx()); val t = measurer.measure(compactNumber(v), tick); drawText(t, topLeft = Offset(l - t.size.width - 8.dp.toPx(), p(0f, v).y - t.size.height / 2)) }
-            val xe = labelStep(xt.size, (xt.maxOfOrNull { measurer.measure(compactNumber(it), tick).size.width } ?: 0) + 12.dp.toPx(), w)
+            yt.forEach { v -> drawLine(c.outlineVariant.copy(alpha = 0.6f), p(0f, v), p(xt.last(), v), Space.Hairline.toPx()); val t = measurer.measure(compactNumber(v), tick); drawText(t, topLeft = Offset(l - t.size.width - Space.Small.toPx(), p(0f, v).y - t.size.height / 2)) }
+            val xe = labelStep(xt.size, (xt.maxOfOrNull { measurer.measure(compactNumber(it), tick).size.width } ?: 0) + Space.Medium.toPx(), w)
             xt.forEachIndexed { i, v -> if (i % xe != 0) return@forEachIndexed; val t = measurer.measure(compactNumber(v), tick); drawText(t, topLeft = Offset((p(v, 0f).x - t.size.width / 2).coerceAtMost(size.width - t.size.width), size.height - t.size.height)) }
             points.forEachIndexed { i, it ->
-                val r = 5.dp.toPx() + 16.dp.toPx() * sqrt(it.size.coerceIn(0f, 1f))
-                drawCircle(c.surfaceContainerLow, r + 2.dp.toPx(), p(it.x, it.y))
+                val r = 5.dp.toPx() + Space.Roomy.toPx() * sqrt(it.size.coerceIn(0f, 1f))
+                drawCircle(c.surfaceContainerLow, r + Space.Tiny.toPx(), p(it.x, it.y))
                 drawCircle(color.copy(alpha = if (picked == null || picked == i) 0.85f else 0.3f), r, p(it.x, it.y))
             }
         }
@@ -486,16 +486,16 @@ fun CandlestickChart(title: String, candles: List<Candle>, modifier: Modifier = 
         Canvas(Modifier.fillMaxWidth().height(200.dp).chartProbe(candles.size, axis) { picked = it }.semantics { contentDescription = "$title, ${candles.size} days" }) {
             if (candles.isEmpty()) return@Canvas
             val steps = tickRange(candles.minOf { it.low }, candles.maxOf { it.high }); val lo = steps.first(); val span = steps.last() - lo
-            val l = axis.toPx(); val head = 8.dp.toPx(); val h = size.height - 2 * head; val slot = (size.width - l) / candles.size
+            val l = axis.toPx(); val head = Space.Small.toPx(); val h = size.height - 2 * head; val slot = (size.width - l) / candles.size
             fun y(v: Float) = head + h * (1 - (v - lo) / span)
-            steps.forEach { v -> drawLine(c.outlineVariant.copy(alpha = 0.6f), Offset(l, y(v)), Offset(size.width, y(v)), 1.dp.toPx()); val t = measurer.measure(compactNumber(v), tick); drawText(t, topLeft = Offset(l - t.size.width - 8.dp.toPx(), y(v) - t.size.height / 2)) }
-            val bw = minOf(16.dp.toPx(), slot * 0.62f)
+            steps.forEach { v -> drawLine(c.outlineVariant.copy(alpha = 0.6f), Offset(l, y(v)), Offset(size.width, y(v)), Space.Hairline.toPx()); val t = measurer.measure(compactNumber(v), tick); drawText(t, topLeft = Offset(l - t.size.width - Space.Small.toPx(), y(v) - t.size.height / 2)) }
+            val bw = minOf(Space.Roomy.toPx(), slot * 0.62f)
             candles.forEachIndexed { i, d ->
                 val up = d.close >= d.open
                 val col = palette[if (up) 0 else 1]
                 val x = l + slot * (i + 0.5f)
                 drawLine(col, Offset(x, y(d.high)), Offset(x, y(d.low)), 1.5.dp.toPx())
-                val t = y(maxOf(d.open, d.close)); val bh = (y(minOf(d.open, d.close)) - t).coerceAtLeast(2.dp.toPx())
+                val t = y(maxOf(d.open, d.close)); val bh = (y(minOf(d.open, d.close)) - t).coerceAtLeast(Space.Tiny.toPx())
                 val r = CornerRadius(3.dp.toPx())
                 drawRoundRect(if (up) col else c.surfaceContainerLow, Offset(x - bw / 2, t), Size(bw, bh), r)
                 if (!up) drawRoundRect(col, Offset(x - bw / 2, t), Size(bw, bh), r, style = Stroke(1.5.dp.toPx()))
@@ -516,12 +516,12 @@ fun GanttChart(title: String, tasks: List<GanttTask>, units: List<String>, modif
         Column {
             CappedType(if (units.size > 5) 1.2f else 1.6f) { Row(Modifier.fillMaxWidth()) { units.forEach { Text(it, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, softWrap = false) } } }
             Column(
-                Modifier.padding(top = 6.dp).drawWithContent {
-                    for (i in 0..n) drawLine(c.outlineVariant.copy(alpha = 0.5f), Offset(size.width * i / n, 0f), Offset(size.width * i / n, size.height), 1.dp.toPx())
+                Modifier.padding(top = Space.Cozy).drawWithContent {
+                    for (i in 0..n) drawLine(c.outlineVariant.copy(alpha = 0.5f), Offset(size.width * i / n, 0f), Offset(size.width * i / n, size.height), Space.Hairline.toPx())
                     drawContent()
-                    if (now != null) { val x = size.width * now / n; drawLine(c.error, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx()); drawCircle(c.error, 4.dp.toPx(), Offset(x, 0f)) }
+                    if (now != null) { val x = size.width * now / n; drawLine(c.error, Offset(x, 0f), Offset(x, size.height), Space.Tiny.toPx()); drawCircle(c.error, Space.Snug.toPx(), Offset(x, 0f)) }
                 },
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
                 tasks.forEach { t ->
                     val len = (t.end - t.start).coerceAtLeast(1)
@@ -530,7 +530,7 @@ fun GanttChart(title: String, tasks: List<GanttTask>, units: List<String>, modif
                         Text(t.name, Modifier.clearAndSetSemantics { }.background(c.surfaceContainerLow), style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         Row(Modifier.fillMaxWidth()) {
                             if (t.start > 0) Spacer(Modifier.weight(t.start.toFloat()))
-                            Box(Modifier.weight(len.toFloat()).padding(1.dp).height(18.dp).clip(GlassPill).background(c.primaryContainer)) {
+                            Box(Modifier.weight(len.toFloat()).padding(Space.Hairline).height(18.dp).clip(GlassPill).background(c.primaryContainer)) {
                                 Box(Modifier.fillMaxHeight().fillMaxWidth(t.done.coerceIn(0f, 1f)).background(c.primary))
                             }
                             if (n - t.end > 0) Spacer(Modifier.weight((n - t.end).toFloat()))
@@ -549,19 +549,19 @@ fun BulletChart(label: String, value: Float, target: Float, max: Float, modifier
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label, ${format(value)} of a ${format(target)} target" }) {
         SpreadRow(Modifier.clearAndSetSemantics { }) {
             Text(label, style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 Text(format(value), style = MaterialTheme.typography.titleSmall)
                 Text("target ${format(target)}", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             }
         }
         val star = androidx.compose.material3.MaterialShapes.Sunny.toShape()
-        Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(30.dp)) {
+        Canvas(Modifier.padding(top = Space.Small).fillMaxWidth().height(30.dp)) {
             scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
             val m = max.coerceAtLeast(0.001f)
             var from = 0f
             (bands + 1f).forEachIndexed { i, b ->
-                val w = size.width * (b - from) - if (i < bands.size) 2.dp.toPx() else 0f
-                val ends = CornerRadius(size.height / 2); val mid = CornerRadius(4.dp.toPx())
+                val w = size.width * (b - from) - if (i < bands.size) Space.Tiny.toPx() else 0f
+                val ends = CornerRadius(size.height / 2); val mid = CornerRadius(Space.Snug.toPx())
                 val first = if (i == 0) ends else mid; val last = if (i == bands.size) ends else mid
                 drawPath(Path().apply { addRoundRect(RoundRect(Rect(Offset(size.width * from, 0f), Size(w, size.height)), first, last, last, first)) }, lerp(c.surfaceContainerHighest, c.surfaceContainer, i / bands.size.coerceAtLeast(1).toFloat()))
                 from = b
@@ -573,7 +573,7 @@ fun BulletChart(label: String, value: Float, target: Float, max: Float, modifier
             val x = (size.width * (target / m).coerceIn(0f, 1f)).coerceIn(size.height / 2, size.width - size.height / 2); val d = size.height * 0.92f
             translate(x - d / 2, (size.height - d) / 2) {
                 val o = star.createOutline(Size(d, d), layoutDirection, this)
-                drawOutline(o, if (value >= target) c.tertiary else c.surface); drawOutline(o, if (value >= target) c.surface else c.onSurface, style = Stroke(2.dp.toPx()))
+                drawOutline(o, if (value >= target) c.tertiary else c.surface); drawOutline(o, if (value >= target) c.surface else c.onSurface, style = Stroke(Space.Tiny.toPx()))
             }
             }
         }

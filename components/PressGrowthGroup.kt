@@ -59,8 +59,8 @@ const val ExpressivePressGrowth = 0.42f
 const val RestingPressReserve = 0.18f
 
 private const val PressDamping = 0.88f
-private val SymbolReturnMargin = 24.dp
-private val GlyphLabelGap = 8.dp
+private val SymbolReturnMargin = Space.Loose
+private val GlyphLabelGap = Space.Small
 
 /**
  * 0 at rest, 1 fully pushed. Driven by the interaction stream (not a held
@@ -248,7 +248,7 @@ private class PressGroupCache {
 @Composable
 fun PressGrowthGroup(
     modifier: Modifier = Modifier,
-    spacing: Dp = 4.dp,
+    spacing: Dp = Space.Snug,
     lineSpacing: Dp = spacing,
     /** Break onto balanced lines when the group does not fit. Connected clusters pass false. */
     wrap: Boolean = true,

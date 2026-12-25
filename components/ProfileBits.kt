@@ -47,20 +47,20 @@ fun ProfileCoverHeader(
                 .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.tertiaryContainer))),
         )
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Space.Roomy),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
                     .offset(y = (-24).dp)
-                    .size(64.dp)
+                    .size(Space.Vast)
                     .background(colors.primary, CircleShape)
                     .border(3.dp, colors.surface, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(avatarInitials(name), style = MaterialTheme.typography.titleLarge, color = colors.onPrimary)
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             Column(Modifier.weight(1f).offset(y = (-12).dp)) {
                 Text(name, style = MaterialTheme.typography.titleLarge)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -85,7 +85,7 @@ fun ThemeSwitcher(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Trim)) {
         swatches.forEachIndexed { index, swatch ->
             val active = index == selected
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -98,12 +98,12 @@ fun ThemeSwitcher(
                     contentAlignment = Alignment.Center,
                 ) {
                     Row {
-                        Box(Modifier.size(12.dp).background(swatch.secondary, CircleShape))
-                        Spacer(Modifier.width(2.dp))
-                        Box(Modifier.size(12.dp).background(swatch.tertiary, CircleShape))
+                        Box(Modifier.size(Space.Medium).background(swatch.secondary, CircleShape))
+                        Spacer(Modifier.width(Space.Tiny))
+                        Box(Modifier.size(Space.Medium).background(swatch.tertiary, CircleShape))
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Space.Snug))
                 Text(swatch.name, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
         }

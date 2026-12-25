@@ -63,9 +63,9 @@ fun LoanCard(principalCents: Int, annualRatePercent: Float, months: Int, modifie
     val pay = monthlyPaymentCents(principalCents, annualRatePercent, months)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Loan estimate", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("${formatCents(pay)}/mo", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("${formatCents(principalCents)} · ${annualRatePercent}% · ${months} mo", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -76,7 +76,7 @@ fun LoanCard(principalCents: Int, annualRatePercent: Float, months: Int, modifie
 fun SlugCard(input: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Slug", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
             Text(slugify(input).ifEmpty { "(empty)" }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
@@ -89,7 +89,7 @@ fun StockCard(name: String, onHand: Int, reorderPoint: Int = 5, modifier: Modifi
     val status = stockStatus(onHand, reorderPoint)
     val color = when (status) { "In stock" -> colors.primary; "Low stock" -> colors.tertiary; else -> colors.error }
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text(name, style = MaterialTheme.typography.titleSmall); Text("$onHand on hand", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Text(status, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.Bold)
         }
@@ -100,7 +100,7 @@ fun StockCard(name: String, onHand: Int, reorderPoint: Int = 5, modifier: Modifi
 fun AgeSpeedCard(birthYear: Int, nowYear: Int, bytesPerSecond: Long, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
             Column { Text("${ageYears(birthYear, nowYear)} yrs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("Age", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text(formatSpeed(bytesPerSecond), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("Speed", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }

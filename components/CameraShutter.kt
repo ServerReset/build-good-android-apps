@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -40,6 +42,6 @@ fun CameraShutter(
         color = Color.Transparent,
         border = BorderStroke(3.dp, Color.White),
     ) {
-        Box(Modifier.padding(6.dp).fillMaxSize().background(Color.White, CircleShape))
+        Box(Modifier.padding(Space.Cozy).fillMaxSize().background(Color.White, CircleShape))
     }
 }

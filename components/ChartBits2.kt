@@ -42,7 +42,7 @@ fun SparkBarChart(
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().height(120.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
             verticalAlignment = Alignment.Bottom,
         ) {
             values.forEachIndexed { i, _ ->
@@ -57,8 +57,8 @@ fun SparkBarChart(
             }
         }
         if (labels.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Spacer(Modifier.height(Space.Cozy))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Cozy)) {
                 labels.take(values.size).forEach { label ->
                     Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1)
                 }
@@ -77,11 +77,11 @@ fun FileRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = MaterialTheme.shapes.small, color = colors.secondaryContainer, modifier = Modifier.size(40.dp)) {
+        Row(Modifier.padding(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = MaterialTheme.shapes.small, color = colors.secondaryContainer, modifier = Modifier.size(Space.Gap)) {
                 Box(contentAlignment = Alignment.Center) { Text("📄", style = MaterialTheme.typography.bodyLarge) }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1)
                 Text(meta, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1)

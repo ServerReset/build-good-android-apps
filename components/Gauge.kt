@@ -57,7 +57,7 @@ fun Gauge(
     )
     Box(modifier.size(150.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(150.dp)) {
-            val stroke = 12.dp.toPx()
+            val stroke = Space.Medium.toPx()
             val inset = stroke / 2
             val arcSize = Size(size.width - stroke, size.height - stroke)
             drawArc(
@@ -92,13 +92,13 @@ fun Gauge(
 @Composable
 fun Sparkline(values: List<Float>, modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.primary
-    Canvas(modifier.fillMaxWidth().height(48.dp)) {
+    Canvas(modifier.fillMaxWidth().height(Space.Broad)) {
         val points = sparklinePoints(values, size.width, size.height)
         if (points.isEmpty()) return@Canvas
         val path = Path()
         points.forEachIndexed { index, point ->
             if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
         }
-        drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path, color, style = Stroke(Space.Tiny.toPx(), cap = StrokeCap.Round))
     }
 }

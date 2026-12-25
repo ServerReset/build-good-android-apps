@@ -1,5 +1,7 @@
 package com.lordreset.glasswidgets.ui.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -86,14 +88,14 @@ fun AnimatedAlertDialog(
                 modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp,
+                tonalElevation = Space.Cozy,
             ) {
-                Column(Modifier.padding(24.dp)) {
+                Column(Modifier.padding(Space.Loose)) {
                     ProvideTextStyle(MaterialTheme.typography.headlineSmall) { title() }
-                    Column(Modifier.padding(top = 16.dp)) { text() }
+                    Column(Modifier.padding(top = Space.Roomy)) { text() }
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        Modifier.fillMaxWidth().padding(top = Space.Loose),
+                        horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         dismissButton?.invoke()

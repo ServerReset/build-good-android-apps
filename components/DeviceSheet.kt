@@ -145,29 +145,29 @@ fun DeviceSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Space.Wide)
                 .padding(bottom = 30.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BrandMark(size = 34.dp)
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Space.Compact))
                 Column(Modifier.weight(1f)) {
                     Text("Pair FNB tester", style = MaterialTheme.typography.headlineSmall)
                     Text("Find and pair your real meter over Bluetooth LE", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Space.Roomy))
 
             if (ui.source != null) {
                 ConnectedCard(ui = ui, onDisconnect = onDisconnect, onDismiss = onDismiss)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Space.Roomy))
             }
 
             UsbDevicesCard(
                 attachedUsbDevices = attachedUsbDevices,
                 onConnectUsb = onConnectUsb,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Space.Roomy))
 
             when {
                     !granted -> PermissionCard(
@@ -191,16 +191,16 @@ fun DeviceSheet(
                                     color = colors.primary,
                                     trackColor = colors.surfaceContainerHighest,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(Space.Small))
                                 Text("Scanning…", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(Space.Small))
                                 MorphButton(
                                     onClick = onStopScan,
                                     containerColor = androidx.compose.ui.graphics.Color.Transparent,
                                     activeContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant),
+                                    border = androidx.compose.foundation.BorderStroke(Space.Hairline, colors.outlineVariant),
                                     contentColor = colors.primary,
-                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.Roomy, vertical = Space.Small),
                                 ) { Text("Stop") }
                             } else {
                                 MorphButton(
@@ -208,20 +208,20 @@ fun DeviceSheet(
                                     containerColor = colors.secondaryContainer,
                                     activeContainerColor = colors.secondaryContainer,
                                     contentColor = colors.onSecondaryContainer,
-                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.Roomy, vertical = Space.Small),
                                 ) {
                                     Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(18.dp))
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(Space.Cozy))
                                     Text("Scan")
                                 }
                             }
                         }
                         if (!ui.scan.error.isNullOrBlank()) {
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(Space.Compact))
                             Surface(shape = MaterialTheme.shapes.medium, color = colors.errorContainer, contentColor = colors.onErrorContainer) {
-                                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.padding(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
+                                    Spacer(Modifier.width(Space.Small))
                                     Text(ui.scan.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                                     if (!hasBlePermissions(context) || !bluetoothEnabled(context)) {
                                         Text(
@@ -230,13 +230,13 @@ fun DeviceSheet(
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.clickable {
                                                 runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }
-                                            }.padding(6.dp),
+                                            }.padding(Space.Cozy),
                                         )
                                     }
                                 }
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(Space.Medium))
                         androidx.compose.material3.SearchBar(
                             inputField = {
                                 androidx.compose.material3.SearchBarDefaults.InputField(
@@ -250,7 +250,7 @@ fun DeviceSheet(
                                     trailingIcon = {
                                         if (query.isNotEmpty()) {
                                             MorphIconButton(onClick = { query = "" }, description = "Clear search") {
-                                                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp))
+                                                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(Space.Wide))
                                             }
                                         }
                                     },
@@ -260,7 +260,7 @@ fun DeviceSheet(
                             onExpandedChange = {},
                             modifier = Modifier.fillMaxWidth(),
                         ) { }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(Space.Compact))
                         val fnbDevices = ui.scan.devices.filter { it.isFnb }
                         val otherDevices = ui.scan.devices.filterNot { it.isFnb }
                         val filtering = query.isNotBlank()
@@ -276,7 +276,7 @@ fun DeviceSheet(
                                 "${visibleDevices.size} match${if (visibleDevices.size == 1) "" else "es"} for \u201C$query\u201D",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 8.dp),
+                                modifier = Modifier.padding(bottom = Space.Small),
                             )
                         }
                         if (visibleDevices.isEmpty()) {
@@ -286,38 +286,38 @@ fun DeviceSheet(
                                 ScanHint(scanning = ui.scan.scanning)
                             }
                         } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
                                 visibleDevices.forEach { device ->
                                     DeviceRow(device = device, onConnect = { onConnect(device.address, device.name) })
                                 }
                             }
                         }
                         if (!filtering && otherDevices.isNotEmpty()) {
-                            MorphButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(top = 4.dp), containerColor = androidx.compose.ui.graphics.Color.Transparent, activeContainerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = colors.primary, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                            MorphButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(top = Space.Snug), containerColor = androidx.compose.ui.graphics.Color.Transparent, activeContainerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = colors.primary, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.Medium, vertical = Space.Cozy)) {
                                 Icon(
                                     painterResource(if (showAll) R.drawable.ic_expand_more else R.drawable.ic_chevron_right),
                                     null,
                                     Modifier.size(18.dp),
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(Space.Cozy))
                                 Text(
                                     if (showAll) "Hide other nearby BLE devices"
                                     else "Show ${otherDevices.size} other nearby BLE device${if (otherDevices.size == 1) "" else "s"}",
                                 )
                             }
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Space.Small))
                     }
                 }
 
             if (BuildConfig.DEBUG) {
                 DemoCard(onConnectDemo = onConnectDemo, connectedAsDemo = ui.source == Source.DEMO)
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(Space.Trim))
             }
             Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+                Row(Modifier.padding(Space.Medium), verticalAlignment = Alignment.Top) {
                     Icon(painterResource(R.drawable.ic_info), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Space.Small))
                     Text(
                         "For Bluetooth models: USB data mode and BLE streaming cannot run at once — if the meter isn't listed, unplug its PC cable, wake its screen, and scan again.",
                         style = MaterialTheme.typography.bodySmall,
@@ -334,25 +334,25 @@ fun DeviceSheet(
 private fun ConnectedCard(ui: MeterUiState, onDisconnect: () -> Unit, onDismiss: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(
                     icon = if (ui.source == Source.DEMO) R.drawable.ic_play_circle else R.drawable.ic_bluetooth,
                     container = colors.onSecondaryContainer.copy(alpha = 0.12f),
                     content = colors.onSecondaryContainer,
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 Column(Modifier.weight(1f)) {
                     Text("Connected · ${ui.source?.label ?: "Meter"}", style = MaterialTheme.typography.labelMedium)
                     Text(ui.deviceName.ifBlank { "FNB meter" }, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(ui.phase.label, style = MaterialTheme.typography.bodySmall, color = colors.onSecondaryContainer.copy(alpha = 0.78f))
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MorphButton(onClick = onDisconnect, modifier = Modifier.weight(1f), containerColor = androidx.compose.ui.graphics.Color.Transparent, activeContainerColor = androidx.compose.ui.graphics.Color.Transparent, border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant), contentColor = colors.primary) {
+            Spacer(Modifier.height(Space.Medium))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
+                MorphButton(onClick = onDisconnect, modifier = Modifier.weight(1f), containerColor = androidx.compose.ui.graphics.Color.Transparent, activeContainerColor = androidx.compose.ui.graphics.Color.Transparent, border = androidx.compose.foundation.BorderStroke(Space.Hairline, colors.outlineVariant), contentColor = colors.primary) {
                     Icon(painterResource(R.drawable.ic_link_off), null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Space.Cozy))
                     Text("Disconnect")
                 }
                 MorphButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
@@ -369,11 +369,11 @@ private fun PermissionCard(title: String, message: String, actionLabel: String, 
     Surface(shape = TileShape, color = colors.surfaceContainerHigh) {
         Column(Modifier.padding(18.dp)) {
             IconBadge(R.drawable.ic_bluetooth_searching)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             Text(title, style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(message, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Space.Trim))
             MorphButton(onClick = onAction) { Text(actionLabel) }
         }
     }
@@ -383,14 +383,14 @@ private fun PermissionCard(title: String, message: String, actionLabel: String, 
 private fun ScanHint(scanning: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.surfaceContainerLowest) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(Space.Wide), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(72.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 if (scanning) {
                     ContainedLoadingIndicator(
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(Space.Broad),
                         containerColor = colors.onPrimaryContainer.copy(alpha = 0.10f),
                         indicatorColor = colors.onPrimaryContainer,
                     )
@@ -398,12 +398,12 @@ private fun ScanHint(scanning: Boolean) {
                     Icon(painterResource(R.drawable.ic_radar), null, Modifier.size(34.dp), tint = colors.onPrimaryContainer)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             Text(
                 if (scanning) "Listening for FNB advertisements…" else "No meters found yet",
                 style = MaterialTheme.typography.titleMedium,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(
                 if (scanning) "Keep the meter awake and within a few metres." else "Tap Scan to look again, or try the demo below.",
                 style = MaterialTheme.typography.bodySmall,
@@ -421,7 +421,7 @@ private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) {
     val rowInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val rowPress by expressivePressFraction(rowInteraction, true)
     val rowShape = RoundedCornerShape(
-        androidx.compose.ui.unit.lerp(16.dp, 12.dp, rowPress),
+        androidx.compose.ui.unit.lerp(Space.Roomy, Space.Medium, rowPress),
     )
     val rowBase = if (device.isFnb) colors.primaryContainer.copy(alpha = 0.55f) else colors.surfaceContainerLowest
     val rowColor = androidx.compose.ui.graphics.lerp(rowBase, colors.primaryContainer.copy(alpha = 0.8f), rowPress)
@@ -432,34 +432,34 @@ private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) {
         color = rowColor,
         modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
     ) {
-        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(Space.Trim), verticalAlignment = Alignment.CenterVertically) {
             IconBadge(
                 icon = R.drawable.ic_bluetooth,
                 container = if (device.isFnb) colors.primary else colors.surfaceContainerHighest,
                 content = if (device.isFnb) colors.onPrimary else colors.onSurfaceVariant,
-                size = 40.dp,
+                size = Space.Gap,
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(device.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (device.isFnb) {
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(Space.Cozy))
                         Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
-                            Text("FNB", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                            Text("FNB", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = Space.Cozy, vertical = Space.Hairline))
                         }
                     }
                 }
                 Text(device.address, style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace), color = colors.onSurfaceVariant)
             }
             SignalBars(rssi = device.rssi)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
             MorphButton(
                 onClick = onConnect,
                 containerColor = colors.secondaryContainer,
                 activeContainerColor = colors.secondaryContainer,
                 contentColor = colors.onSecondaryContainer,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.Roomy, vertical = Space.Small),
             ) { Text("Pair") }
         }
     }
@@ -474,10 +474,10 @@ private fun UsbDevicesCard(
     var refreshTick by remember { mutableStateOf(0) }
     val devices = remember(refreshTick) { runCatching { attachedUsbDevices() }.getOrDefault(emptyList()) }
     Surface(shape = TileShape, color = colors.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(Space.Roomy)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(R.drawable.ic_usb, size = 40.dp)
-                Spacer(Modifier.width(12.dp))
+                IconBadge(R.drawable.ic_usb, size = Space.Gap)
+                Spacer(Modifier.width(Space.Medium))
                 Column(Modifier.weight(1f)) {
                     Text("USB", style = MaterialTheme.typography.titleMedium)
                     Text("FNB58 · FNB48P/S · FNB48 · C1 · FNAC-28 over USB HID", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -487,14 +487,14 @@ private fun UsbDevicesCard(
                     containerColor = colors.secondaryContainer,
                     activeContainerColor = colors.secondaryContainer,
                     contentColor = colors.onSecondaryContainer,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.Roomy, vertical = Space.Small),
                 ) {
-                    Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(Space.Roomy))
+                    Spacer(Modifier.width(Space.Cozy))
                     Text("Refresh")
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             if (devices.isEmpty()) {
                 Text(
                     "No FNB meter attached over USB. Plug one in with a USB host (OTG) cable, then Refresh. Android will ask permission before Studio opens it.",
@@ -508,11 +508,11 @@ private fun UsbDevicesCard(
                         onClick = { onConnectUsb(device) },
                         shape = SmallTileShape,
                         color = colors.primaryContainer.copy(alpha = 0.55f),
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).pointerHoverIcon(PointerIcon.Hand),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = Space.Small).pointerHoverIcon(PointerIcon.Hand),
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconBadge(R.drawable.ic_usb, container = colors.primary, content = colors.onPrimary, size = 40.dp)
-                            Spacer(Modifier.width(12.dp))
+                        Row(Modifier.fillMaxWidth().padding(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
+                            IconBadge(R.drawable.ic_usb, container = colors.primary, content = colors.onPrimary, size = Space.Gap)
+                            Spacer(Modifier.width(Space.Medium))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     model?.displayName ?: runCatching { device.productName }.getOrNull() ?: "FNB meter",
@@ -529,7 +529,7 @@ private fun UsbDevicesCard(
                                 containerColor = colors.secondaryContainer,
                                 activeContainerColor = colors.secondaryContainer,
                                 contentColor = colors.onSecondaryContainer,
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.Roomy, vertical = Space.Small),
                             ) { Text("Connect") }
                         }
                     }
@@ -545,14 +545,14 @@ private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) {
     Surface(shape = HeroShape, color = colors.tertiaryContainer, contentColor = colors.onTertiaryContainer) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(R.drawable.ic_play_circle, container = colors.onTertiaryContainer.copy(alpha = 0.12f), content = colors.onTertiaryContainer, size = 40.dp)
-                Spacer(Modifier.width(12.dp))
+                IconBadge(R.drawable.ic_play_circle, container = colors.onTertiaryContainer.copy(alpha = 0.12f), content = colors.onTertiaryContainer, size = Space.Gap)
+                Spacer(Modifier.width(Space.Medium))
                 Column(Modifier.weight(1f)) {
                     Text("No meter on the desk?", style = MaterialTheme.typography.titleMedium)
                     Text("Drive a simulated FNB58 through the real wire protocol.", style = MaterialTheme.typography.bodySmall, color = colors.onTertiaryContainer.copy(alpha = 0.8f))
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             MorphButton(
                 onClick = onConnectDemo,
                 modifier = Modifier.fillMaxWidth(),
@@ -561,7 +561,7 @@ private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) {
                 contentColor = colors.onTertiaryContainer,
             ) {
                 Icon(painterResource(R.drawable.ic_play_circle), null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Space.Cozy))
                 Text(if (connectedAsDemo) "Restart demo meter" else "Explore demo meter")
             }
         }
@@ -581,17 +581,17 @@ internal fun filterDevices(devices: List<DiscoveredDevice>, query: String): List
 private fun NoDevicesMatch(query: String, onClear: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.surfaceContainerLowest) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(Space.Wide), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(painterResource(R.drawable.ic_search), null, Modifier.size(34.dp), tint = colors.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Text("No devices match \u201C$query\u201D", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(
                 "Try a different name fragment or address, or clear the search.",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             MorphButton(onClick = onClear, containerColor = androidx.compose.ui.graphics.Color.Transparent, activeContainerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = colors.primary) { Text("Clear search") }
         }
     }

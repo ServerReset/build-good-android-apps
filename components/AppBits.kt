@@ -53,7 +53,7 @@ fun AvatarStack(
                     .offset(x = (-10 * index).dp)
                     .size(size)
                     .background(tones[index % tones.size], CircleShape)
-                    .border(2.dp, colors.surface, CircleShape),
+                    .border(Space.Tiny, colors.surface, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(avatarInitials(name), style = MaterialTheme.typography.labelMedium)
@@ -65,7 +65,7 @@ fun AvatarStack(
                     .offset(x = (-10 * max).dp)
                     .size(size)
                     .background(colors.surfaceContainerHighest, CircleShape)
-                    .border(2.dp, colors.surface, CircleShape),
+                    .border(Space.Tiny, colors.surface, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("+${names.size - max}", style = MaterialTheme.typography.labelMedium)
@@ -85,14 +85,14 @@ fun FileRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Space.Compact), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small)).background(colors.primaryContainer),
+                Modifier.size(Space.Gap).clip(androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small)).background(colors.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(icon), null, Modifier.size(20.dp), tint = colors.onPrimaryContainer)
+                Icon(painterResource(icon), null, Modifier.size(Space.Wide), tint = colors.onPrimaryContainer)
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Space.Compact))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(sizeText, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -112,7 +112,7 @@ fun DetailRows(rows: List<Pair<String, String>>, modifier: Modifier = Modifier) 
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         rows.forEachIndexed { index, (label, value) ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 Text(
                     value,
@@ -147,10 +147,10 @@ fun Breadcrumbs(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .then(if (!last) Modifier.clickable { onItemClick(index) } else Modifier)
-                    .padding(horizontal = 2.dp),
+                    .padding(horizontal = Space.Tiny),
             )
             if (!last) {
-                Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+                Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(Space.Roomy), tint = colors.onSurfaceVariant)
             }
         }
     }
@@ -166,11 +166,11 @@ fun ChecklistRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(vertical = 2.dp),
+        modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(vertical = Space.Tiny),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(Space.Snug))
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,

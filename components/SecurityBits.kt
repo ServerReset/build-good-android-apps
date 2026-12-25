@@ -110,14 +110,14 @@ fun PasswordStrengthField(
             trailingIcon = { TextButton(onClick = { visible = !visible }) { Text(if (visible) "Hide" else "Show", style = MaterialTheme.typography.labelSmall) } },
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         LinearProgressIndicator(
             progress = { strength.score / 4f },
-            modifier = Modifier.fillMaxWidth().height(6.dp),
+            modifier = Modifier.fillMaxWidth().height(Space.Cozy),
             color = barColor,
             trackColor = colors.surfaceContainerHighest,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         Text(strength.label, style = MaterialTheme.typography.labelSmall, color = barColor)
     }
 }
@@ -140,7 +140,7 @@ fun PaymentFields(
             modifier = Modifier.fillMaxWidth(),
             supportingText = { Text(if (expiry.isEmpty()) " " else if (isExpiryPlausible(expiry)) "Looks ok" else "Check month") },
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         OutlinedTextField(
             value = iban,
             onValueChange = { onIbanChange(formatIban(it)) },
@@ -171,7 +171,7 @@ fun CouponField(
             modifier = Modifier.weight(1f),
             supportingText = { Text(if (normalized.isEmpty()) " " else if (valid) "Ready to apply" else "Code looks incomplete") },
         )
-        Spacer(Modifier.width(8.dp))
-        TextButton(onClick = onApply, enabled = valid, modifier = Modifier.padding(top = 8.dp)) { Text("Apply") }
+        Spacer(Modifier.width(Space.Small))
+        TextButton(onClick = onApply, enabled = valid, modifier = Modifier.padding(top = Space.Small)) { Text("Apply") }
     }
 }

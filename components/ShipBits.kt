@@ -70,7 +70,7 @@ fun ShippingWeightCard(actualKg: Float, l: Float, w: Float, h: Float, modifier: 
     val bill = billableWeightKg(actualKg, vol)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Shipping weight", style = MaterialTheme.typography.titleSmall)
             Text("Billable %.2f kg".format(bill), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("Actual %.2f kg · Volumetric %.2f kg".format(actualKg, vol), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -83,7 +83,7 @@ fun DiscountLadderCard(originalCents: Int, discounts: List<Int>, modifier: Modif
     val final = applyDiscounts(originalCents, discounts)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Discounts: ${discounts.joinToString { "$it%" }}", style = MaterialTheme.typography.bodySmall)
             Text("${formatCents(final)} (was ${formatCents(originalCents)})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.primary)
         }
@@ -95,9 +95,9 @@ fun ReadingFilenameCard(currentPage: Int, totalPages: Int, filename: String, off
     val p = readingProgress(currentPage, totalPages)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Reading ${p.percent}% · ${p.remainingPages} pages left", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(safeFilename(filename), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             Text(utcOffsetLabel(offsetMinutes), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }

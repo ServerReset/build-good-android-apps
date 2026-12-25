@@ -63,14 +63,14 @@ fun VerticalStepper(
                     if (index < steps.lastIndex) {
                         Box(
                             Modifier
-                                .width(2.dp)
+                                .width(Space.Tiny)
                                 .weight(1f)
                                 .background(if (index < current) colors.primary else colors.outlineVariant),
                         )
                     }
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).padding(bottom = if (index < steps.lastIndex) 18.dp else 0.dp)) {
+                Spacer(Modifier.width(Space.Medium))
+                Column(Modifier.weight(1f).padding(bottom = if (index < steps.lastIndex) 18.dp else Space.None)) {
                     Text(
                         label,
                         style = MaterialTheme.typography.titleSmall,
@@ -110,7 +110,7 @@ fun TableOfContents(
                         .height(18.dp)
                         .background(if (current) colors.primary else androidx.compose.ui.graphics.Color.Transparent),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.Small))
                 Text(
                     "${index + 1}. $entry",
                     Modifier.weight(1f),

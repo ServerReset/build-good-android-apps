@@ -37,12 +37,12 @@ fun TrendCard(
         0f
     }
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(Space.Trim)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(value, style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"))
                 if (unit.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.Snug))
                     Text(unit, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 }
                 Spacer(Modifier.weight(1f))
@@ -50,7 +50,7 @@ fun TrendCard(
                 Icon(
                     painterResource(R.drawable.ic_expand_more),
                     null,
-                    Modifier.size(14.dp).then(if (up) Modifier.rotate(180f) else Modifier),
+                    Modifier.size(Space.Trim).then(if (up) Modifier.rotate(180f) else Modifier),
                     tint = colors.primary,
                 )
                 Text(
@@ -59,7 +59,7 @@ fun TrendCard(
                     color = colors.primary,
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Sparkline(series)
         }
     }
@@ -75,15 +75,15 @@ fun RecorderCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(Space.Trim)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LiveDot(label = if (recording) "Recording" else "Ready", live = recording)
                 Spacer(Modifier.weight(1f))
                 Text(elapsed, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Waveform(active = recording)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
                 MorphIconButton(
                     onClick = onToggle,

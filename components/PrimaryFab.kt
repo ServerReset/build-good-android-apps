@@ -88,7 +88,7 @@ private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: M
         label = "primaryIcon",
         // Fixed intrinsic box: AnimatedContent otherwise measures to the loosest
         // incoming constraints (in a Column it balloons the FAB surface).
-        modifier = modifier.size(24.dp),
+        modifier = modifier.size(Space.Loose),
     ) { icon ->
         Icon(painterResource(icon), contentDescription = null, tint = tint)
     }
@@ -98,7 +98,7 @@ private fun AnimatedPrimaryIcon(primary: PrimaryAction, tint: Color, modifier: M
 private fun RecordingPulse(color: Color) {
     // Ambient motion steps aside under the flat power tier or reduced motion (BLOO gates).
     if (LocalPowerTier.current == PowerTier.FLAT || LocalReduceMotion.current) {
-        Box(Modifier.size(32.dp).alpha(0.35f).clip(CircleShape).background(color))
+        Box(Modifier.size(Space.Airy).alpha(0.35f).clip(CircleShape).background(color))
         return
     }
     val transition = rememberInfiniteTransition(label = "recordingPulse")
@@ -118,7 +118,7 @@ private fun RecordingPulse(color: Color) {
     )
     Box(
         Modifier
-            .size(32.dp)
+            .size(Space.Airy)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -302,7 +302,7 @@ fun ExtendedFab(
                     onClick = { touch(Touch.SELECT); primary.onClick() },
                 )
                 .semantics { contentDescription = primary.label }
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Space.Wide),
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -314,7 +314,7 @@ fun ExtendedFab(
                         colors.onPrimaryContainer.copy(alpha = if (primary.enabled) 1f else 0.38f)
                     },
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.Small))
                 Text(
                     primary.label,
                     style = MaterialTheme.typography.titleMedium,

@@ -50,16 +50,16 @@ fun <T> ReorderableList(
                 color = colors.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
             ) {
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = Space.Compact, vertical = Space.Tiny), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${index + 1}",
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.width(20.dp),
+                        modifier = Modifier.width(Space.Wide),
                     )
                     Text(label(item), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     IconButton(onClick = { onMove(index, index - 1) }, enabled = index > 0) {
-                        Icon(painterResource(R.drawable.ic_expand_more), "Move up", Modifier.padding(top = 0.dp))
+                        Icon(painterResource(R.drawable.ic_expand_more), "Move up", Modifier.padding(top = Space.None))
                     }
                     IconButton(onClick = { onMove(index, index + 1) }, enabled = index < items.lastIndex) {
                         Icon(

@@ -49,8 +49,8 @@ fun CameraViewfinder(
             .clip(MaterialTheme.shapes.largeIncreased)
             .background(Art.Night)
             .drawBehind {
-                val len = 28.dp.toPx()
-                val inset = 16.dp.toPx()
+                val len = Space.Deep.toPx()
+                val inset = Space.Roomy.toPx()
                 val stroke = 3.dp.toPx()
                 val w = size.width
                 val h = size.height
@@ -66,18 +66,18 @@ fun CameraViewfinder(
             },
     ) {
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(20.dp),
+            Modifier.align(Alignment.BottomCenter).padding(Space.Wide),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(28.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.Deep),
         ) {
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_flag), "Flip camera", Modifier.size(20.dp))
+                Icon(painterResource(R.drawable.ic_flag), "Flip camera", Modifier.size(Space.Wide))
             }
             Box(
-                Modifier.size(68.dp).clip(CircleShape).background(colors.onSurface).padding(6.dp),
+                Modifier.size(68.dp).clip(CircleShape).background(colors.onSurface).padding(Space.Cozy),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
@@ -106,7 +106,7 @@ fun AudioMessageBubble(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.Compact, vertical = Space.Small), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(36.dp).clip(CircleShape).background(colors.primary),
                 contentAlignment = Alignment.Center,
@@ -118,9 +118,9 @@ fun AudioMessageBubble(
                     tint = colors.onPrimary,
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Space.Compact))
             Waveform(Modifier.weight(1f), bars = 18, active = playing)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
             Text(formatElapsed(durationSec * 1000L), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
@@ -144,19 +144,19 @@ fun VideoCard(
                     .background(colors.tertiaryContainer),
             ) {
                 Box(
-                    Modifier.align(Alignment.Center).size(48.dp).clip(CircleShape).background(colors.surface.copy(alpha = 0.85f)),
+                    Modifier.align(Alignment.Center).size(Space.Broad).clip(CircleShape).background(colors.surface.copy(alpha = 0.85f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(R.drawable.ic_play), "Play video", Modifier.size(24.dp), tint = colors.primary)
+                    Icon(painterResource(R.drawable.ic_play), "Play video", Modifier.size(Space.Loose), tint = colors.primary)
                 }
                 Text(
                     formatElapsed(durationSec * 1000L),
-                    Modifier.align(Alignment.BottomEnd).padding(8.dp).background(colors.scrim, RoundedCornerShape(StudioShape.Tiny)).padding(horizontal = 6.dp, vertical = 2.dp),
+                    Modifier.align(Alignment.BottomEnd).padding(Space.Small).background(colors.scrim, RoundedCornerShape(StudioShape.Tiny)).padding(horizontal = Space.Cozy, vertical = Space.Tiny),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurface,
                 )
             }
-            Text(title, Modifier.padding(12.dp), style = MaterialTheme.typography.titleSmall)
+            Text(title, Modifier.padding(Space.Medium), style = MaterialTheme.typography.titleSmall)
         }
     }
 }

@@ -53,7 +53,7 @@ fun waitlistCount(signups: Int, capacity: Int): Int = max(0, signups - max(0, ca
 fun OneRmCard(weightKg: Float, reps: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Estimated 1RM", style = MaterialTheme.typography.titleSmall)
             Text("%.1f kg".format(oneRepMaxKg(weightKg, reps)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("${weightKg}kg x $reps reps", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -66,7 +66,7 @@ fun SubscriptionTagsCard(monthlyCents: Int, yearlyCents: Int, text: String, modi
     val colors = MaterialTheme.colorScheme
     val save = yearlySavingsCents(monthlyCents, yearlyCents)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Yearly saves ${formatCents(save)}", style = MaterialTheme.typography.titleSmall, color = if (save > 0) colors.primary else colors.onSurface)
             Text(makeTags(text).joinToString(" ").ifEmpty { "no tags" }, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -78,7 +78,7 @@ fun ChargeWaitCard(currentPercent: Int, targetPercent: Int, percentPerHour: Floa
     val colors = MaterialTheme.colorScheme
     val mins = chargeMinutesRemaining(currentPercent, targetPercent, percentPerHour)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text(if (mins == Int.MAX_VALUE) "Charge: unknown" else "Charge: ${mins}m", style = MaterialTheme.typography.titleSmall); Text("$currentPercent% -> $targetPercent%", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("Waitlist ${waitlistCount(signups, capacity)}", style = MaterialTheme.typography.titleSmall); Text("$signups / $capacity", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }

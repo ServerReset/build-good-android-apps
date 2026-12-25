@@ -51,9 +51,9 @@ fun VideoCallGrid(
 ) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
         participants.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 row.forEachIndexed { index, name ->
                     Box(
                         Modifier
@@ -69,17 +69,17 @@ fun VideoCallGrid(
                         )
                         Text(
                             name.substringBefore(' '),
-                            Modifier.align(Alignment.BottomStart).padding(8.dp),
+                            Modifier.align(Alignment.BottomStart).padding(Space.Small),
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (name in muted) {
                             Box(
-                                Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).background(colors.error, CircleShape),
+                                Modifier.align(Alignment.TopEnd).padding(Space.Cozy).size(22.dp).background(colors.error, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(painterResource(R.drawable.ic_mic), "Muted", Modifier.size(12.dp), tint = colors.onError)
+                                Icon(painterResource(R.drawable.ic_mic), "Muted", Modifier.size(Space.Medium), tint = colors.onError)
                             }
                         }
                     }
@@ -102,23 +102,23 @@ fun MusicQueue(
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.secondaryContainer),
+                Modifier.size(Space.Broad).clip(MaterialTheme.shapes.small).background(colors.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(painterResource(R.drawable.ic_bolt), null, Modifier.size(22.dp), tint = colors.onSecondaryContainer)
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             Column(Modifier.weight(1f)) {
                 Text(nowPlaying, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(artist, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_pause), "Pause") }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         HorizontalDivider()
         Text(
             "Up next",
-            Modifier.padding(top = 6.dp, bottom = 2.dp),
+            Modifier.padding(top = Space.Cozy, bottom = Space.Tiny),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurfaceVariant,
         )
@@ -126,12 +126,12 @@ fun MusicQueue(
             Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${index + 1}",
-                    Modifier.width(20.dp),
+                    Modifier.width(Space.Wide),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                 )
                 Text(track, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(painterResource(R.drawable.ic_drag_handle), "Reorder", Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+                Icon(painterResource(R.drawable.ic_drag_handle), "Reorder", Modifier.size(Space.Roomy), tint = colors.onSurfaceVariant)
             }
         }
     }
@@ -175,7 +175,7 @@ fun ZoomableImage(modifier: Modifier = Modifier) {
         }
         Text(
             (zoom * 100).toInt().toString() + "%",
-            Modifier.align(Alignment.BottomEnd).padding(8.dp),
+            Modifier.align(Alignment.BottomEnd).padding(Space.Small),
             style = MaterialTheme.typography.labelSmall,
             color = colors.onTertiaryContainer,
         )

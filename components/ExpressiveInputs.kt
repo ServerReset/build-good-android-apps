@@ -58,7 +58,7 @@ internal fun FieldShell(
     val edge by animateColorAsState(if (error != null) c.error else if (focused) c.primary else Color.Transparent, label = "fieldEdge")
     Column(modifier.fillMaxWidth()) {
         Column(
-            Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainerHighest).border(2.dp, edge, shape).padding(horizontal = 18.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainerHighest).border(Space.Tiny, edge, shape).padding(horizontal = 18.dp, vertical = Space.Compact),
         ) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = if (error != null) c.error else if (focused) c.primary else c.onSurfaceVariant)
             content()
@@ -66,7 +66,7 @@ internal fun FieldShell(
         val note = error ?: helper
         if (note != null) {
             Text(
-                note, Modifier.padding(horizontal = 18.dp, vertical = 6.dp).then(if (error != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
+                note, Modifier.padding(horizontal = 18.dp, vertical = Space.Cozy).then(if (error != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
                 style = MaterialTheme.typography.bodySmall, color = if (error != null) c.error else c.onSurfaceVariant,
             )
         }
@@ -127,14 +127,14 @@ fun AutocompleteField(value: String, onValueChange: (String) -> Unit, options: L
     Column(modifier) {
         ExpressiveField(value, { open = true; onValueChange(it) }, label)
         AnimatedVisibility(open && hits.isNotEmpty(), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-            Column(Modifier.padding(top = 4.dp).fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHigh)) {
+            Column(Modifier.padding(top = Space.Snug).fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHigh)) {
                 hits.forEach { hit ->
                     val at = hit.indexOf(value.trim(), ignoreCase = true)
                     val text = buildAnnotatedString {
                         append(hit)
                         if (at >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.primary), at, at + value.trim().length)
                     }
-                    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = false; onValueChange(hit) }.padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = Space.Broad).clickable(role = Role.Button) { open = false; onValueChange(hit) }.padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
                         Text(text, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -152,7 +152,7 @@ fun MultiSelectField(options: List<String>, selected: Set<String>, onSelectedCha
     val turn by animateFloatAsState(if (open) 180f else 0f, motion(Feel.STANDARD), label = "multiTurn")
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Field)).background(c.surfaceContainerHighest)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.DropdownList, onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(horizontal = 18.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.DropdownList, onClickLabel = if (open) "Close" else "Open") { open = !open }.padding(horizontal = 18.dp, vertical = Space.Small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -162,15 +162,15 @@ fun MultiSelectField(options: List<String>, selected: Set<String>, onSelectedCha
             Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.graphicsLayer { rotationZ = turn })
         }
         AnimatedVisibility(open) {
-            Column(Modifier.padding(bottom = 8.dp)) {
+            Column(Modifier.padding(bottom = Space.Small)) {
                 options.forEach { o ->
                     val on = o in selected
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(on, role = Role.Checkbox) { onSelectedChange(if (it) selected + o else selected - o) }.padding(horizontal = 18.dp),
+                        Modifier.fillMaxWidth().heightIn(min = Space.Broad).toggleable(on, role = Role.Checkbox) { onSelectedChange(if (it) selected + o else selected - o) }.padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         androidx.compose.material3.Checkbox(on, null)
-                        Text(o, Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge)
+                        Text(o, Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
@@ -230,7 +230,7 @@ fun WheelPicker(items: List<String>, selected: Int, onSelect: (Int) -> Unit, lab
 /** Hours and minutes on two wheels. */
 @Composable
 fun WheelTimePicker(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
         WheelPicker((0..23).map { "%02d".format(java.util.Locale.ROOT, it) }, hour, { onChange(it, minute) }, "Hour", Modifier.weight(1f))
         Text(":", style = MaterialTheme.typography.headlineMedium)
         WheelPicker((0..59).map { "%02d".format(java.util.Locale.ROOT, it) }, minute, { onChange(hour, it) }, "Minute", Modifier.weight(1f))
@@ -290,10 +290,10 @@ fun DialKnob(
                 val a = Math.toRadians(135.0 + 270.0 * f)
                 val r = box.width / 2
                 val p = center + Offset((cos(a) * r).toFloat(), (sin(a) * r).toFloat())
-                drawCircle(Color.Black.copy(alpha = 0.18f), 18.dp.toPx(), p + Offset(0f, 2.dp.toPx()))
+                drawCircle(Color.Black.copy(alpha = 0.18f), 18.dp.toPx(), p + Offset(0f, Space.Tiny.toPx()))
                 val d = 36.dp.toPx()
                 translate(p.x - d / 2, p.y - d / 2) { drawOutline(MorphShape(knob, 0f, 540f * f).createOutline(Size(d, d), layoutDirection, this), Color.White) }
-                drawCircle(c.primary, 6.dp.toPx(), p)
+                drawCircle(c.primary, Space.Cozy.toPx(), p)
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -350,9 +350,9 @@ fun ColorWheel(hue: Float, saturation: Float, onChange: (Float, Float) -> Unit, 
         drawCircle(Brush.radialGradient(listOf(Color.hsv(0f, 0f, value), Color.hsv(0f, 0f, value).copy(alpha = 0f)), radius = r), r)
         val a = Math.toRadians(hue.toDouble())
         val p = center + Offset((cos(a) * r * saturation).toFloat(), (sin(a) * r * saturation).toFloat())
-        drawCircle(Color.Black.copy(alpha = 0.25f), 16.dp.toPx(), p)
-        drawCircle(Color.White, 14.dp.toPx(), p)
-        drawCircle(Color.hsv(hue.coerceIn(0f, 360f), saturation, value), 10.dp.toPx(), p)
+        drawCircle(Color.Black.copy(alpha = 0.25f), Space.Roomy.toPx(), p)
+        drawCircle(Color.White, Space.Trim.toPx(), p)
+        drawCircle(Color.hsv(hue.coerceIn(0f, 360f), saturation, value), Space.Compact.toPx(), p)
     }
 }
 
@@ -410,7 +410,7 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
             color = if (at > travel / 2) c.onPrimary else c.onPrimaryContainer, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
         ) }
         Box(
-            Modifier.offset { IntOffset(at.roundToInt(), 0) }.padding(6.dp).size(56.dp)
+            Modifier.offset { IntOffset(at.roundToInt(), 0) }.padding(Space.Cozy).size(Space.Ledge)
                 
                 // It rolls as it is dragged, and bursts open on arrival.
                 .drawBehind { drawOutline(MorphShape(wheel, pop.coerceIn(0f, 1f), at / (size.width / 2f) * 57.3f).createOutline(size, layoutDirection, this), c.surfaceContainerLowest) },
@@ -434,9 +434,9 @@ fun HistogramRange(
             Text("${format(selected.start)} to ${format(selected.endInclusive)}", style = MaterialTheme.typography.labelLarge, color = c.primary)
         }
         val lit = counts.indices.map { i -> animateFloatAsState(if (range.start + (i + 0.5f) / counts.size * (range.endInclusive - range.start) in selected) 1f else 0f, motion(Feel.STANDARD), label = "histogramBar") }
-        Canvas(Modifier.padding(top = 12.dp, start = 8.dp, end = 8.dp).fillMaxWidth().height(88.dp)) {
+        Canvas(Modifier.padding(top = Space.Medium, start = Space.Small, end = Space.Small).fillMaxWidth().height(88.dp)) {
             val top = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
-            val gap = 4.dp.toPx()
+            val gap = Space.Snug.toPx()
             val w = size.width / counts.size.coerceAtLeast(1)
             // The slider below runs right to left when the page does; so must the bars.
             scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) { counts.forEachIndexed { i, n ->
@@ -496,7 +496,7 @@ fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, m
                 }
             },
     ) {
-        val r = 24.dp.toPx()
+        val r = Space.Loose.toPx()
         val p = Offset(r + (size.width - 2 * r) * (px + 1) / 2, r + (size.height - 2 * r) * (1 - py) / 2)
         val step = 22.dp.toPx()
         var gx = size.width / 2 % step
@@ -523,18 +523,18 @@ fun DropZone(title: String, hint: String, onBrowse: () -> Unit, modifier: Modifi
     val c = MaterialTheme.colorScheme
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainerLow).drawBehind {
-            drawRoundRect(c.outline, cornerRadius = CornerRadius(32.dp.toPx()), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 8.dp.toPx()))))
-        }.padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+            drawRoundRect(c.outline, cornerRadius = CornerRadius(Space.Airy.toPx()), style = Stroke(Space.Tiny.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(Space.Small.toPx(), Space.Small.toPx()))))
+        }.padding(Space.Wide),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Small),
     ) {
         ShapeBadge(R.drawable.ic_upload, size = 60.dp)
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(hint, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         androidx.compose.material3.FilledTonalButton(onBrowse) { Text("Choose files") }
         files.forEach { f ->
-            Row(Modifier.fillMaxWidth().clip(GlassPill).background(c.surfaceContainerHighest).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_description), null, Modifier.size(20.dp), tint = c.primary)
-                Text(f, Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1, overflow = TextOverflow.MiddleEllipsis, style = MaterialTheme.typography.bodyLarge)
+            Row(Modifier.fillMaxWidth().clip(GlassPill).background(c.surfaceContainerHighest).padding(start = Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_description), null, Modifier.size(Space.Wide), tint = c.primary)
+                Text(f, Modifier.weight(1f).padding(horizontal = Space.Medium), maxLines = 1, overflow = TextOverflow.MiddleEllipsis, style = MaterialTheme.typography.bodyLarge)
                 androidx.compose.material3.IconButton({ onRemove(f) }) { Icon(painterResource(R.drawable.ic_close), "Remove $f") }
             }
         }
@@ -547,11 +547,11 @@ fun SaveBar(visible: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, modifie
     AnimatedVisibility(visible, modifier, enter = slideInVertically(motion(Feel.STANDARD)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         val large = isLargeType()
         GlassPanel(style = glass(if (large) RoundedCornerShape(StudioShape.Showcase) else GlassPill, GlassTone.THICK), modifier = Modifier.fillMaxWidth()) {
-            if (large) Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(message, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleSmall)
+            if (large) Column(Modifier.padding(Space.Trim), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+                Text(message, Modifier.padding(horizontal = Space.Small), style = MaterialTheme.typography.titleSmall)
                 GlassButton("Save", onSave, Modifier.fillMaxWidth(), tone = GlassTone.PROMINENT)
                 GlassButton("Discard", onDiscard, Modifier.fillMaxWidth())
-            } else Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            } else Row(Modifier.padding(start = Space.Wide, end = Space.Small, top = Space.Small, bottom = Space.Small), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 Text(message, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 GlassButton("Discard", onDiscard)
                 GlassButton("Save", onSave, tone = GlassTone.PROMINENT)

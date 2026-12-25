@@ -92,7 +92,7 @@ fun HoldToConfirmButton(
                     },
                 )
             }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = Space.Wide, vertical = Space.Medium),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -122,7 +122,7 @@ fun SuccessCheck(shown: Boolean, modifier: Modifier = Modifier) {
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "successCheck",
     )
-    Canvas(modifier.size(64.dp)) {
+    Canvas(modifier.size(Space.Vast)) {
         val p = progress.value
         if (p <= 0f) return@Canvas
         val r = size.minDimension / 2f * p
@@ -145,7 +145,7 @@ fun SuccessCheck(shown: Boolean, modifier: Modifier = Modifier) {
 
 /** A multi-segment progress bar: one coloured segment per value, widths by share. */
 @Composable
-fun SegmentedProgress(values: List<Float>, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 8.dp) {
+fun SegmentedProgress(values: List<Float>, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = Space.Small) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer)
     val shares = remember(values) { segmentShares(values) }

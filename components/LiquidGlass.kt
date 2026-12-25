@@ -125,7 +125,7 @@ fun Modifier.focusRing(
     enabled: Boolean = true,
     color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
 ): Modifier = if (focusRingVisible(focused, enabled)) {
-    this.border(2.dp, color, shape)
+    this.border(Space.Tiny, color, shape)
 } else {
     this
 }
@@ -180,7 +180,7 @@ fun isLowTierDevice(context: android.content.Context): Boolean {
 @Composable
 fun Modifier.cullOffscreenDraw(): Modifier {
     val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
-    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { Space.Broad.toPx() }
     var onScreen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
     return this
         .onGloballyPositioned { c ->
@@ -275,7 +275,7 @@ internal fun Modifier.glassLens(
         return clip(shape).hazeBlur(
             input = HazeInput.Backdrop(state),
             style = HazeBlurStyle {
-                blurRadius(maxOf(blur, 8.dp))
+                blurRadius(maxOf(blur, Space.Small))
                 noiseFactor(0f)
             },
             performanceMode = HazePerformanceMode.Performance,
@@ -425,14 +425,14 @@ fun LiquidGlassSurface(
     Box(
         modifier = modifier
             .shadow(
-                elevation = if (darkTheme) 10.dp else 2.dp,
+                elevation = if (darkTheme) Space.Compact else Space.Tiny,
                 shape = shape,
                 clip = false,
                 ambientColor = shadowColor,
                 spotColor = shadowColor,
             )
             .clip(shape)
-            .border(1.dp, rim, shape)
+            .border(Space.Hairline, rim, shape)
             .tiltRimSheen(shape, darkTheme)
             .then(clickableModifier),
         contentAlignment = Alignment.Center,
@@ -456,7 +456,7 @@ fun LiquidGlassSurface(
                         .hazeBlur(
                             input = HazeInput.Backdrop(hazeState),
                             style = HazeBlurStyle {
-                                blurRadius(8.dp)
+                                blurRadius(Space.Small)
                                 noiseFactor(0f)
                             },
                             performanceMode = HazePerformanceMode.Performance,

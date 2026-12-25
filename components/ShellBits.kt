@@ -45,7 +45,7 @@ fun SelectionActionBar(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = CircleShape, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.Cozy, vertical = Space.Tiny), verticalAlignment = Alignment.CenterVertically) {
             MorphIconButton(onClick = onClose, description = "Clear selection") {
                 Icon(painterResource(R.drawable.ic_close), null)
             }
@@ -72,9 +72,9 @@ fun PhotoGrid(
 ) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.surfaceContainerHighest)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
         (0 until count).chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
                 row.forEach { index ->
                     Box(
                         Modifier
@@ -87,7 +87,7 @@ fun PhotoGrid(
                     ) {
                         Text(
                             "${index + 1}",
-                            Modifier.padding(6.dp),
+                            Modifier.padding(Space.Cozy),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.onSurfaceVariant,
                         )
@@ -114,7 +114,7 @@ fun CallControls(
     fun round(description: String, active: Boolean, container: androidx.compose.ui.graphics.Color, onClick: () -> Unit, icon: Int) {
         Box(
             Modifier
-                .size(56.dp)
+                .size(Space.Ledge)
                 .background(container, CircleShape)
                 .clip(CircleShape)
                 .clickable(onClickLabel = description, onClick = onClick),
@@ -123,12 +123,12 @@ fun CallControls(
             Icon(
                 painterResource(icon),
                 description,
-                Modifier.size(24.dp),
+                Modifier.size(Space.Loose),
                 tint = if (active) colors.onPrimary else colors.onSurfaceVariant,
             )
         }
     }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
         round("Mute", muted, if (muted) colors.primary else colors.surfaceContainerHigh, onToggleMute, R.drawable.ic_mic)
         round("Camera", cameraOn, if (cameraOn) colors.primary else colors.surfaceContainerHigh, onToggleCamera, R.drawable.ic_videocam)
         round("End call", true, colors.error, onEnd, R.drawable.ic_stop)
@@ -145,11 +145,11 @@ fun TicketCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
-            Canvas(Modifier.fillMaxWidth().height(1.dp)) {
+            Spacer(Modifier.height(Space.Compact))
+            Canvas(Modifier.fillMaxWidth().height(Space.Hairline)) {
                 drawLine(
                     color = colors.outlineVariant,
                     start = Offset(0f, center.y),
@@ -157,7 +157,7 @@ fun TicketCard(
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Code", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 Spacer(Modifier.weight(1f))

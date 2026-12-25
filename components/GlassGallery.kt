@@ -96,12 +96,12 @@ fun GlassGalleryScreen(
                     },
                 )
                 if (wide) {
-                    GlassSideRail(Tabs, tab, { tab = it; scroll.reset() }, Modifier.align(Alignment.CenterStart).padding(start = 16.dp), expanded)
+                    GlassSideRail(Tabs, tab, { tab = it; scroll.reset() }, Modifier.align(Alignment.CenterStart).padding(start = Space.Roomy), expanded)
                 }
                 Column(
-                    Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)).padding(horizontal = 16.dp, vertical = 12.dp)
-                        .padding(start = if (wide) (if (expanded) 236.dp else 92.dp) else 0.dp).widthIn(max = 560.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)).padding(horizontal = Space.Roomy, vertical = Space.Medium)
+                        .padding(start = if (wide) (if (expanded) 236.dp else 92.dp) else Space.None).widthIn(max = 560.dp),
+                    verticalArrangement = Arrangement.spacedBy(Space.Compact),
                 ) {
                     when (tab) {
                         0 -> GlassMiniPlayer(demo.track, demo.position, demo.playing, { demo.playing = !demo.playing }, { demo.position = 0f }, { tab = 1; scroll.reset() })
@@ -120,7 +120,7 @@ fun GlassGalleryScreen(
             val inset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val foot = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val pad = PaddingValues(
-                start = if (wide) (if (expanded) 256.dp else 112.dp) else 16.dp, end = 16.dp, top = inset + 84.dp,
+                start = if (wide) (if (expanded) 256.dp else 112.dp) else Space.Roomy, end = Space.Roomy, top = inset + 84.dp,
                 bottom = foot + GlassChrome.bottomReserve(tab, wide),
             )
             Box(Modifier.fillMaxSize().nestedScroll(scroll.connection)) {
@@ -201,13 +201,13 @@ private fun DemoOverlays(d: DemoState) {
     GlassPresence(d.search, modal = true) { p ->
         androidx.activity.compose.BackHandler { d.search = false }
         GlassScrim(p) { d.search = false }
-        Column(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(16.dp).widthIn(max = 560.dp).graphicsLayer { alpha = p.value.coerceIn(0f, 1f); translationY = (1f - p.value) * -40.dp.toPx() }.semantics { paneTitle = "Search" }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(Space.Roomy).widthIn(max = 560.dp).graphicsLayer { alpha = p.value.coerceIn(0f, 1f); translationY = (1f - p.value) * -Space.Gap.toPx() }.semantics { paneTitle = "Search" }, verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
             GlassSearchField(d.query, { d.query = it }, placeholder = "Search everything", trailing = GlassAction(R.drawable.ic_mic, "Voice search") {})
             val hits = rankSuggestions(d.query.ifEmpty { "a" }, listOf("Aurora lamp", "Alpine playlist", "Maya Lindqvist", "Harbour tickets", "Glass Harbour"))
             GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(8.dp).fillMaxWidth()) {
-                    if (hits.isEmpty()) Text("No matches for “${d.query}”", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
-                    hits.forEachIndexed { i, it -> Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassPill).clickable(role = Role.Button) { d.search = false }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_history, tone = ShapeTone.entries[i % 3], size = 38.dp); Text(it, Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge) } }
+                Column(Modifier.padding(Space.Small).fillMaxWidth()) {
+                    if (hits.isEmpty()) Text("No matches for “${d.query}”", Modifier.padding(Space.Roomy), style = MaterialTheme.typography.bodyLarge)
+                    hits.forEachIndexed { i, it -> Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassPill).clickable(role = Role.Button) { d.search = false }.padding(horizontal = Space.Trim), verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_history, tone = ShapeTone.entries[i % 3], size = 38.dp); Text(it, Modifier.padding(start = Space.Trim), style = MaterialTheme.typography.bodyLarge) } }
                 }
             }
         }
@@ -216,24 +216,24 @@ private fun DemoOverlays(d: DemoState) {
 
 @Composable
 private fun ControlCentre(d: DemoState) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
             GlassControlTile(R.drawable.ic_wifi, "Wi-Fi", d.wifi, { d.wifi = it }, Modifier.fillMaxWidth(), if (d.wifi) "Lakehouse" else "Off")
             GlassControlTile(R.drawable.ic_bluetooth, "Bluetooth", d.bluetooth, { d.bluetooth = it }, Modifier.fillMaxWidth())
         }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
             GlassLevel(d.bright, { d.bright = it }, R.drawable.ic_light_mode, "Brightness", Modifier.weight(1f))
             GlassLevel(d.volume, { d.volume = it }, R.drawable.ic_volume_up, "Volume", Modifier.weight(1f))
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
         GlassControlTile(R.drawable.ic_do_not_disturb_on, "Focus", d.focus, { d.focus = it }, Modifier.weight(1f))
         GlassControlTile(R.drawable.ic_flashlight_on, "Torch", d.torch, { d.torch = it }, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun DemoColumn(pad: PaddingValues, gap: androidx.compose.ui.unit.Dp = 16.dp, content: LazyListScope.() -> Unit) {
+private fun DemoColumn(pad: PaddingValues, gap: androidx.compose.ui.unit.Dp = Space.Roomy, content: LazyListScope.() -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.fillMaxHeight().widthIn(max = 1040.dp).fillMaxWidth(), contentPadding = pad, verticalArrangement = Arrangement.spacedBy(gap), content = content)
     }
@@ -243,13 +243,13 @@ private fun DemoColumn(pad: PaddingValues, gap: androidx.compose.ui.unit.Dp = 16
 private fun HomeDemo(d: DemoState, pad: PaddingValues) {
     LaunchedEffect(d.refreshing) { if (d.refreshing) { kotlinx.coroutines.delay(Timing.REFRESH); d.refreshing = false } }
     GlassPullRefresh(d.refreshing, { d.refreshing = true }, Modifier.fillMaxSize(), pad.calculateTopPadding()) {
-        DemoColumn(pad, 12.dp) {
+        DemoColumn(pad, Space.Medium) {
             item { RoadTrip(d) }
             item { DemoLock(d) }
             item { DemoCharge(d) }
             item { DemoClimate(d) }
             item {
-                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.padding(top = Space.Snug), horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                     ShapeStat("8,432", "Steps", Modifier.weight(1f), R.drawable.ic_directions_walk, "Further than the ducks")
                     ShapeStat("7h 20", "Sleep", Modifier.weight(1f), R.drawable.ic_bedtime, "18 min less", good = false, tone = ShapeTone.TERTIARY)
                 }
@@ -266,14 +266,14 @@ private fun RoadTrip(d: DemoState) = Column {
     AnimatedContent(d.locked, transitionSpec = { (fadeIn(tween(Timing.STANDARD, Timing.DELAY_MEDIUM)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(Timing.PRESS)) }, label = "headline") { locked ->
         Text(
             if (locked) "214 miles.\nGo catch\nthat sunset." else "Hop in.\nThe dog is\ndriving.",
-            Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { heading() }, style = MaterialTheme.typography.displayMedium.copy(lineHeight = 1.08.em), maxLines = 3, softWrap = false,
+            Modifier.fillMaxWidth().padding(horizontal = Space.Snug).semantics { heading() }, style = MaterialTheme.typography.displayMedium.copy(lineHeight = 1.08.em), maxLines = 3, softWrap = false,
             // Three lines whatever the phone: a narrow one gets smaller letters, not more lines.
             autoSize = TextAutoSize.StepBased(26.sp, MaterialTheme.typography.displayMedium.fontSize, 1.sp),
         )
     }
-    DemoCar(d, Modifier.padding(top = 10.dp))
-    GlassPanel(style = GlassRole.TILE, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    DemoCar(d, Modifier.padding(top = Space.Compact))
+    GlassPanel(style = GlassRole.TILE, modifier = Modifier.fillMaxWidth().padding(top = Space.Compact)) {
+        Column(Modifier.padding(start = Space.Wide, end = Space.Wide, top = Space.Medium, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 RollingNumber("64%", MaterialTheme.typography.displaySmall, LocalContentColor.current)
                 Text(if (d.charging) "Full at 21:40" else "Unplugged", style = MaterialTheme.typography.titleMedium)
@@ -343,7 +343,7 @@ private fun ChatDemo(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             d.sent.forEachIndexed { i, (mine, text) ->
                 val (first, last) = bubbleRun(who, i)
-                RunBubble(text, mine, first, last, Modifier.padding(top = if (first) 10.dp else 0.dp), if (mine) "Read 18:04" else "18:02", if (i == 3) "❤ 1" else null)
+                RunBubble(text, mine, first, last, Modifier.padding(top = if (first) Space.Compact else Space.None), if (mine) "Read 18:04" else "18:02", if (i == 3) "❤ 1" else null)
             }
         }
     }
@@ -360,10 +360,10 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 GlowLamp(d.lamp, { d.lamp = it }, Art.LampTints[d.tint].second, Modifier.size(300.dp), "Aurora lamp")
                 GlassPanel(style = GlassRole.SHEET, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(horizontal = Space.Small, vertical = Space.Roomy), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Aurora lamp", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
                         Text(if (d.lamp) "Moths included" else "Tap to wake it up", style = MaterialTheme.typography.titleMedium)
-                        BloomSwatches(Art.LampTints, d.tint, { d.tint = it; d.lamp = true }, Modifier.padding(top = 8.dp))
+                        BloomSwatches(Art.LampTints, d.tint, { d.tint = it; d.lamp = true }, Modifier.padding(top = Space.Small))
                     }
                 }
             }
@@ -371,11 +371,11 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
         item { ExpressiveHero("This week only", "20% off lighting", supporting = "Ends Sunday at midnight", tone = ShapeTone.VIVID) }
         item { ScratchCard(d.scratched, { d.scratched = true }, hint = "Scratch for a treat") { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Free delivery", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold); Text("Code TIDE", style = MaterialTheme.typography.titleMedium) } } }
         item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 listOf("In stock", "Under $100", "Handmade", "Dimmable").forEach { l -> GlassChip(l, l in chips, { chips = if (it) chips + l else chips - l }) }
             }
         }
-        item { Surface(shape = RoundedCornerShape(StudioShape.Huge), color = MaterialTheme.colorScheme.surfaceContainerLow) { HistogramRange(listOf(2, 5, 9, 14, 18, 15, 11, 7, 4, 2, 1, 1), price, { price = it }, 0f..240f, "Price", Modifier.padding(20.dp)) { "$" + it.roundToInt() } } }
+        item { Surface(shape = RoundedCornerShape(StudioShape.Huge), color = MaterialTheme.colorScheme.surfaceContainerLow) { HistogramRange(listOf(2, 5, 9, 14, 18, 15, 11, 7, 4, 2, 1, 1), price, { price = it }, 0f..240f, "Price", Modifier.padding(Space.Wide)) { "$" + it.roundToInt() } } }
         item { ShapeRating(d.stars, { d.stars = it }, Modifier.fillMaxWidth(), label = "Rate the lamp") }
         item { PassCard("Harbour Lights", "Sat 14 June, 19:30", "https://example.com/t/8F2K-19", listOf("Seat" to "F 12", "Gate" to "B", "Guest" to "Maya L")) }
     }
@@ -389,7 +389,7 @@ class GlassPart(val title: String, val content: @Composable () -> Unit)
 @Composable
 private fun PartsDemo(pad: PaddingValues, glass: Boolean, onGlass: (Boolean) -> Unit) {
     val parts = remember { glassParts() }
-    DemoColumn(pad, 28.dp) {
+    DemoColumn(pad, Space.Deep) {
         item(key = "look") { GlassLookPicker(glass, onGlass) }
         items(parts, key = { it.title }) { it.content() }
     }
@@ -397,7 +397,7 @@ private fun PartsDemo(pad: PaddingValues, glass: Boolean, onGlass: (Boolean) -> 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Flow(content: @Composable () -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+private fun Flow(content: @Composable () -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Medium), verticalArrangement = Arrangement.spacedBy(Space.Medium)) { content() }
 
 /** Every kit component, live, with state that works. The screenshot tests walk this same list. */
 fun glassParts(): List<GlassPart> = listOf(
@@ -513,7 +513,7 @@ private fun SearchPillDemo() {
 
 @Composable
 private fun GlassDropDemo() {
- GlassLoupe(Modifier.fillMaxWidth().height(260.dp)) { LakeScene(LakeHour.DUSK, dark = true); Text("Drag the drop. Everything under it bends.", Modifier.align(Alignment.Center).padding(28.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center) } 
+ GlassLoupe(Modifier.fillMaxWidth().height(260.dp)) { LakeScene(LakeHour.DUSK, dark = true); Text("Drag the drop. Everything under it bends.", Modifier.align(Alignment.Center).padding(Space.Deep), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center) } 
 }
 
 
@@ -567,7 +567,7 @@ private fun ScratchCardDemo() {
 
 @Composable
 private fun LevelAndWavyBarDemo() {
- Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LevelCard(7, 1840, 2400); WavyBar(0.35f, label = "Upload") } 
+ Column(verticalArrangement = Arrangement.spacedBy(Space.Roomy)) { LevelCard(7, 1840, 2400); WavyBar(0.35f, label = "Upload") } 
 }
 
 
@@ -617,7 +617,7 @@ private fun SlidersDemo() {
 
 @Composable
 private fun ControlTilesAndLevelsDemo() {
- Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { ControlCentre(rememberDemoState()) } 
+ Column(verticalArrangement = Arrangement.spacedBy(Space.Medium)) { ControlCentre(rememberDemoState()) } 
 }
 
 
@@ -676,7 +676,7 @@ private fun TabBarDemo() {
 @Composable
 private fun SearchFieldAndAccessoryBarDemo() {
         var q by remember { mutableStateOf("Harbour") }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
             GlassSearchField(q, { q = it })
             GlassAccessoryBar(listOf(R.drawable.ic_format_bold to "Bold", R.drawable.ic_format_italic to "Italic", R.drawable.ic_format_underlined to "Underline", R.drawable.ic_format_list_bulleted to "List", R.drawable.ic_link to "Link", R.drawable.ic_image to "Image").map { (i, l) -> GlassAction(i, l) {} }, done = {})
         }
@@ -704,7 +704,7 @@ private fun CallBarDemo() {
 
 @Composable
 private fun SideRailDemo() {
- var i by remember { mutableIntStateOf(1) }; Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { GlassSideRail(Tabs.take(3), i, { i = it }); GlassSideRail(Tabs.take(3), i, { i = it }, expanded = true) } 
+ var i by remember { mutableIntStateOf(1) }; Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) { GlassSideRail(Tabs.take(3), i, { i = it }); GlassSideRail(Tabs.take(3), i, { i = it }, expanded = true) } 
 }
 
 
@@ -722,9 +722,9 @@ private fun ConnectedGroupDemo() {
 
 @Composable
 private fun StatsGoalAndAvatarsDemo() {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { ShapeStat("$4,210", "Saved", Modifier.weight(1f), R.drawable.ic_payments, "8% up"); ShapeStat("32", "Orders", Modifier.weight(1f), R.drawable.ic_inventory_2, tone = ShapeTone.TERTIARY) }
-            Flow { ShapeGoal(0.64f, "Water goal"); listOf("Maya Lindqvist", "Sam Oduya", "Noor Vale", "Kai").forEach { ShapeAvatar(it, size = 56.dp) } }
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Roomy)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) { ShapeStat("$4,210", "Saved", Modifier.weight(1f), R.drawable.ic_payments, "8% up"); ShapeStat("32", "Orders", Modifier.weight(1f), R.drawable.ic_inventory_2, tone = ShapeTone.TERTIARY) }
+            Flow { ShapeGoal(0.64f, "Water goal"); listOf("Maya Lindqvist", "Sam Oduya", "Noor Vale", "Kai").forEach { ShapeAvatar(it, size = Space.Ledge) } }
         }
     
 }
@@ -732,13 +732,13 @@ private fun StatsGoalAndAvatarsDemo() {
 
 @Composable
 private fun AchievementsAndPodiumDemo() {
- Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Flow { AchievementBadge("First win", icon = R.drawable.ic_trophy); AchievementBadge("30 days", icon = R.drawable.ic_local_fire_department); AchievementBadge("All stars", unlocked = false, icon = R.drawable.ic_star) }; Podium(listOf("Maya", "Sam", "Noor"), listOf("2,410", "2,180", "1,960")) } 
+ Column(verticalArrangement = Arrangement.spacedBy(Space.Roomy)) { Flow { AchievementBadge("First win", icon = R.drawable.ic_trophy); AchievementBadge("30 days", icon = R.drawable.ic_local_fire_department); AchievementBadge("All stars", unlocked = false, icon = R.drawable.ic_star) }; Podium(listOf("Maya", "Sam", "Noor"), listOf("2,410", "2,180", "1,960")) } 
 }
 
 
 @Composable
 private fun QuizAndFlipCardDemo() {
- var p by remember { mutableStateOf<Int?>(0) }; var f by remember { mutableStateOf(false) }; Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { QuizCard("Which planet has the most moons?", listOf("Jupiter", "Saturn", "Neptune"), 1, p, { p = it }); FlipCard(f, { f = !f }, front = { Text("el puerto", style = MaterialTheme.typography.headlineMedium) }, back = { Text("the harbour", style = MaterialTheme.typography.headlineMedium) }) } 
+ var p by remember { mutableStateOf<Int?>(0) }; var f by remember { mutableStateOf(false) }; Column(verticalArrangement = Arrangement.spacedBy(Space.Roomy)) { QuizCard("Which planet has the most moons?", listOf("Jupiter", "Saturn", "Neptune"), 1, p, { p = it }); FlipCard(f, { f = !f }, front = { Text("el puerto", style = MaterialTheme.typography.headlineMedium) }, back = { Text("the harbour", style = MaterialTheme.typography.headlineMedium) }) } 
 }
 
 
@@ -751,7 +751,7 @@ private fun EmptyStateDemo() {
 @Composable
 private fun FieldsDemo() {
         var a by remember { mutableStateOf("Maya Lindqvist") }; var b by remember { mutableStateOf("maya@") }; var n by remember { mutableStateOf("") }; var city by remember { mutableStateOf("lis") }; var set by remember { mutableStateOf(setOf("Email", "Push")) }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
             ExpressiveField(a, { a = it }, "Name"); ExpressiveField(b, { b = it }, "Email", error = "That email is missing its ending")
             ExpressiveField(n, { n = it }, "Note", placeholder = "Anything we should know?", minLines = 3, maxChars = 120)
             AutocompleteField(city, { city = it }, listOf("Lisbon", "Lisburn", "Minneapolis", "London"), "City"); MultiSelectField(listOf("Email", "Push", "Text message"), set, { set = it }, "Notify me by")
@@ -864,7 +864,7 @@ private fun GanttChartDemo() {
 
 @Composable
 private fun BulletChartDemo() {
- Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { BulletChart("Revenue", 270f, 250f, 300f); BulletChart("Sign-ups", 140f, 220f, 300f) } 
+ Column(verticalArrangement = Arrangement.spacedBy(Space.Roomy)) { BulletChart("Revenue", 270f, 250f, 300f); BulletChart("Sign-ups", 140f, 220f, 300f) } 
 }
 
 
@@ -894,7 +894,7 @@ private fun MasonryDemo() {
 
 @Composable
 private fun SwipeDeckDemo() {
- var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { CoverArt(it); Text(it, Modifier.align(Alignment.BottomStart).padding(20.dp).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge) } 
+ var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { CoverArt(it); Text(it, Modifier.align(Alignment.BottomStart).padding(Space.Wide).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = Space.Small), style = MaterialTheme.typography.titleLarge) } 
 }
 
 

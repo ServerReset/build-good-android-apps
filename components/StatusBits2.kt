@@ -78,8 +78,8 @@ fun UptimeBars(
             Text("Uptime", style = MaterialTheme.typography.labelLarge)
             Text("%.2f%%".format(pct), style = MaterialTheme.typography.labelMedium, color = if (pct > 99f) colors.primary else colors.error)
         }
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Spacer(Modifier.height(Space.Cozy))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Tiny)) {
             samples.takeLast(30).forEach { up ->
                 Box(Modifier.weight(1f).height(18.dp).clip(MaterialTheme.shapes.extraSmall).background(if (up) colors.primary else colors.error))
             }
@@ -98,15 +98,15 @@ fun MacroSummary(
     val labels = listOf("Carbs", "Protein", "Fat")
     val cols = listOf(colors.primary, colors.secondary, colors.tertiary)
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(14.dp).clip(MaterialTheme.shapes.small)) {
-            fracs.forEachIndexed { i, f -> if (f > 0f) Box(Modifier.weight(f).height(14.dp).background(cols[i])) }
+        Row(Modifier.fillMaxWidth().height(Space.Trim).clip(MaterialTheme.shapes.small)) {
+            fracs.forEachIndexed { i, f -> if (f > 0f) Box(Modifier.weight(f).height(Space.Trim).background(cols[i])) }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             labels.forEachIndexed { i, l ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(cols[i]))
-                    Spacer(Modifier.width(4.dp))
+                    Box(Modifier.size(Space.Small).clip(CircleShape).background(cols[i]))
+                    Spacer(Modifier.width(Space.Snug))
                     Text("$l ${(fracs[i] * 100).roundToInt()}%", style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -124,9 +124,9 @@ fun SeatPicker(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
         repeat(rows) { r ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Cozy)) {
                 repeat(cols) { c ->
                     val id = "${('A' + r)}${c + 1}"
                     val st = state[id] ?: SeatState.FREE
@@ -136,7 +136,7 @@ fun SeatPicker(
                         SeatState.SELECTED -> colors.primary
                     }
                     Box(
-                        Modifier.size(28.dp).clip(MaterialTheme.shapes.extraSmall).background(color).clickable { onToggle(id) },
+                        Modifier.size(Space.Deep).clip(MaterialTheme.shapes.extraSmall).background(color).clickable { onToggle(id) },
                         contentAlignment = Alignment.Center,
                     ) { Text(id.last().toString(), style = MaterialTheme.typography.labelSmall, color = if (st == SeatState.SELECTED) colors.onPrimary else colors.onSurfaceVariant) }
                 }
@@ -154,10 +154,10 @@ fun KanbanSummary(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         lanes.forEach { lane ->
             Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = Modifier.weight(1f)) {
-                Column(Modifier.padding(12.dp)) {
+                Column(Modifier.padding(Space.Medium)) {
                     Text(lane, style = MaterialTheme.typography.labelMedium)
                     Text("${counts[lane] ?: 0}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }

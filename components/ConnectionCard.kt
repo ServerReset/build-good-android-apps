@@ -31,7 +31,7 @@ fun ConnectionCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -39,12 +39,12 @@ fun ConnectionCard(
                 }
                 TextButton(onClick = onDisconnect) { Text("Disconnect") }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SignalBars(rssi = rssi)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 BatteryChip(level = battery, charging = charging)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 Text("$rssi dBm", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
         }

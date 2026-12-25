@@ -69,7 +69,7 @@ fun BatteryHealthCard(designMah: Int, currentMah: Int, modifier: Modifier = Modi
     val h = batteryHealth(designMah, currentMah)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Battery health", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
             Text("${h.percent}%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(h.label, style = MaterialTheme.typography.bodyMedium, color = if (h.percent >= 80) colors.primary else colors.error)
@@ -83,14 +83,14 @@ fun BatteryHealthCard(designMah: Int, currentMah: Int, modifier: Modifier = Modi
 fun WifiSignalCard(ssid: String, dbm: Int, modifier: Modifier = Modifier) {
     val bars = wifiBars(dbm)
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom, modifier = Modifier.width(40.dp)) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Snug), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom, modifier = Modifier.width(Space.Gap)) {
             (1..4).forEach { i ->
                 val on = i <= bars
-                Box(Modifier.width(6.dp).height((6 + i * 5).dp).clip(MaterialTheme.shapes.extraSmall).background(if (on) colors.primary else colors.surfaceContainerHighest))
+                Box(Modifier.width(Space.Cozy).height((6 + i * 5).dp).clip(MaterialTheme.shapes.extraSmall).background(if (on) colors.primary else colors.surfaceContainerHighest))
             }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Space.Compact))
         Column(Modifier.weight(1f)) {
             Text(ssid, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             Text("$dbm dBm · $bars/4 bars", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -103,9 +103,9 @@ fun WifiSignalCard(ssid: String, dbm: Int, modifier: Modifier = Modifier) {
 fun SerialCard(label: String, raw: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(Space.Trim)) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(formatSerial(raw), style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
             Text(raw, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -118,14 +118,14 @@ fun CsvPreview(csv: String, modifier: Modifier = Modifier) {
     val rows = parseCsvPreview(csv, maxRows = 4)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.padding(Space.Medium)) {
             rows.forEachIndexed { i, row ->
                 Row(Modifier.fillMaxWidth()) {
                     row.forEach { cell ->
                         Text(cell, modifier = Modifier.weight(1f), style = if (i == 0) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
                 }
-                if (i == 0 && rows.size > 1) Spacer(Modifier.height(4.dp))
+                if (i == 0 && rows.size > 1) Spacer(Modifier.height(Space.Snug))
             }
         }
     }
@@ -135,17 +135,17 @@ fun CsvPreview(csv: String, modifier: Modifier = Modifier) {
 @Composable
 fun TierComparison(tiers: List<Tier>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         tiers.forEach { tier ->
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = if (tier.highlighted) colors.primaryContainer else colors.surfaceContainerLow,
                 modifier = Modifier.weight(1f),
             ) {
-                Column(Modifier.padding(12.dp)) {
+                Column(Modifier.padding(Space.Medium)) {
                     Text(tier.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(tier.price, style = MaterialTheme.typography.labelLarge, color = if (tier.highlighted) colors.onPrimaryContainer else colors.primary)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Space.Small))
                     tier.features.forEach { f -> Text("• $f", style = MaterialTheme.typography.labelSmall) }
                 }
             }

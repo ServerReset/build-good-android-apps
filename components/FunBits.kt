@@ -67,7 +67,7 @@ fun streakLabel(days: Int): String {
 fun RomanCard(number: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("$number", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(toRoman(number).ifEmpty { "—" }, style = MaterialTheme.typography.headlineSmall, color = colors.primary)
         }
@@ -78,7 +78,7 @@ fun RomanCard(number: Int, modifier: Modifier = Modifier) {
 fun TempCard(celsius: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
             Column { Text("%.1f°C".format(celsius), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("Celsius", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("%.1f°F".format(cToF(celsius)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("Fahrenheit", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -89,9 +89,9 @@ fun TempCard(celsius: Float, modifier: Modifier = Modifier) {
 fun EllipsisCard(text: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Middle ellipsis", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(middleEllipsis(text, 28), style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -101,7 +101,7 @@ fun EllipsisCard(text: String, modifier: Modifier = Modifier) {
 fun RankStreakCard(rank: Int, total: Int, streakDays: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text(percentileLabel(rank, total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("Rank $rank of $total", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text(streakLabel(streakDays), style = MaterialTheme.typography.titleSmall, color = colors.primary); Text("keep it up", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }

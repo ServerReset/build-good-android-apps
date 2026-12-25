@@ -36,18 +36,18 @@ fun EmptyState(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 8.dp),
+        modifier.fillMaxWidth().padding(vertical = Space.Loose, horizontal = Space.Small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier.size(88.dp).background(colors.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(icon), null, Modifier.size(40.dp), tint = colors.onPrimaryContainer)
+            Icon(painterResource(icon), null, Modifier.size(Space.Gap), tint = colors.onPrimaryContainer)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.Roomy))
         Text(title, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         Text(
             message,
             style = MaterialTheme.typography.bodyMedium,
@@ -55,7 +55,7 @@ fun EmptyState(
             textAlign = TextAlign.Center,
         )
         if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Space.Roomy))
             MorphButton(onClick = onAction) { Text(actionLabel) }
         }
     }
@@ -75,25 +75,25 @@ fun ErrorState(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 8.dp),
+        modifier.fillMaxWidth().padding(vertical = Space.Loose, horizontal = Space.Small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier.size(88.dp).background(colors.errorContainer, MaterialShapes.SoftBurst.toShape()),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(40.dp), tint = colors.onErrorContainer)
+            Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(Space.Gap), tint = colors.onErrorContainer)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.Roomy))
         Text(title, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         Text(
             message,
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.Roomy))
         MorphButton(
             onClick = onRetry,
             containerColor = colors.errorContainer,

@@ -105,8 +105,8 @@ fun SegmentedGauge(
             Text(label, style = MaterialTheme.typography.labelLarge)
             Text("${value.roundToInt()}/${maxValue.roundToInt()}", style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"), color = colors.onSurfaceVariant)
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.height(Space.Small))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
             repeat(segments.coerceAtLeast(1)) { i ->
                 val active = i < level
                 val color = when {
@@ -115,7 +115,7 @@ fun SegmentedGauge(
                     i < segments * 0.8 -> colors.tertiary
                     else -> colors.error
                 }
-                Box(Modifier.weight(1f).height(10.dp).clip(MaterialTheme.shapes.extraSmall).background(color))
+                Box(Modifier.weight(1f).height(Space.Compact).clip(MaterialTheme.shapes.extraSmall).background(color))
             }
         }
     }
@@ -132,11 +132,11 @@ fun PromoCarousel(
     val (title, body) = banners.getOrNull(safeIndex) ?: ("No promos" to "")
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.primaryContainer, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer.copy(alpha = 0.85f))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("${safeIndex + 1}/${banners.size.coerceAtLeast(1)}", style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer)
                 Row {
@@ -165,7 +165,7 @@ fun MaskedInputs(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         OutlinedTextField(
             value = formatMaskedSsn(ssn),
             onValueChange = { onSsnChange(it.filter { c -> c.isDigit() }.take(9)) },
@@ -186,12 +186,12 @@ fun OrderTracking(
     Column(modifier.fillMaxWidth()) {
         steps.forEachIndexed { i, step ->
             Row(Modifier.fillMaxWidth()) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(28.dp)) {
-                    Box(Modifier.size(16.dp).clip(CircleShape).background(if (step.done) colors.primary else colors.outlineVariant))
-                    if (i != steps.lastIndex) Box(Modifier.width(2.dp).height(28.dp).background(if (step.done) colors.primary else colors.outlineVariant))
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(Space.Deep)) {
+                    Box(Modifier.size(Space.Roomy).clip(CircleShape).background(if (step.done) colors.primary else colors.outlineVariant))
+                    if (i != steps.lastIndex) Box(Modifier.width(Space.Tiny).height(Space.Deep).background(if (step.done) colors.primary else colors.outlineVariant))
                 }
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.padding(bottom = if (i == steps.lastIndex) 0.dp else 8.dp)) {
+                Spacer(Modifier.width(Space.Small))
+                Column(Modifier.padding(bottom = if (i == steps.lastIndex) Space.None else Space.Small)) {
                     Text(step.label, style = MaterialTheme.typography.bodyMedium, fontWeight = if (step.done) FontWeight.Medium else FontWeight.Normal)
                     Text(step.time ?: "Pending", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
@@ -211,7 +211,7 @@ fun SettingsMatrix(
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column {
             rows.forEachIndexed { i, (title, subtitle, checked) ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Space.Roomy, vertical = Space.Compact), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.bodyMedium)
                         Text(subtitle, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)

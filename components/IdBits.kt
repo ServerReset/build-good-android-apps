@@ -78,7 +78,7 @@ fun httpStatusLabel(code: Int): String = when (code) {
 fun IdCard(id: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Transaction", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
             Text(shortId(id), style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
             Text(id, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -90,7 +90,7 @@ fun IdCard(id: String, modifier: Modifier = Modifier) {
 fun PaceCard(distanceKm: Float, durationMinutes: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("%.2f km".format(distanceKm), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("${durationMinutes} min", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Text(formatPace(distanceKm, durationMinutes), style = MaterialTheme.typography.titleMedium, color = colors.primary)
         }
@@ -102,7 +102,7 @@ fun SavingsCard(originalCents: Int, saleCents: Int, modifier: Modifier = Modifie
     val s = calcSavings(originalCents, saleCents)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("You save ${formatCents(s.saveCents)} (${s.percentOff}% off)", style = MaterialTheme.typography.titleSmall, color = colors.primary)
             Text("${formatCents(saleCents)} was ${formatCents(originalCents)}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
@@ -113,7 +113,7 @@ fun SavingsCard(originalCents: Int, saleCents: Int, modifier: Modifier = Modifie
 fun HttpStatusCard(codes: List<Int>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             codes.forEach { c -> Text(httpStatusLabel(c), style = MaterialTheme.typography.bodySmall) }
         }
     }

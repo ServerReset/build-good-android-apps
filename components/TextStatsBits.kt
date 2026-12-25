@@ -71,7 +71,7 @@ fun TextStatsCard(text: String, modifier: Modifier = Modifier) {
     val s = textStats(text)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf("Chars" to s.chars, "Words" to s.words, "Lines" to s.lines).forEach { (k,v) ->
                 Column { Text("$v", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text(k, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             }
@@ -83,7 +83,7 @@ fun TextStatsCard(text: String, modifier: Modifier = Modifier) {
 fun RecipeCarbonCard(amount: Float, from: Int, to: Int, distanceKm: Float, mode: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Recipe: %.1f -> %.1f".format(amount, scaleQuantity(amount, from, to)), style = MaterialTheme.typography.bodyMedium)
             Text("Carbon: %.2f kg CO2 ($mode)".format(carbonKg(distanceKm, mode)), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -94,9 +94,9 @@ fun RecipeCarbonCard(amount: Float, from: Int, to: Int, distanceKm: Float, mode:
 fun TruncateDoseCard(text: String, startHour: Int, timesPerDay: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(truncateWords(text, 48), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Dose hours: ${doseHours(startHour, timesPerDay).joinToString()}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }

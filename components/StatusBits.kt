@@ -51,22 +51,22 @@ fun SpeedTestCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Speed test", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(formatMbps(downloadMbps), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
-                Spacer(Modifier.width(6.dp))
-                Text("Mbps down", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(bottom = 10.dp))
+                Spacer(Modifier.width(Space.Cozy))
+                Text("Mbps down", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(bottom = Space.Compact))
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             HorizontalDivider()
             listOf(
                 R.drawable.ic_download to "Upload / download",
                 R.drawable.ic_arrow_forward to "Ping",
             ).forEachIndexed { index, (icon, label) ->
-                Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(icon), null, Modifier.size(16.dp), tint = colors.primary)
-                    Spacer(Modifier.width(8.dp))
+                Row(Modifier.padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(icon), null, Modifier.size(Space.Roomy), tint = colors.primary)
+                    Spacer(Modifier.width(Space.Small))
                     Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Text(
                         if (index == 0) formatMbps(uploadMbps) + " Mbps" else "$pingMs ms",
@@ -101,16 +101,16 @@ fun SplashView(appName: String, modifier: Modifier = Modifier) {
             ) {
                 Icon(painterResource(R.drawable.ic_bolt), null, Modifier.size(38.dp), tint = colors.onPrimary)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Space.Trim))
             Text(appName, style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Spacer(Modifier.height(Space.Compact))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Cozy)) {
                 repeat(3) { index ->
                     val alpha = if (phase == null) 0.5f else {
                         val v = (kotlin.math.sin((phase.value + index * 0.3f) * 2 * Math.PI).toFloat())
                         (v * 0.5f + 0.5f)
                     }
-                    Box(Modifier.size(8.dp).graphicsLayer { this.alpha = 0.3f + 0.7f * alpha }.background(colors.primary, CircleShape))
+                    Box(Modifier.size(Space.Small).graphicsLayer { this.alpha = 0.3f + 0.7f * alpha }.background(colors.primary, CircleShape))
                 }
             }
         }
@@ -124,9 +124,9 @@ fun AdBanner(modifier: Modifier = Modifier) {
     Box(
         modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(Space.Ledge)
             .background(colors.surfaceContainerHigh, RoundedCornerShape(StudioShape.Small))
-            .border(1.dp, colors.outlineVariant, RoundedCornerShape(StudioShape.Small)),
+            .border(Space.Hairline, colors.outlineVariant, RoundedCornerShape(StudioShape.Small)),
         contentAlignment = Alignment.Center,
     ) {
         Text("Ad", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -140,11 +140,11 @@ fun CreditsChip(amount: Int, modifier: Modifier = Modifier) {
     Row(
         modifier
             .background(colors.tertiaryContainer, CircleShape)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = Space.Compact, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(14.dp).background(colors.tertiary, CircleShape))
-        Spacer(Modifier.width(6.dp))
+        Box(Modifier.size(Space.Trim).background(colors.tertiary, CircleShape))
+        Spacer(Modifier.width(Space.Cozy))
         Text(
             "$amount",
             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),

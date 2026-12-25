@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -68,6 +70,6 @@ fun InlineSearchField(
         },
         expanded = false,
         onExpandedChange = {},
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = Space.Medium, vertical = Space.Tiny),
     ) { }
 }

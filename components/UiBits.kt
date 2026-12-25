@@ -43,11 +43,11 @@ fun LanguageRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.fillMaxWidth().clickable(onClick = onSelect).padding(vertical = 6.dp),
+        modifier.fillMaxWidth().clickable(onClick = onSelect).padding(vertical = Space.Cozy),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = onSelect)
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(Space.Snug))
         Column(Modifier.weight(1f)) {
             Text(language, style = MaterialTheme.typography.bodyLarge)
             Text(nativeName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -69,7 +69,7 @@ fun InlineEditRow(
     val colors = MaterialTheme.colorScheme
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(value) }
-    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             if (editing) {
@@ -110,12 +110,12 @@ fun PullQuote(
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Box(Modifier.width(4.dp).height(56.dp).background(accent, CircleShape))
-        Spacer(Modifier.width(12.dp))
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Small)) {
+        Box(Modifier.width(Space.Snug).height(Space.Ledge).background(accent, CircleShape))
+        Spacer(Modifier.width(Space.Medium))
         Column {
             Text("“$quote”", style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text("— $author", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         }
     }

@@ -59,14 +59,14 @@ fun LiveDot(label: String, modifier: Modifier = Modifier, live: Boolean = true) 
         0f
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(14.dp)) {
+        Canvas(Modifier.size(Space.Trim)) {
             val r = size.minDimension / 2f
             if (live) {
                 drawCircle(colors.primary.copy(alpha = 0.35f * (1f - pulse)), r * (0.6f + pulse), Offset(r, r))
             }
             drawCircle(if (live) colors.primary else colors.outline, r * 0.4f, Offset(r, r))
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Space.Cozy))
         Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }
@@ -90,7 +90,7 @@ fun Waveform(modifier: Modifier = Modifier, bars: Int = 32, active: Boolean = tr
     } else {
         null
     }
-    Canvas(modifier.fillMaxWidth().height(48.dp)) {
+    Canvas(modifier.fillMaxWidth().height(Space.Broad)) {
         val gap = size.width / bars
         for (i in 0 until bars) {
             val level = waveLevel(i, bars, phase?.value ?: 0.25f)

@@ -40,14 +40,14 @@ fun SelectionList(
     val all = items.indices.toSet()
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Space.Small, vertical = Space.Tiny), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
                     checked = all.isNotEmpty() && selected.containsAll(all),
                     onCheckedChange = { onSelectionChange(toggleAll(selected, all)) },
                 )
                 Text("Select all", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                 Text("${selected.size}/${items.size}", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Space.Cozy))
                 TextButton(
                     onClick = { onSelectionChange(emptySet()) },
                     enabled = selected.isNotEmpty(),
@@ -58,7 +58,7 @@ fun SelectionList(
                 Row(
                     Modifier.fillMaxWidth().clickable {
                         onSelectionChange(if (index in selected) selected - index else selected + index)
-                    }.padding(horizontal = 8.dp, vertical = 2.dp),
+                    }.padding(horizontal = Space.Small, vertical = Space.Tiny),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(

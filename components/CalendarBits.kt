@@ -60,7 +60,7 @@ fun WeekStrip(
     dotted: Set<String> = emptySet(),
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         weekDates(isoDate).forEach { day ->
             val date = LocalDate.parse(day)
             val active = day == selected
@@ -68,7 +68,7 @@ fun WeekStrip(
                 Modifier
                     .weight(1f)
                     .clickable { onSelect(day) }
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = Space.Cozy),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -76,7 +76,7 @@ fun WeekStrip(
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Space.Snug))
                 Box(
                     Modifier
                         .size(30.dp)
@@ -92,7 +92,7 @@ fun WeekStrip(
                 Spacer(Modifier.height(3.dp))
                 Box(
                     Modifier
-                        .size(4.dp)
+                        .size(Space.Snug)
                         .background(if (day in dotted) colors.primary else androidx.compose.ui.graphics.Color.Transparent, CircleShape),
                 )
             }
@@ -124,11 +124,11 @@ fun CalendarMonth(
                 )
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         cells.chunked(7).forEach { week ->
             Row(Modifier.fillMaxWidth()) {
                 week.forEach { day ->
-                    Box(Modifier.weight(1f).padding(2.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).padding(Space.Tiny), contentAlignment = Alignment.Center) {
                         if (day != null) {
                             val active = day == selected
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -147,7 +147,7 @@ fun CalendarMonth(
                                 }
                                 Box(
                                     Modifier
-                                        .size(4.dp)
+                                        .size(Space.Snug)
                                         .background(if (day in dotted) colors.tertiary else androidx.compose.ui.graphics.Color.Transparent, CircleShape),
                                 )
                             }
@@ -169,19 +169,19 @@ fun HabitRow(
     days: Int = 7,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
             repeat(days) { index ->
                 val checked = index in done
                 Box(
                     Modifier
-                        .size(24.dp)
+                        .size(Space.Loose)
                         .background(
                             if (checked) colors.primary else colors.surfaceContainerHighest,
                             RoundedCornerShape(StudioShape.Compact),
                         )
-                        .then(if (!checked) Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(StudioShape.Compact)) else Modifier)
+                        .then(if (!checked) Modifier.border(Space.Hairline, colors.outlineVariant, RoundedCornerShape(StudioShape.Compact)) else Modifier)
                         .clickable { onToggle(index) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -189,7 +189,7 @@ fun HabitRow(
                         androidx.compose.material3.Icon(
                             androidx.compose.ui.res.painterResource(com.lordreset.fnb58.core.R.drawable.ic_check),
                             null,
-                            Modifier.size(14.dp),
+                            Modifier.size(Space.Trim),
                             tint = colors.onPrimary,
                         )
                     }

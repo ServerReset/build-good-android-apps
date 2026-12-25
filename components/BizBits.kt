@@ -77,13 +77,13 @@ fun InvoiceCard(
     val t = calcInvoice(subtotalCents, taxRatePercent, discountCents)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Invoice", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Subtotal", color = colors.onSurfaceVariant); Text(formatCents(t.subtotalCents)) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Discount", color = colors.onSurfaceVariant); Text("-${formatCents(t.discountCents)}") }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Tax (${taxRatePercent}%)", color = colors.onSurfaceVariant); Text(formatCents(t.taxCents)) }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(Modifier.padding(vertical = Space.Small))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Total", fontWeight = FontWeight.Bold); Text(formatCents(t.totalCents), fontWeight = FontWeight.Bold, color = colors.primary) }
         }
     }
@@ -104,9 +104,9 @@ fun BandwidthMeter(
             Text("Bandwidth", style = MaterialTheme.typography.labelLarge)
             Text(if (state.overLimit) "Over limit" else "OK", style = MaterialTheme.typography.labelSmall, color = color)
         }
-        Spacer(Modifier.height(6.dp))
-        LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth().height(10.dp), color = color, trackColor = colors.surfaceContainerHighest)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Cozy))
+        LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth().height(Space.Compact), color = color, trackColor = colors.surfaceContainerHighest)
+        Spacer(Modifier.height(Space.Snug))
         Text(state.label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
     }
 }
@@ -123,13 +123,13 @@ fun PriceBadge(
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(formatCents(priceCents), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         if (compareAtCents > priceCents) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
             Text(formatCents(compareAtCents), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
         if (badge != null) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
             Surface(shape = MaterialTheme.shapes.small, color = colors.errorContainer) {
-                Text(badge, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = colors.onErrorContainer)
+                Text(badge, modifier = Modifier.padding(horizontal = Space.Small, vertical = Space.Snug), style = MaterialTheme.typography.labelSmall, color = colors.onErrorContainer)
             }
         }
     }
@@ -145,14 +145,14 @@ fun MiniWizard(
     val valid = true
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Step ${step + 1} of ${steps.size}: ${steps[step]}", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             LinearProgressIndicator(progress = { (step + 1) / steps.size.toFloat() }, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Text("Content for ${steps[step]} goes here.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(Space.Small))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 TextButton(onClick = { step = wizardPrev(step) }, enabled = step > 0) { Text("Back") }
                 TextButton(onClick = { if (wizardCanProceed(step, steps.size, valid)) step = wizardNext(step, steps.size) }, enabled = step < steps.lastIndex) { Text("Next") }
             }
@@ -171,7 +171,7 @@ fun CommentThread(
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(node.author, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
             Text("${countThread(node)} in thread", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Collapse" else "Expand") }
@@ -179,8 +179,8 @@ fun CommentThread(
         if (expanded) {
             Text(node.body, style = MaterialTheme.typography.bodyMedium)
             node.replies.forEach { reply ->
-                Surface(shape = MaterialTheme.shapes.small, color = colors.surfaceContainerHigh, modifier = Modifier.padding(start = 16.dp, top = 8.dp).fillMaxWidth()) {
-                    Column(Modifier.padding(10.dp)) {
+                Surface(shape = MaterialTheme.shapes.small, color = colors.surfaceContainerHigh, modifier = Modifier.padding(start = Space.Roomy, top = Space.Small).fillMaxWidth()) {
+                    Column(Modifier.padding(Space.Compact)) {
                         Text(reply.author, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                         Text(reply.body, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }

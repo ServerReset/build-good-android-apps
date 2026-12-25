@@ -90,8 +90,8 @@ fun RoadTripCar(level: Float, charging: Boolean, modifier: Modifier = Modifier, 
         }
         if (beep.value > 0.02f) Text(
             "Beep beep!",
-            Modifier.align(Alignment.TopEnd).padding(end = 6.dp).graphicsLayer { val b = beep.value; scaleX = b; scaleY = b; rotationZ = 8f * b; transformOrigin = TransformOrigin(0.2f, 1f); alpha = b.coerceIn(0f, 1f) }
-                .clip(RoundedCornerShape(StudioShape.Nested, StudioShape.Nested, StudioShape.Nested, StudioShape.Hairline)).background(c.tertiary).padding(horizontal = 16.dp, vertical = 9.dp).clearAndSetSemantics { },
+            Modifier.align(Alignment.TopEnd).padding(end = Space.Cozy).graphicsLayer { val b = beep.value; scaleX = b; scaleY = b; rotationZ = 8f * b; transformOrigin = TransformOrigin(0.2f, 1f); alpha = b.coerceIn(0f, 1f) }
+                .clip(RoundedCornerShape(StudioShape.Nested, StudioShape.Nested, StudioShape.Nested, StudioShape.Hairline)).background(c.tertiary).padding(horizontal = Space.Roomy, vertical = 9.dp).clearAndSetSemantics { },
             color = c.onTertiary, style = MaterialTheme.typography.titleMedium,
         )
     }
@@ -207,16 +207,16 @@ fun GlowLamp(on: Boolean, onChange: (Boolean) -> Unit, tint: Color, modifier: Mo
 @Composable
 fun BloomSwatches(colors: List<Pair<String, Color>>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val ring = MaterialTheme.colorScheme.onSurface
-    Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Space.Cozy)) {
         colors.forEachIndexed { i, (name, color) ->
             val at by animateFloatAsState(if (i == selected) 1f else 0f, motion(Feel.EXPRESSIVE), label = "bloom")
             val morph = rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie7Sided)
             val source = remember { MutableInteractionSource() }
             val focused by source.collectIsFocusedAsState()
-            Box(Modifier.size(56.dp).selectable(i == selected, source, null, true, Role.RadioButton) { onSelect(i) }.focusRing(focused, GlassPill).semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(Space.Ledge).selectable(i == selected, source, null, true, Role.RadioButton) { onSelect(i) }.focusRing(focused, GlassPill).semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
                 val shape = MorphShape(morph, at, 100f * at)
                 Box(Modifier.size(34.dp + 18.dp * at.coerceIn(-0.2f, 1.3f)).clip(shape).background(Brush.linearGradient(listOf(lerp(color, Color.White, 0.35f), color))).border(1.5.dp, ring.copy(alpha = 0.12f + 0.5f * at.coerceIn(0f, 1f)), shape), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(14.dp * at.coerceIn(0f, 1.2f)).clip(GlassPill).background(Cream))
+                    Box(Modifier.size(Space.Trim * at.coerceIn(0f, 1.2f)).clip(GlassPill).background(Cream))
                 }
             }
         }

@@ -33,7 +33,7 @@ fun CodeBlock(
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         if (caption != null || onCopy != null) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(bottom = Space.Snug), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     caption ?: "Code",
                     style = MaterialTheme.typography.labelMedium,
@@ -59,7 +59,7 @@ fun CodeBlock(
                 code.trimIndent(),
                 Modifier
                     .horizontalScroll(rememberScrollState())
-                    .padding(14.dp),
+                    .padding(Space.Trim),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = colors.onSurface,
             )

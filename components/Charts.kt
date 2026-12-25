@@ -58,7 +58,7 @@ fun DonutChart(
     val arcs = remember(values) { donutArcs(values) }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = 16.dp.toPx()
+            val stroke = Space.Roomy.toPx()
             var start = -90f
             arcs.forEachIndexed { index, sweep ->
                 if (sweep > 0f) {
@@ -95,7 +95,7 @@ fun BarChart(
     val fractions = remember(values) { barFractions(values) }
     Row(
         modifier.fillMaxWidth().height(120.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
         verticalAlignment = Alignment.Bottom,
     ) {
         fractions.forEachIndexed { index, fraction ->
@@ -121,7 +121,7 @@ fun BarChart(
                     )
                 }
                 if (labels.getOrNull(index) != null) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(Space.Snug))
                     Text(labels[index], style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
             }

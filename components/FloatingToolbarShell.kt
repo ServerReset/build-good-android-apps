@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -40,7 +42,7 @@ fun FloatingToolbarShell(
 ) {
     HorizontalFloatingToolbar(
         expanded = true,
-        modifier = modifier.padding(bottom = 12.dp),
+        modifier = modifier.padding(bottom = Space.Medium),
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
         floatingActionButton = {
             FloatingActionButton(

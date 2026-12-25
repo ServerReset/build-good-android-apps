@@ -1,5 +1,7 @@
 package com.lordreset.glasswidgets.ui.screens
 
+import com.lordreset.fnb58.ui.components.Space
+
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,10 +81,10 @@ fun LogDialog(visible: Boolean, onDismiss: () -> Unit) {
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                    verticalArrangement = Arrangement.spacedBy(Space.Small),
                 ) {
                     LogFilter.entries.forEach { option ->
                         FilterChip(
@@ -102,7 +104,7 @@ fun LogDialog(visible: Boolean, onDismiss: () -> Unit) {
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(Space.Tiny),
                     ) {
                         items(shown, key = { "${it.timeMs}-${it.category}-${it.message.hashCode()}" }) { entry ->
                             Text(

@@ -59,7 +59,7 @@ fun readabilityLabel(words: Int, sentences: Int, syllables: Int): String {
 fun LtvMajorityCard(loanCents: Int, valueCents: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("LTV ${ltvPercent(loanCents, valueCents)}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("Loan ${formatCents(loanCents)} / Value ${formatCents(valueCents)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -70,7 +70,7 @@ fun LtvMajorityCard(loanCents: Int, valueCents: Int, modifier: Modifier = Modifi
 fun OverlapVolumeCard(startA: Int, durA: Int, startB: Int, durB: Int, l: Float, w: Float, h: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("Overlap ${hourOverlap(startA, durA, startB, durB)}h", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("meeting hours", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("%.1f L".format(volumeLiters(l, w, h)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("box volume", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -82,9 +82,9 @@ fun ReadabilityCard(words: Int, sentences: Int, syllables: Int, votes: List<Int>
     val colors = MaterialTheme.colorScheme
     val maj = majorityIndex(votes)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Readability: ${readabilityLabel(words, sentences, syllables)}", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(if (maj >= 0) "Majority option #${maj + 1}" else "No majority", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }

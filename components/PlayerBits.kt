@@ -53,16 +53,16 @@ fun HueSlider(
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(20.dp).clip(CircleShape).background(hueColor(hue)))
-            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(Space.Wide).clip(CircleShape).background(hueColor(hue)))
+            Spacer(Modifier.width(Space.Small))
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Text("${hue.roundToInt()}°", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         }
-        Box(Modifier.fillMaxWidth().height(28.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(Space.Deep), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
+                    .height(Space.Small)
                     .clip(CircleShape)
                     .background(
                         Brush.horizontalGradient(
@@ -109,10 +109,10 @@ fun FullPlayerControls(
                 tint = colors.onSecondaryContainer,
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Space.Compact))
         Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
         Text(artist, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         Slider(
             value = positionSec.toFloat(),
             onValueChange = { onSeek(it.roundToInt()) },
@@ -124,8 +124,8 @@ fun FullPlayerControls(
             Spacer(Modifier.weight(1f))
             Text(formatElapsed(durationSec * 1000L), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
-        Spacer(Modifier.height(4.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(Space.Snug))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
             MorphIconButton(onClick = {}, description = "Shuffle") {
                 Icon(androidx.compose.ui.res.painterResource(com.lordreset.fnb58.core.R.drawable.ic_arrow_forward), null)
             }

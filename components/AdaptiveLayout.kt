@@ -31,8 +31,8 @@ data class HingeLayout(
     val isVerticalSeparating: Boolean = false,
     val isHorizontalSeparating: Boolean = false,
     val isTabletop: Boolean = false,
-    val verticalWidth: Dp = 24.dp,
-    val horizontalHeight: Dp = 24.dp,
+    val verticalWidth: Dp = Space.Loose,
+    val horizontalHeight: Dp = Space.Loose,
     val label: String? = null,
 ) {
     val isFoldableHalfOpened: Boolean get() = isVerticalSeparating || isHorizontalSeparating || isTabletop
@@ -75,7 +75,7 @@ fun rememberAdaptiveState(): AdaptiveState {
         ?: posture.allVerticalHingeBounds.firstOrNull()
     val horizontalRect = posture.separatingHorizontalHingeBounds.firstOrNull()
         ?: posture.allHorizontalHingeBounds.firstOrNull()
-    fun rectToDp(px: Float): Dp = with(density) { px.toDp() }.coerceIn(12.dp, 80.dp)
+    fun rectToDp(px: Float): Dp = with(density) { px.toDp() }.coerceIn(Space.Medium, 80.dp)
 
     val isVertical = verticalRect != null && posture.separatingVerticalHingeBounds.isNotEmpty()
     val isHorizontal = horizontalRect != null && posture.separatingHorizontalHingeBounds.isNotEmpty()
@@ -93,8 +93,8 @@ fun rememberAdaptiveState(): AdaptiveState {
             isVerticalSeparating = isVertical,
             isHorizontalSeparating = isHorizontal,
             isTabletop = posture.isTabletop,
-            verticalWidth = verticalRect?.let { rectToDp(it.width) } ?: 24.dp,
-            horizontalHeight = horizontalRect?.let { rectToDp(it.height) } ?: 24.dp,
+            verticalWidth = verticalRect?.let { rectToDp(it.width) } ?: Space.Loose,
+            horizontalHeight = horizontalRect?.let { rectToDp(it.height) } ?: Space.Loose,
             label = label,
         ),
     )

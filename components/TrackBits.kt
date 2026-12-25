@@ -58,7 +58,7 @@ fun OccupancyCard(occupied: Int, capacity: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val pct = occupancyPercent(occupied, capacity)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Occupancy $pct%", style = MaterialTheme.typography.titleSmall, color = if (pct >= 90) colors.error else colors.primary)
             Text("$occupied / $capacity people", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -70,7 +70,7 @@ fun BatteryEtaCard(percent: Int, drainPerHour: Float, modifier: Modifier = Modif
     val mins = batteryMinutesRemaining(percent, drainPerHour)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Battery $percent%", style = MaterialTheme.typography.titleSmall)
             Text(if (mins == Int.MAX_VALUE) "Remaining: unknown" else "Remaining: ${mins / 60}h ${mins % 60}m", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
@@ -83,7 +83,7 @@ fun IsbnCouponCard(first9: String, code: String, modifier: Modifier = Modifier) 
     val check = isbn10CheckDigit(first9)
     val off = parsePercentOff(code)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("ISBN-10 check: ${check ?: "invalid"}", style = MaterialTheme.typography.bodyMedium)
             Text("Coupon ${code}: ${off?.let { "$it% off" } ?: "no discount"}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -95,7 +95,7 @@ fun TrackingStepCard(current: Int, total: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val step = trackingStep(current, total)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Tracking step ${step + 1} of $total", style = MaterialTheme.typography.titleSmall)
             Text(if (total > 0 && step == total - 1) "Delivered" else "In transit", style = MaterialTheme.typography.labelSmall, color = colors.primary)
         }

@@ -175,21 +175,21 @@ fun GlassButton(
     Box(
         modifier
             .defaultMinSize(minHeight = 52.dp)
-            .graphicsLayer { scaleX = 1f + minOf(0.05f, 10.dp.toPx() / size.width.coerceAtLeast(1f)) * morph }
+            .graphicsLayer { scaleX = 1f + minOf(0.05f, Space.Compact.toPx() / size.width.coerceAtLeast(1f)) * morph }
             .clip(shape)
             .background(face)
-            .then(if (tone == GlassTone.PROMINENT && enabled) Modifier else Modifier.border(1.dp, c.outline.copy(alpha = 0.18f), shape))
+            .then(if (tone == GlassTone.PROMINENT && enabled) Modifier else Modifier.border(Space.Hairline, c.outline.copy(alpha = 0.18f), shape))
             .clickable(interaction, androidx.compose.material3.ripple(), enabled, role = Role.Button, onClick = onClick)
             .focusRing(focused, shape),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides if (enabled) ink else c.onSurface.copy(alpha = 0.38f)) {
             Row(
-                Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.padding(horizontal = 22.dp, vertical = Space.Medium),
+                horizontalArrangement = Arrangement.spacedBy(Space.Compact),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp))
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(Space.Wide))
                 Text(label, style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold, maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
@@ -234,7 +234,7 @@ internal fun GlassBadge(count: Int?, modifier: Modifier = Modifier) {
 @Composable
 fun GlassButtonCluster(actions: List<GlassAction>, modifier: Modifier = Modifier, tone: GlassTone = GlassTone.REGULAR) {
     GlassPanel(style = glass(GlassPill, tone), modifier = modifier) {
-        Row(Modifier.padding(horizontal = 4.dp)) {
+        Row(Modifier.padding(horizontal = Space.Snug)) {
             actions.forEach { GlassClusterItem(it) }
         }
     }
@@ -259,7 +259,7 @@ internal fun GlassClusterItem(action: GlassAction, modifier: Modifier = Modifier
             painterResource(action.icon), null, Modifier.size(22.dp),
             tint = LocalContentColor.current.copy(alpha = if (action.enabled) 1f else 0.38f),
         )
-        GlassBadge(action.badge, Modifier.align(Alignment.TopEnd).padding(4.dp))
+        GlassBadge(action.badge, Modifier.align(Alignment.TopEnd).padding(Space.Snug))
     }
 }
 
@@ -302,13 +302,13 @@ fun GlassChip(
             .defaultMinSize(minHeight = GlassMetrics.Control)
             .clip(shape)
             .background(fill)
-            .then(if (selected) Modifier else Modifier.border(1.dp, c.outline.copy(alpha = 0.18f), shape))
+            .then(if (selected) Modifier else Modifier.border(Space.Hairline, c.outline.copy(alpha = 0.18f), shape))
             .toggleable(selected, interaction, androidx.compose.material3.ripple(), role = Role.Checkbox, onValueChange = onSelectedChange)
             .focusRing(focused, shape)
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .padding(horizontal = 18.dp, vertical = Space.Small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(18.dp), tint = ink)
+        if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = Space.Small).size(18.dp), tint = ink)
         Text(label, style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, softWrap = false)
     }
 }
@@ -333,7 +333,7 @@ internal fun DrawScope.drawLens(left: Float, top: Float, w: Float, h: Float, col
             listOf(Color.White.copy(alpha = 0.55f * lit), Color.White.copy(alpha = 0.10f * lit)),
             startY = top, endY = top + h,
         ),
-        Offset(left, top), Size(w, h), r, style = Stroke(1.dp.toPx()),
+        Offset(left, top), Size(w, h), r, style = Stroke(Space.Hairline.toPx()),
     )
 }
 
@@ -348,7 +348,7 @@ internal fun LiquidSelector(
     onSelect: (Int) -> Unit,
     lensColor: Color,
     modifier: Modifier = Modifier,
-    inset: Dp = 4.dp,
+    inset: Dp = Space.Snug,
     /** A fixed-size highlight near the top of each slot (a nav bar's icon pill) instead of one that fills it. */
     indicator: DpSize? = null,
     slot: @Composable BoxScope.(index: Int, active: Boolean) -> Unit,
@@ -412,7 +412,7 @@ internal fun LiquidSelector(
                 val tall = indicator?.height?.toPx() ?: (this.size.height - 2 * pad)
                 val h = tall / (1f + (stretch - 1f) * 0.45f) + grow * 2
                 val cx = pad + slotW * (at + 0.5f)
-                val cy = if (indicator == null) this.size.height / 2 else pad + tall / 2 + 4.dp.toPx()
+                val cy = if (indicator == null) this.size.height / 2 else pad + tall / 2 + Space.Snug.toPx()
                 drawLens(cx - w / 2, cy - h / 2, w, h, lensColor, lit)
             }
             .padding(inset),
@@ -438,8 +438,8 @@ internal fun LiquidSelector(
                 val pad = inset.toPx()
                 val slotW = (con.maxWidth - 2 * pad) / count
                 val stretch = lensStretch(pos.velocity)
-                val w = (slotW * stretch + 4.dp.toPx()).roundToInt().coerceIn(1, con.maxWidth)
-                val h = (con.maxHeight - 4.dp.toPx()).roundToInt().coerceAtLeast(1)
+                val w = (slotW * stretch + Space.Snug.toPx()).roundToInt().coerceIn(1, con.maxWidth)
+                val h = (con.maxHeight - Space.Snug.toPx()).roundToInt().coerceAtLeast(1)
                 val at = if (rtl) count - 1 - pos.value else pos.value
                 val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
                 layout(con.maxWidth, con.maxHeight) { p.place((pad + slotW * (at + 0.5f) - w / 2f).roundToInt(), ((con.maxHeight - h) / 2f).roundToInt()) }
@@ -506,16 +506,16 @@ fun GlassSegmented(
                     val focused by interaction.collectIsFocusedAsState()
                     val ink by animateColorAsState(if (i == lit) c.onPrimary else c.onSurfaceVariant, motion(Feel.FADE), label = "segInk")
                     Row(
-                        Modifier.selectable(i == selected, interaction, indication = null, role = Role.Tab) { pick(i) }.focusRing(focused, GlassPill).padding(horizontal = 14.dp),
+                        Modifier.selectable(i == selected, interaction, indication = null, role = Role.Tab) { pick(i) }.focusRing(focused, GlassPill).padding(horizontal = Space.Trim),
                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        icons?.getOrNull(i)?.let { Icon(painterResource(it), null, Modifier.padding(end = 8.dp).size(18.dp), tint = ink) }
+                        icons?.getOrNull(i)?.let { Icon(painterResource(it), null, Modifier.padding(end = Space.Small).size(18.dp), tint = ink) }
                         CappedType(if (n > 3) 1.15f else 1.4f) { Text(text, style = MaterialTheme.typography.titleSmall.solid(), fontWeight = if (i == lit) FontWeight.SemiBold else FontWeight.Medium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             },
             modifier = Modifier
-                .padding(4.dp)
+                .padding(Space.Snug)
                 .selectableGroup()
                 .draggable(
                     rememberDraggableState { dx ->
@@ -532,7 +532,7 @@ fun GlassSegmented(
                     },
                 )
                 .drawBehind {
-                    val g = 4.dp.toPx()
+                    val g = Space.Snug.toPx()
                     val p = pos.value
                     fun left(i: Int): Float { var x = 0f; for (k in 0 until i) x += widths[k] + g; return x }
                     val i = p.toInt().coerceIn(0, n - 1)
@@ -545,8 +545,8 @@ fun GlassSegmented(
                     drawLitPill(if (rtl) size.width - l - w else l, w, c.primary)
                 },
         ) { slots, con ->
-            val g = 4.dp.roundToPx()
-            val h = maxOf(48.dp.roundToPx(), slots.maxOf { it.maxIntrinsicHeight(Constraints.Infinity) })
+            val g = Space.Snug.roundToPx()
+            val h = maxOf(Space.Broad.roundToPx(), slots.maxOf { it.maxIntrinsicHeight(Constraints.Infinity) })
             val free = (con.maxWidth - g * (n - 1)).toFloat()
             segmentWidths(free, segmentWeights(n, pos.value, segmentStretch(n)), FloatArray(n) { slots[it].maxIntrinsicWidth(h).toFloat() }).copyInto(widths)
             val placed = slots.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i].toInt().coerceAtLeast(0), h)) }
@@ -565,7 +565,7 @@ private fun DrawScope.drawLitPill(left: Float, width: Float, color: Color) {
     val s = Size(width.coerceAtLeast(0f), size.height)
     drawRoundRect(Brush.horizontalGradient(listOf(color.copy(alpha = 0.82f), color), left, left + width.coerceAtLeast(1f)), at, s, r)
     drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.10f)), at, s, r)
-    drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), at, s, r, style = Stroke(1.dp.toPx()))
+    drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), at, s, r, style = Stroke(Space.Hairline.toPx()))
 }
 
 // ---- Switch, stepper, sliders ----------------------------------------------------
@@ -605,11 +605,11 @@ internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed
     val morph = rememberMorph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Cookie7Sided)
     val tick = remember { androidx.compose.ui.graphics.Path() }
     Box(
-        modifier.size(52.dp, 32.dp).clip(GlassPill).background(track).border(1.dp, c.outline.copy(alpha = if (checked) 0.18f else 0.5f), GlassPill).drawBehind {
+        modifier.size(52.dp, Space.Airy).clip(GlassPill).background(track).border(Space.Hairline, c.outline.copy(alpha = if (checked) 0.18f else 0.5f), GlassPill).drawBehind {
             val f = at.coerceIn(0f, 1.15f)
             // The dot rolls across and blooms on the way; pressing swells it.
-            val d = 18.dp.toPx() + 8.dp.toPx() * f + 3.dp.toPx() * wide
-            val from = 16.dp.toPx(); val to = size.width - 16.dp.toPx()
+            val d = 18.dp.toPx() + Space.Small.toPx() * f + 3.dp.toPx() * wide
+            val from = Space.Roomy.toPx(); val to = size.width - Space.Roomy.toPx()
             val x = (from + (to - from) * at.coerceIn(-0.06f, 1.06f)).let { if (rtl) size.width - it else it }
             translate(x - d / 2, size.height / 2 - d / 2) {
                 drawOutline(MorphShape(morph, f, 150f * at * if (rtl) -1f else 1f).createOutline(Size(d, d), layoutDirection, this), thumb)
@@ -634,7 +634,7 @@ fun GlassStepper(
 ) {
     GlassPanel(style = GlassRole.PILL, modifier = modifier, elevation = 3.dp) {
         Row(
-            Modifier.padding(horizontal = 4.dp).semantics { stateDescription = "$label $value" },
+            Modifier.padding(horizontal = Space.Snug).semantics { stateDescription = "$label $value" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlassClusterItem(
@@ -646,7 +646,7 @@ fun GlassStepper(
                 value = value.toString(),
                 style = MaterialTheme.typography.titleMedium,
                 color = LocalContentColor.current,
-                modifier = Modifier.widthIn(min = 32.dp),
+                modifier = Modifier.widthIn(min = Space.Airy),
             )
             GlassClusterItem(
                 GlassAction(R.drawable.ic_add, "Increase $label", value < range.last) {
@@ -782,7 +782,7 @@ fun GlassSlider(
             .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
             // Drawn left to right and mirrored whole; trackInput mirrors the touch itself.
             .drawBehind { scale(if (rtl) -1f else 1f, 1f) {
-                val pad = 14.dp.toPx()
+                val pad = Space.Trim.toPx()
                 val travel = (size.width - 2 * pad).coerceAtLeast(1f)
                 // Gives like rubber: the further you pull, the less it moves.
                 val give = pull / (1f + 6f * abs(pull)) * 0.5f * 80.dp.toPx()
@@ -791,7 +791,7 @@ fun GlassSlider(
                 val left = minOf(0f, give)
                 val right = maxOf(size.width, size.width + give)
                 val wave = swell.coerceIn(0f, 1f)
-                val th = 14.dp.toPx() - 8.dp.toPx() * wave - minOf(4.dp.toPx(), abs(give) * 0.25f)
+                val th = Space.Trim.toPx() - Space.Small.toPx() * wave - minOf(Space.Snug.toPx(), abs(give) * 0.25f)
                 val r = CornerRadius(th / 2)
                 val base = laneBrush ?: androidx.compose.ui.graphics.SolidColor(lane)
                 val from = if (fillFrom == null) left else pad + travel * trackFraction(fillFrom, range)
@@ -813,25 +813,25 @@ fun GlassSlider(
                         // Flat at both ends so the wave grows out of the track.
                         val py = y + amp * minOf(1f, px / len, (x - px) / len) * kotlin.math.sin(px / len * 2f * kotlin.math.PI.toFloat() - turn)
                         if (path.isEmpty) path.moveTo(px, py) else path.lineTo(px, py)
-                        px += 2.dp.toPx()
+                        px += Space.Tiny.toPx()
                     }
                     drawPath(path, accent, style = Stroke(th, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                 }
                 if (steps > 0) for (i in 0..steps + 1) {
                     val sx = pad + travel * i / (steps + 1f)
-                    if (abs(sx - x) < 8.dp.toPx()) continue
+                    if (abs(sx - x) < Space.Small.toPx()) continue
                     val near = (1f - abs(sx - x) / (pad * 4f)).coerceIn(0f, 1f)
                     drawCircle(if (sx in a..b) dotOn else dotOff, 2.5.dp.toPx() * (1f + 0.7f * near * lift), Offset(sx, y))
                 }
                 if (lift > 0.01f) drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.38f * lift.coerceIn(0f, 1f)), Color.Transparent), Offset(x, y), 30.dp.toPx()), 30.dp.toPx(), Offset(x, y))
-                val tw = 6.dp.toPx() * (1f - 0.25f * lift)
-                val tall = 40.dp.toPx() + 6.dp.toPx() * lift
+                val tw = Space.Cozy.toPx() * (1f - 0.25f * lift)
+                val tall = Space.Gap.toPx() + Space.Cozy.toPx() * lift
                 drawRoundRect(accent, Offset(x - tw / 2, y - tall / 2), Size(tw, tall), CornerRadius(tw / 2))
             } }
             .drawBehind {
                 // Held, the number rides up out of the handle in a turning cookie. Never mirrored: it is text.
                 if (lift < 0.02f) return@drawBehind
-                val pad = 14.dp.toPx(); val f = if (rtl) 1f - at else at
+                val pad = Space.Trim.toPx(); val f = if (rtl) 1f - at else at
                 val words = measurer.measure(valueText, bubbleStyle, maxLines = 1)
                 val d = maxOf(58.dp.toPx(), words.size.width + 26.dp.toPx()) * lift.coerceIn(0f, 1.2f)
                 val mid = Offset(pad + (size.width - 2 * pad) * f, size.height / 2 - 26.dp.toPx() - d / 2)

@@ -59,7 +59,7 @@ fun linearEtaDays(done: Int, total: Int, ratePerDay: Float): Int {
 fun GymCard(sets: Int, reps: Int, weightKg: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Workout volume", style = MaterialTheme.typography.titleSmall)
             Text("%.0f kg".format(workoutVolumeKg(sets, reps, weightKg)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("$sets x $reps @ ${weightKg}kg", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -72,9 +72,9 @@ fun EntropyRsvpCard(password: String, responses: List<String>, modifier: Modifie
     val colors = MaterialTheme.colorScheme
     val t = rsvpTally(responses)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Password entropy ~${passwordEntropyBits(password)} bits", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("RSVP Yes ${t.yes} · No ${t.no} · Maybe ${t.maybe}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
@@ -85,7 +85,7 @@ fun UnitEtaCard(priceCents: Int, grams: Int, done: Int, total: Int, ratePerDay: 
     val colors = MaterialTheme.colorScheme
     val eta = linearEtaDays(done, total, ratePerDay)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("${formatCents(pricePer100gCents(priceCents, grams))} / 100g", style = MaterialTheme.typography.titleSmall)
             Text(if (eta == Int.MAX_VALUE) "ETA: unknown" else "ETA: $eta days", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }

@@ -58,7 +58,7 @@ fun WalletCard(
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.onPrimary,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(holder, style = MaterialTheme.typography.labelMedium, color = colors.onPrimary)
                 Spacer(Modifier.weight(1f))
@@ -95,22 +95,22 @@ fun ImagePager(
             shape = CircleShape,
             color = colors.scrim.copy(alpha = 0.6f),
             contentColor = colors.onSurface,
-            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(Space.Compact),
         ) {
             Text(
                 "${pager.currentPage + 1} / $count",
-                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                Modifier.padding(horizontal = Space.Compact, vertical = Space.Snug),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(10.dp),
+            Modifier.align(Alignment.BottomCenter).padding(Space.Compact),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             repeat(count) { index ->
                 val current = pager.currentPage == index
-                val width by animateDpAsState(if (current) 18.dp else 6.dp, label = "dot")
-                Box(Modifier.size(width, 6.dp).background(if (current) colors.primary else colors.outlineVariant, CircleShape))
+                val width by animateDpAsState(if (current) 18.dp else Space.Cozy, label = "dot")
+                Box(Modifier.size(width, Space.Cozy).background(if (current) colors.primary else colors.outlineVariant, CircleShape))
             }
         }
     }

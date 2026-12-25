@@ -67,7 +67,7 @@ fun shiftHex(hex: String, fraction: Float): String {
 fun GpaInterestCard(points: List<Float>, credits: List<Int>, principalCents: Int, rate: Float, years: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("GPA %.2f".format(gpa(points, credits)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("${credits.sum()} credits", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text(formatCents(simpleInterestCents(principalCents, rate, years)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("simple interest", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -79,10 +79,10 @@ fun UsernameColorCard(name: String, hex: String, modifier: Modifier = Modifier) 
     val colors = MaterialTheme.colorScheme
     val issues = usernameIssues(name)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Username: $name", style = MaterialTheme.typography.bodyMedium)
             Text(if (issues.isEmpty()) "Valid" else issues.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = if (issues.isEmpty()) colors.primary else colors.error)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Color $hex -> ${shiftHex(hex, 0.2f)} / ${shiftHex(hex, -0.2f)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
@@ -93,7 +93,7 @@ fun CategorySumCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifie
     val colors = MaterialTheme.colorScheme
     val sums = categorySums(items)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Category totals", style = MaterialTheme.typography.titleSmall)
             sums.forEach { (k,v) -> Text("$k: $v", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }

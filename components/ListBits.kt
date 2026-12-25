@@ -48,7 +48,7 @@ fun StickyHeaderList(
                     header,
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                        .padding(horizontal = Space.Snug, vertical = Space.Cozy),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -60,7 +60,7 @@ fun StickyHeaderList(
                     color = colors.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
                 ) {
-                    Text(entry, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                    Text(entry, Modifier.padding(Space.Medium), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -88,7 +88,7 @@ fun CollapsiblePanel(
     )
     Row(modifier.fillMaxWidth().fillMaxHeight(0.6f)) {
         Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerHigh, modifier = Modifier.width(width).fillMaxHeight()) {
-            Column(Modifier.padding(8.dp)) {
+            Column(Modifier.padding(Space.Small)) {
                 MorphIconButton(
                     onClick = { open = !open },
                     description = if (open) "Collapse panel" else "Expand panel",
@@ -100,7 +100,7 @@ fun CollapsiblePanel(
                     )
                 }
                 AnimatedVisibility(visible = open) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
                         Text(title, style = MaterialTheme.typography.titleSmall)
                         content()
                     }

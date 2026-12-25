@@ -37,7 +37,7 @@ fun SettingsGroup(
                 title,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+                modifier = Modifier.padding(start = Space.Snug, bottom = Space.Cozy),
             )
         }
         Surface(
@@ -68,12 +68,12 @@ fun SettingRow(
         modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.Roomy, vertical = Space.Medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(painterResource(icon), null, Modifier.size(22.dp), tint = colors.primary)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)

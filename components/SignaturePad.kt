@@ -50,7 +50,7 @@ fun SignaturePad(
                 .fillMaxWidth()
                 .height(140.dp)
                 .background(colors.surfaceContainerLow, RoundedCornerShape(StudioShape.Standard))
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(StudioShape.Standard))
+                .border(Space.Hairline, colors.outlineVariant, RoundedCornerShape(StudioShape.Standard))
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { current = listOf(it) },

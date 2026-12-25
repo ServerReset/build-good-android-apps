@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import com.lordreset.fnb58.ui.components.Timing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -37,7 +39,7 @@ fun Modifier.m3FieldContainer(
         tween(Timing.SNAP),
         label = "fieldBorder",
     )
-    val borderWidth: Dp = if (isFocused) 2.dp else 1.dp
+    val borderWidth: Dp = if (isFocused) Space.Tiny else Space.Hairline
     return this
         .background(scheme.surfaceContainerHighest, shape)
         .border(borderWidth, borderColor, shape)

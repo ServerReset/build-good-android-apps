@@ -66,13 +66,13 @@ fun SearchableSettings(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column {
                 if (shown.isEmpty()) {
                     Text(
                         "No settings match “$query”",
-                        Modifier.padding(16.dp),
+                        Modifier.padding(Space.Roomy),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -81,19 +81,19 @@ fun SearchableSettings(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .padding(horizontal = Space.Roomy, vertical = Space.Medium)
                             .let { m -> m },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(painterResource(entry.icon), null, Modifier.size(22.dp), tint = colors.primary)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(Space.Medium))
                         Column(Modifier.weight(1f)) {
                             Text(entry.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (entry.subtitle.isNotEmpty()) {
                                 Text(entry.subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
-                        Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
+                        Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(Space.Roomy), tint = colors.onSurfaceVariant)
                     }
                     if (index < shown.lastIndex) HorizontalDivider()
                 }
@@ -115,12 +115,12 @@ fun ToggleRowGroup(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        Text(title, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = Space.Snug, bottom = Space.Cozy))
         Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column {
                 items.forEachIndexed { index, (label, checked) ->
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = Space.Roomy, vertical = Space.Cozy),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)

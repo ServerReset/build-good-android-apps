@@ -61,7 +61,7 @@ fun Pagination(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         MorphIconButton(onClick = { onSelect((current - 1).coerceAtLeast(1)) }, description = "Previous page", enabled = current > 1) {
             Icon(painterResource(R.drawable.ic_chevron_left), null)
         }
@@ -72,7 +72,7 @@ fun Pagination(
                 val active = page == current
                 Box(
                     Modifier
-                        .size(32.dp)
+                        .size(Space.Airy)
                         .clip(CircleShape)
                         .background(if (active) colors.primary else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable { onSelect(page) },
@@ -102,14 +102,14 @@ fun EmojiPicker(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         emojis.forEach { emoji ->
             val active = emoji == selected
             Box(
                 Modifier
-                    .size(40.dp)
+                    .size(Space.Gap)
                     .clip(CircleShape)
-                    .then(if (active) Modifier.border(2.dp, colors.primary, CircleShape) else Modifier)
+                    .then(if (active) Modifier.border(Space.Tiny, colors.primary, CircleShape) else Modifier)
                     .clickable { onSelect(emoji) },
                 contentAlignment = Alignment.Center,
             ) {

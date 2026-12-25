@@ -148,7 +148,7 @@ fun AnimatedSlider(
         label = "sliderPress",
     )
     val thumbH = 44.dp
-    val edgePadPx = with(density) { 14.dp.toPx() }
+    val edgePadPx = with(density) { Space.Trim.toPx() }
 
     fun rawForX(x: Float): Float {
         val travel = (widthPx - 2 * edgePadPx).coerceAtLeast(1f)
@@ -214,7 +214,7 @@ fun AnimatedSlider(
         modifier
             .fillMaxWidth()
             .height(thumbH)
-            .then(if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(thumbH / 2)) else Modifier)
+            .then(if (focused) Modifier.border(Space.Tiny, accent, RoundedCornerShape(thumbH / 2)) else Modifier)
             .then(if (enabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
             .focusable(enabled, focusSource)
             .onKeyEvent { event ->
@@ -262,13 +262,13 @@ fun AnimatedSlider(
         Canvas(Modifier.fillMaxWidth().height(thumbH)) {
             val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
             val frac = (anim.value - valueRange.start) / span
-            val thumbW = 6.dp
+            val thumbW = Space.Cozy
             val halfThumb = thumbW.toPx() / 2f
             val padPx = edgePadPx
             val travel = (size.width - 2 * padPx).coerceAtLeast(0f)
             val thumbX = padPx + travel * frac
             val cy = size.height / 2f
-            val th = 14.dp.toPx()
+            val th = Space.Trim.toPx()
             val top = cy - th / 2f
             val radius = CornerRadius(th / 2f)
             // Inactive track the full width (the fill stretches over it).
@@ -301,7 +301,7 @@ fun AnimatedSlider(
                     if (i % every != 0 && i != n - 1) continue
                     val tf = i.toFloat() / (n - 1)
                     val x = padPx + travel * tf
-                    if (abs(x - thumbX) < halfThumb + 4.dp.toPx()) continue
+                    if (abs(x - thumbX) < halfThumb + Space.Snug.toPx()) continue
                     // Near the held thumb the dots swell.
                     val near = (1f - abs(x - thumbX) / (padPx * 4f)).coerceIn(0f, 1f)
                     val onFill = x >= fillLeft && x <= fillRight
@@ -323,8 +323,8 @@ fun AnimatedSlider(
             val twPx = thumbW.toPx() * (1f - 0.25f * press)
             drawRoundRect(
                 accent,
-                topLeft = Offset(thumbX - twPx / 2f, -2.dp.toPx() * press),
-                size = Size(twPx, size.height + 4.dp.toPx() * press),
+                topLeft = Offset(thumbX - twPx / 2f, -Space.Tiny.toPx() * press),
+                size = Size(twPx, size.height + Space.Snug.toPx() * press),
                 cornerRadius = CornerRadius(twPx / 2f),
             )
         }

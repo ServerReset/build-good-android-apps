@@ -65,7 +65,7 @@ fun TimerDisplay(
             formatElapsed(elapsedMs),
             style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
             MorphButton(onClick = onToggle) { Text(if (running) "Stop" else "Start") }
             if (elapsedMs > 0) {
                 TextButton(onClick = { elapsedMs = 0 }) { Text("Reset") }
@@ -89,16 +89,16 @@ fun CardCarousel(
     Column(modifier) {
         HorizontalPager(
             state = pager,
-            contentPadding = PaddingValues(horizontal = 28.dp),
-            pageSpacing = 12.dp,
+            contentPadding = PaddingValues(horizontal = Space.Deep),
+            pageSpacing = Space.Medium,
         ) { page ->
             Box(Modifier.fillMaxWidth().height(110.dp)) { content(page) }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Space.Compact))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             repeat(count) { index ->
                 val current = pager.currentPage == index
-                val width by animateDpAsState(if (current) 20.dp else 7.dp, label = "dot")
+                val width by animateDpAsState(if (current) Space.Wide else 7.dp, label = "dot")
                 Box(
                     Modifier
                         .padding(horizontal = 3.dp)

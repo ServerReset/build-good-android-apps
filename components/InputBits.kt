@@ -48,25 +48,25 @@ fun NumberPad(
         Surface(
             shape = CircleShape,
             color = colors.surfaceContainerHigh,
-            modifier = Modifier.size(56.dp).clip(CircleShape).clickable(onClick = onClick),
+            modifier = Modifier.size(Space.Ledge).clip(CircleShape).clickable(onClick = onClick),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (label == "⌫") {
-                    Icon(painterResource(R.drawable.ic_close), "Backspace", Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.ic_close), "Backspace", Modifier.size(Space.Wide), tint = colors.onSurfaceVariant)
                 } else {
                     Text(label, style = MaterialTheme.typography.titleLarge)
                 }
             }
         }
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.Compact), horizontalAlignment = Alignment.CenterHorizontally) {
         listOf("123", "456", "789").forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 row.forEach { digit -> key(digit.toString()) { onDigit(digit) } }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.size(56.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.Compact), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.size(Space.Ledge))
             key("0") { onDigit('0') }
             key("⌫") { onBackspace() }
         }
@@ -88,13 +88,13 @@ fun ColorSwatchPicker(
     val outline = MaterialTheme.colorScheme.onSurface
     FlowRow(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Compact),
+        verticalArrangement = Arrangement.spacedBy(Space.Compact),
     ) {
         colors.forEachIndexed { index, color ->
             Box(
                 Modifier
-                    .size(40.dp)
+                    .size(Space.Gap)
                     .clip(CircleShape)
                     .background(color)
                     .then(

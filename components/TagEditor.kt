@@ -56,8 +56,8 @@ fun TagEditor(
     }
     FlowRow(
         modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Small),
+        verticalArrangement = Arrangement.spacedBy(Space.Small),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         tags.forEach { tag ->
@@ -66,7 +66,7 @@ fun TagEditor(
                 onClick = { onTagsChange(tags - tag) },
                 label = { Text(tag) },
                 trailingIcon = {
-                    Icon(painterResource(R.drawable.ic_close), "Remove $tag", Modifier.size(16.dp))
+                    Icon(painterResource(R.drawable.ic_close), "Remove $tag", Modifier.size(Space.Roomy))
                 },
             )
         }

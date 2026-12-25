@@ -107,7 +107,7 @@ private fun GlassAnchored(
             },
             modifier = Modifier.fillMaxSize().onGloballyPositioned { hostAt = it.positionInRoot().round() },
         ) { list, con ->
-            val margin = 12.dp.roundToPx()
+            val margin = Space.Medium.roundToPx()
             val p = list.first().measure(
                 Constraints(maxWidth = (con.maxWidth - 2 * margin).coerceAtLeast(0), maxHeight = (con.maxHeight - 2 * margin).coerceAtLeast(0)),
             )
@@ -133,10 +133,10 @@ fun GlassMenu(
     anchor: @Composable () -> Unit,
 ) = GlassAnchored(expanded, onDismiss, modifier, title ?: "Menu", popup = {
     val c = MaterialTheme.colorScheme
-    GlassPanel(style = GlassRole.POPOVER, modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), elevation = 16.dp) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(8.dp)) {
+    GlassPanel(style = GlassRole.POPOVER, modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), elevation = Space.Roomy) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(Space.Small)) {
             if (title != null) {
-                Text(title, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                Text(title, Modifier.padding(horizontal = Space.Trim, vertical = Space.Small), style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
             }
             items.forEach { item ->
                 val interaction = remember(item.label) { MutableInteractionSource() }
@@ -148,7 +148,7 @@ fun GlassMenu(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = Space.Broad)
                         .clip(RoundedCornerShape(StudioShape.Large))
                         .background(ink.copy(alpha = wash))
                         .clickable(interaction, null, item.enabled, role = if (item.checked != null) Role.Checkbox else Role.Button) {
@@ -156,22 +156,22 @@ fun GlassMenu(
                         }
                         .then(if (item.checked != null) Modifier.semantics { stateDescription = if (item.checked) "On" else "Off" } else Modifier)
                         .focusRing(focused, RoundedCornerShape(StudioShape.Large))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = Space.Trim, vertical = Space.Compact),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (item.icon != null) {
                         // The badge bursts under the finger.
                         val stir by animateFloatAsState(if (pressed) 1f else 0f, motion(Feel.EXPRESSIVE), label = "menuStir")
                         ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 36.dp, excite = stir)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(Space.Medium))
                     }
                     Text(item.label, Modifier.weight(1f), color = ink, style = MaterialTheme.typography.bodyLarge)
                     if (item.shortcut != null) {
-                        Text(item.shortcut, Modifier.padding(start = 16.dp), color = c.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                        Text(item.shortcut, Modifier.padding(start = Space.Roomy), color = c.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                     }
-                    if (item.checked == true) Icon(painterResource(R.drawable.ic_check), null, Modifier.padding(start = 12.dp).size(20.dp), tint = c.primary)
+                    if (item.checked == true) Icon(painterResource(R.drawable.ic_check), null, Modifier.padding(start = Space.Medium).size(Space.Wide), tint = c.primary)
                 }
-                if (item.dividerAfter) GlassDivider(Modifier.padding(horizontal = 14.dp, vertical = 4.dp).fillMaxWidth().height(1.dp))
+                if (item.dividerAfter) GlassDivider(Modifier.padding(horizontal = Space.Trim, vertical = Space.Snug).fillMaxWidth().height(Space.Hairline))
             }
         }
     }
@@ -187,8 +187,8 @@ fun GlassPopover(
     content: @Composable ColumnScope.() -> Unit,
     anchor: @Composable () -> Unit,
 ) = GlassAnchored(expanded, onDismiss, modifier, title, popup = {
-    GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.widthIn(max = 340.dp), elevation = 16.dp) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.widthIn(max = 340.dp), elevation = Space.Roomy) {
+        Column(Modifier.padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
         }
@@ -251,9 +251,9 @@ fun GlassSheet(
             fun shown(h: Float) = if (snug == null) h else if (h <= low) (snug + h - low).coerceAtLeast(0.02f) else snug + (h - low) * 0.12f
             val full by remember(snug == null) { derivedStateOf { if (snug != null) 0f else ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
             GlassPanel(style = glass(RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 44.dp * (1f - full), bottomEnd = 44.dp * (1f - full)), GlassTone.THICK), modifier = Modifier
-                    .padding(horizontal = 10.dp * (1f - full))
+                    .padding(horizontal = Space.Compact * (1f - full))
                     .windowInsetsPadding(WindowInsets.ime)
-                    .padding(bottom = 10.dp * (1f - full))
+                    .padding(bottom = Space.Compact * (1f - full))
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
                     .height(maxHeight * shown(height.value))
@@ -265,7 +265,7 @@ fun GlassSheet(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
+                            .padding(horizontal = Space.Loose),
                     ) {
                         Box(
                             Modifier
@@ -275,18 +275,18 @@ fun GlassSheet(
                                     move(s.firstOrNull { it.fraction > height.value + 0.02f } ?: s.first())
                                 }
                                 .semantics { contentDescription = "Sheet handle" }
-                                .size(64.dp, 28.dp),
+                                .size(Space.Vast, Space.Deep),
                             contentAlignment = Alignment.Center,
-                        ) { Box(Modifier.size(40.dp, 5.dp).background(LocalContentColor.current.copy(alpha = 0.36f), GlassPill)) }
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ) { Box(Modifier.size(Space.Gap, 5.dp).background(LocalContentColor.current.copy(alpha = 0.36f), GlassPill)) }
+                        Row(Modifier.fillMaxWidth().heightIn(min = Space.Broad), verticalAlignment = Alignment.CenterVertically) {
                             Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                             actions?.invoke(this)
                         }
                     }
                     Column(
                         Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).onSizeChanged { natural = it.height }
-                            .padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 32.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                            .padding(horizontal = Space.Loose).padding(top = Space.Medium, bottom = Space.Airy),
+                        verticalArrangement = Arrangement.spacedBy(Space.Medium),
                         content = content,
                     )
                 }
@@ -312,33 +312,33 @@ fun GlassActionSheet(
             Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(12.dp)
+                .padding(Space.Medium)
                 .widthIn(max = 480.dp)
                 .graphicsLayer { translationY = (1f - progress.value) * (size.height + 60.dp.toPx()) }
                 .semantics { paneTitle = title; dismiss { onDismiss(); true } },
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.Compact),
         ) {
             GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(vertical = 8.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(vertical = Space.Small)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = Space.Wide, vertical = Space.Medium), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
                     }
                     items.forEach { item ->
                         Row(
-                            Modifier.padding(horizontal = 10.dp).fillMaxWidth().heightIn(min = 60.dp).clip(GlassPill)
+                            Modifier.padding(horizontal = Space.Compact).fillMaxWidth().heightIn(min = 60.dp).clip(GlassPill)
                                 .clickable(enabled = item.enabled, role = Role.Button) { onDismiss(); item.onClick() }
-                                .padding(horizontal = 12.dp),
+                                .padding(horizontal = Space.Medium),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val ink = (if (item.destructive) c.error else c.onSurface).copy(alpha = if (item.enabled) 1f else 0.38f)
-                            if (item.icon != null) { ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 44.dp); Spacer(Modifier.width(16.dp)) }
+                            if (item.icon != null) { ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 44.dp); Spacer(Modifier.width(Space.Roomy)) }
                             Text(item.label, color = ink, style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }
             }
-            GlassPanel(style = GlassRole.PILL_THICK, modifier = Modifier.fillMaxWidth().height(56.dp), onClick = onDismiss) {
+            GlassPanel(style = GlassRole.PILL_THICK, modifier = Modifier.fillMaxWidth().height(Space.Ledge), onClick = onDismiss) {
                 Text("Cancel", style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -363,19 +363,19 @@ fun GlassAlert(
         GlassScrim(progress, onDismiss = onDismiss)
         GlassPanel(style = glass(RoundedCornerShape(StudioShape.Ledger), GlassTone.THICK), modifier = Modifier
                 .align(Alignment.Center)
-                .padding(24.dp)
+                .padding(Space.Loose)
                 .widthIn(max = 400.dp)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .graphicsLayer {
                     val p = progress.value
                     alpha = (p * 2f).coerceIn(0f, 1f); scaleX = 0.72f + 0.28f * p; scaleY = 0.72f + 0.28f * p
                 }
-                .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = 20.dp) {
-            Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                .semantics { paneTitle = title; dismiss { onDismiss(); true } }, elevation = Space.Wide) {
+            Column(Modifier.padding(Space.Deep), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 if (icon != null) ShapeBadge(icon, tone = if (destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 88.dp, shape = MaterialShapes.SoftBurst)
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
                 Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
                     GlassButton(dismissLabel, onDismiss, Modifier.weight(1f))
                     GlassButton(confirmLabel, { onDismiss(); onConfirm() }, Modifier.weight(1f), tone = if (destructive) GlassTone.DANGER else GlassTone.PROMINENT)
                 }
@@ -407,7 +407,7 @@ fun GlassBanner(
             Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(12.dp)
+                .padding(Space.Medium)
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .draggable(
@@ -416,8 +416,8 @@ fun GlassBanner(
                 ),
         ) { GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.fillMaxWidth()
                 .graphicsLayer { translationY = pull - (1f - progress.value) * (size.height + 80.dp.toPx()) }
-                .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite; dismiss { leave(); true } }, elevation = 14.dp) {
-            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite; dismiss { leave(); true } }, elevation = Space.Trim) {
+            Row(Modifier.padding(Space.Trim), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Trim)) {
                 ShapeBadge(icon, Modifier.wiggle(), tone = ShapeTone.VIVID, size = 46.dp)
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -452,19 +452,19 @@ fun GlassUndoBar(
     }
     GlassPresence(visible) { progress ->
         val c = MaterialTheme.colorScheme
-        GlassPanel(style = GlassRole.PILL_THICK, modifier = modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset, start = 16.dp, end = 16.dp).graphicsLayer {
+        GlassPanel(style = GlassRole.PILL_THICK, modifier = modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset, start = Space.Roomy, end = Space.Roomy).graphicsLayer {
                 val p = progress.value
                 alpha = p.coerceIn(0f, 1f); translationY = (1f - p) * 60.dp.toPx(); scaleX = 0.9f + 0.1f * p; scaleY = 0.9f + 0.1f * p
             }.semantics { liveRegion = LiveRegionMode.Polite }) {
-            Row(Modifier.padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Canvas(Modifier.size(20.dp)) {
+            Row(Modifier.padding(start = Space.Roomy, end = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
+                Canvas(Modifier.size(Space.Wide)) {
                     val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
                     drawArc(c.onSurface.copy(alpha = 0.16f), 0f, 360f, false, style = s)
                     drawArc(c.primary, -90f, 360f * left.value, false, style = s)
                 }
-                Text(message, Modifier.padding(horizontal = 12.dp).weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(message, Modifier.padding(horizontal = Space.Medium).weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(
-                    Modifier.padding(vertical = 6.dp).heightIn(min = 48.dp).clip(GlassPill).background(c.primary).clickable(role = Role.Button, onClick = onUndo).padding(horizontal = 20.dp),
+                    Modifier.padding(vertical = Space.Cozy).heightIn(min = Space.Broad).clip(GlassPill).background(c.primary).clickable(role = Role.Button, onClick = onUndo).padding(horizontal = Space.Wide),
                     contentAlignment = Alignment.Center,
                 ) { Text("Undo", style = MaterialTheme.typography.labelLarge, color = c.onPrimary) }
             }
@@ -488,23 +488,23 @@ fun GlassLiveActivity(
     details: @Composable ColumnScope.() -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val radius by animateDpAsState(if (expanded) 40.dp else 28.dp, motion(Feel.STANDARD), label = "activityRadius")
+    val radius by animateDpAsState(if (expanded) Space.Gap else Space.Deep, motion(Feel.STANDARD), label = "activityRadius")
     GlassPanel(style = glass(RoundedCornerShape(radius), GlassTone.THICK), modifier = modifier.widthIn(max = 420.dp), onClick = { onExpandedChange(!expanded) }) {
-        Column(Modifier.animateContentSize(motion(Feel.STANDARD)).padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.animateContentSize(motion(Feel.STANDARD)).padding(horizontal = Space.Roomy, vertical = Space.Compact)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 val stir by animateFloatAsState(if (expanded) 1f else 0f, motion(Feel.EXPRESSIVE), label = "activityStir")
                 ShapeBadge(icon, tone = ShapeTone.VIVID, size = 36.dp, excite = stir)
                 Text(title, Modifier.weight(1f, fill = expanded), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(status, style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1)
                 if (progress != null && !expanded) {
-                    Canvas(Modifier.size(20.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }) {
+                    Canvas(Modifier.size(Space.Wide).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }) {
                         val s = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
                         drawArc(c.onSurface.copy(alpha = 0.16f), 0f, 360f, false, style = s)
                         drawArc(c.primary, -90f, 360f * progress.coerceIn(0f, 1f), false, style = s)
                     }
                 }
             }
-            if (expanded) Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = details)
+            if (expanded) Column(Modifier.fillMaxWidth().padding(top = Space.Trim, bottom = Space.Cozy), verticalArrangement = Arrangement.spacedBy(Space.Medium), content = details)
         }
     }
 }
@@ -523,26 +523,26 @@ fun GlassTour(stops: List<TourStop>, index: Int, onIndexChange: (Int) -> Unit, o
         BoxWithConstraints(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { } }) {
             Canvas(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = progress.value.coerceIn(0f, 1f) }) {
                 drawRect(Color.Black.copy(alpha = 0.62f))
-                val h = hole.inflate(8.dp.toPx())
-                val r = CornerRadius(minOf(h.height / 2, 28.dp.toPx()))
+                val h = hole.inflate(Space.Small.toPx())
+                val r = CornerRadius(minOf(h.height / 2, Space.Deep.toPx()))
                 drawRoundRect(Color.Black, h.topLeft, h.size, r, blendMode = BlendMode.Clear)
                 drawRoundRect(Color.White.copy(alpha = 0.7f), h.topLeft, h.size, r, style = Stroke(1.5.dp.toPx()))
             }
             val low = shown.bounds.center.y > constraints.maxHeight / 2
             GlassPanel(
                 style = GlassRole.PANEL_THICK,
-                modifier = Modifier.align(if (low) Alignment.TopCenter else Alignment.BottomCenter).safeDrawingPadding().padding(24.dp).widthIn(max = 420.dp)
+                modifier = Modifier.align(if (low) Alignment.TopCenter else Alignment.BottomCenter).safeDrawingPadding().padding(Space.Loose).widthIn(max = 420.dp)
                     .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
                     .semantics { paneTitle = shown.title; liveRegion = LiveRegionMode.Polite },
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                     Text(shown.title, style = MaterialTheme.typography.titleLarge)
                     Text(shown.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(top = Space.Small), verticalAlignment = Alignment.CenterVertically) {
                         Text("${index + 1} of ${stops.size}", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                         if (index < stops.lastIndex) {
                             GlassButton("Skip", onDone)
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(Space.Small))
                             GlassButton("Next", { onIndexChange(index + 1) }, tone = GlassTone.PROMINENT)
                         } else GlassButton("Got it", onDone, tone = GlassTone.PROMINENT)
                     }

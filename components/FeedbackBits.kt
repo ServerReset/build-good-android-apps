@@ -42,7 +42,7 @@ fun TypingIndicator(modifier: Modifier = Modifier) {
         null
     }
     Surface(shape = CircleShape, color = colors.surfaceContainerHigh, modifier = modifier) {
-        Canvas(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).size(width = 40.dp, height = 12.dp)) {
+        Canvas(Modifier.padding(horizontal = Space.Trim, vertical = Space.Compact).size(width = Space.Gap, height = Space.Medium)) {
             repeat(3) { index ->
                 val bounce = if (phase == null) {
                     0.3f
@@ -76,7 +76,7 @@ fun LoadingButton(
             if (isLoading) {
                 CircularProgressIndicator(
                     Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
+                    strokeWidth = Space.Tiny,
                     color = LocalContentColor.current,
                 )
             } else {

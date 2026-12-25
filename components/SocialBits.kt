@@ -45,7 +45,7 @@ fun VoteRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         MorphIconButton(onClick = { onVote(if (myVote == 1) 0 else 1) }, description = "Upvote", filled = myVote == 1) {
             Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.rotate(180f))
         }
@@ -64,11 +64,11 @@ fun ShareRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Trim)) {
         targets.forEach { (icon, label) ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    Modifier.size(48.dp).clip(CircleShape).background(colors.surfaceContainerHigh).clickable { onShare(icon) },
+                    Modifier.size(Space.Broad).clip(CircleShape).background(colors.surfaceContainerHigh).clickable { onShare(icon) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(painterResource(icon), label, Modifier.size(22.dp), tint = colors.primary)
@@ -89,7 +89,7 @@ fun CopyableValue(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().clickable { onCopy(value) }.padding(vertical = 8.dp),
+        modifier.fillMaxWidth().clickable { onCopy(value) }.padding(vertical = Space.Small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

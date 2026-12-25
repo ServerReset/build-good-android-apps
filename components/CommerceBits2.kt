@@ -81,12 +81,12 @@ fun ReceiptCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Summary", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             lines.forEach { line ->
                 if (line.isTotal) {
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    HorizontalDivider(Modifier.padding(vertical = Space.Small))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(line.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text(formatCents(line.amountCents), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -121,9 +121,9 @@ fun QuotaBar(
             Text("Storage", style = MaterialTheme.typography.labelLarge)
             Text("${(frac * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = barColor)
         }
-        Spacer(Modifier.height(6.dp))
-        LinearProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth().height(10.dp), color = barColor, trackColor = colors.surfaceContainerHighest)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Cozy))
+        LinearProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth().height(Space.Compact), color = barColor, trackColor = colors.surfaceContainerHighest)
+        Spacer(Modifier.height(Space.Snug))
         Text(quotaLabel(usedBytes, totalBytes), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
     }
 }
@@ -144,7 +144,7 @@ fun RatingInput(
                 Text(if (i <= v) "★" else "☆", style = MaterialTheme.typography.headlineSmall, color = if (i <= v) colors.primary else colors.onSurfaceVariant)
             }
         }
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(Space.Snug))
         Text("$v/$maxStars", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
     }
 }
@@ -159,14 +159,14 @@ fun AddressForm(
     val errors = validateAddress(address)
     Column(modifier.fillMaxWidth()) {
         androidx.compose.material3.OutlinedTextField(value = address.line1, onValueChange = { onAddressChange(address.copy(line1 = it)) }, label = { Text("Address line") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(Space.Small))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
             androidx.compose.material3.OutlinedTextField(value = address.city, onValueChange = { onAddressChange(address.copy(city = it)) }, label = { Text("City") }, singleLine = true, modifier = Modifier.weight(1f))
             androidx.compose.material3.OutlinedTextField(value = address.state, onValueChange = { onAddressChange(address.copy(state = it)) }, label = { Text("State") }, singleLine = true, modifier = Modifier.weight(0.7f))
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         androidx.compose.material3.OutlinedTextField(value = address.zip, onValueChange = { onAddressChange(address.copy(zip = it)) }, label = { Text("ZIP") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         Text(
             if (errors.isEmpty()) "Address looks good" else errors.joinToString(" · "),
             style = MaterialTheme.typography.labelSmall,
@@ -184,16 +184,16 @@ fun CheckoutSummary(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Checkout", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             items.forEach { (k, v) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().padding(vertical = Space.Tiny), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(k, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     Text(v, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(Modifier.padding(vertical = Space.Small))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Total", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text(total, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = colors.primary)

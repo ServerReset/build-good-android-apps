@@ -43,7 +43,7 @@ fun Timeline(entries: List<TimelineEntry>, modifier: Modifier = Modifier) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         Modifier
-                            .size(28.dp)
+                            .size(Space.Deep)
                             .background(
                                 if (entry.done) colors.primaryContainer else colors.surfaceContainerHighest,
                                 CircleShape,
@@ -59,7 +59,7 @@ fun Timeline(entries: List<TimelineEntry>, modifier: Modifier = Modifier) {
                             )
                         } else {
                             Box(
-                                Modifier.size(10.dp).background(
+                                Modifier.size(Space.Compact).background(
                                     if (entry.done) colors.primary else colors.outline,
                                     CircleShape,
                                 ),
@@ -67,11 +67,11 @@ fun Timeline(entries: List<TimelineEntry>, modifier: Modifier = Modifier) {
                         }
                     }
                     if (index < entries.lastIndex) {
-                        Box(Modifier.width(2.dp).height(44.dp).background(colors.outlineVariant))
+                        Box(Modifier.width(Space.Tiny).height(44.dp).background(colors.outlineVariant))
                     }
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).padding(bottom = if (index < entries.lastIndex) 12.dp else 0.dp)) {
+                Spacer(Modifier.width(Space.Medium))
+                Column(Modifier.weight(1f).padding(bottom = if (index < entries.lastIndex) Space.Medium else Space.None)) {
                     Text(entry.title, style = MaterialTheme.typography.titleSmall)
                     if (entry.detail != null) {
                         Text(entry.detail, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

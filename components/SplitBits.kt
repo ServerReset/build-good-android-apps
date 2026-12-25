@@ -58,10 +58,10 @@ fun SplitPane(
     var fraction by remember { mutableFloatStateOf(initialFraction) }
     var widthPx by remember { mutableFloatStateOf(0f) }
     Row(modifier.fillMaxWidth().height(170.dp).onSizeChanged { widthPx = it.width.toFloat() }) {
-        Box(Modifier.weight(fraction).fillMaxHeight().padding(end = 6.dp), contentAlignment = Alignment.Center) { left() }
+        Box(Modifier.weight(fraction).fillMaxHeight().padding(end = Space.Cozy), contentAlignment = Alignment.Center) { left() }
         Box(
             Modifier
-                .width(16.dp)
+                .width(Space.Roomy)
                 .fillMaxHeight()
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures { _, drag ->
@@ -70,9 +70,9 @@ fun SplitPane(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.width(4.dp).height(44.dp).background(colors.outlineVariant, CircleShape))
+            Box(Modifier.width(Space.Snug).height(44.dp).background(colors.outlineVariant, CircleShape))
         }
-        Box(Modifier.weight(1f - fraction).fillMaxHeight().padding(start = 6.dp), contentAlignment = Alignment.Center) { right() }
+        Box(Modifier.weight(1f - fraction).fillMaxHeight().padding(start = Space.Cozy), contentAlignment = Alignment.Center) { right() }
     }
 }
 
@@ -127,8 +127,8 @@ fun TrimBar(
                     val fraction = (if (isStart) start / duration else end / duration).coerceIn(0f, 1f)
                     Box(
                         Modifier
-                            .offset { IntOffset((fraction * widthPx).roundToInt() - (if (isStart) 0 else 6.dp.roundToPx()), 0) }
-                            .width(6.dp)
+                            .offset { IntOffset((fraction * widthPx).roundToInt() - (if (isStart) 0 else Space.Cozy.roundToPx()), 0) }
+                            .width(Space.Cozy)
                             .fillMaxHeight()
                             .background(colors.primary)
                             .pointerInput(isStart) {
@@ -156,7 +156,7 @@ fun TrimBar(
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         Text(
             "%.1fs - %.1fs of %.1fs".format(start, end, duration),
             style = MaterialTheme.typography.labelSmall,

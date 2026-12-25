@@ -96,10 +96,10 @@ fun BatteryChip(level: Float, charging: Boolean, modifier: Modifier = Modifier) 
             .clearAndSetSemantics {
                 contentDescription = "Battery ${(part * 100).roundToInt()} percent" + if (charging) ", charging" else if (low) ", low" else ""
             }
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = Space.Medium, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (charging) Icon(painterResource(R.drawable.ic_bolt), null, Modifier.padding(end = 4.dp).size(16.dp), tint = c.onSurface)
+        if (charging) Icon(painterResource(R.drawable.ic_bolt), null, Modifier.padding(end = Space.Snug).size(Space.Roomy), tint = c.onSurface)
         Text("${(part * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge, color = c.onSurface)
     }
 }
@@ -119,7 +119,7 @@ fun SignalBars(rssi: Int, modifier: Modifier = Modifier) {
     val lit = signalLevel(rssi)
     Row(
         modifier.clearAndSetSemantics { contentDescription = "Signal $lit of 4 bars" },
-        verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.Tiny),
     ) {
         for (i in 1..4) Box(Modifier.width(3.dp).height((5 + i * 3).dp).clip(CircleShape).background(if (i <= lit) c.primary else c.outlineVariant))
     }
@@ -138,11 +138,11 @@ fun WeatherCard(
 ) {
     val c = MaterialTheme.colorScheme
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(20.dp)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.surfaceContainerLow).padding(Space.Wide)
             .semantics(mergeDescendants = true) { },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
     ) {
-        ShapeBadge(icon, shape = MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = 64.dp)
+        ShapeBadge(icon, shape = MaterialShapes.Sunny, tone = ShapeTone.TERTIARY, size = Space.Vast)
         Column(Modifier.weight(1f)) {
             Text(location, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(condition, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
@@ -162,13 +162,13 @@ fun AlbumTile(
     artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) },
 ) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.clip(RoundedCornerShape(StudioShape.Dialog)).clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay).padding(bottom = 8.dp)) {
+    Column(modifier.clip(RoundedCornerShape(StudioShape.Dialog)).clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay).padding(bottom = Space.Small)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(StudioShape.Dialog))) {
             artwork()
-            ShapeBadge(R.drawable.ic_play_arrow, Modifier.align(Alignment.BottomEnd).padding(10.dp), shape = MaterialShapes.Cookie9Sided, tone = ShapeTone.PRIMARY, size = 48.dp)
+            ShapeBadge(R.drawable.ic_play_arrow, Modifier.align(Alignment.BottomEnd).padding(Space.Compact), shape = MaterialShapes.Cookie9Sided, tone = ShapeTone.PRIMARY, size = Space.Broad)
         }
-        Text(title, Modifier.padding(start = 4.dp, top = 10.dp), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(artist, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.padding(start = Space.Snug, top = Space.Compact), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(artist, Modifier.padding(start = Space.Snug), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -178,17 +178,17 @@ fun QuestCard(level: Int, xp: Int, xpToNext: Int, modifier: Modifier = Modifier)
     val c = MaterialTheme.colorScheme
     val part = if (xpToNext <= 0) 1f else (xp.toFloat() / xpToNext).coerceIn(0f, 1f)
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.primaryContainer).padding(20.dp)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Dialog)).background(c.primaryContainer).padding(Space.Wide)
             .semantics(mergeDescendants = true) { },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
     ) {
-        Box(Modifier.size(64.dp).clip(MaterialShapes.Cookie7Sided.toShape()).background(c.primary), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(Space.Vast).clip(MaterialShapes.Cookie7Sided.toShape()).background(c.primary), contentAlignment = Alignment.Center) {
             Text("$level", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.onPrimary)
         }
         Column(Modifier.weight(1f)) {
             Text("Level $level", style = MaterialTheme.typography.titleMedium, color = c.onPrimaryContainer)
             Text(if (part >= 1f) "Ready for level ${level + 1}" else "${xpToNext - xp} XP to level ${level + 1}", style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
-            Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(10.dp).clip(CircleShape).background(c.onPrimaryContainer.copy(alpha = 0.18f))) {
+            Box(Modifier.padding(top = Space.Compact).fillMaxWidth().height(Space.Compact).clip(CircleShape).background(c.onPrimaryContainer.copy(alpha = 0.18f))) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(part).clip(CircleShape).background(c.primary))
             }
         }

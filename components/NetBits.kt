@@ -56,7 +56,7 @@ fun headroomPercent(used: Int, capacity: Int): Int {
 fun CurveCard(score: Int, curve: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("Score $score", style = MaterialTheme.typography.bodyMedium); Text("Curve +$curve", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Text("${curvedScore(score, curve)}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colors.primary)
         }
@@ -69,9 +69,9 @@ fun RenewalDiffCard(nowDay: Long, renewalDay: Long, old: List<String>, new: List
     val d = daysRemaining(nowDay, renewalDay)
     val ds = diffStats(old, new)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(if (d >= 0) "$d days until renewal" else "${-d} days overdue", style = MaterialTheme.typography.titleSmall, color = if (d < 0) colors.error else colors.primary)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Diff +${ds.added} -${ds.removed} =${ds.unchanged}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
@@ -82,9 +82,9 @@ fun UrlHeadroomCard(url: String, used: Int, capacity: Int, modifier: Modifier = 
     val colors = MaterialTheme.colorScheme
     val hr = headroomPercent(used, capacity)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(displayUrl(url), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text("Headroom $hr% ($used/$capacity)", style = MaterialTheme.typography.labelSmall, color = if (hr < 20) colors.error else colors.onSurfaceVariant)
         }
     }

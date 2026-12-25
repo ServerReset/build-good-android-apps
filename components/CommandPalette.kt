@@ -62,7 +62,7 @@ fun KeyCap(text: String, modifier: Modifier = Modifier) {
     Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = modifier) {
         Text(
             text,
-            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            Modifier.padding(horizontal = Space.Cozy, vertical = Space.Tiny),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -76,7 +76,7 @@ fun KeyCapRow(keys: List<String>, modifier: Modifier = Modifier) {
         keys.forEachIndexed { index, key ->
             KeyCap(key)
             if (index < keys.lastIndex) {
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Space.Snug))
             }
         }
     }
@@ -109,10 +109,10 @@ fun CommandPalette(
             Surface(
                 shape = MaterialTheme.shapes.largeIncreased,
                 color = colors.surfaceContainerHigh,
-                tonalElevation = 6.dp,
+                tonalElevation = Space.Cozy,
                 // swallow clicks so tapping the card never dismisses
                 modifier = Modifier
-                    .padding(top = 88.dp, start = 16.dp, end = 16.dp)
+                    .padding(top = 88.dp, start = Space.Roomy, end = Space.Roomy)
                     .fillMaxWidth()
                     .clickable(enabled = false) {},
             ) {
@@ -123,7 +123,7 @@ fun CommandPalette(
                         placeholder = { Text("Search commands") },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = Space.Medium, end = Space.Medium, top = Space.Medium, bottom = Space.Snug),
                     )
                     LazyColumn(Modifier.heightIn(max = 280.dp)) {
                         items(results, key = { it.id }) { command ->
@@ -134,11 +134,11 @@ fun CommandPalette(
                                         onCommand(command)
                                         onDismiss()
                                     }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    .padding(horizontal = Space.Roomy, vertical = Space.Medium),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(painterResource(R.drawable.ic_bolt), null, Modifier.size(18.dp), tint = colors.primary)
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(Modifier.width(Space.Compact))
                                 Text(command.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                                 if (command.hint.isNotEmpty()) KeyCap(command.hint)
                             }

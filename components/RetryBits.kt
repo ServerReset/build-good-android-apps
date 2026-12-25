@@ -73,10 +73,10 @@ fun RetryCard(attempt: Int, maxAttempts: Int, modifier: Modifier = Modifier) {
     val delay = backoffDelayMs(attempt)
     val can = shouldRetry(attempt, maxAttempts)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Sync failed", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Text("Attempt ${attempt + 1} of $maxAttempts", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(if (can) "Next retry in ${delay / 1000}s" else "No retries left", style = MaterialTheme.typography.labelMedium, color = if (can) colors.primary else colors.error)
         }
     }
@@ -92,7 +92,7 @@ fun ConnectivityBanner(state: ConnState, modifier: Modifier = Modifier) {
         ConnState.DEGRADED -> colors.tertiaryContainer to colors.onTertiaryContainer
     }
     Surface(shape = MaterialTheme.shapes.medium, color = bg, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
             Text(connStateLabel(state), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = fg)
         }
     }
@@ -104,9 +104,9 @@ fun LoginValidationCard(email: String, password: String, modifier: Modifier = Mo
     val colors = MaterialTheme.colorScheme
     val res = validateLogin(email, password)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Login check", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             if (res.ok) Text("Looks good", color = colors.primary, style = MaterialTheme.typography.bodySmall)
             else res.errors.forEach { Text("• $it", color = colors.error, style = MaterialTheme.typography.bodySmall) }
         }
@@ -120,7 +120,7 @@ fun VersionBumpRow(oldCode: Int, newCode: Int, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text("$oldCode → $newCode", style = MaterialTheme.typography.bodyMedium)
         Surface(shape = MaterialTheme.shapes.small, color = colors.secondaryContainer) {
-            Text(bumpBadge(oldCode, newCode), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = colors.onSecondaryContainer)
+            Text(bumpBadge(oldCode, newCode), modifier = Modifier.padding(horizontal = Space.Compact, vertical = Space.Snug), style = MaterialTheme.typography.labelSmall, color = colors.onSecondaryContainer)
         }
     }
 }
@@ -129,7 +129,7 @@ fun VersionBumpRow(oldCode: Int, newCode: Int, modifier: Modifier = Modifier) {
 @Composable
 fun TimeSlotRow(selectedHour: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         listOf(9, 12, 15, 18).forEach { h ->
             val selected = h == selectedHour
             Surface(shape = MaterialTheme.shapes.small, color = if (selected) colors.primary else colors.surfaceContainerHigh) {

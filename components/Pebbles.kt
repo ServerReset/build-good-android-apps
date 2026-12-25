@@ -191,7 +191,7 @@ private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: 
     val ink by animateColorAsState(if (!b.enabled) c.onSurface.copy(alpha = 0.38f) else if (b.active) c.onPrimary else c.onSecondaryContainer, motion(Feel.FADE), label = "clusterInk")
     val p = press().coerceIn(-0.4f, 1.4f)
     val outer = CornerSize((50f - 22f * p).roundToInt().coerceIn(0, 50))
-    val seam = CornerSize(10.dp + 6.dp * p)
+    val seam = CornerSize(Space.Compact + Space.Cozy * p)
     // One of a kind: the open state squares it off, the way a chip does when it is chosen.
     val alone by animateFloatAsState(if (first && last && b.active) 1f else 0f, motion(Feel.EXPRESSIVE), label = "clusterAlone")
     val shape = if (first && last) RoundedCornerShape((50f - 22f * maxOf(p, alone)).roundToInt().coerceIn(0, 50))
@@ -201,25 +201,25 @@ private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: 
         Modifier
             .clip(shape)
             .background(fill)
-            .then(if (b.active) Modifier else Modifier.border(1.dp, c.outline.copy(alpha = 0.18f), shape))
+            .then(if (b.active) Modifier else Modifier.border(Space.Hairline, c.outline.copy(alpha = 0.18f), shape))
             .clickable(interaction, androidx.compose.material3.ripple(), b.enabled, role = Role.Button, onClick = b.onClick)
             .then(if (b.description != null) Modifier.semantics { contentDescription = b.description } else Modifier)
             .focusRing(focused, shape)
-            .padding(horizontal = if (b.label == null) 13.dp else 15.dp, vertical = 8.dp),
+            .padding(horizontal = if (b.label == null) 13.dp else 15.dp, vertical = Space.Small),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The picture leans into the press and springs back.
-        if (b.icon != null) Icon(painterResource(b.icon), null, Modifier.size(if (b.label == null) 24.dp else 20.dp).graphicsLayer { val q = press(); scaleX = 1f + 0.28f * q; scaleY = 1f + 0.28f * q; rotationZ = -16f * q }, tint = ink)
+        if (b.icon != null) Icon(painterResource(b.icon), null, Modifier.size(if (b.label == null) Space.Loose else Space.Wide).graphicsLayer { val q = press(); scaleX = 1f + 0.28f * q; scaleY = 1f + 0.28f * q; rotationZ = -16f * q }, tint = ink)
         if (b.label != null) {
-            if (b.icon != null) Spacer(Modifier.width(8.dp))
+            if (b.icon != null) Spacer(Modifier.width(Space.Small))
             Text(
                 b.label, Modifier.weight(1f, fill = b.value != null), color = ink, maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold,
             )
         }
         if (b.value != null) {
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             RollingNumber(b.value, MaterialTheme.typography.titleSmall.solid().copy(fontWeight = FontWeight.Bold), ink)
         }
     }
@@ -227,7 +227,7 @@ private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: 
 
 // ---- The pebble ----------------------------------------------------------------
 
-private val PebbleRadius = 32.dp
+private val PebbleRadius = Space.Airy
 
 /**
  * A card that rests as a glass pill and opens into a panel. The whole header
@@ -253,16 +253,16 @@ fun Pebble(
     var header by remember { mutableIntStateOf(0) }
     var chevron by remember { mutableStateOf(false) }
     val density = LocalDensity.current
-    val pill = if (header > 0) with(density) { (header / 2f).toDp() } else 40.dp
+    val pill = if (header > 0) with(density) { (header / 2f).toDp() } else Space.Gap
     // Rounds off to its own header, so shut it is exactly a pill whatever the type size.
     val corner by animateDpAsState(if (expanded || chevron) PebbleRadius else maxOf(pill, PebbleRadius), if (expanded) motion(Feel.EXPRESSIVE) else motion(Feel.BROAD), label = "pebbleCorner")
-    GlassPanel(style = glass(RoundedCornerShape(corner.coerceAtLeast(0.dp)), GlassTone.REGULAR), modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+    GlassPanel(style = glass(RoundedCornerShape(corner.coerceAtLeast(Space.None)), GlassTone.REGULAR), modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
         Column {
             PebbleHeader(
                 expanded, onToggle, actions, { chevron = it }, Modifier.onSizeChanged { header = it.height },
             ) { m ->
                 ShapeBadge(icon, shape = shape, tone = tone, size = 44.dp, excite = excite)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 Column(m) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -288,7 +288,7 @@ private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: Li
                 .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
                 .focusRing(focused, RoundedCornerShape(PebbleRadius)),
         )
-        .padding(12.dp)
+        .padding(Space.Medium)
         .defaultMinSize(minHeight = 52.dp)
     val cluster: @Composable (Modifier) -> Unit = { m -> ButtonCluster(buttons, m) { i, down -> if (onToggle != null && i == buttons.lastIndex) onChevron(down) } }
     Layout(
@@ -299,7 +299,7 @@ private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: Li
         modifier = row,
     ) { parts, con ->
         val w = con.maxWidth
-        val gap = 10.dp.roundToPx()
+        val gap = Space.Compact.roundToPx()
         val side = parts.getOrNull(1)?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
         // Beside each other while the title keeps its words; otherwise the buttons take a line of their own.
         val need = minOf(parts[0].maxIntrinsicWidth(Constraints.Infinity) + 2, w * 3 / 5)
@@ -324,8 +324,8 @@ private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () ->
             { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(Timing.SETTLE, Timing.DELAY_SHORT, LinearEasing) else tween(Timing.COLLAPSE, easing = LinearEasing) },
             label = "pebbleRows",
         ) { if (it == EnterExitState.Visible) 1f else 0f }
-        Layout(content, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp)) { rows, con ->
-            val gap = 12.dp.roundToPx()
+        Layout(content, Modifier.fillMaxWidth().padding(start = Space.Roomy, end = Space.Roomy, top = Space.Snug, bottom = 18.dp)) { rows, con ->
+            val gap = Space.Medium.roundToPx()
             val placed = rows.map { it.measure(con.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
             layout(con.maxWidth, placed.sumOf { it.height } + gap * (placed.size - 1).coerceAtLeast(0)) {
                 var y = 0
@@ -426,7 +426,7 @@ fun HeroPebble(
     CompositionLocalProvider(LocalContentColor provides c.inverseOnSurface, LocalInsideGlass provides false) {
         Column(
             modifier.fillMaxWidth()
-                .glassShadow(shape, Color.Black.copy(alpha = if (dark) 0.38f else 0.18f), 12.dp, 4.dp)
+                .glassShadow(shape, Color.Black.copy(alpha = if (dark) 0.38f else 0.18f), Space.Medium, Space.Snug)
                 .clip(shape)
                 .background(c.inverseSurface)
                 .drawBehind {
@@ -438,21 +438,21 @@ fun HeroPebble(
                 .then(if (glassOn()) Modifier.liquidRim(shape, 0.5f) else Modifier),
         ) {
             PebbleHeader(expanded, onToggle, emptyList(), {}, Modifier) { m ->
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Space.Cozy))
                 Icon(painterResource(icon), null, Modifier.size(26.dp))
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 Text(title, m, style = type.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!expanded) RollingNumber(number, type.titleLarge.copy(fontWeight = FontWeight.Bold), LocalContentColor.current)
             }
             Column(
-                Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp).semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.padding(start = Space.Wide, end = Space.Wide, bottom = Space.Wide).semantics(mergeDescendants = true) {},
+                verticalArrangement = Arrangement.spacedBy(Space.Medium),
             ) {
                 AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Bottom), exit = shrinkVertically(motion(Feel.FADE), Alignment.Bottom)) {
                     Column {
                     art?.invoke()
                     FlowRow(
-                        Modifier.fillMaxWidth().padding(top = if (art == null) 28.dp else 8.dp).graphicsLayer { alpha = open.coerceIn(0f, 1f); val s = 0.7f + 0.3f * open; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 1f) },
+                        Modifier.fillMaxWidth().padding(top = if (art == null) Space.Deep else Space.Small).graphicsLayer { alpha = open.coerceIn(0f, 1f); val s = 0.7f + 0.3f * open; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 1f) },
                         horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom,
                     ) {
                         CappedType { RollingNumber(number, type.displayLarge.copy(fontWeight = FontWeight.ExtraBold), LocalContentColor.current) }
@@ -463,7 +463,7 @@ fun HeroPebble(
                     }
                     }
                 }
-                LevelBar(fraction, limit = limit, live = live, height = 12.dp + 8.dp * open.coerceIn(0f, 1.2f), label = title)
+                LevelBar(fraction, limit = limit, live = live, height = Space.Medium + Space.Small * open.coerceIn(0f, 1.2f), label = title)
             }
         }
     }
@@ -490,7 +490,7 @@ fun StepSlider(
     fun move(by: Int) = onValueChange(trackValue(trackFraction(value + by * one, range), range, steps))
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ButtonCluster(listOf(ClusterButton(icon = R.drawable.ic_remove, description = "Lower $label", enabled = value > range.start) { move(-1) }))
-        GlassSlider(value, onValueChange, label, Modifier.weight(1f).padding(horizontal = 10.dp), range, steps, valueText = valueText, accent = accent, fillFrom = fillFrom, laneBrush = laneBrush)
+        GlassSlider(value, onValueChange, label, Modifier.weight(1f).padding(horizontal = Space.Compact), range, steps, valueText = valueText, accent = accent, fillFrom = fillFrom, laneBrush = laneBrush)
         ButtonCluster(listOf(ClusterButton(icon = R.drawable.ic_add, description = "Raise $label", enabled = value < range.endInclusive) { move(1) }))
     }
 }
@@ -510,7 +510,7 @@ fun BigValue(
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         CappedType { RollingNumber(valueText, MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Black), accent) }
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Space.Compact))
         StepSlider(value, onValueChange, label, range, steps, valueText = valueText, accent = accent)
     }
 }
@@ -527,12 +527,12 @@ fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modi
     val text = if (value == 0) "Off" else (words.getOrNull(kotlin.math.abs(value) - 1) ?: "${kotlin.math.abs(value)}") + if (value < 0) " cool" else " heat"
     val tint by animateColorAsState(if (value == 0) MaterialTheme.colorScheme.onSurfaceVariant else if (value < 0) Art.Cool else Art.Warm, motion(Feel.FADE), label = "warmCool")
     val surface = MaterialTheme.colorScheme.onSurface
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(surface.copy(alpha = 0.05f)).padding(12.dp)) {
-        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Large)).background(surface.copy(alpha = 0.05f)).padding(Space.Medium)) {
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = Space.Cozy), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (value == 0) tint else readable(tint))
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         StepSlider(
             value.toFloat(), { onValueChange(it.roundToInt()) }, label, -most.toFloat()..most.toFloat(), 2 * most - 1, valueText = text, accent = tint, fillFrom = 0f,
             laneBrush = Brush.horizontalGradient(listOf(Art.Cool.copy(alpha = 0.34f), surface.copy(alpha = 0.10f), Art.Warm.copy(alpha = 0.34f))),
@@ -547,9 +547,9 @@ fun WarmCoolSlider(value: Int, onValueChange: (Int) -> Unit, label: String, modi
 fun GlassFact(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null, onClick: (() -> Unit)? = null) {
     // The glass stays slim; the finger still gets 48dp.
     Box(modifier.then(if (onClick != null) Modifier.defaultMinSize(minHeight = GlassMetrics.Control) else Modifier), contentAlignment = Alignment.Center) {
-        GlassPanel(style = GlassRole.PILL, elevation = 4.dp, onClick = onClick) {
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) { Icon(painterResource(icon), null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
+        GlassPanel(style = GlassRole.PILL, elevation = Space.Snug, onClick = onClick) {
+            Row(Modifier.padding(horizontal = Space.Medium, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) { Icon(painterResource(icon), null, Modifier.size(Space.Roomy)); Spacer(Modifier.width(Space.Cozy)) }
                 Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -567,11 +567,11 @@ fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolea
         val width by animateDpAsState(if (wide) maxWidth else minOf(168.dp, maxWidth), motion(Feel.STANDARD), label = "searchWidth")
         val glow by animateFloatAsState(if (wide) 1f else 0f, motion(Feel.FADE), label = "searchGlow")
         LaunchedEffect(open) { if (open) runCatching { focus.requestFocus() } else manager.clearFocus() }
-        GlassPanel(style = GlassRole.PILL, modifier = Modifier.width(width.coerceIn(0.dp, maxWidth)).heightIn(min = 56.dp)
-                .border(1.dp + 0.75.dp * glow, Brush.verticalGradient(listOf(c.primary.copy(alpha = 0.30f + 0.40f * glow), c.primary.copy(alpha = 0.05f))), GlassPill), elevation = 8.dp, onClick = if (wide) null else ({ onOpenChange(true) }), contentDescription = if (wide) null else placeholder) {
-            Row(Modifier.padding(start = 18.dp, end = if (wide) 4.dp else 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        GlassPanel(style = GlassRole.PILL, modifier = Modifier.width(width.coerceIn(Space.None, maxWidth)).heightIn(min = Space.Ledge)
+                .border(Space.Hairline + 0.75.dp * glow, Brush.verticalGradient(listOf(c.primary.copy(alpha = 0.30f + 0.40f * glow), c.primary.copy(alpha = 0.05f))), GlassPill), elevation = Space.Small, onClick = if (wide) null else ({ onOpenChange(true) }), contentDescription = if (wide) null else placeholder) {
+            Row(Modifier.padding(start = 18.dp, end = if (wide) Space.Snug else 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp))
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 if (!wide) Text(placeholder, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 else {
                     BasicTextField(
@@ -590,19 +590,19 @@ fun GlassSearchPill(query: String, onQueryChange: (String) -> Unit, open: Boolea
 /** Pull down and a drop of glass comes with your finger, stretches, and spins until the work is done. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun GlassPullRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, topInset: Dp = 0.dp, content: @Composable BoxScope.() -> Unit) {
+fun GlassPullRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, topInset: Dp = Space.None, content: @Composable BoxScope.() -> Unit) {
     val state = rememberPullToRefreshState()
     PullToRefreshBox(
         refreshing, onRefresh, modifier, state,
         indicator = {
             val pull = state.distanceFraction
-            if (pull > 0.01f || refreshing) GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset).size(56.dp).graphicsLayer {
+            if (pull > 0.01f || refreshing) GlassPanel(style = GlassRole.PILL, modifier = Modifier.align(Alignment.TopCenter).padding(top = topInset).size(Space.Ledge).graphicsLayer {
                     val over = (state.distanceFraction - 1f).coerceAtLeast(0f)
                     translationY = (state.distanceFraction.coerceIn(0f, 1f) * 88.dp.toPx()) - 72.dp.toPx()
                     alpha = (state.distanceFraction * 2f).coerceIn(0f, 1f)
                     transformOrigin = TransformOrigin(0.5f, 0f)
                     scaleY = 1f + 0.45f * over / (1f + over)
-                }, elevation = 8.dp) {
+                }, elevation = Space.Small) {
                 if (refreshing) LoadingIndicator(Modifier.size(44.dp).semantics { contentDescription = "Refreshing" })
                 else LoadingIndicator(progress = { state.distanceFraction.coerceIn(0f, 1f) }, modifier = Modifier.size(44.dp))
             }

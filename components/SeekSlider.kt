@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,8 +54,8 @@ fun SeekSlider(
     var width by remember { mutableStateOf(0f) }
     val held = scrub != null
     val shown = scrub ?: fraction
-    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).onSizeChanged { width = it.width.toFloat() }) {
-        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(28.dp)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = Space.Wide).onSizeChanged { width = it.width.toFloat() }) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(Space.Deep)) {
             if (held) {
                 Text(
                     positionText,
@@ -84,7 +86,7 @@ fun SeekSlider(
                     stateDescription = "$positionText / $durationText"
                 },
         )
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = Space.Tiny)) {
             Text(positionText, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
             Text(durationText, style = MaterialTheme.typography.labelSmall)
         }

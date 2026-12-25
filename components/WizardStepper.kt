@@ -61,16 +61,16 @@ fun StepIndicator(steps: List<String>, current: Int, modifier: Modifier = Modifi
                     }
                 }
                 if (index < steps.lastIndex) {
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Space.Cozy))
                     HorizontalDivider(
                         Modifier.weight(1f),
                         color = if (index < current) colors.primary else colors.outlineVariant,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Space.Cozy))
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         Text(
             "Step ${(current + 1).coerceIn(1, steps.size.coerceAtLeast(1))} of ${steps.size} · ${steps.getOrNull(current) ?: ""}",
             style = MaterialTheme.typography.labelMedium,

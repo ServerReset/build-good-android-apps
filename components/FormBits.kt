@@ -78,19 +78,19 @@ fun PasswordStrength(
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.height(Space.Cozy))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
             repeat(4) { index ->
                 Box(
                     Modifier
                         .weight(1f)
-                        .height(4.dp)
+                        .height(Space.Snug)
                         .clip(CircleShape)
                         .background(if (index < score) tone else colors.surfaceContainerHighest),
                 )
             }
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(Space.Tiny))
         Text(passwordLabel(score), style = MaterialTheme.typography.labelSmall, color = tone)
     }
 }
@@ -113,7 +113,7 @@ fun ChatInputBar(
             maxLines = 3,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Space.Small))
         MorphIconButton(
             onClick = onSend,
             description = "Send",
@@ -148,7 +148,7 @@ fun ExpandableCard(
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column {
             Row(
-                Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(16.dp),
+                Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(Space.Roomy),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -159,7 +159,7 @@ fun ExpandableCard(
                 )
             }
             AnimatedVisibility(visible = expanded) {
-                Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) { content() }
+                Box(Modifier.padding(start = Space.Roomy, end = Space.Roomy, bottom = Space.Roomy)) { content() }
             }
         }
     }

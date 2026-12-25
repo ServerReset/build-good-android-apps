@@ -59,7 +59,7 @@ fun SortableTable(
     fun arrow(col: Int): String = if (sortColumn != col || sortDir == SortDir.NONE) "" else if (sortDir == SortDir.ASC) " ▲" else " ▼"
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Column {
-            Row(Modifier.fillMaxWidth().background(colors.surfaceContainerHigh).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Row(Modifier.fillMaxWidth().background(colors.surfaceContainerHigh).padding(horizontal = Space.Medium, vertical = Space.Compact)) {
                 Text(
                     headers.first + arrow(0),
                     Modifier.weight(1f).clickable { onSort(0, nextSort(if (sortColumn == 0) sortDir else SortDir.NONE, SortDir.ASC)) },
@@ -75,7 +75,7 @@ fun SortableTable(
             }
             HorizontalDivider()
             rows.forEachIndexed { i, row ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Space.Medium, vertical = Space.Compact)) {
                     Text(row.first, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(row.second, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -117,20 +117,20 @@ fun RatingBreakdown(
             Text("★".repeat(avg.roundToInt().coerceIn(0, 5)), color = colors.primary, style = MaterialTheme.typography.labelMedium)
             Text("${countsByStar.values.sum()}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.width(Space.Small))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             percents.forEach { (star, pct) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("$star", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(12.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Text("$star", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(Space.Medium))
+                    Spacer(Modifier.width(Space.Cozy))
                     LinearProgressIndicator(
                         progress = { pct / 100f },
-                        modifier = Modifier.weight(1f).height(8.dp).clip(MaterialTheme.shapes.small),
+                        modifier = Modifier.weight(1f).height(Space.Small).clip(MaterialTheme.shapes.small),
                         color = colors.primary,
                         trackColor = colors.surfaceContainerHighest,
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text("$pct%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(32.dp), color = colors.onSurfaceVariant)
+                    Spacer(Modifier.width(Space.Cozy))
+                    Text("$pct%", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(Space.Airy), color = colors.onSurfaceVariant)
                 }
             }
         }

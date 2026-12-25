@@ -50,9 +50,9 @@ fun InlineNotice(
         NoticeTone.ERROR -> { container = colors.errorContainer; content = colors.onErrorContainer; icon = R.drawable.ic_warning }
     }
     Surface(shape = MaterialTheme.shapes.medium, color = container, contentColor = content, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icon), null, Modifier.size(20.dp))
-            Spacer(Modifier.width(10.dp))
+        Row(Modifier.padding(horizontal = Space.Trim, vertical = Space.Medium), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(icon), null, Modifier.size(Space.Wide))
+            Spacer(Modifier.width(Space.Compact))
             Column(Modifier.weight(1f)) {
                 if (title != null) Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(text, style = MaterialTheme.typography.bodySmall)
@@ -81,9 +81,9 @@ fun StatCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     value,
@@ -92,19 +92,19 @@ fun StatCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (unit.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.Snug))
                     Text(unit, style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
                 }
             }
             if (delta != null) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Space.Cozy))
                 val up = delta >= 0f
                 val tone = if (up == deltaGood) colors.primary else colors.error
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painterResource(R.drawable.ic_expand_more),
                         null,
-                        Modifier.size(16.dp).then(if (up) Modifier else Modifier.rotate(180f)),
+                        Modifier.size(Space.Roomy).then(if (up) Modifier else Modifier.rotate(180f)),
                         tint = tone,
                     )
                     Text(

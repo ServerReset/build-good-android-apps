@@ -58,7 +58,7 @@ fun LeaseCard(allowed: Int, driven: Int, centsPerMile: Int, modifier: Modifier =
     val colors = MaterialTheme.colorScheme
     val over = mileageOverageCents(allowed, driven, centsPerMile)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Lease mileage", style = MaterialTheme.typography.titleSmall)
             Text(if (over == 0) "Within limit" else "Overage ${formatCents(over)}", style = MaterialTheme.typography.bodyMedium, color = if (over == 0) colors.primary else colors.error)
             Text("$driven / $allowed mi", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -71,7 +71,7 @@ fun GroceryCard(subtotalCents: Int, taxPercent: Float, modifier: Modifier = Modi
     val t = groceryTotal(subtotalCents, taxPercent)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Grocery total", style = MaterialTheme.typography.titleSmall)
             Text(formatCents(t.totalCents), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("Subtotal ${formatCents(t.subtotalCents)} + tax ${formatCents(t.taxCents)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -83,7 +83,7 @@ fun GroceryCard(subtotalCents: Int, taxPercent: Float, modifier: Modifier = Modi
 fun WaterScoreCard(mlDrunk: Int, goalMl: Int, home: Int, away: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("Water ${waterPercent(mlDrunk, goalMl)}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("$mlDrunk / $goalMl ml", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("$home - $away", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("Score", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -94,7 +94,7 @@ fun WaterScoreCard(mlDrunk: Int, goalMl: Int, home: Int, away: Int, modifier: Mo
 fun SizeCard(bytes: Long, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text(formatBytes(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold); Text("Binary (KiB/MiB)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text(decimalSize(bytes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold); Text("Decimal (KB/MB)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }

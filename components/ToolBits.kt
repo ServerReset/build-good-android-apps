@@ -69,13 +69,13 @@ fun ContrastChecker(
     val ratio = contrastRatio(foreground, background)
     val grade = contrastGrade(ratio)
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = background, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("The quick brown fox", color = foreground, style = MaterialTheme.typography.titleMedium)
             Text("jumps over the lazy dog", color = foreground, style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(20.dp).height(20.dp).background(foreground))
-                Spacer(Modifier.width(6.dp))
+                Box(Modifier.width(Space.Wide).height(Space.Wide).background(foreground))
+                Spacer(Modifier.width(Space.Cozy))
                 Text("ratio %.2f:1 · %s".format(ratio, grade), color = foreground, style = MaterialTheme.typography.labelMedium)
             }
         }
@@ -113,7 +113,7 @@ fun UnitConverter(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box {
                 TextButton(onClick = { open = true }) { Text(from.label) }
@@ -166,7 +166,7 @@ fun BeforeAfterSlider(
                 }
             },
     ) {
-        Box(Modifier.fillMaxSize().align(Alignment.BottomEnd).padding(8.dp)) {
+        Box(Modifier.fillMaxSize().align(Alignment.BottomEnd).padding(Space.Small)) {
             Text(afterLabel, color = colors.onTertiaryContainer, modifier = Modifier.align(Alignment.BottomEnd))
         }
         Box(
@@ -178,7 +178,7 @@ fun BeforeAfterSlider(
             Text(
                 beforeLabel,
                 color = colors.onPrimaryContainer,
-                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
+                modifier = Modifier.align(Alignment.BottomStart).padding(Space.Small),
             )
         }
         Box(
@@ -190,5 +190,5 @@ fun BeforeAfterSlider(
                 .offset { androidx.compose.ui.unit.IntOffset((fraction * widthPx).toInt(), 0) },
         )
     }
-    Spacer(Modifier.height(2.dp))
+    Spacer(Modifier.height(Space.Tiny))
 }

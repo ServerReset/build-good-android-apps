@@ -79,15 +79,15 @@ data class PrimaryAction(
  * keep 48dp touch targets centered inside the 56dp pill.
  */
 object BarMetrics {
-    val fabSize = 56.dp
-    val pillHeight = 56.dp
-    val pillWidth = 64.dp // vertical cross-size: fabSize + 4dp inset per side
-    val gap = 12.dp
-    val contentPaddingHorizontal = 8.dp
-    val contentPaddingVertical = 8.dp
-    val itemSpacing = 4.dp
-    val destinationSize = 48.dp
-    val selectedDiscSize = 40.dp
+    val fabSize = Space.Ledge
+    val pillHeight = Space.Ledge
+    val pillWidth = Space.Vast // vertical cross-size: fabSize + 4dp inset per side
+    val gap = Space.Medium
+    val contentPaddingHorizontal = Space.Small
+    val contentPaddingVertical = Space.Small
+    val itemSpacing = Space.Snug
+    val destinationSize = Space.Broad
+    val selectedDiscSize = Space.Gap
 }
 
 /**
@@ -116,7 +116,7 @@ private fun BarPillSurface(
         androidx.compose.material3.Surface(
             shape = RoundedCornerShape(StudioShape.Pill),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 6.dp,
+            shadowElevation = Space.Cozy,
             modifier = modifier,
         ) { content() }
     }
@@ -193,9 +193,9 @@ fun StudioVerticalFloatingBar(
     BarPillSurface(glass = glass, hazeState = hazeState, modifier = modifier) {
         Column(
             Modifier.width(BarMetrics.pillWidth)
-                .padding(horizontal = 4.dp, vertical = BarMetrics.contentPaddingVertical),
+                .padding(horizontal = Space.Snug, vertical = BarMetrics.contentPaddingVertical),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
         ) {
             if (showPair) {
                 ToolbarIconButton(

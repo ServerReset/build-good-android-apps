@@ -61,7 +61,7 @@ import com.lordreset.fnb58.ui.theme.StudioShape
 import com.lordreset.fnb58.ui.theme.TileShape
 
 @Composable
-fun BrandMark(modifier: Modifier = Modifier, size: Dp = 32.dp, container: Color = MaterialTheme.colorScheme.primary, content: Color = MaterialTheme.colorScheme.onPrimary) {
+fun BrandMark(modifier: Modifier = Modifier, size: Dp = Space.Airy, container: Color = MaterialTheme.colorScheme.primary, content: Color = MaterialTheme.colorScheme.onPrimary) {
     Box(
         modifier = modifier
             .size(size)
@@ -119,12 +119,12 @@ fun StatusPill(
     val busy = phase == ConnectionPhase.CONNECTING || phase == ConnectionPhase.INITIALIZING || phase == ConnectionPhase.SCANNING
     val pillContent: @Composable () -> Unit = {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = Space.Medium, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             if (busy) {
-                LoadingIndicator(modifier = Modifier.size(16.dp), color = content)
+                LoadingIndicator(modifier = Modifier.size(Space.Roomy), color = content)
             } else {
                 PulsingDot(
                     color = if (phase == ConnectionPhase.STREAMING) content else content.copy(alpha = 0.6f),
@@ -149,7 +149,7 @@ fun StatusPill(
         color = container,
         contentColor = content,
         modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = Space.Broad)
             .pointerHoverIcon(PointerIcon.Hand),
     ) {
         pillContent()
@@ -157,7 +157,7 @@ fun StatusPill(
 }
 
 @Composable
-fun PulsingDot(color: Color, pulsing: Boolean, size: Dp = 8.dp) {
+fun PulsingDot(color: Color, pulsing: Boolean, size: Dp = Space.Small) {
     if (!pulsing || LocalPowerTier.current == PowerTier.FLAT || LocalReduceMotion.current) {
         Box(Modifier.size(size).clip(CircleShape).background(color))
         return
@@ -195,12 +195,12 @@ fun PageHeader(
                 maxLines = 1,
             )
             StatusPill(ui = ui, onClick = onStatusClick)
-            Spacer(Modifier.width(2.dp))
-            MorphIconButton(onClick = onSettingsClick, description = "Settings", modifier = Modifier.size(48.dp)) {
+            Spacer(Modifier.width(Space.Tiny))
+            MorphIconButton(onClick = onSettingsClick, description = "Settings", modifier = Modifier.size(Space.Broad)) {
                 Icon(painterResource(R.drawable.ic_settings), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Space.Medium))
         Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
         if (!subtitle.isNullOrBlank()) {
             Spacer(Modifier.height(3.dp))
@@ -227,9 +227,9 @@ fun AlertBanner(alerts: Set<AlertKind>, modifier: Modifier = Modifier) {
     if (alerts.isEmpty()) return
     val colors = MaterialTheme.colorScheme
     Surface(shape = TileShape, color = colors.errorContainer, contentColor = colors.onErrorContainer, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-            Icon(painterResource(R.drawable.ic_warning), contentDescription = null, modifier = Modifier.size(24.dp), tint = colors.onErrorContainer)
-            Spacer(Modifier.width(12.dp))
+        Row(Modifier.padding(Space.Roomy), verticalAlignment = Alignment.Top) {
+            Icon(painterResource(R.drawable.ic_warning), contentDescription = null, modifier = Modifier.size(Space.Loose), tint = colors.onErrorContainer)
+            Spacer(Modifier.width(Space.Medium))
             Column {
                 RevealText(
                     if (alerts.size == 1) alerts.first().title else "${alerts.size} limits exceeded",
@@ -251,8 +251,8 @@ fun AlertBanner(alerts: Set<AlertKind>, modifier: Modifier = Modifier) {
 fun AlertStrip(alert: AlertKind) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = CircleShape, color = colors.errorContainer, contentColor = colors.onErrorContainer) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(14.dp))
+        Row(Modifier.padding(horizontal = Space.Compact, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(Space.Trim))
             Spacer(Modifier.width(5.dp))
             Text(alert.title, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
         }
@@ -264,8 +264,8 @@ fun InfoTag(text: String, icon: Int? = null, container: Color = MaterialTheme.co
     Surface(shape = CircleShape, color = container, contentColor = content) {
         Row(Modifier.padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(painterResource(icon), null, Modifier.size(14.dp))
-                Spacer(Modifier.width(4.dp))
+                Icon(painterResource(icon), null, Modifier.size(Space.Trim))
+                Spacer(Modifier.width(Space.Snug))
             }
             Text(text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         }
@@ -292,10 +292,10 @@ fun SectionHeading(
         if (icon != null) {
             Icon(
                 painterResource(icon), null,
-                Modifier.size(20.dp),
+                Modifier.size(Space.Wide),
                 tint = colors.onSurfaceVariant,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
         }
         Text(
             title,
@@ -359,7 +359,7 @@ fun EmptyState(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier = modifier.fillMaxWidth().padding(24.dp),
+        modifier = modifier.fillMaxWidth().padding(Space.Loose),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -370,7 +370,7 @@ fun EmptyState(
         }
         Spacer(Modifier.height(18.dp))
         RevealText(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Space.Cozy))
         RevealText(message, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
         if (action != null) {
             Spacer(Modifier.height(18.dp))
@@ -398,12 +398,12 @@ fun SettingSwitchRow(
         // Role.Switch node for TalkBack); the Switch thumb clears semantics.
         modifier = modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand)
             .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, interactionSource = interaction, onValueChange = { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) })
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = Space.Roomy, vertical = Space.Medium)
             .focusRing(focused, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small), enabled),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (enabled) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = 0.4f))
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Space.Trim))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.45f))
             if (!subtitle.isNullOrBlank()) {

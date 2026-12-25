@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 fun AvatarWithPresence(
     name: String,
     online: Boolean = false,
-    size: Dp = 40.dp,
+    size: Dp = Space.Gap,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -36,7 +36,7 @@ fun AvatarWithPresence(
                 Modifier
                     .size(size * 0.28f)
                     .align(Alignment.BottomEnd)
-                    .offset(x = 1.dp, y = 1.dp)
+                    .offset(x = Space.Hairline, y = Space.Hairline)
                     .clip(CircleShape)
                     .background(colors.primary),
             )

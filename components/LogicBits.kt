@@ -108,14 +108,14 @@ fun CreditCardDisplay(
     val formatted = formatCardNumber(number).ifEmpty { "•••• •••• •••• ••••" }
     val valid = luhnValid(number.filter { it.isDigit() })
     Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.primaryContainer, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(Space.Wide)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("CARD", style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer.copy(alpha = 0.7f))
                 Text(if (valid) "VALID" else "CHECK", style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer.copy(alpha = 0.7f))
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Space.Loose))
             Text(formatted, style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = colors.onPrimaryContainer)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Space.Roomy))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column { Text("CARDHOLDER", style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer.copy(alpha = 0.7f)); Text(name.ifEmpty { "YOUR NAME" }, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer) }
                 Column(horizontalAlignment = Alignment.End) { Text("EXPIRES", style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer.copy(alpha = 0.7f)); Text(expiry.ifEmpty { "MM/YY" }, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer) }
@@ -139,7 +139,7 @@ fun AvatarGroup(
             Surface(shape = CircleShape, color = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)[i % 3], modifier = Modifier.size(36.dp)) {
                 Box(contentAlignment = Alignment.Center) { Text(initials, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
             }
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Space.Snug))
         }
         if (overflow > 0) {
             Surface(shape = CircleShape, color = colors.surfaceContainerHigh, modifier = Modifier.size(36.dp)) {
@@ -183,9 +183,9 @@ fun CountdownCard(
     val colors = MaterialTheme.colorScheme
     val state = countdownState(remainingMs)
     Surface(shape = MaterialTheme.shapes.large, color = if (state.finished) colors.errorContainer else colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(Space.Roomy), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = if (state.finished) colors.onErrorContainer else colors.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(
                 formatCountdown(remainingMs),
                 style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),

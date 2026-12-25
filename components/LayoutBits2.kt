@@ -34,13 +34,13 @@ fun AccordionItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 10.dp)) {
+    Column(modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = Space.Compact)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(question, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(if (expanded) "−" else "+", style = MaterialTheme.typography.titleMedium, color = colors.primary)
         }
         AnimatedVisibility(visible = expanded) {
-            Text(answer, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            Text(answer, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = Space.Small))
         }
     }
 }
@@ -53,7 +53,7 @@ fun FaqList(
 ) {
     var open by remember { mutableStateOf<Int?>(0) }
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Snug)) {
             items.forEachIndexed { i, (q, a) ->
                 AccordionItem(question = q, answer = a, expanded = open == i, onToggle = { open = if (open == i) null else i })
                 if (i != items.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
@@ -69,18 +69,18 @@ fun MetricGrid(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
         metrics.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 row.forEach { (label, value) ->
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = colors.surfaceContainerHigh,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Column(Modifier.padding(12.dp)) {
+                        Column(Modifier.padding(Space.Medium)) {
                             Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(Space.Snug))
                             Text(value, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
                         }
                     }
@@ -120,12 +120,12 @@ fun TagRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         tags.forEach { tag ->
             Surface(shape = MaterialTheme.shapes.small, color = colors.secondaryContainer) {
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = Space.Compact, vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
                     Text(tag, style = MaterialTheme.typography.labelMedium, color = colors.onSecondaryContainer)
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Space.Cozy))
                     Text("×", style = MaterialTheme.typography.labelMedium, color = colors.onSecondaryContainer, modifier = Modifier.clickable { onRemove(tag) })
                 }
             }

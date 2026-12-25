@@ -65,14 +65,14 @@ fun MilestoneCard(title: String, items: List<Pair<String, Boolean>>, onToggle: (
     val done = items.count { it.second }
     val pct = milestonePercent(done, items.size)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text("$pct%", style = MaterialTheme.typography.labelMedium, color = colors.primary)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             items.forEachIndexed { i, (label, checked) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = checked, onCheckedChange = { onToggle(i, it) })
@@ -94,9 +94,9 @@ fun SeverityBanner(code: Int, message: String, modifier: Modifier = Modifier) {
         Severity.CRITICAL -> Triple(colors.errorContainer, colors.onErrorContainer, "CRITICAL")
     }
     Surface(shape = MaterialTheme.shapes.medium, color = bg, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = fg)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Space.Compact))
             Text(message, style = MaterialTheme.typography.bodySmall, color = fg)
         }
     }
@@ -108,17 +108,17 @@ fun StorageBreakdown(slices: List<StorageSlice>, modifier: Modifier = Modifier) 
     val colors = MaterialTheme.colorScheme
     val total = slices.sumOf { max(0L, it.bytes) }.coerceAtLeast(1L)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Storage", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             slices.forEach { s ->
                 val pct = slicePercent(s.bytes, total)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(s.label, style = MaterialTheme.typography.bodySmall)
                     Text("${formatBytes(s.bytes)} ($pct%)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
-                LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp))
-                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth().height(Space.Cozy))
+                Spacer(Modifier.height(Space.Cozy))
             }
         }
     }
@@ -129,15 +129,15 @@ fun StorageBreakdown(slices: List<StorageSlice>, modifier: Modifier = Modifier) 
 fun AgendaCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Agenda", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             items.forEach { (title, mins) ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(title, style = MaterialTheme.typography.bodySmall)
                     Text(durationLabel(mins), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Space.Snug))
             }
             Text("Total ${durationLabel(items.sumOf { max(0, it.second) })}", style = MaterialTheme.typography.labelMedium, color = colors.primary)
         }
@@ -149,13 +149,13 @@ fun AgendaCard(items: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
 fun EmptyStateCard(title: String, body: String, action: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(Space.Wide), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             Surface(shape = MaterialTheme.shapes.small, color = colors.primaryContainer) {
-                Text(action, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
+                Text(action, modifier = Modifier.padding(horizontal = Space.Trim, vertical = Space.Small), style = MaterialTheme.typography.labelLarge, color = colors.onPrimaryContainer)
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.lordreset.fnb58.ui.screens
 
+import com.lordreset.fnb58.ui.components.Space
+
 import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.delay
 import androidx.compose.ui.layout.positionInWindow
@@ -765,12 +767,12 @@ fun ComponentsGalleryScreen(
             .widthIn(max = adaptive.contentMaxWidth)
             .fillMaxWidth(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = statusInset + 16.dp,
-            bottom = navInset + 16.dp,
+            start = Space.Wide,
+            end = Space.Wide,
+            top = statusInset + Space.Roomy,
+            bottom = navInset + Space.Roomy,
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
         // App-level filter: the FAB's segments pick which component styles
         // (or the settings page) this list shows. A local function shadows
@@ -793,7 +795,7 @@ fun ComponentsGalleryScreen(
                     containerColor = colors.secondaryContainer,
                     contentColor = colors.onSecondaryContainer,
                 ) { Text("Back") }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Space.Medium))
                 Column {
                     Text("Components", style = MaterialTheme.typography.headlineSmall)
                     Text(
@@ -1444,7 +1446,7 @@ fun ComponentsGalleryScreen(
                         Modifier.fillMaxHeight().width(300.dp),
                         color = colors.surfaceContainerLow,
                     ) {
-                    Column(Modifier.statusBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.statusBarsPadding().padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                         Text("Drawer", style = MaterialTheme.typography.titleMedium)
                         NavigationDrawerItem(
                             label = { Text("Meter") }, selected = true,
@@ -1459,9 +1461,9 @@ fun ComponentsGalleryScreen(
                 },
             ) {
                 androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = colors.surface) {
-                    Column(Modifier.statusBarsPadding().padding(20.dp)) {
+                    Column(Modifier.statusBarsPadding().padding(Space.Wide)) {
                         Text("Content behind the drawer", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(Space.Medium))
                         MorphButton(onClick = { showDrawer = false }) { Text("Close drawer") }
                     }
                 }
@@ -1782,10 +1784,10 @@ fun ComponentsGalleryScreen(
             BasicAlertDialog(onDismissRequest = { showBasicDialog = false }) {
                 Surface(
                     shape = MaterialTheme.shapes.extraLarge,
-                    tonalElevation = 6.dp,
+                    tonalElevation = Space.Cozy,
                     color = colors.surfaceContainerHigh,
                 ) {
-                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.padding(Space.Loose), verticalArrangement = Arrangement.spacedBy(Space.Medium)) {
                         Text("BasicAlertDialog", style = MaterialTheme.typography.headlineSmall)
                         Text(
                             "A bare dialog slot - you supply the surface and content.",
@@ -1803,10 +1805,10 @@ fun ComponentsGalleryScreen(
                 onDismissRequest = { showSheet = false },
                 sheetState = sheetState,
             ) {
-                Column(Modifier.padding(horizontal = 20.dp)) {
+                Column(Modifier.padding(horizontal = Space.Wide)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(icon = R.drawable.ic_bluetooth, size = 40.dp)
-                        Spacer(Modifier.width(12.dp))
+                        IconBadge(icon = R.drawable.ic_bluetooth, size = Space.Gap)
+                        Spacer(Modifier.width(Space.Medium))
                         Column(Modifier.weight(1f)) {
                             Text("Meter options", style = MaterialTheme.typography.titleLarge)
                             Text("Connected over Bluetooth LE", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -1815,18 +1817,18 @@ fun ComponentsGalleryScreen(
                             Icon(painterResource(R.drawable.ic_close), null)
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Space.Medium))
                     listOf(
                         Triple(R.drawable.ic_bolt, "Live readings", "Voltage, current and power"),
                         Triple(R.drawable.ic_flag, "Logging", "Recording to a session"),
                         Triple(R.drawable.ic_battery_full, "Energy", "1.24 Ah this session"),
                     ).forEach { (icon, title, subtitle) ->
                         Row(
-                            Modifier.fillMaxWidth().clickable { showSheet = false }.padding(vertical = 12.dp),
+                            Modifier.fillMaxWidth().clickable { showSheet = false }.padding(vertical = Space.Medium),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(painterResource(icon), null, Modifier.size(22.dp), tint = colors.primary)
-                            Spacer(Modifier.width(14.dp))
+                            Spacer(Modifier.width(Space.Trim))
                             Column(Modifier.weight(1f)) {
                                 Text(title, style = MaterialTheme.typography.titleSmall)
                                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -1835,11 +1837,11 @@ fun ComponentsGalleryScreen(
                         }
                         HorizontalDivider()
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Space.Roomy))
                     MorphButton(onClick = { showSheet = false }, modifier = Modifier.fillMaxWidth()) {
                         Text("Done")
                     }
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(Space.Deep))
                 }
             }
         }
@@ -1880,7 +1882,7 @@ fun ComponentsGalleryScreen(
             edge = BlurEdge.TOP,
             // thin: exactly the status bar, nothing more
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(statusInset),
-            blur = 8.dp,
+            blur = Space.Small,
         )
         ProgressiveBlur(
             hazeState = haze,
@@ -1888,7 +1890,7 @@ fun ComponentsGalleryScreen(
             shape = CircleShape,
             // just behind the gesture bar, around it only
             modifier = Modifier.align(Alignment.BottomCenter).width(220.dp).height(navInset),
-            blur = 8.dp,
+            blur = Space.Small,
             fuzzSides = true,
         )
 
@@ -1918,7 +1920,7 @@ fun ComponentsGalleryScreen(
         // (stock, custom, settings). One real component, one glass surface.
         FloatingActionButtonMenu(
             expanded = styleMenuOpen,
-            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 20.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = Space.Wide, bottom = Space.Wide),
             button = {
                 LiquidGlassSurface(shape = CircleShape, hazeState = haze) {
                     MorphIconButton(onClick = { styleMenuOpen = !styleMenuOpen }, description = "Component styles menu") {
@@ -1978,7 +1980,7 @@ private fun GallerySettingsPage(
     )
     SettingsGroup(title = "Appearance") {
         SettingRow(icon = R.drawable.ic_dark_mode, title = "Theme", subtitle = settings.themeMode.label)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Space.Roomy)) {
             ThemeMode.entries.forEachIndexed { index, mode ->
                 SegmentedButton(
                     selected = settings.themeMode == mode,
@@ -1987,9 +1989,9 @@ private fun GallerySettingsPage(
                 ) { Text(mode.label) }
             }
         }
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        HorizontalDivider(Modifier.padding(vertical = Space.Small))
         SettingRow(icon = R.drawable.ic_auto_awesome, title = "Colour", subtitle = settings.palette.label)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Space.Roomy)) {
             PaletteSource.entries.forEachIndexed { index, source ->
                 SegmentedButton(
                     selected = settings.palette == source,
@@ -2003,12 +2005,12 @@ private fun GallerySettingsPage(
                 value = settings.customHue,
                 onValueChange = { onChange(settings.copy(customHue = it)) },
                 valueRange = 0f..360f,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.Roomy),
             )
         }
         HorizontalDivider()
         SettingRow(icon = R.drawable.ic_flag, title = "Font", subtitle = settings.font.label)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Space.Roomy)) {
             FontChoice.entries.forEachIndexed { index, choice ->
                 SegmentedButton(
                     selected = settings.font == choice,
@@ -2017,7 +2019,7 @@ private fun GallerySettingsPage(
                 ) { Text(choice.label) }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
     }
     SettingsGroup(title = "Motion & feel") {
         SettingRow(icon = R.drawable.ic_speed, title = "Reduce motion", trailing = {
@@ -2050,8 +2052,8 @@ private fun GallerySection(title: String, content: @Composable () -> Unit) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
         androidx.compose.material3.Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column(
-                Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.padding(Space.Roomy),
+                verticalArrangement = Arrangement.spacedBy(Space.Medium),
             ) { content() }
         }
     }
@@ -2068,7 +2070,7 @@ private fun ButtonsSection() {
             MorphButton(
                 onClick = {}, containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 activeContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                border = BorderStroke(1.dp, colors.outline),
+                border = BorderStroke(Space.Hairline, colors.outline),
                 contentColor = colors.primary,
             ) { Text("Outlined") }
             MorphButton(
@@ -2077,7 +2079,7 @@ private fun ButtonsSection() {
                 contentColor = colors.primary,
             ) { Text("Text") }
             MorphButton(onClick = {}, enabled = false) { Text("Disabled") }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 MorphIconButton(onClick = {}, description = "Filled icon") {
                     Icon(painterResource(R.drawable.ic_flash_on), null)
                 }
@@ -2097,7 +2099,7 @@ private fun ButtonsSection() {
 private fun ProgressSection() {
         val colors = MaterialTheme.colorScheme
             LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
                 CircularWavyProgressIndicator()
                 Text("Streaming…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
@@ -2106,8 +2108,8 @@ private fun ProgressSection() {
 
 @Composable
 private fun SkeletonLoadingSection() {
-            SkeletonBox(Modifier.fillMaxWidth().height(20.dp))
-            SkeletonBox(Modifier.fillMaxWidth(0.7f).height(20.dp))
+            SkeletonBox(Modifier.fillMaxWidth().height(Space.Wide))
+            SkeletonBox(Modifier.fillMaxWidth(0.7f).height(Space.Wide))
             SkeletonBox(Modifier.fillMaxWidth().height(72.dp))
        
 }
@@ -2127,7 +2129,7 @@ private fun TooltipStockSection() {
 @Composable
 private fun LoadingIndicatorsExpressiveSection() {
         val colors = MaterialTheme.colorScheme
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Wide)) {
                 LoadingIndicator()
                 ContainedLoadingIndicator()
                 Text("Scanning…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
@@ -2204,7 +2206,7 @@ private fun ExpressiveShapesMaterialshapesSection() {
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Compact), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 allShapes.forEachIndexed { i, (name, polygon) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
@@ -2264,11 +2266,11 @@ private fun ColorRolesMaterialYouSection() {
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                 roles.forEach { (name, color) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(22.dp).clip(CircleShape).background(color).border(1.dp, colors.outlineVariant, CircleShape))
-                        Spacer(Modifier.width(6.dp))
+                        Box(Modifier.size(22.dp).clip(CircleShape).background(color).border(Space.Hairline, colors.outlineVariant, CircleShape))
+                        Spacer(Modifier.width(Space.Cozy))
                         Text(name, style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -2301,7 +2303,7 @@ private fun SwipeToDismissStockSection() {
                     state = dismissState,
                     backgroundContent = {
                         Box(
-                            Modifier.fillMaxSize().background(colors.errorContainer, TileShape).padding(horizontal = 20.dp),
+                            Modifier.fillMaxSize().background(colors.errorContainer, TileShape).padding(horizontal = Space.Wide),
                             contentAlignment = Alignment.CenterEnd,
                         ) { Icon(painterResource(R.drawable.ic_delete), null, tint = colors.onErrorContainer) }
                     },
@@ -2318,7 +2320,7 @@ private fun SwipeToDismissStockSection() {
 
 @Composable
 private fun IconButtonsStockSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), "Add") }
                 FilledIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_bolt), "Bolt") }
                 FilledTonalIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), "Flag") }
@@ -2329,7 +2331,7 @@ private fun IconButtonsStockSection() {
 
 @Composable
 private fun BadgesStockSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Wide), verticalAlignment = Alignment.CenterVertically) {
                 BadgedBox(badge = { Badge { Text("3") } }) {
                     Icon(painterResource(R.drawable.ic_bluetooth), "Bluetooth")
                 }
@@ -2345,12 +2347,12 @@ private fun BadgesStockSection() {
 
 @Composable
 private fun ButtonsStockSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 Button(onClick = {}) { Text("Button") }
                 FilledTonalButton(onClick = {}) { Text("Tonal") }
             }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(Space.Small))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 ElevatedButton(onClick = {}) { Text("Elevated") }
                 OutlinedButton(onClick = {}) { Text("Outlined") }
                 TextButton(onClick = {}) { Text("Text") }
@@ -2363,10 +2365,10 @@ private fun DividersStockSection() {
             Text("Above the divider", style = MaterialTheme.typography.bodyMedium)
             HorizontalDivider()
             Text("Between the dividers", style = MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(thickness = 2.dp)
-            Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            HorizontalDivider(thickness = Space.Tiny)
+            Row(Modifier.height(Space.Broad), verticalAlignment = Alignment.CenterVertically) {
                 Text("Left")
-                VerticalDivider(Modifier.padding(horizontal = 12.dp))
+                VerticalDivider(Modifier.padding(horizontal = Space.Medium))
                 Text("Right")
             }
        
@@ -2376,7 +2378,7 @@ private fun DividersStockSection() {
 private fun ExtendedFabStockSection() {
             ExtendedFloatingActionButton(onClick = {}) {
                 Icon(painterResource(R.drawable.ic_bluetooth_searching), null)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.Small))
                 Text("Scan")
             }
        
@@ -2506,7 +2508,7 @@ private fun FloatingToolbarStockSection() {
 
 @Composable
 private fun FabSizesStockSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
                 SmallFloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
                 FloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
                 MediumFloatingActionButton(onClick = {}) { Icon(painterResource(R.drawable.ic_add), null) }
@@ -2517,7 +2519,7 @@ private fun FabSizesStockSection() {
 
 @Composable
 private fun ChipMatrixStockSection() {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                 AssistChip(onClick = {}, label = { Text("Assist") })
                 ElevatedAssistChip(onClick = {}, label = { Text("Elevated assist") })
                 SuggestionChip(onClick = {}, label = { Text("Suggestion") })
@@ -2546,7 +2548,7 @@ private fun DrawerVariantsStockSection() {
                 PermanentNavigationDrawer(
                     drawerContent = {
                         PermanentDrawerSheet {
-                            Text("Permanent", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+                            Text("Permanent", Modifier.padding(Space.Roomy), style = MaterialTheme.typography.titleSmall)
                             NavigationDrawerItem(label = { Text("Meter") }, selected = true, onClick = {})
                         }
                     },
@@ -2562,7 +2564,7 @@ private fun DrawerVariantsStockSection() {
                     drawerState = rememberDrawerState(DrawerValue.Open),
                     drawerContent = {
                         DismissibleDrawerSheet {
-                            Text("Dismissible", Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+                            Text("Dismissible", Modifier.padding(Space.Roomy), style = MaterialTheme.typography.titleSmall)
                             NavigationDrawerItem(label = { Text("Logs") }, selected = false, onClick = {})
                         }
                     },
@@ -2577,7 +2579,7 @@ private fun DrawerVariantsStockSection() {
 
 @Composable
 private fun TriStateDragHandleStockSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 TriStateCheckbox(state = ToggleableState.On, onClick = {})
                 TriStateCheckbox(state = ToggleableState.Off, onClick = {})
                 TriStateCheckbox(state = ToggleableState.Indeterminate, onClick = {})
@@ -2607,7 +2609,7 @@ private fun SearchBarFamilyStockSection() {
 
 @Composable
 private fun LoadingIndicatorsStockSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                 LoadingIndicator()
                 LoadingIndicator(progress = { 0.65f })
                 ContainedLoadingIndicator(progress = { 0.4f })
@@ -2673,7 +2675,7 @@ private fun FlexibleBottomAppBarStockSection() {
                 MorphIconButton(onClick = {}, description = "Search") {
                     Icon(painterResource(R.drawable.ic_search), null)
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.Small))
                 Text("Flexible")
                 Spacer(Modifier.weight(1f))
                 MorphIconButton(onClick = {}, description = "Add") {
@@ -2751,7 +2753,7 @@ private fun DataTableBlooSection() {
 @Composable
 private fun WizardStepperBlooSection() {
             StepIndicator(steps = listOf("Pair", "Calibrate", "Log"), current = 1)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             StepIndicator(steps = listOf("Pair", "Calibrate", "Log"), current = 2)
        
 }
@@ -2786,7 +2788,7 @@ private fun CalendarHeatmapBlooSection() {
 
 @Composable
 private fun ChartsBlooSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                 DonutChart(values = listOf(3f, 2f, 1f, 1f), centerLabel = "4.2 h")
                 Column(Modifier.weight(1f)) {
                     BarChart(
@@ -2811,7 +2813,7 @@ private fun ExpandableCardBlooSection() {
 
 @Composable
 private fun LiveIndicatorsBlooSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
                 LiveDot(label = "Live")
                 LiveDot(label = "Offline", live = false)
             }
@@ -2822,10 +2824,10 @@ private fun LiveIndicatorsBlooSection() {
 @Composable
 private fun TicketSegmentedProgressBlooSection() {
             TicketCard(title = "Session pass", subtitle = "FNB Studio · 65 W charger", code = "FNB-42-1204")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             SegmentedProgress(values = listOf(3f, 2f, 1f, 1f))
-            Spacer(Modifier.height(4.dp))
-            SegmentedProgress(values = listOf(1f, 1f), height = 14.dp)
+            Spacer(Modifier.height(Space.Snug))
+            SegmentedProgress(values = listOf(1f, 1f), height = Space.Trim)
        
 }
 
@@ -2844,10 +2846,10 @@ private fun ComparisonTableBlooSection() {
 
 @Composable
 private fun PresenceAvatarsBlooSection() {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium), verticalAlignment = Alignment.CenterVertically) {
                 AvatarWithPresence(name = "Adi Perets", online = true)
                 AvatarWithPresence(name = "Maya Cohen", online = false)
-                AvatarWithPresence(name = "Tom Levi", online = true, size = 56.dp)
+                AvatarWithPresence(name = "Tom Levi", online = true, size = Space.Ledge)
             }
        
 }
@@ -2862,7 +2864,7 @@ private fun SwipeTabsBlooSection() {
 private fun ChatRowsBlooSection() {
             ChatListRow(name = "Maya Cohen", snippet = "See you at the lab!", time = "12:04", unread = 3, online = true)
             ChatListRow(name = "Tom Levi", snippet = "Exported the CSV", time = "11:30", unread = 120, online = false)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             ReplyPreview(author = "Maya Cohen", excerpt = "See you at the lab!")
        
 }
@@ -2914,7 +2916,7 @@ private fun DiffBlockBlooSection() {
 private fun RatingSummaryRingBlooSection() {
         val colors = MaterialTheme.colorScheme
             RatingSummary(average = 4.3f, distribution = listOf(3, 1, 2, 4, 10))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             SegmentedRing(values = listOf(5f, 3f, 1f)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("9", style = MaterialTheme.typography.headlineSmall)
@@ -2951,7 +2953,7 @@ private fun AchievementsQuestBlooSection() {
                 AchievementBadge(title = "10k samples", unlocked = true, icon = R.drawable.ic_speed)
                 AchievementBadge(title = "Locked", unlocked = false)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             QuestCard(level = 7, xp = 320, xpToNext = 500)
        
 }
@@ -2969,7 +2971,7 @@ private fun ChatSeparatorsEventsBlooSection() {
 @Composable
 private fun ActivityRingsProgressBlooSection() {
             ActivityRings(values = listOf(0.8f, 0.45f, 0.6f, 0.3f), labels = listOf("Move", "Exercise", "Stand", "Focus"))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             ProgressList(
                 rows = listOf(
                     ProgressRow("Storage", 0.62f, "62 GB of 100"),
@@ -2994,10 +2996,10 @@ private fun SurfaceLevelsBlooSection() {
             ).forEach { (name, color) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(36.dp, 20.dp).clip(StudioShape.let { androidx.compose.foundation.shape.RoundedCornerShape(it.Tiny) }).background(color)
-                            .border(1.dp, colors.outlineVariant, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Tiny)),
+                        Modifier.size(36.dp, Space.Wide).clip(StudioShape.let { androidx.compose.foundation.shape.RoundedCornerShape(it.Tiny) }).background(color)
+                            .border(Space.Hairline, colors.outlineVariant, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Tiny)),
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(Space.Compact))
                     Text(name, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -3023,8 +3025,8 @@ private fun ZoomableImageBlooSection() {
 @Composable
 private fun SpeedTestCreditsBlooSection() {
             SpeedTestCard(downloadMbps = 92.4f, uploadMbps = 18.7f, pingMs = 14)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(Space.Small))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 CreditsChip(amount = 120)
                 CreditsChip(amount = 42)
             }
@@ -3049,7 +3051,7 @@ private fun AdBannerBlooSection() {
 private fun ContrastCheckerBlooSection() {
         val colors = MaterialTheme.colorScheme
             ContrastChecker(foreground = colors.onSurface, background = colors.surfaceContainerLow)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ContrastChecker(foreground = colors.onErrorContainer, background = colors.errorContainer)
        
 }
@@ -3096,7 +3098,7 @@ private fun VerticalTimelineBlooSection() {
 @Composable
 private fun StopwatchTransferBlooSection() {
             StopwatchCard(elapsedMs = 83_420, laps = listOf(31_200L, 58_900L, 83_420L), running = true)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             TransferStatsCard(bytes = 1_536_000, bitrate = 2_500_000)
        
 }
@@ -3104,7 +3106,7 @@ private fun StopwatchTransferBlooSection() {
 @Composable
 private fun AvatarsBreadcrumbsBlooSection() {
             AvatarGroup(names = listOf("Adi Perets", "Gemini AI", "Claude Code", "Pixel User", "Extra Person"))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             BreadcrumbBar(items = listOf("Home", "Projects", "FNB58", "Core", "Components"))
        
 }
@@ -3112,7 +3114,7 @@ private fun AvatarsBreadcrumbsBlooSection() {
 @Composable
 private fun CountdownBlooSection() {
             CountdownCard(remainingMs = 90_000, label = "Flash sale ends in")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             CountdownCard(remainingMs = 0, label = "Offer")
        
 }
@@ -3120,7 +3122,7 @@ private fun CountdownBlooSection() {
 @Composable
 private fun SparkBarsFileRowBlooSection() {
             SparkBarChart(values = listOf(12f, 18f, 9f, 24f, 16f, 30f, 22f), labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             FileRow(name = "session-2026-12-23.csv", meta = "Exported 2m ago", size = "48 KB")
        
 }
@@ -3162,7 +3164,7 @@ private fun ReceiptBlooSection() {
 private fun QuotaTimeAgoBlooSection() {
         val colors = MaterialTheme.colorScheme
             QuotaBar(usedBytes = 7_500L * 1024 * 1024 * 1024, totalBytes = 10L * 1024 * 1024 * 1024)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Text("Updated ${timeAgo(300)} · Backup ${timeAgo(86400 * 2)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
        
 }
@@ -3179,7 +3181,7 @@ private fun CheckoutSummaryBlooSection() {
 @Composable
 private fun SegmentedGaugeBlooSection() {
             SegmentedGauge(label = "Battery health", value = 72f, minValue = 0f, maxValue = 100f, segments = 12)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SegmentedGauge(label = "Thermal", value = 91f, minValue = 0f, maxValue = 100f, segments = 12)
        
 }
@@ -3217,9 +3219,9 @@ private fun InvoiceBlooSection() {
 @Composable
 private fun BandwidthPriceBadgeBlooSection() {
             BandwidthMeter(usedMbps = 72.5f, limitMbps = 100f)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             BandwidthMeter(usedMbps = 120f, limitMbps = 100f)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             PriceBadge(priceCents = 7999, compareAtCents = 9999)
        
 }
@@ -3261,7 +3263,7 @@ private fun KanbanAudioBlooSection() {
             val lanes = listOf("Todo", "Doing", "Done")
             val cards = listOf("a" to "Todo", "b" to "Doing", "c" to "Todo", "d" to "Done")
             KanbanSummary(lanes = lanes, counts = laneCounts(cards, lanes))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             AudioLevelMeter(amplitude = 0.65f, bars = 12)
        
 }
@@ -3269,7 +3271,7 @@ private fun KanbanAudioBlooSection() {
 @Composable
 private fun BmiEtaBlooSection() {
             BmiCard(weightKg = 72f, heightCm = 178f)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ShippingEtaCard(status = "Out for delivery", hoursRemaining = 5)
        
 }
@@ -3283,7 +3285,7 @@ private fun PollResultsBlooSection() {
 @Composable
 private fun BatteryWiFiBlooSection() {
             BatteryHealthCard(designMah = 5000, currentMah = 4320)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             WifiSignalCard(ssid = "Home Wi-Fi", dbm = -58)
        
 }
@@ -3291,7 +3293,7 @@ private fun BatteryWiFiBlooSection() {
 @Composable
 private fun SerialCsvBlooSection() {
             SerialCard(label = "Device serial", raw = "fnb58usbc20261223")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             CsvPreview(csv = "time,voltage,current\n0.1,5.01,1.2\n0.2,5.00,1.3\n0.3,4.99,1.4\n")
        
 }
@@ -3309,7 +3311,7 @@ private fun TierComparisonBlooSection() {
 private fun DownloadsBlooSection() {
             val states = listOf(DownloadState.DONE, DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.FAILED)
             QueueSummaryCard(summary = summarizeQueue(states))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             DownloadRow(name = "firmware.bin", downloaded = 2_000_000, total = 4_000_000, state = DownloadState.RUNNING)
             DownloadRow(name = "notes.txt", downloaded = 1200, total = 1200, state = DownloadState.DONE)
        
@@ -3318,7 +3320,7 @@ private fun DownloadsBlooSection() {
 @Composable
 private fun PermissionSpeedTestBlooSection() {
             PermissionRationale(title = "Allow Bluetooth", reason = "Needed to connect to your FNB58 meter and read live measurements.", onAllow = {}, onDeny = {})
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SpeedTestCard(downloadMbps = 245.6f, uploadMbps = 22.3f, pingMs = 12)
        
 }
@@ -3326,7 +3328,7 @@ private fun PermissionSpeedTestBlooSection() {
 @Composable
 private fun ReleaseNotesLogsBlooSection() {
             ReleaseNoteCard(version = "2.1.150", notes = listOf("More components", "More tests", "Better gallery"))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             val logs = listOf("DEBUG" to "scan started", "INFO" to "device found", "WARN" to "slow response", "ERROR" to "timeout")
             LogList(lines = filterLogs(logs, "INFO"))
        
@@ -3335,7 +3337,7 @@ private fun ReleaseNotesLogsBlooSection() {
 @Composable
 private fun RetryConnectivityBlooSection() {
             RetryCard(attempt = 2, maxAttempts = 5)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ConnectivityBanner(state = ConnState.DEGRADED)
        
 }
@@ -3343,9 +3345,9 @@ private fun RetryConnectivityBlooSection() {
 @Composable
 private fun ValidationVersionBumpBlooSection() {
             LoginValidationCard(email = "adi@example.com", password = "short")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             VersionBumpRow(oldCode = 153, newCode = 154)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             VersionBumpRow(oldCode = 140, newCode = 154)
        
 }
@@ -3353,9 +3355,9 @@ private fun ValidationVersionBumpBlooSection() {
 @Composable
 private fun SeverityBannersBlooSection() {
             SeverityBanner(code = 200, message = "All systems nominal")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SeverityBanner(code = 429, message = "Rate limit approaching")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SeverityBanner(code = 503, message = "Upstream service unavailable")
        
 }
@@ -3363,7 +3365,7 @@ private fun SeverityBannersBlooSection() {
 @Composable
 private fun StorageAgendaBlooSection() {
             StorageBreakdown(slices = listOf(StorageSlice("Photos", 3_500_000_000L), StorageSlice("Apps", 2_000_000_000L), StorageSlice("System", 1_500_000_000L)))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             AgendaCard(items = listOf("Intro" to 10, "Demo" to 45, "Q&A" to 20))
        
 }
@@ -3383,7 +3385,7 @@ private fun AgendaBlooSection() {
 @Composable
 private fun RecentStatusTonesBlooSection() {
             RecentSearches(items = listOf("USB-C cable", "usb-c cable", "PD meter", "FNB58"))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             StatusToneRow(statuses = listOf("Paid", "Pending", "Offline", "Draft"))
        
 }
@@ -3391,7 +3393,7 @@ private fun RecentStatusTonesBlooSection() {
 @Composable
 private fun RiskSplitBlooSection() {
             RiskCard(value = 62)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SplitBillCard(totalCents = 1000, people = 3)
        
 }
@@ -3411,7 +3413,7 @@ private fun WeightedChecklistBlooSection() {
 @Composable
 private fun TipPassFailBlooSection() {
             TipCard(billCents = 8500, tipPercent = 18, people = 3)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             PassFailCard(score = 82, threshold = 70)
        
 }
@@ -3419,7 +3421,7 @@ private fun TipPassFailBlooSection() {
 @Composable
 private fun FilesAvailabilityBlooSection() {
             FileKindCard(names = listOf("photo.jpg", "demo.mp4", "spec.pdf", "app.apk"))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             AvailabilityCard(slots = listOf(true, false, true, true, false))
        
 }
@@ -3433,7 +3435,7 @@ private fun DistanceBlooSection() {
 @Composable
 private fun LoanSlugBlooSection() {
             LoanCard(principalCents = 1_000_000, annualRatePercent = 6.5f, months = 36)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SlugCard(input = "FNB Studio: The Ultimate Gallery!")
        
 }
@@ -3441,7 +3443,7 @@ private fun LoanSlugBlooSection() {
 @Composable
 private fun StockAgeSpeedBlooSection() {
             StockCard(name = "FNB58 USB Tester", onHand = 3, reorderPoint = 5)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             AgeSpeedCard(birthYear = 1996, nowYear = 2026, bytesPerSecond = 12_500_000)
        
 }
@@ -3449,7 +3451,7 @@ private fun StockAgeSpeedBlooSection() {
 @Composable
 private fun RomanTempBlooSection() {
             RomanCard(number = 2026)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             TempCard(celsius = 22.5f)
        
 }
@@ -3457,7 +3459,7 @@ private fun RomanTempBlooSection() {
 @Composable
 private fun IdPaceBlooSection() {
             IdCard(id = "txn_1234567890abcdef1234567890")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             PaceCard(distanceKm = 5.0f, durationMinutes = 26)
        
 }
@@ -3465,7 +3467,7 @@ private fun IdPaceBlooSection() {
 @Composable
 private fun SavingsHttpBlooSection() {
             SavingsCard(originalCents = 12999, saleCents = 9999)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             HttpStatusCard(codes = listOf(200, 404, 503))
        
 }
@@ -3473,7 +3475,7 @@ private fun SavingsHttpBlooSection() {
 @Composable
 private fun FuelDataCapBlooSection() {
             FuelCard(distanceKm = 120f, kmPerLiter = 14.5f, priceCentsPerLiter = 459)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             DataCapCard(usedMb = 7200, capMb = 10000)
        
 }
@@ -3481,7 +3483,7 @@ private fun FuelDataCapBlooSection() {
 @Composable
 private fun PriorityNamesBlooSection() {
             PriorityPresetCard(priorities = listOf(1,2,3,4), presets = listOf(30, 60, 90))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             NameColorCard(names = listOf("Adi", "Maya", "Tom", "Dana"))
        
 }
@@ -3495,7 +3497,7 @@ private fun ShippingWeightBlooSection() {
 @Composable
 private fun DiscountReadingBlooSection() {
             DiscountLadderCard(originalCents = 10000, discounts = listOf(20, 10))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ReadingFilenameCard(currentPage = 120, totalPages = 350, filename = "My Report (final).pdf", offsetMinutes = -480)
        
 }
@@ -3503,7 +3505,7 @@ private fun DiscountReadingBlooSection() {
 @Composable
 private fun CurveRenewalBlooSection() {
             CurveCard(score = 88, curve = 7)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             RenewalDiffCard(nowDay = 100, renewalDay = 114, old = listOf("v1", "v2", "v3"), new = listOf("v2", "v3", "v4"))
        
 }
@@ -3517,7 +3519,7 @@ private fun UrlHeadroomBlooSection() {
 @Composable
 private fun CostPerDayBulkBlooSection() {
             CostPerDayCard(totalCents = 12000, days = 30)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             BulkCard(prices = listOf("Small" to 299, "Large" to 199, "Family" to 249))
        
 }
@@ -3549,7 +3551,7 @@ private fun UnitPriceEtaBlooSection() {
 @Composable
 private fun LeaseGroceryBlooSection() {
             LeaseCard(allowed = 12000, driven = 12350, centsPerMile = 25)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             GroceryCard(subtotalCents = 8450, taxPercent = 8.75f)
        
 }
@@ -3557,7 +3559,7 @@ private fun LeaseGroceryBlooSection() {
 @Composable
 private fun WaterScoreSizeBlooSection() {
             WaterScoreCard(mlDrunk = 1500, goalMl = 2500, home = 3, away = 2)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SizeCard(bytes = 1_536_000)
        
 }
@@ -3565,7 +3567,7 @@ private fun WaterScoreSizeBlooSection() {
 @Composable
 private fun OccupancyBatteryEtaBlooSection() {
             OccupancyCard(occupied = 87, capacity = 100)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             BatteryEtaCard(percent = 42, drainPerHour = 12f)
        
 }
@@ -3573,7 +3575,7 @@ private fun OccupancyBatteryEtaBlooSection() {
 @Composable
 private fun IsbnCouponTrackingBlooSection() {
             IsbnCouponCard(first9 = "030640615", code = "SAVE20")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             TrackingStepCard(current = 2, total = 4)
        
 }
@@ -3653,7 +3655,7 @@ private fun GpaInterestBlooSection() {
 @Composable
 private fun UsernameColorBlooSection() {
             UsernameColorCard(name = "Adi_1", hex = "#3366CC")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             UsernameColorCard(name = "1 bad", hex = "#3366CC")
        
 }
@@ -3709,7 +3711,7 @@ private fun DedupeNameBlooSection() {
 @Composable
 private fun ChipsTagsSection() {
         var chipIndex by remember { mutableIntStateOf(0) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 listOf("QC2", "QC3", "FCP").forEachIndexed { i, label ->
                     FilterChip(
                         selected = chipIndex == i,
@@ -3718,7 +3720,7 @@ private fun ChipsTagsSection() {
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 AssistChip(onClick = {}, label = { Text("Assist") })
                 InfoTag("Live", R.drawable.ic_flash_on)
                 InfoTag("USB", R.drawable.ic_usb)
@@ -3784,10 +3786,10 @@ private fun MapPopupBlooSection() {
                     androidx.compose.material3.Surface(
                         shape = MaterialTheme.shapes.largeIncreased,
                         color = colors.surfaceContainerHigh,
-                        tonalElevation = 6.dp,
+                        tonalElevation = Space.Cozy,
                     ) {
                         Row(
-                            Modifier.padding(14.dp),
+                            Modifier.padding(Space.Trim),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
@@ -3832,7 +3834,7 @@ private fun NumberPadSwatchesBlooSection() {
                 onDigit = { padPin = appendDigit(padPin, it, 6) },
                 onBackspace = { padPin = backspace(padPin) },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ColorSwatchPicker(
                 colors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.inversePrimary),
                 selected = swatch,
@@ -3876,7 +3878,7 @@ private fun VerticalStepperContentsBlooSection() {
                 current = 1,
                 details = listOf("Done in 12 s", "Takes a minute", null),
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             TableOfContents(
                 entries = listOf("Overview", "Readings", "Sessions", "Settings"),
                 active = tocActive,
@@ -3895,7 +3897,7 @@ private fun WeekStripHabitsBlooSection() {
                 onSelect = { weekSel = it },
                 dotted = setOf("2026-12-23", "2026-12-25"),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             HabitRow(name = "Drink water", done = habitDone, onToggle = { d ->
                 habitDone = if (d in habitDone) habitDone - d else habitDone + d
             })
@@ -3920,13 +3922,13 @@ private fun MonthCalendarBlooSection() {
 private fun CompassBatteryBlooSection() {
         var heading by remember { mutableFloatStateOf(30f) }
         var batteryLevel by remember { mutableFloatStateOf(0.72f) }
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                 Compass(heading = heading)
                 Column {
                     BatteryChip(level = batteryLevel, charging = true)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Space.Small))
                     SignalBars(rssi = -62)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Space.Small))
                     Slider(value = heading / 360f, onValueChange = { heading = it * 360f })
                     Slider(value = batteryLevel, onValueChange = { batteryLevel = it })
                 }
@@ -3987,7 +3989,7 @@ private fun TrimBarBlooSection() {
 private fun HueSliderWeatherStripBlooSection() {
         var hue by remember { mutableFloatStateOf(210f) }
             HueSlider(hue = hue, onHueChange = { hue = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             WeatherHourlyStrip(
                 hours = listOf(
                     Triple("9 AM", R.drawable.ic_bolt, 14),
@@ -4006,9 +4008,9 @@ private fun FieldsBlooSection() {
         var phoneText by remember { mutableStateOf("") }
         var passwordText2 by remember { mutableStateOf("") }
             CurrencyField(value = currencyText, onValueChange = { currencyText = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             PhoneField(value = phoneText, onValueChange = { phoneText = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             PasswordField(value = passwordText2, onValueChange = { passwordText2 = it })
         
 }
@@ -4049,7 +4051,7 @@ private fun SwatchesSegmentsBlooSection() {
         var swatchSel by remember { mutableIntStateOf(0) }
             val swatches = Art.Swatches
             SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             SegmentedProgress(
                 segments = listOf(
                     45f to colors.primary,
@@ -4058,7 +4060,7 @@ private fun SwatchesSegmentsBlooSection() {
                     10f to colors.error,
                 ),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Storage split", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         
 }
@@ -4067,8 +4069,8 @@ private fun SwatchesSegmentsBlooSection() {
 private fun TagsBlooSection() {
         var demoTags by remember { mutableStateOf(listOf("USB-C", "PD", "Fast")) }
             TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(Space.Small))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 TextButton(onClick = { demoTags = normalizeTags(demoTags + "USB-C") }) { Text("+ USB-C") }
                 TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
                 TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
@@ -4123,7 +4125,7 @@ private fun SeatPickerBlooSection() {
 private fun HeatmapFlagsBlooSection() {
         var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
             CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
         
 }
@@ -4133,7 +4135,7 @@ private fun TimeSlotsBlooSection() {
         val colors = MaterialTheme.colorScheme
         var slotHour by remember { mutableIntStateOf(12) }
             TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         
 }
@@ -4228,7 +4230,7 @@ private fun FabsTapTheFabToCyclePairRecordStopSection(g: GalleryState) {
                 subtitle = "Applies to both FABs below", checked = glassOn,
                 onCheckedChange = { glassOn = it },
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
                 PrimaryFab(
                     primary = PrimaryAction(
                         icon = listOf(R.drawable.ic_bluetooth_searching, R.drawable.ic_fiber_manual_record, R.drawable.ic_stop)[fabState],
@@ -4322,7 +4324,7 @@ private fun SplitButtonMenuSection(g: GalleryState) {
                     },
                     trailingButton = {
                         SplitButtonDefaults.TrailingButton(onClick = { menuOpen = true }) {
-                            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.size(20.dp))
+                            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.size(Space.Wide))
                         }
                     },
                 )
@@ -4379,7 +4381,7 @@ private fun DialogSheetSection(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var showDialog by g::showDialog
     var showSheet by g::showSheet
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 MorphButton(onClick = { showDialog = true }) { Text("Open dialog") }
                 MorphButton(
                     onClick = { showSheet = true },
@@ -4421,7 +4423,7 @@ private fun FabMenuCustomPatternSection(g: GalleryState, onToast: (String) -> Un
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomEnd) {
                 Column(
                     horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(Space.Medium),
                 ) {
                     if (fabMenuOpen) {
                         MorphIconButton(onClick = { onToast("USB meters") }, description = "USB meters", filled = true) {
@@ -4524,7 +4526,7 @@ private fun RollingNumberRevealTextSection(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var text by g::text
     var rollCount by g::rollCount
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy)) {
                 RollingNumber(
                     value = rollCount.toString(),
                     style = MaterialTheme.typography.headlineMedium,
@@ -4544,7 +4546,7 @@ private fun GlassCardShellSection(g: GalleryState, modifier: Modifier) {
                 containerColor = colors.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
                     Text("Glass card shell", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "Settings and Lab cards share this shell. Material always - liquid glass stays on the bar and FAB.",
@@ -4643,7 +4645,7 @@ private fun ToggleButtonGroupExpressiveSection(g: GalleryState) {
     var checked by g::checked
     var toggleA by g::toggleA
     var toggleB by g::toggleB
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 ToggleButton(
                     checked = toggleA,
                     onCheckedChange = { toggleA = it },
@@ -4696,7 +4698,7 @@ private fun ExposedDropdownStockSection(g: GalleryState, modifier: Modifier) {
 private fun DialogVariantsStockSection(g: GalleryState) {
     var showSheet by g::showSheet
     var showStockDialog by g::showStockDialog
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 MorphButton(onClick = { showStockDialog = true }) { Text("Stock AlertDialog") }
                 MorphButton(onClick = { showSheet = true }) { Text("Modal sheet") }
             }
@@ -4735,7 +4737,7 @@ private fun SegmentedButtonsStockSection(g: GalleryState) {
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             MultiChoiceSegmentedButtonRow {
                 listOf("Bold", "Italic").forEachIndexed { i, label ->
                     SegmentedButton(
@@ -4752,7 +4754,7 @@ private fun SegmentedButtonsStockSection(g: GalleryState) {
 @Composable
 private fun ChipsStockMoreSection(g: GalleryState, modifier: Modifier) {
     var inputSelected by g::inputSelected
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 SuggestionChip(onClick = {}, label = { Text("Suggestion") })
                 InputChip(
                     selected = inputSelected,
@@ -4778,8 +4780,8 @@ private fun ChipsStockMoreSection(g: GalleryState, modifier: Modifier) {
 @Composable
 private fun ProgressStockSection(g: GalleryState, modifier: Modifier) {
             LinearProgressIndicator(progress = 0.6f, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.height(Space.Small))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 CircularProgressIndicator(progress = 0.6f)
                 CircularProgressIndicator()
             }
@@ -4816,19 +4818,19 @@ private fun NavigationRailStockSection(g: GalleryState, modifier: Modifier) {
 private fun CardsStockSection(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(Space.Roomy)) {
                     Text("Card", style = MaterialTheme.typography.titleMedium)
                     Text("Base filled surface", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }
             }
             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(Space.Roomy)) {
                     Text("ElevatedCard", style = MaterialTheme.typography.titleMedium)
                     Text("Shadowed surface", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }
             }
             OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(Space.Roomy)) {
                     Text("OutlinedCard", style = MaterialTheme.typography.titleMedium)
                     Text("Bordered surface", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }
@@ -4854,7 +4856,7 @@ private fun LegibleTextOnGlassBlooSection(g: GalleryState, modifier: Modifier) {
             val backdrop = colors.primaryContainer
             CompositionLocalProvider(LocalBackdropBand provides bandOf(backdrop)) {
                 Surface(shape = TileShape, color = backdrop, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.padding(Space.Trim), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
                         Text("raw 55% alpha", color = colors.onPrimaryContainer.copy(alpha = 0.55f))
                         Text("guarded 55% alpha", color = colors.onPrimaryContainer.copy(alpha = 0.55f).legible())
                     }
@@ -4880,7 +4882,7 @@ private fun KeyboardShortcutsBlooSection(g: GalleryState) {
 private fun MotionEntranceBlooSection(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var entranceCycle by g::entranceCycle
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                 repeat(4) { i ->
                     Surface(
                         shape = TileShape,
@@ -4894,7 +4896,7 @@ private fun MotionEntranceBlooSection(g: GalleryState, modifier: Modifier) {
                     ) {
                         Text(
                             "Entrance ${i + 1}",
-                            Modifier.padding(12.dp),
+                            Modifier.padding(Space.Medium),
                             color = colors.onSecondaryContainer,
                         )
                     }
@@ -4911,10 +4913,10 @@ private fun TiltBlooSection(g: GalleryState, modifier: Modifier) {
             fun fmt(v: Float) = "%.2f".format(v)
             CompositionLocalProvider(LocalTilt provides tilt) {
                 Surface(shape = TileShape, color = colors.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(Space.Trim), horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier
-                                .size(64.dp)
+                                .size(Space.Vast)
                                 .graphicsLayer {
                                     rotationX = -tilt.y * 12f
                                     rotationY = tilt.x * 12f
@@ -4946,7 +4948,7 @@ private fun TiltBlooSection(g: GalleryState, modifier: Modifier) {
 private fun ToastsPileBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var expiry by g::expiry
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 MorphButton(onClick = { repeat(3) { onToast("Pile toast ${it + 1}") } }) { Text("Fire 3 toasts") }
                 MorphButton(
                     onClick = { onToast("Tap the pile to fan · hold to pause · long-press to copy") },
@@ -5010,7 +5012,7 @@ private fun LiquidGlassSurfaceBlooSection(g: GalleryState, modifier: Modifier) {
                 LiquidGlassSurface(
                     shape = RoundedCornerShape(StudioShape.Large),
                     liquid = false,
-                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 84.dp).fillMaxWidth().height(48.dp),
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 84.dp).fillMaxWidth().height(Space.Broad),
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("Liquid glass · flat fallback", style = MaterialTheme.typography.labelLarge)
@@ -5027,13 +5029,13 @@ private fun LiquidGlassSurfaceBlooSection(g: GalleryState, modifier: Modifier) {
 @Composable
 private fun IconButtonMatrixStockSection(g: GalleryState) {
     var checked by g::checked
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
                 FilledIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
                 FilledTonalIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
                 OutlinedIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_flag), null) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 var t1 by remember { mutableStateOf(true) }
                 var t2 by remember { mutableStateOf(false) }
                 var t3 by remember { mutableStateOf(true) }
@@ -5048,7 +5050,7 @@ private fun IconButtonMatrixStockSection(g: GalleryState) {
 @Composable
 private fun ToggleButtonsStockSection(g: GalleryState) {
     var checked by g::checked
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 var c1 by remember { mutableStateOf(true) }
                 var c2 by remember { mutableStateOf(false) }
                 var c3 by remember { mutableStateOf(true) }
@@ -5075,7 +5077,7 @@ private fun TabsStockVariantsSection(g: GalleryState) {
                 }
             }
             var tabC by remember { mutableIntStateOf(0) }
-            ScrollableTabRow(selectedTabIndex = tabC, edgePadding = 8.dp) {
+            ScrollableTabRow(selectedTabIndex = tabC, edgePadding = Space.Small) {
                 listOf("One", "Two", "Three", "Four", "Five", "Six").forEachIndexed { i, label ->
                     LeadingIconTab(
                         selected = tabC == i,
@@ -5274,7 +5276,7 @@ private fun NoticesBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 
 @Composable
 private fun StatCardsBlooSection(g: GalleryState, modifier: Modifier) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), modifier = Modifier.fillMaxWidth()) {
                 StatCard("Power", "40.1", unit = "W", delta = 0.12f, footnote = "vs last hour", modifier = Modifier.weight(1f))
                 StatCard("Temp", "36.5", unit = "°C", delta = -0.04f, deltaGood = false, footnote = "cooling", modifier = Modifier.weight(1f))
             }
@@ -5355,7 +5357,7 @@ private fun AvatarStackFileRowBlooSection(g: GalleryState, onToast: (String) -> 
 @Composable
 private fun DetailRowsBreadcrumbsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
             Breadcrumbs(items = listOf("Logs", "December", "Session 42"), onItemClick = { onToast("Crumb $it") })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             DetailRows(
                 listOf(
                     "Device" to "FNB58",
@@ -5389,7 +5391,7 @@ private fun PasswordChatInputBlooSection(g: GalleryState, onToast: (String) -> U
     var chatText by g::chatText
     var passwordText by g::passwordText
             PasswordStrength(password = passwordText, onPasswordChange = { passwordText = it })
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             ChatInputBar(
                 value = chatText,
                 onValueChange = { chatText = it },
@@ -5408,7 +5410,7 @@ private fun FeedRowsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
             ProductRow(title = "USB-C power meter", subtitle = "FNB58 · in stock", price = "$49", trailing = {
                 QuantityStepper(value = quantity, onValueChange = { quantity = it }, min = 1, max = 10)
             })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ProfileStats(listOf("128" to "Sessions", "42 h" to "Logged", "7" to "Devices"))
         
 }
@@ -5428,7 +5430,7 @@ private fun CommandPaletteBlooSection(g: GalleryState) {
     var paletteOpen by g::paletteOpen
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MorphButton(onClick = { paletteOpen = true }) { Text("Open palette") }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Space.Compact))
                 KeyCapRow(listOf("Ctrl", "K"))
             }
         
@@ -5437,7 +5439,7 @@ private fun CommandPaletteBlooSection(g: GalleryState) {
 @Composable
 private fun PlansOrderBlooSection(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
     var quantity by g::quantity
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), modifier = Modifier.fillMaxWidth()) {
                 PlanCard(
                     title = "Basic",
                     price = "$0",
@@ -5469,7 +5471,7 @@ private fun PlansOrderBlooSection(g: GalleryState, modifier: Modifier, onToast: 
 @Composable
 private fun SignInPermissionBlooSection(g: GalleryState, onToast: (String) -> Unit) {
             SignInForm(onSubmit = { _, _ -> onToast("Signed in") }, onForgot = { onToast("Forgot") })
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             PermissionCard(
                 title = "Nearby devices",
                 message = "Required to find and talk to your FNB meter over Bluetooth LE.",
@@ -5485,7 +5487,7 @@ private fun TimerCarouselBlooSection(g: GalleryState, modifier: Modifier) {
     var timerRunning by g::timerRunning
     var page by g::page
             TimerDisplay(running = timerRunning, onToggle = { timerRunning = !timerRunning })
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             CardCarousel(count = 3) { page ->
                 Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -5500,7 +5502,7 @@ private fun TimerCarouselBlooSection(g: GalleryState, modifier: Modifier) {
 private fun HoldToConfirmSuccessBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var checkedIn by g::checkedIn
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                 HoldToConfirmButton(label = "Deleted", onConfirm = { checkedIn = true; onToast("Confirmed") })
                 SuccessCheck(shown = checkedIn)
             }
@@ -5519,7 +5521,7 @@ private fun SelectionBarPhotoGridBlooSection(g: GalleryState, onToast: (String) 
                 onClose = { onToast("Cleared") },
                 onAction = { onToast("Action") },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             PhotoGrid(count = 7, onOpen = { onToast("Photo ${it + 1}") })
         
 }
@@ -5551,7 +5553,7 @@ private fun StickyHeadersCollapsingPanelBlooSection(g: GalleryState, onToast: (S
                     onItemClick = { onToast(it) },
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Box(Modifier.height(200.dp)) {
                 CollapsiblePanel(title = "Filters") {
                     Text("Voltage range", style = MaterialTheme.typography.bodySmall)
@@ -5565,7 +5567,7 @@ private fun StickyHeadersCollapsingPanelBlooSection(g: GalleryState, onToast: (S
 private fun VoteShareBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     var myVote by g::myVote
             VoteRow(up = 128, down = 3, myVote = myVote, onVote = { myVote = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ShareRow(
                 targets = listOf(
                     R.drawable.ic_code to "Copy",
@@ -5581,9 +5583,9 @@ private fun VoteShareBlooSection(g: GalleryState, onToast: (String) -> Unit) {
 private fun CopyableTypingLoadingBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     var savingDemo by g::savingDemo
             CopyableValue(label = "Hub address", value = "http://192.168.86.100:8791", onCopy = { onToast("Copied") })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             TypingIndicator()
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             LoadingButton(
                 label = "Save session",
                 loading = savingDemo,
@@ -5599,7 +5601,7 @@ private fun CopyableTypingLoadingBlooSection(g: GalleryState, onToast: (String) 
 private fun ProgressDialogUpdateBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     var showProgress by g::showProgress
             MorphButton(onClick = { showProgress = true }) { Text("Show progress") }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             UpdateCard(
                 version = "v2.2.0",
                 notes = "New components and a faster gallery.",
@@ -5626,7 +5628,7 @@ private fun SearchHighlightBlooSection(g: GalleryState) {
 @Composable
 private fun TransfersBlooSection(g: GalleryState, onToast: (String) -> Unit) {
             DownloadRow(name = "fnb-session-42.csv", sizeText = "2.1 MB", progress = 0.62f, onCancel = { onToast("Canceled") })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             SyncStatusRow(state = SyncState.DONE, detail = "Last sync 2 min ago")
             SyncStatusRow(state = SyncState.SYNCING, detail = "Uploading 3 items")
             SyncStatusRow(state = SyncState.ERROR, detail = "No connection", onRetry = { onToast("Retry") })
@@ -5641,7 +5643,7 @@ private fun StoriesPillTabsBlooSection(g: GalleryState, onToast: (String) -> Uni
                 unseen = setOf("Maya Cohen", "Ron Katz"),
                 onOpen = { onToast(it) },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             PillTabs(labels = listOf("All", "Meters", "Logs", "Favorites"), selected = pillTab, onSelect = { pillTab = it })
         
 }
@@ -5652,7 +5654,7 @@ private fun CollapsingHeroCountdownBlooSection(g: GalleryState) {
     var page by g::page
             CollapsingHeroHeader(title = "Session 42", subtitle = "Collapses as the page scrolls", collapse = heroCollapse)
             Slider(value = heroCollapse, onValueChange = { heroCollapse = it })
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             CountdownChip(startSec = 90)
         
 }
@@ -5667,7 +5669,7 @@ private fun CameraViewfinderBlooSection(g: GalleryState, onToast: (String) -> Un
 private fun MediaAudioVideoBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     var playing by g::playing
             AudioMessageBubble(durationSec = 14, playing = false, onPlay = { onToast("Playing") })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             VideoCard(title = "Charging curve explained", durationSec = 96, onPlay = { onToast("Play video") })
         
 }
@@ -5699,12 +5701,12 @@ private fun ToggleGroupBlooSection(g: GalleryState) {
 private fun ThumbnailsTagCloudAvatarBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     var thumbSel by g::thumbSel
             MediaThumbnailStrip(count = 6, selected = thumbSel, onSelect = { thumbSel = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             TagCloud(
                 tags = listOf("usb-c", "bluetooth", "logging", "export", "csv", "alerts", "themes", "foldable", "tablet"),
                 onTagClick = { onToast(it) },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             AvatarUpload(name = "Adi Perets", onPick = { onToast("Pick a photo") })
         
 }
@@ -5754,8 +5756,8 @@ private fun ConnectionCardBlooSection(g: GalleryState, onToast: (String) -> Unit
 @Composable
 private fun WeatherAlbumBlooSection(g: GalleryState, modifier: Modifier, onToast: (String) -> Unit) {
             WeatherCard(location = "Sunnyvale", temperature = 18, condition = "Clear", high = 21, low = 11)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.height(Space.Compact))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
                 AlbumTile(title = "Charging", artist = "FNB sessions", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
                 AlbumTile(title = "Field notes", artist = "Adi", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
             }
@@ -5765,7 +5767,7 @@ private fun WeatherAlbumBlooSection(g: GalleryState, modifier: Modifier, onToast
 @Composable
 private fun KanbanBoardBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 KanbanColumn(
                     title = "To do",
                     cards = listOf(
@@ -5794,7 +5796,7 @@ private fun ProfileCoverThemesBlooSection(g: GalleryState, onToast: (String) -> 
                     Icon(painterResource(R.drawable.ic_settings), null)
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             ThemeSwitcher(
                 swatches = listOf(
                     ThemeSwatch("Blue", colors.primary, colors.secondary, colors.tertiary),
@@ -5868,9 +5870,9 @@ private fun IconGridBlooSection(g: GalleryState, modifier: Modifier) {
                 }.sortedBy { it.first }
             }
             Text("${icons.size} icons", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Compact), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
                 icons.forEach { (name, res) ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(Space.Vast)) {
                         Icon(painterResource(res), null, Modifier.size(22.dp), tint = colors.onSurface)
                         Text(
                             name.removePrefix("ic_"),
@@ -5889,7 +5891,7 @@ private fun IconGridBlooSection(g: GalleryState, modifier: Modifier) {
 private fun MarqueeDividerBlooSection(g: GalleryState) {
     var recording by g::recording
             MarqueeText("fnb-session-2026-12-23T12-48-00-0700-bluetooth-le-recording-with-all-groups.csv")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             DividerWithLabel("or continue with")
         
 }
@@ -5926,7 +5928,7 @@ private fun SplitPaneBlooSection(g: GalleryState, modifier: Modifier) {
 private fun TrendRecorderBlooSection(g: GalleryState) {
     var recording by g::recording
             TrendCard(label = "Session power", value = "40.1", unit = "W", series = listOf(18f, 26f, 22f, 34f, 30f, 41f))
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             RecorderCard(
                 recording = recording,
                 onToggle = { recording = !recording },
@@ -5957,13 +5959,13 @@ private fun OtpInboxBlooSection(g: GalleryState, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     var otpCode by g::otpCode
             OtpCodeDisplay(code = otpCode)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(Space.Small))
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 OutlinedTextField(value = otpCode, onValueChange = { otpCode = it.filter { c -> c.isDigit() }.take(6) }, label = { Text("Code") }, singleLine = true, modifier = Modifier.weight(1f))
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
-                Column(Modifier.padding(horizontal = 12.dp)) {
+                Column(Modifier.padding(horizontal = Space.Medium)) {
                     InboxItem(title = "Charge complete", body = "Pixel reached 100% at 25W.", time = "2m", unread = true)
                     HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
                     InboxItem(title = "Export ready", body = "Session CSV is ready to share.", time = "1h", unread = false)
@@ -5982,7 +5984,7 @@ private fun FaqMetricsBlooSection(g: GalleryState) {
                     "How do I export?" to "Use the Record screen to capture a session, then share the CSV.",
                 ),
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             MetricGrid(
                 metrics = listOf("Voltage" to "9.12 V", "Current" to "1.24 A", "Power" to "11.3 W", "Energy" to "2.4 Wh"),
             )
@@ -6001,7 +6003,7 @@ private fun PaginationPageNumbersBlooSection(g: GalleryState) {
     val colors = MaterialTheme.colorScheme
     var page by g::page
             Pagination(current = page, total = 10, onSelect = { page = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Text("Page $page of 10", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         
 }
@@ -6054,7 +6056,7 @@ private fun RedactionReadingBlooSection(g: GalleryState) {
     var text by g::text
     var recording by g::recording
             RedactionCard(email = "adi.perets@example.com")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             ReadingStatsCard(text = "FNB Studio is a USB meter dashboard for FNIRSI FNB58 with recording, live charts, and a growing Material 3 component gallery.")
         
 }
@@ -6070,7 +6072,7 @@ private fun OpsSummaryBlooSection(g: GalleryState) {
 private fun EllipsisRankBlooSection(g: GalleryState) {
     var text by g::text
             EllipsisCard(text = "very-long-filename-with-important-suffix-2026-12-23.apk")
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             RankStreakCard(rank = 3, total = 120, streakDays = 7)
         
 }
@@ -6147,7 +6149,7 @@ private fun PickersStockDateTimeSection(g: GalleryState, dateState: DatePickerSt
     var showTime by g::showTime
     var showDate by g::showDate
     var text by g::text
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
                 MorphButton(onClick = { showDate = true }) { Text("Date") }
                 MorphButton(
                     onClick = { showTime = true },
@@ -6265,7 +6267,7 @@ private fun WideNavigationRailStockSection(g: GalleryState, modifier: Modifier, 
                     Text(
                         "Menu",
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(Space.Roomy),
                     )
                 },
             ) {
@@ -6734,7 +6736,7 @@ private fun AdaptiveLayoutBlooSection(g: GalleryState, modifier: Modifier, adapt
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), modifier = Modifier.fillMaxWidth()) {
                 repeat(columns) { i ->
                     Surface(
                         shape = TileShape,
@@ -6743,7 +6745,7 @@ private fun AdaptiveLayoutBlooSection(g: GalleryState, modifier: Modifier, adapt
                     ) {
                         Text(
                             "Pane ${i + 1}",
-                            Modifier.padding(12.dp),
+                            Modifier.padding(Space.Medium),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSecondaryContainer,
                         )
@@ -6786,7 +6788,7 @@ private fun MetricTilesBlooSection(g: GalleryState, modifier: Modifier, adaptive
             )
             val metricColumns = if (adaptive.mode == LayoutMode.COMPACT) 1 else 2
             metrics.chunked(metricColumns).forEach { rowItems ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.Small), modifier = Modifier.fillMaxWidth()) {
                     rowItems.forEach { tile -> Box(Modifier.weight(1f)) { tile(Modifier.fillMaxWidth()) } }
                     repeat(metricColumns - rowItems.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -6835,7 +6837,7 @@ private fun FloatingBarBlooSection(g: GalleryState, modifier: Modifier, adaptive
                 onPair = {},
             )
             if (adaptive.isWide) {
-                Row(Modifier.height(320.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Row(Modifier.height(320.dp), horizontalArrangement = Arrangement.spacedBy(Space.Loose)) {
                     StudioVerticalFloatingBar(
                         primary = PrimaryAction(
                             icon = R.drawable.ic_fiber_manual_record,
@@ -6862,7 +6864,7 @@ private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgr
     val colors = MaterialTheme.colorScheme
             val cascade = remember { newCascade { cascadeProgress.value } }
             CompositionLocalProvider(LocalCascade provides cascade) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                     repeat(4) { i ->
                         Surface(
                             shape = TileShape,
@@ -6871,7 +6873,7 @@ private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgr
                         ) {
                             Text(
                                 "Cascade ${i + 1}",
-                                Modifier.padding(12.dp),
+                                Modifier.padding(Space.Medium),
                                 color = colors.onTertiaryContainer,
                             )
                         }
@@ -6893,7 +6895,7 @@ private fun CascadeBlooSection(g: GalleryState, modifier: Modifier, cascadeProgr
 private fun SectionHeaderReactionsBlooSection(g: GalleryState, onToast: (String) -> Unit) {
     var myReaction by g::myReaction
             SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             ReactionRow(
                 reactions = listOf(Reaction("👍", 12), Reaction("🔥", 4), Reaction("🤯", 1)),
                 myReaction = myReaction,
@@ -6912,7 +6914,7 @@ private fun CoachMarkNpsBlooSection(g: GalleryState, onToast: (String) -> Unit) 
                 onDismiss = { onToast("Got it") },
                 onSkip = { onToast("Skipped") },
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             NpsScale(selected = nps, onSelect = { nps = it })
         
 }

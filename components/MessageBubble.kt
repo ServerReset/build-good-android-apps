@@ -50,10 +50,10 @@ fun MessageBubble(
                 color = if (mine) colors.primaryContainer else colors.surfaceContainerHigh,
                 contentColor = if (mine) colors.onPrimaryContainer else colors.onSurface,
             ) {
-                Text(text, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(text, Modifier.padding(horizontal = Space.Trim, vertical = Space.Compact), style = MaterialTheme.typography.bodyMedium)
             }
             if (time != null) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(Space.Tiny))
                 Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
         }

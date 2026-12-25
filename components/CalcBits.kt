@@ -66,7 +66,7 @@ fun RiskCard(value: Int, modifier: Modifier = Modifier) {
     val r = riskScore(value)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Risk score", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
             Text("${r.score}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(r.label, style = MaterialTheme.typography.bodyMedium, color = if (r.score >= 75) colors.error else colors.primary)
@@ -80,9 +80,9 @@ fun SplitBillCard(totalCents: Int, people: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val parts = splitCents(totalCents, people)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Split ${formatCents(totalCents)} between $people", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             parts.forEachIndexed { i, p -> Text("Person ${i + 1}: ${formatCents(p)}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
     }
@@ -94,9 +94,9 @@ fun PromoCompatCard(promo: String, required: Set<String>, available: Set<String>
     val colors = MaterialTheme.colorScheme
     val missing = missingFeatures(required, available)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Promo: ${maskPromo(promo)}", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text(if (missing.isEmpty()) "All required features available" else "Missing: ${missing.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = if (missing.isEmpty()) colors.primary else colors.error)
         }
     }
@@ -108,9 +108,9 @@ fun WeightedChecklist(items: List<WeightedItem>, labels: List<String>, modifier:
     val colors = MaterialTheme.colorScheme
     val pct = weightedPercent(items)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Weighted progress $pct%", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             items.forEachIndexed { i, item ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(labels.getOrElse(i) { "Item ${i + 1}" }, style = MaterialTheme.typography.bodySmall)

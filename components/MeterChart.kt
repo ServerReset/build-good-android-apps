@@ -192,7 +192,7 @@ fun MeterChartCard(
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             PressGrowthGroup(Modifier.fillMaxWidth()) {
                 windows.forEach { (ms, label) ->
                     toggleItem(
@@ -203,7 +203,7 @@ fun MeterChartCard(
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.Compact))
             PressGrowthGroup(Modifier.fillMaxWidth()) {
                 ChartMetric.entries.forEach { m ->
                     toggleItem(
@@ -214,20 +214,20 @@ fun MeterChartCard(
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             val sel = selection
             if (sel != null) {
                 Surface(shape = MaterialTheme.shapes.medium, color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer) {
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = Space.Trim, vertical = Space.Compact).fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(R.drawable.ic_swipe), null, Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
+                            Icon(painterResource(R.drawable.ic_swipe), null, Modifier.size(Space.Roomy))
+                            Spacer(Modifier.width(Space.Cozy))
                             Text(
                                 "Range · ${formatRel(sel.durationMs / 1000)} · ${sel.sampleCount} samples",
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(Space.Cozy))
                         sel.stats.forEach { st ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text("${st.label} avg", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
@@ -240,12 +240,12 @@ fun MeterChartCard(
                     }
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
                     specs.forEach { spec ->
                         val last = visible.lastOrNull()?.let { spec.values(it) }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(9.dp).background(spec.color, CircleShape))
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(Space.Cozy))
                             Text(
                                 "${spec.label} (${spec.unit})" + (last?.let { " · ${String.format(Locale.US, "%.2f", it)}" } ?: ""),
                                 style = MaterialTheme.typography.labelMedium,
@@ -255,7 +255,7 @@ fun MeterChartCard(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
 
             val dualAxis = specs.any { it.axis == 1 }
             val labelColor = colors.onSurfaceVariant
@@ -281,7 +281,7 @@ fun MeterChartCard(
                     .semantics { contentDescription = chartDesc }
                     .pointerInput(metric, windowMs) {
                         val leftPx = 46.dp.toPx()
-                        val rightPx = if (dualAxis) 46.dp.toPx() else 14.dp.toPx()
+                        val rightPx = if (dualAxis) 46.dp.toPx() else Space.Trim.toPx()
                         val slop = viewConfiguration.touchSlop
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
@@ -321,8 +321,8 @@ fun MeterChartCard(
                     },
             ) {
                 val left = 46.dp.toPx()
-                val right = size.width - (if (dualAxis) 46.dp.toPx() else 14.dp.toPx())
-                val top = 10.dp.toPx()
+                val right = size.width - (if (dualAxis) 46.dp.toPx() else Space.Trim.toPx())
+                val top = Space.Compact.toPx()
                 val bottom = size.height - 26.dp.toPx()
                 val plotW = (right - left).coerceAtLeast(1f)
                 val plotH = (bottom - top).coerceAtLeast(1f)
@@ -371,10 +371,10 @@ fun MeterChartCard(
                     val frac = i / ticks.toFloat()
                     val y = bottom - frac * plotH
                     val lv = primary.min + frac * (primary.max - primary.min)
-                    drawLine(gridColor, Offset(left, y), Offset(right, y), strokeWidth = 1.dp.toPx())
+                    drawLine(gridColor, Offset(left, y), Offset(right, y), strokeWidth = Space.Hairline.toPx())
                     val step = (primary.max - primary.min) / ticks
                     val layout = measurer.measure(AnnotatedString(fmtTick(lv, step)), tickStyle)
-                    drawText(layout, topLeft = Offset(left - layout.size.width - 6.dp.toPx(), y - layout.size.height / 2f))
+                    drawText(layout, topLeft = Offset(left - layout.size.width - Space.Cozy.toPx(), y - layout.size.height / 2f))
                     if (dualAxis) {
                         val rr = ranges.getValue(1)
                         val rv = rr.min + frac * (rr.max - rr.min)
@@ -383,7 +383,7 @@ fun MeterChartCard(
                             AnnotatedString(fmtTick(rv, rStep)),
                             tickStyle.copy(color = specs.first { it.axis == 1 }.color),
                         )
-                        drawText(rLayout, topLeft = Offset(right + 6.dp.toPx(), y - rLayout.size.height / 2f))
+                        drawText(rLayout, topLeft = Offset(right + Space.Cozy.toPx(), y - rLayout.size.height / 2f))
                     }
                 }
 
@@ -391,7 +391,7 @@ fun MeterChartCard(
                 for (i in 0..3) {
                     val frac = i / 3f
                     val x = left + frac * plotW
-                    drawLine(gridColor.copy(alpha = 0.3f), Offset(x, top), Offset(x, bottom), strokeWidth = 1.dp.toPx())
+                    drawLine(gridColor.copy(alpha = 0.3f), Offset(x, top), Offset(x, bottom), strokeWidth = Space.Hairline.toPx())
                     val label = if (relativeLabels) {
                         if (i == 3) "now" else "−${formatRel((spanSec * (1.0 - frac)).toLong())}"
                     } else {
@@ -403,10 +403,10 @@ fun MeterChartCard(
                         3 -> right - layout.size.width
                         else -> x - layout.size.width / 2f
                     }
-                    drawText(layout, topLeft = Offset(lx, bottom + 8.dp.toPx()))
+                    drawText(layout, topLeft = Offset(lx, bottom + Space.Small.toPx()))
                 }
 
-                clipRect(left = left, top = top - 4.dp.toPx(), right = right, bottom = bottom + 8.dp.toPx()) {
+                clipRect(left = left, top = top - Space.Snug.toPx(), right = right, bottom = bottom + Space.Small.toPx()) {
                     selection?.let { sel ->
                         val sx1 = xOf(sel.startT.coerceIn(firstT, lastT))
                         val sx2 = xOf(sel.endT.coerceIn(firstT, lastT))
@@ -417,10 +417,10 @@ fun MeterChartCard(
                         }
                         drawLine(colors.onSurface.copy(alpha = 0.55f), Offset(lo, top), Offset(lo, bottom), strokeWidth = 1.5.dp.toPx())
                         drawLine(colors.onSurface.copy(alpha = 0.55f), Offset(hi, top), Offset(hi, bottom), strokeWidth = 1.5.dp.toPx())
-                        drawCircle(colors.surface, radius = 6.dp.toPx(), center = Offset(lo, top))
-                        drawCircle(colors.onSurface, radius = 4.dp.toPx(), center = Offset(lo, top))
-                        drawCircle(colors.surface, radius = 6.dp.toPx(), center = Offset(hi, top))
-                        drawCircle(colors.onSurface, radius = 4.dp.toPx(), center = Offset(hi, top))
+                        drawCircle(colors.surface, radius = Space.Cozy.toPx(), center = Offset(lo, top))
+                        drawCircle(colors.onSurface, radius = Space.Snug.toPx(), center = Offset(lo, top))
+                        drawCircle(colors.surface, radius = Space.Cozy.toPx(), center = Offset(hi, top))
+                        drawCircle(colors.onSurface, radius = Space.Snug.toPx(), center = Offset(hi, top))
                     }
 
                     for (spec in specs) {

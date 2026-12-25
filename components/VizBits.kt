@@ -85,11 +85,11 @@ fun ActivityRings(
             Text("${(values.average() * 100).roundToInt()}%", style = MaterialTheme.typography.titleMedium)
         }
         if (showLegend) {
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(Space.Cozy))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
             values.forEachIndexed { index, value ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).padding(end = 1.dp))
+                    Box(Modifier.size(Space.Small).padding(end = Space.Hairline))
                     Text(
                         labels.getOrElse(index) { "Ring" } + " " + (value * 100).roundToInt() + "%",
                         style = MaterialTheme.typography.labelSmall,
@@ -109,7 +109,7 @@ data class ProgressRow(val label: String, val value: Float, val caption: String 
 @Composable
 fun ProgressList(rows: List<ProgressRow>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
         rows.forEach { row ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(row.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -142,11 +142,11 @@ fun WizardCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             StepIndicator(steps = steps, current = current)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             Box(Modifier.fillMaxWidth().heightIn(min = 72.dp)) { content(current) }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (current > 0) {
                     TextButton(onClick = { onStepChange(clampStep(current, steps.size, -1)) }) { Text("Back") }

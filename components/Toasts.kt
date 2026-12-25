@@ -278,7 +278,7 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
     LaunchedEffect(shouldPause) { state.pauseClocks(shouldPause) }
     DisposableEffect(state) { onDispose { state.pauseClocks(false) } }
 
-    val stepPx = with(LocalDensity.current) { (56.dp + 8.dp).toPx() }
+    val stepPx = with(LocalDensity.current) { (Space.Ledge + Space.Small).toPx() }
     // Placement around the floating bar (BLOO toastClearance): beside a
     // side-docked bar when it fits, lifted above a centred one. Animated so
     // the stack slides when the bar moves instead of snapping.
@@ -286,8 +286,8 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
     val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
     val imeBottomPx = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density).toFloat()
     val navBottomPx = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density).toFloat()
-    val edgePx = with(density) { 16.dp.toPx() }
-    val gapPx = with(density) { 12.dp.toPx() }
+    val edgePx = with(density) { Space.Roomy.toPx() }
+    val gapPx = with(density) { Space.Medium.toPx() }
     val minWidthPx = with(density) { 220.dp.toPx() }
     val clearance = if (state.items.isNotEmpty()) {
         toastClearance(
@@ -319,7 +319,7 @@ fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Mod
                     androidx.compose.foundation.layout.WindowInsets.ime,
                 ),
             )
-            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            .padding(start = Space.Roomy, end = Space.Roomy, bottom = Space.Roomy),
     ) {
         visible.forEachIndexed { i, entry ->
             key(entry.id) {
@@ -400,7 +400,7 @@ private fun BoxScope.ToastSlot(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val flingPx = with(density) { 96.dp.toPx() }
-    val barPx = with(density) { 56.dp.toPx() }
+    val barPx = with(density) { Space.Ledge.toPx() }
     val peekPx = with(density) { ToastPeekHeight.toPx() }
     val swipePx = with(density) { ToastStackSwipe.toPx() }
     // Fold/fan state read in the drag callbacks without recomposing per frame.
@@ -519,11 +519,11 @@ private fun ToastCard(
     val scope = rememberCoroutineScope()
     val row: @Composable () -> Unit = {
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().padding(start = Space.Medium, end = Space.Snug, top = Space.Snug, bottom = Space.Snug),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconBadge(icon = iconRes, container = accent.copy(alpha = 0.15f), content = accent, size = 36.dp)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             Text(
                 entry.message,
                 style = MaterialTheme.typography.bodyMedium,
@@ -549,17 +549,17 @@ private fun ToastCard(
                 Icon(
                     painterResource(if (copied) R.drawable.ic_check else R.drawable.ic_content_copy),
                     if (copied) "Copied" else "Copy message",
-                    Modifier.size(20.dp),
+                    Modifier.size(Space.Wide),
                     tint = if (copied) accent else LocalContentColor.current,
                 )
             }
             MorphIconButton(onClick = onDismiss, description = "Dismiss") {
-                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp))
+                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(Space.Wide))
             }
         }
     }
     val liveRegion = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    val cardModifier = Modifier.widthIn(max = ToastMaxWidth).fillMaxWidth().heightIn(min = 56.dp).then(liveRegion)
+    val cardModifier = Modifier.widthIn(max = ToastMaxWidth).fillMaxWidth().heightIn(min = Space.Ledge).then(liveRegion)
     // Material always (owner direction): liquid glass touches only the FAB.
     if (onTap != null) {
         Surface(

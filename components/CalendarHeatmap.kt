@@ -47,16 +47,16 @@ fun CalendarHeatmap(
         3 -> colors.primary.copy(alpha = 0.7f)
         else -> colors.primary
     }
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
         for (week in 0 until weeks) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
                 for (day in 0 until 7) {
                     val index = week * 7 + day
                     val count = counts.getOrElse(index) { 0 }
-                    Box(Modifier.size(14.dp).background(cellColor(heatLevel(count, max)), cellShape))
+                    Box(Modifier.size(Space.Trim).background(cellColor(heatLevel(count, max)), cellShape))
                 }
             }
         }
     }
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(Space.Snug))
 }

@@ -52,7 +52,7 @@ fun Modifier.fadeSlideEntrance(delayMillis: Long = 0, entranceKey: String? = nul
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>(),
         label = "entrance",
     )
-    val risePx = with(androidx.compose.ui.platform.LocalDensity.current) { 24.dp.toPx() }
+    val risePx = with(androidx.compose.ui.platform.LocalDensity.current) { Space.Loose.toPx() }
     return this.graphicsLayer {
         alpha = progress
         translationY = (1f - progress) * risePx

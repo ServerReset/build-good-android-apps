@@ -3,6 +3,8 @@
 
 package com.example.m3e.components
 
+import com.lordreset.fnb58.ui.components.Space
+
 import com.lordreset.fnb58.ui.theme.StudioShape
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +37,7 @@ fun Modifier.m3BubbleFill(pending: Boolean = false, outlined: Boolean = false): 
                 topLeft = Offset.Zero,
                 size = Size(size.width, size.height),
                 cornerRadius = corner,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(Space.Hairline.toPx()),
             )
         } else {
             drawRoundRect(color = fill, topLeft = Offset.Zero, size = Size(size.width, size.height), cornerRadius = corner)

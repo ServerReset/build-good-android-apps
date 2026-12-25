@@ -61,7 +61,7 @@ fun RateLimitCard(used: Int, limit: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val rem = rateLimitRemainingPercent(used, limit)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("API rate limit", style = MaterialTheme.typography.titleSmall)
             Text("$rem% remaining", style = MaterialTheme.typography.titleMedium, color = if (rem < 20) colors.error else colors.primary)
             Text("$used / $limit requests used", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -73,7 +73,7 @@ fun RateLimitCard(used: Int, limit: Int, modifier: Modifier = Modifier) {
 fun EmailComfortCard(email: String, celsius: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(emailDomain(email) ?: "invalid email", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             Text("${"%.0f".format(celsius)}°C · ${comfortLabel(celsius)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -84,7 +84,7 @@ fun EmailComfortCard(email: String, celsius: Float, modifier: Modifier = Modifie
 fun BurnSeatCard(spentCents: Int, daysElapsed: Int, row: Int, col: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("${formatCents(burnRateCents(spentCents, daysElapsed))}/day", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("burn rate", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text(seatLabel(row, col), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("seat", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }

@@ -54,26 +54,26 @@ fun PlanCard(
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(price, style = MaterialTheme.typography.headlineMedium)
-                Spacer(Modifier.width(4.dp))
-                Text(period, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
+                Spacer(Modifier.width(Space.Snug))
+                Text(period, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = Space.Snug))
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             features.forEach { feature ->
                 Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painterResource(R.drawable.ic_check),
                         null,
-                        Modifier.size(16.dp),
+                        Modifier.size(Space.Roomy),
                         tint = if (highlighted) colors.onPrimaryContainer else colors.primary,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Space.Small))
                     Text(feature, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Space.Trim))
             MorphButton(
                 onClick = onChoose,
                 modifier = Modifier.fillMaxWidth(),
@@ -89,9 +89,9 @@ fun PlanCard(
 fun OrderSummary(lines: List<OrderLine>, modifier: Modifier = Modifier, taxCents: Long = 0) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             lines.forEach { line ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(Modifier.fillMaxWidth().padding(vertical = Space.Snug)) {
                     Text(
                         if (line.quantity > 1) "${line.label} × ${line.quantity}" else line.label,
                         Modifier.weight(1f),
@@ -101,12 +101,12 @@ fun OrderSummary(lines: List<OrderLine>, modifier: Modifier = Modifier, taxCents
                 }
             }
             if (taxCents > 0) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(Modifier.fillMaxWidth().padding(vertical = Space.Snug)) {
                     Text("Tax", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                     Text(formatCents(taxCents), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(Modifier.padding(vertical = Space.Small))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Total", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Text(

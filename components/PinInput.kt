@@ -42,19 +42,19 @@ fun PinInput(
     var pin by remember { mutableStateOf("") }
     val colors = MaterialTheme.colorScheme
     Box(modifier) {
-        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.Small)) {
             repeat(length) { index ->
                 val filled = index < pin.length
                 val active = index == pin.length
                 Box(
                     Modifier
-                        .size(48.dp)
+                        .size(Space.Broad)
                         .background(
                             if (filled) colors.primaryContainer else colors.surfaceContainerHigh,
                             StudioShape.let { androidx.compose.foundation.shape.RoundedCornerShape(it.Small) },
                         )
                         .then(
-                            if (active) Modifier.border(2.dp, colors.primary, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small)) else Modifier,
+                            if (active) Modifier.border(Space.Tiny, colors.primary, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Small)) else Modifier,
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -76,6 +76,6 @@ fun PinInput(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             cursorBrush = SolidColor(colors.primary),
         )
-        Spacer(Modifier.width(0.dp))
+        Spacer(Modifier.width(Space.None))
     }
 }

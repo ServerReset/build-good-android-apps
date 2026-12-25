@@ -71,7 +71,7 @@ fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val z = hrZone(bpm, maxHr)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Heart rate $bpm bpm", style = MaterialTheme.typography.titleSmall)
             Text("Zone $z", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colors.primary)
         }
@@ -82,7 +82,7 @@ fun HrZoneCard(bpm: Int, maxHr: Int = 190, modifier: Modifier = Modifier) {
 fun RoiWpmCard(gainCents: Int, costCents: Int, words: Int, minutes: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("ROI ${roiPercent(gainCents, costCents)}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("gain vs cost", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("${wpm(words, minutes)} WPM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("reading speed", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }
@@ -93,7 +93,7 @@ fun RoiWpmCard(gainCents: Int, costCents: Int, words: Int, minutes: Float, modif
 fun MimeCard(names: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             names.forEach { n -> Text("$n → ${guessMime(n)}", style = MaterialTheme.typography.labelSmall) }
         }
     }

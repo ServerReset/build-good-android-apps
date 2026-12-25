@@ -59,14 +59,14 @@ fun GlassControlTile(
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
     // On = rounder; the M3 Expressive shape change says "on" without relying on colour.
-    val radius by animateDpAsState(if (pressed) 20.dp else if (checked) 40.dp else 26.dp, motion(Feel.EXPRESSIVE), label = "tileRadius")
-    val shape = RoundedCornerShape(radius.coerceAtLeast(0.dp))
+    val radius by animateDpAsState(if (pressed) Space.Wide else if (checked) Space.Gap else 26.dp, motion(Feel.EXPRESSIVE), label = "tileRadius")
+    val shape = RoundedCornerShape(radius.coerceAtLeast(Space.None))
     // The icon sits on a shape that blooms and turns as the tile comes on.
     val bloom by animateFloatAsState(if (checked) 1f else 0f, motion(Feel.EXPRESSIVE), label = "tileBloom")
     val face = MorphShape(rememberMorph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided), bloom, 80f * bloom)
     val disc by animateColorAsState(if (checked) c.onPrimary else c.onSurface.copy(alpha = 0.10f), motion(Feel.FADE), label = "tileDisc")
     val glyph by animateColorAsState(if (checked) c.primary else c.onSurface, motion(Feel.FADE), label = "tileGlyph")
-    val badge: @Composable () -> Unit = { Box(Modifier.size(42.dp).clip(face).background(disc), contentAlignment = Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = glyph) } }
+    val badge: @Composable () -> Unit = { Box(Modifier.size(42.dp).clip(face).background(disc), contentAlignment = Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(Space.Loose), tint = glyph) } }
     val fill by animateColorAsState(if (checked) c.primary else Color.Transparent, motion(Feel.FADE), label = "tileFill")
     val ink by animateColorAsState(if (checked) c.onPrimary else c.onSurface, motion(Feel.FADE), label = "tileInk")
     GlassPanel(style = glass(shape, GlassTone.REGULAR), modifier = modifier
@@ -78,11 +78,11 @@ fun GlassControlTile(
             Text(label, color = ink, style = MaterialTheme.typography.titleSmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(detail, color = ink.copy(alpha = 0.82f), style = MaterialTheme.typography.bodySmall.solid(), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (isLargeType()) Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        if (isLargeType()) Column(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Trim)) {
             badge(); words()
-        } else Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        } else Row(Modifier.padding(horizontal = Space.Trim, vertical = Space.Trim), verticalAlignment = Alignment.CenterVertically) {
             badge()
-            Column(Modifier.padding(start = 12.dp)) { words() }
+            Column(Modifier.padding(start = Space.Medium)) { words() }
         }
     }
 }
@@ -113,14 +113,14 @@ fun GlassNowPlaying(
 ) {
     val c = MaterialTheme.colorScheme
     GlassPanel(style = GlassRole.HERO, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp)) {
-            TurningCover(playing, Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 14.dp), art = art)
+        Column(Modifier.padding(Space.Wide)) {
+            TurningCover(playing, Modifier.align(Alignment.CenterHorizontally).padding(top = Space.Snug, bottom = Space.Trim), art = art)
             Text(track.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(track.artist, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             GlassSlider(
                 if (track.lengthMs > 0) positionMs.toFloat() / track.lengthMs else 0f,
                 { onSeek((it * track.lengthMs).toLong()) }, "Position",
-                Modifier.padding(top = 10.dp), wavy = playing,
+                Modifier.padding(top = Space.Compact), wavy = playing,
                 valueText = "${playTime(positionMs)} of ${playTime(track.lengthMs)}",
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -128,10 +128,10 @@ fun GlassNowPlaying(
                 Text("\u200E" + playTime(positionMs), style = s, color = c.onSurfaceVariant)
                 Text("\u200E-" + playTime(track.lengthMs - positionMs), style = s, color = c.onSurfaceVariant)
             }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                GlassIconButton(R.drawable.ic_skip_previous, "Previous", onPrevious, size = 56.dp)
+            Row(Modifier.fillMaxWidth().padding(top = Space.Cozy), horizontalArrangement = Arrangement.spacedBy(Space.Roomy, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                GlassIconButton(R.drawable.ic_skip_previous, "Previous", onPrevious, size = Space.Ledge)
                 PlayPauseButton(playing, onPlayPause)
-                GlassIconButton(R.drawable.ic_skip_next, "Next", onNext, size = 56.dp)
+                GlassIconButton(R.drawable.ic_skip_next, "Next", onNext, size = Space.Ledge)
             }
         }
     }
@@ -180,9 +180,9 @@ fun GlassMiniPlayer(
 ) {
     val c = MaterialTheme.colorScheme
     GlassPanel(style = GlassRole.PILL, modifier = modifier.fillMaxWidth().height(GlassMetrics.Bar), onClick = onOpen) {
-        Row(Modifier.padding(start = 10.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = Space.Compact, end = Space.Small), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(MaterialShapes.Cookie9Sided.toShape())) { CoverArt(track.title) }
-            CappedType { Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            CappedType { Column(Modifier.weight(1f).padding(horizontal = Space.Medium)) {
                 Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(track.artist, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } }
@@ -207,12 +207,12 @@ fun GlassCallBar(
     modifier: Modifier = Modifier,
 ) {
     GlassPanel(style = GlassRole.SHEET, modifier = modifier) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.padding(Space.Medium), horizontalArrangement = Arrangement.spacedBy(Space.Compact)) {
             CallToggle(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic, "Mute", muted, onMuted)
             CallToggle(if (video) R.drawable.ic_videocam else R.drawable.ic_videocam_off, "Camera", video, onVideo)
             CallToggle(if (speaker) R.drawable.ic_volume_up else R.drawable.ic_volume_off, "Speaker", speaker, onSpeaker)
             GlassPanel(style = GlassRole.PILL_DANGER, modifier = Modifier.size(60.dp), onClick = onEnd, contentDescription = "End call") {
-                Icon(painterResource(R.drawable.ic_call_end), null, Modifier.size(28.dp))
+                Icon(painterResource(R.drawable.ic_call_end), null, Modifier.size(Space.Deep))
             }
         }
     }
@@ -226,7 +226,7 @@ private fun CallToggle(@DrawableRes icon: Int, label: String, on: Boolean, onCha
     val focused by interaction.collectIsFocusedAsState()
     // On is a soft square, off is round.
     val square by animateFloatAsState(if (on) 1f else 0f, motion(Feel.EXPRESSIVE), label = "callShape")
-    val shape = GlassPill.towards(20.dp, square)
+    val shape = GlassPill.towards(Space.Wide, square)
     Box(
         Modifier.size(60.dp).liquidPress(interaction, shape, 0.08f).background(fill)
             .toggleable(on, interaction, null, true, Role.Switch, onChange)
@@ -253,8 +253,8 @@ fun GlassMediaCard(
         val haze = dev.chrisbanes.haze.rememberHazeState()
         Box(Modifier.matchParentSize().hazeSource(haze), content = image)
         CompositionLocalProvider(LocalGlassHazeState provides haze) {
-        GlassPanel(style = GlassRole.DIALOG, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(), elevation = 0.dp, contentAlignment = Alignment.CenterStart) {
-            Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlassPanel(style = GlassRole.DIALOG, modifier = Modifier.align(Alignment.BottomStart).padding(Space.Medium).fillMaxWidth(), elevation = Space.None, contentAlignment = Alignment.CenterStart) {
+            Row(Modifier.padding(start = Space.Roomy, end = Space.Snug, top = Space.Small, bottom = Space.Small), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(caption, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -277,7 +277,7 @@ fun LikeButton(liked: Boolean, onLikedChange: (Boolean) -> Unit, modifier: Modif
     LaunchedEffect(liked) { if (liked && !was) burst.fire(); was = liked }
     val pop by animateFloatAsState(if (liked) 1.08f else 0.82f, motion(Feel.EXPRESSIVE), label = "likePop")
     Box(
-        modifier.size(48.dp).toggleable(liked, interaction, null, true, Role.Checkbox, onLikedChange)
+        modifier.size(Space.Broad).toggleable(liked, interaction, null, true, Role.Checkbox, onLikedChange)
             .semantics { contentDescription = "Like" }.focusRing(focused, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
@@ -304,7 +304,7 @@ fun GlassLoupe(modifier: Modifier = Modifier, size: Dp = 132.dp, content: @Compo
         CompositionLocalProvider(LocalGlassHazeState provides haze) {
             GlassPanel(
                 style = glass(GlassPill, GlassTone.CLEAR),
-                elevation = 14.dp,
+                elevation = Space.Trim,
                 modifier = Modifier.offset { IntOffset((at.x * (box.width - size.toPx())).roundToInt(), (at.y * (box.height - size.toPx())).roundToInt()) }
                     .size(size)
                     // Solid Material would only hide the picture, so there it is a tinted disc.

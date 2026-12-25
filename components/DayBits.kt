@@ -58,7 +58,7 @@ fun shelfProgress(donePages: List<Int>, totalPages: List<Int>): ShelfProgress {
 fun CostPerDayCard(totalCents: Int, days: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Cost per day", style = MaterialTheme.typography.titleSmall)
             Text(formatCents(costPerDayCents(totalCents, days)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("${formatCents(totalCents)} over $days days", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -71,7 +71,7 @@ fun BulkCard(prices: List<Pair<String, Int>>, modifier: Modifier = Modifier) {
     val pick = betterBulk(prices.map { it.second })
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Bulk compare", style = MaterialTheme.typography.titleSmall)
             prices.forEachIndexed { i, (name, price) ->
                 Text("$name: ${formatCents(price)}/unit${if (i == pick.cheaperIndex) " (best)" else ""}", style = MaterialTheme.typography.bodySmall, color = if (i == pick.cheaperIndex) colors.primary else colors.onSurfaceVariant)
@@ -86,7 +86,7 @@ fun ShelfCard(donePages: List<Int>, totalPages: List<Int>, weights: List<Int>, m
     val p = shelfProgress(donePages, totalPages)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Shelf ${p.booksDone}/${p.totalBooks} books · ${p.percent}%", style = MaterialTheme.typography.titleSmall)
             Text("Pack weight ${totalWeightGrams(weights)} g", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }

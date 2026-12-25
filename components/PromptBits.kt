@@ -53,14 +53,14 @@ fun CoachMark(
         shape = MaterialTheme.shapes.largeIncreased,
         color = colors.inverseSurface,
         contentColor = colors.inverseOnSurface,
-        tonalElevation = 6.dp,
+        tonalElevation = Space.Cozy,
         modifier = modifier,
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(message, style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onSkip != null) {
                     TextButton(onClick = onSkip) { Text("Skip", color = colors.inverseOnSurface.copy(alpha = 0.7f)) }
@@ -82,7 +82,7 @@ fun NpsScale(
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
         Text("How likely are you to recommend this app?", style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             (0..10).forEach { score ->
                 val active = selected == score
@@ -103,14 +103,14 @@ fun NpsScale(
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         Row(Modifier.fillMaxWidth()) {
             Text("Not at all", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             Text("Very likely", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
         if (selected != null) {
             val bucket = npsBucket(selected)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(
                 when (bucket) {
                     NpsBucket.DETRACTOR -> "Thanks - what would make it better?"
@@ -135,10 +135,10 @@ fun SurveyOptions(
 ) {
     Column(modifier.fillMaxWidth()) {
         Text(question, style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         options.forEachIndexed { index, option ->
             Row(
-                Modifier.fillMaxWidth().clickable { onSelect(index) }.padding(vertical = 2.dp),
+                Modifier.fillMaxWidth().clickable { onSelect(index) }.padding(vertical = Space.Tiny),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = selected == index, onClick = { onSelect(index) })

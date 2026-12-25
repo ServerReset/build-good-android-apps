@@ -60,9 +60,9 @@ fun BannerCarousel(
         HorizontalPager(state = pager) { page ->
             val item = items[page]
             Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(item.icon), null, Modifier.size(28.dp))
-                    Spacer(Modifier.size(12.dp))
+                Row(Modifier.fillMaxWidth().padding(Space.Roomy), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(item.icon), null, Modifier.size(Space.Deep))
+                    Spacer(Modifier.size(Space.Medium))
                     Column {
                         Text(item.title, style = MaterialTheme.typography.titleSmall)
                         Text(item.body, style = MaterialTheme.typography.bodySmall)
@@ -70,15 +70,15 @@ fun BannerCarousel(
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             repeat(items.size) { index ->
                 val current = pager.currentPage == index
-                val width by animateDpAsState(if (current) 18.dp else 6.dp, label = "dot")
+                val width by animateDpAsState(if (current) 18.dp else Space.Cozy, label = "dot")
                 Box(
                     Modifier
                         .padding(horizontal = 3.dp)
-                        .size(width, 6.dp)
+                        .size(width, Space.Cozy)
                         .background(if (current) colors.primary else colors.outlineVariant, CircleShape),
                 )
             }
@@ -110,7 +110,7 @@ fun SearchHistory(
                 "Clear",
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.primary,
-                modifier = Modifier.padding(4.dp).let { m -> m },
+                modifier = Modifier.padding(Space.Snug).let { m -> m },
             )
             androidx.compose.material3.TextButton(onClick = onClear) { Text("Clear") }
         }
@@ -118,18 +118,18 @@ fun SearchHistory(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp)
+                    .padding(vertical = Space.Cozy)
                     .let { m -> m },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-                Spacer(Modifier.size(10.dp))
+                Spacer(Modifier.size(Space.Compact))
                 Text(query, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 androidx.compose.material3.Text(
                     "↗",
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.primary,
-                    modifier = Modifier.padding(end = 6.dp).let { m ->
+                    modifier = Modifier.padding(end = Space.Cozy).let { m ->
                         m.then(Modifier)
                     },
                 )
@@ -150,15 +150,15 @@ fun SuccessScreen(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxWidth().padding(vertical = 20.dp),
+        modifier.fillMaxWidth().padding(vertical = Space.Wide),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SuccessCheck(shown = true)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Space.Medium))
         Text(title, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.Snug))
         Text(message, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.Roomy))
         MorphButton(onClick = onAction) { Text(actionLabel) }
     }
 }
@@ -178,5 +178,5 @@ fun WaveDivider(modifier: Modifier = Modifier, color: androidx.compose.ui.graphi
         path.cubicTo(wave * 2.5f, mid - mid * 0.9f, wave * 3.5f, mid + mid * 0.9f, wave * 4f, mid)
         drawPath(path, color, style = Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
     }
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(Space.Snug))
 }

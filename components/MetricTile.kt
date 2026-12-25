@@ -73,10 +73,10 @@ fun MetricTile(
         Column(Modifier.padding(15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(icon), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Space.Cozy))
                 Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f), maxLines = 1)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     value,
@@ -90,7 +90,7 @@ fun MetricTile(
                     Text(unit, style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp), maxLines = 1, softWrap = false)
                 }
             }
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(Space.Tiny))
             Text(footnote, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }

@@ -34,7 +34,7 @@ fun StudioTable(
             Modifier
                 .fillMaxWidth()
                 .background(colors.surfaceContainerHigh)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = Space.Trim, vertical = Space.Small),
         ) {
             columns.forEach { column ->
                 Text(
@@ -49,7 +49,7 @@ fun StudioTable(
             }
         }
         rows.forEachIndexed { index, row ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Space.Trim, vertical = Space.Compact)) {
                 columns.forEachIndexed { c, column ->
                     Text(
                         row.getOrElse(c) { "" },

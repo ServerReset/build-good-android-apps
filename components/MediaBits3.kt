@@ -43,7 +43,7 @@ fun MediaThumbnailStrip(
 ) {
     val colors = MaterialTheme.colorScheme
     val tones = listOf(colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer)
-    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         itemsIndexed(List(count) { it }) { index, _ ->
             val active = index == selected
             Box(
@@ -77,8 +77,8 @@ fun TagCloud(
     val colors = MaterialTheme.colorScheme
     FlowRow(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
+        verticalArrangement = Arrangement.spacedBy(Space.Cozy),
     ) {
         tags.forEachIndexed { index, tag ->
             val emphasis = index % 3 == 0
@@ -90,7 +90,7 @@ fun TagCloud(
             ) {
                 Text(
                     tag,
-                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    Modifier.padding(horizontal = Space.Compact, vertical = Space.Snug),
                     style = if (emphasis) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                 )
             }
@@ -119,7 +119,7 @@ fun AvatarUpload(
                 .align(Alignment.BottomEnd)
                 .size(size / 3f)
                 .background(colors.primary, CircleShape)
-                .border(2.dp, colors.surface, CircleShape)
+                .border(Space.Tiny, colors.surface, CircleShape)
                 .clickable(onClickLabel = "Change photo", onClick = onPick),
             contentAlignment = Alignment.Center,
         ) {

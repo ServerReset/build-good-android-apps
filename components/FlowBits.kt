@@ -112,7 +112,7 @@ fun ProgressDialog(
         },
         icon = {
             if (progress == null) {
-                CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+                CircularProgressIndicator(Modifier.size(Space.Deep), strokeWidth = 3.dp)
             }
         },
         title = { Text(message) },
@@ -138,14 +138,14 @@ fun UpdateCard(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Update available", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(version, style = MaterialTheme.typography.labelMedium)
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text(notes, style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.Medium))
             Row {
                 MorphButton(
                     onClick = onInstall,
@@ -153,7 +153,7 @@ fun UpdateCard(
                     contentColor = colors.onPrimary,
                 ) { Text("Install") }
                 if (onDismiss != null) {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Space.Small))
                     androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Later") }
                 }
             }

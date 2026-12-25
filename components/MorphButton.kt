@@ -66,7 +66,7 @@ fun MorphButton(
     contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     pillCornerPercent: Float = 50f,
     morphedCornerPercent: Float = 28f,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = Space.Loose, vertical = Space.Compact),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -125,15 +125,15 @@ fun MorphIconButton(
     MorphButton(
         onClick = onClick,
         modifier = modifier
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .defaultMinSize(minWidth = Space.Broad, minHeight = Space.Broad)
             .semantics(mergeDescendants = true) { contentDescription = description },
         enabled = enabled,
         interactionSource = interactionSource,
         containerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
         activeContainerColor = if (filled) (if (danger) scheme.errorContainer else scheme.secondaryContainer) else Color.Transparent,
-        border = border ?: if (filled) BorderStroke(1.dp, scheme.outline.copy(alpha = 0.18f)) else null,
+        border = border ?: if (filled) BorderStroke(Space.Hairline, scheme.outline.copy(alpha = 0.18f)) else null,
         contentColor = if (filled) (if (danger) scheme.onErrorContainer else scheme.onSecondaryContainer) else LocalContentColor.current,
-        contentPadding = PaddingValues(0.dp),
+        contentPadding = PaddingValues(Space.None),
     ) { content() }
 }
 
@@ -178,7 +178,7 @@ fun ArmedDeleteButton(
     name: String,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-    glyphSize: androidx.compose.ui.unit.Dp = 20.dp,
+    glyphSize: androidx.compose.ui.unit.Dp = Space.Wide,
 ) {
     val touch = rememberTouch()
     val confirm = rememberConfirmArm()

@@ -44,30 +44,30 @@ fun KanbanColumn(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.width(230.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).background(accent, CircleShape))
-            Spacer(Modifier.width(6.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = Space.Snug, vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(Space.Small).background(accent, CircleShape))
+            Spacer(Modifier.width(Space.Cozy))
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             Text("${cards.size}", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             if (onAdd != null) {
                 MorphIconButton(onClick = onAdd, description = "Add to $title") {
-                    Icon(painterResource(R.drawable.ic_add), null, Modifier.size(16.dp))
+                    Icon(painterResource(R.drawable.ic_add), null, Modifier.size(Space.Roomy))
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             cards.forEach { card ->
                 Surface(onClick = { onCardClick(card) }, shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(10.dp)) {
+                    Column(Modifier.padding(Space.Compact)) {
                         Text(card.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (card.tag.isNotEmpty() || card.count > 0) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(Space.Cozy))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (card.tag.isNotEmpty()) {
                                     Surface(shape = CircleShape, color = colors.secondaryContainer) {
                                         Text(
                                             card.tag,
-                                            Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            Modifier.padding(horizontal = Space.Small, vertical = Space.Tiny),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.onSecondaryContainer,
                                         )
@@ -90,12 +90,12 @@ fun KanbanColumn(
 @Composable
 fun ChatSeparator(label: String, modifier: Modifier = Modifier, unread: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
         if (!unread) Spacer(Modifier.weight(1f))
         if (unread) HorizontalDivider(Modifier.weight(1f), color = colors.primary.copy(alpha = 0.4f))
         Text(
             label,
-            Modifier.padding(horizontal = 10.dp),
+            Modifier.padding(horizontal = Space.Compact),
             style = MaterialTheme.typography.labelSmall,
             color = if (unread) colors.primary else colors.onSurfaceVariant,
         )
@@ -114,12 +114,12 @@ fun EventRow(
     accent: Color = MaterialTheme.colorScheme.tertiary,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Column(Modifier.width(56.dp)) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy)) {
+        Column(Modifier.width(Space.Ledge)) {
             Text(time, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"))
         }
-        Box(Modifier.width(4.dp).height(40.dp).background(accent, CircleShape))
-        Spacer(Modifier.width(10.dp))
+        Box(Modifier.width(Space.Snug).height(Space.Gap).background(accent, CircleShape))
+        Spacer(Modifier.width(Space.Compact))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(location, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

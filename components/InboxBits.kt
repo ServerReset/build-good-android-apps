@@ -67,9 +67,9 @@ fun dedupeName(name: String, existing: Set<String>): String {
 fun SubjectStepsCard(subject: String, steps: Int, goal: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text(normalizeSubject(subject).ifEmpty { "(no subject)" }, style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.Snug))
             Text("Steps ${max(0, steps)} / $goal (${stepGoalPercent(steps, goal)}%)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
@@ -80,7 +80,7 @@ fun ParkingSplitCard(minutes: Int, centsPerHour: Int, balanceCents: Int, monthly
     val colors = MaterialTheme.colorScheme
     val split = paymentSplit(balanceCents, monthlyRatePercent, paymentCents)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Parking: ${formatCents(parkingCostCents(minutes, centsPerHour))}", style = MaterialTheme.typography.titleSmall)
             Text("Payment: ${formatCents(split.principalCents)} principal + ${formatCents(split.interestCents)} interest", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -91,7 +91,7 @@ fun ParkingSplitCard(minutes: Int, centsPerHour: Int, balanceCents: Int, monthly
 fun DedupeCard(name: String, existing: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Save as: ${dedupeName(name, existing.toSet())}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
     }

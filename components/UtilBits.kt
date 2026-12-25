@@ -60,9 +60,9 @@ fun TipCard(billCents: Int, tipPercent: Int, people: Int, modifier: Modifier = M
     val r = calcTip(billCents, tipPercent, people)
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Tip calculator", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Tip ${formatCents(r.tipCents)} · Total ${formatCents(r.totalCents)}", style = MaterialTheme.typography.bodyMedium)
             Text("${formatCents(r.perPersonCents)} per person ($people)", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
@@ -74,7 +74,7 @@ fun PassFailCard(score: Int, threshold: Int = 60, modifier: Modifier = Modifier)
     val colors = MaterialTheme.colorScheme
     val pass = passFail(score, threshold) == "Pass"
     Surface(shape = MaterialTheme.shapes.large, color = if (pass) colors.primaryContainer else colors.errorContainer, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("Score $score / 100", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text("Threshold $threshold", style = MaterialTheme.typography.labelSmall)
@@ -88,7 +88,7 @@ fun PassFailCard(score: Int, threshold: Int = 60, modifier: Modifier = Modifier)
 fun FileKindCard(names: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             names.forEach { n -> Text("$n → ${fileKind(n)}", style = MaterialTheme.typography.bodySmall) }
         }
     }
@@ -99,7 +99,7 @@ fun AvailabilityCard(slots: List<Boolean>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val open = availableSlots(slots)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("$open of ${slots.size} slots available", style = MaterialTheme.typography.titleSmall)
             Text(if (open == 0) "Fully booked" else "Book now", style = MaterialTheme.typography.labelSmall, color = if (open == 0) colors.error else colors.primary)
         }
@@ -110,7 +110,7 @@ fun AvailabilityCard(slots: List<Boolean>, modifier: Modifier = Modifier) {
 fun DistanceCard(km: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.padding(Space.Roomy), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("%.1f km".format(km), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("kilometers", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Column { Text("%.1f mi".format(kmToMiles(km)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text("miles", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
         }

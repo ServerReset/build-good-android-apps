@@ -53,14 +53,14 @@ fun DownloadRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Space.Compact), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(colors.secondaryContainer),
+                Modifier.size(Space.Gap).clip(MaterialTheme.shapes.small).background(colors.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(icon), null, Modifier.size(20.dp), tint = colors.onSecondaryContainer)
+                Icon(painterResource(icon), null, Modifier.size(Space.Wide), tint = colors.onSecondaryContainer)
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Space.Compact))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -68,10 +68,10 @@ fun DownloadRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Space.Snug))
                 LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Space.Cozy))
             MorphIconButton(onClick = onCancel, description = "Cancel download") {
                 Icon(painterResource(R.drawable.ic_close), null)
             }
@@ -91,16 +91,16 @@ fun SyncStatusRow(
     onRetry: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+    Row(modifier.fillMaxWidth().padding(vertical = Space.Cozy), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(Space.Deep), contentAlignment = Alignment.Center) {
             when (state) {
-                SyncState.SYNCING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                SyncState.DONE -> Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(20.dp), tint = colors.primary)
-                SyncState.ERROR -> Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(20.dp), tint = colors.error)
-                SyncState.IDLE -> Box(Modifier.size(8.dp).background(colors.outline, CircleShape))
+                SyncState.SYNCING -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = Space.Tiny)
+                SyncState.DONE -> Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(Space.Wide), tint = colors.primary)
+                SyncState.ERROR -> Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(Space.Wide), tint = colors.error)
+                SyncState.IDLE -> Box(Modifier.size(Space.Small).background(colors.outline, CircleShape))
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Space.Small))
         Column(Modifier.weight(1f)) {
             Text(syncStateLabel(state), style = MaterialTheme.typography.bodyMedium)
             if (detail != null) {

@@ -43,9 +43,9 @@ fun ChatListRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(onClick = onClick, color = colors.surface, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.Roomy, vertical = Space.Compact), verticalAlignment = Alignment.CenterVertically) {
             AvatarWithPresence(name = name, online = online, size = 44.dp)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.Medium))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -56,12 +56,12 @@ fun ChatListRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.Small))
             Column(horizontalAlignment = Alignment.End) {
                 Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 if (unread > 0) {
                     Spacer(Modifier.height(3.dp))
-                    Box(Modifier.background(colors.primary, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                    Box(Modifier.background(colors.primary, CircleShape).padding(horizontal = Space.Cozy, vertical = Space.Hairline)) {
                         Text(clampUnread(unread), style = MaterialTheme.typography.labelSmall, color = colors.onPrimary)
                     }
                 }
@@ -82,11 +82,11 @@ fun ReplyPreview(
         modifier
             .fillMaxWidth()
             .background(colors.surfaceContainerHigh, MaterialTheme.shapes.small)
-            .padding(8.dp),
+            .padding(Space.Small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Small),
     ) {
-        Box(Modifier.width(3.dp).height(32.dp).background(colors.primary, CircleShape))
+        Box(Modifier.width(3.dp).height(Space.Airy).background(colors.primary, CircleShape))
         Column(Modifier.weight(1f)) {
             Text(author, style = MaterialTheme.typography.labelMedium, color = colors.primary)
             Text(

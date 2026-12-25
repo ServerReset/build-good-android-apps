@@ -156,9 +156,9 @@ fun StudioMap(
                             marker.x, marker.y, panX, panY, zoom,
                             mapSize.width.toFloat(), mapSize.height.toFloat(),
                         )
-                        IntOffset((p.x - 16.dp.toPx()).roundToInt(), (p.y - 40.dp.toPx()).roundToInt())
+                        IntOffset((p.x - Space.Roomy.toPx()).roundToInt(), (p.y - Space.Gap.toPx()).roundToInt())
                     }
-                    .size(32.dp)
+                    .size(Space.Airy)
                     .clip(CircleShape)
                     .background(if (isSelected) colors.primary else colors.secondaryContainer)
                     .semantics { contentDescription = marker.label }
@@ -171,8 +171,8 @@ fun StudioMap(
 
         // floating glass controls, never a bar
         Column(
-            Modifier.align(Alignment.TopEnd).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.align(Alignment.TopEnd).padding(Space.Medium),
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
         ) {
             LiquidGlassSurface(shape = CircleShape) {
                 MorphIconButton(onClick = { zoom = (zoom * 1.3f).coerceAtMost(3f) }, description = "Zoom in") {
@@ -199,7 +199,7 @@ fun StudioMap(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             selected?.let { marker ->
-                Box(Modifier.fillMaxWidth().padding(12.dp)) {
+                Box(Modifier.fillMaxWidth().padding(Space.Medium)) {
                     popup?.invoke(marker)
                 }
             }

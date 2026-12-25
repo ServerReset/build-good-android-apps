@@ -59,7 +59,7 @@ fun restPresetLabel(seconds: Int): String {
 fun FuelCard(distanceKm: Float, kmPerLiter: Float, priceCentsPerLiter: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Fuel estimate", style = MaterialTheme.typography.titleSmall)
             Text(formatCents(fuelCostCents(distanceKm, kmPerLiter, priceCentsPerLiter)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("%.0f km · %.1f km/L".format(distanceKm, kmPerLiter), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -72,7 +72,7 @@ fun DataCapCard(usedMb: Int, capMb: Int, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val rem = capRemainingPercent(usedMb, capMb)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Data cap", style = MaterialTheme.typography.titleSmall)
             Text("$rem% remaining", style = MaterialTheme.typography.titleMedium, color = if (rem < 20) colors.error else colors.primary)
             Text("$usedMb / $capMb MB used", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -84,9 +84,9 @@ fun DataCapCard(usedMb: Int, capMb: Int, modifier: Modifier = Modifier) {
 fun PriorityPresetCard(priorities: List<Int>, presets: List<Int>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Priorities: ${priorities.joinToString { priorityLabel(it) }}", style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.Cozy))
             Text("Rest presets: ${presets.joinToString { restPresetLabel(it) }}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
@@ -97,7 +97,7 @@ fun NameColorCard(names: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val palette = listOf("plum", "teal", "amber", "blue")
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
             names.forEach { n -> Text("$n -> ${palette[nameColorIndex(n, palette.size)]}", style = MaterialTheme.typography.bodySmall) }
         }
     }

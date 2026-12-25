@@ -90,10 +90,10 @@ fun CycleEtaCard(cycles: Int, remainingBytes: Long, bytesPerSecond: Long, modifi
     val colors = MaterialTheme.colorScheme
     val c = cycleEstimate(cycles)
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Space.Roomy)) {
             Text("Battery cycles: $cycles", style = MaterialTheme.typography.titleSmall)
             Text("${c.remainingPercent}% remaining · ${c.label}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             Text("Download ETA: ${etaLabel(etaSeconds(remainingBytes, bytesPerSecond))}", style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -104,12 +104,12 @@ fun CycleEtaCard(cycles: Int, remainingBytes: Long, bytesPerSecond: Long, modifi
 fun AgendaList(events: List<AgendaEvent>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(Space.Roomy), verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             Text("Today's agenda", style = MaterialTheme.typography.titleSmall)
             events.forEach { e ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(e.time, style = MaterialTheme.typography.labelMedium, color = colors.primary)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(Space.Compact))
                     Column(Modifier.weight(1f)) {
                         Text(e.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         if (!e.location.isNullOrBlank()) Text(e.location, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -127,10 +127,10 @@ fun RecentSearches(items: List<String>, modifier: Modifier = Modifier) {
     val clean = dedupeRecent(items)
     Column(modifier.fillMaxWidth()) {
         Text("Recent searches", style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         clean.forEach { s ->
             Surface(shape = MaterialTheme.shapes.small, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                Text(s, modifier = Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall)
+                Text(s, modifier = Modifier.padding(Space.Compact), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -140,12 +140,12 @@ fun RecentSearches(items: List<String>, modifier: Modifier = Modifier) {
 @Composable
 fun StatusToneRow(statuses: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         statuses.forEach { s ->
             val tone = statusTone(s)
             val bg = when (tone) { "positive" -> colors.primaryContainer; "warning" -> colors.tertiaryContainer; "negative" -> colors.errorContainer; else -> colors.surfaceContainerHigh }
             Surface(shape = MaterialTheme.shapes.small, color = bg) {
-                Text(s, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall)
+                Text(s, modifier = Modifier.padding(horizontal = Space.Compact, vertical = Space.Cozy), style = MaterialTheme.typography.labelSmall)
             }
         }
     }

@@ -261,7 +261,7 @@ fun Modifier.glassShadow(shape: Shape, color: Color, blur: Dp, dropY: Dp): Modif
     val paint = android.graphics.Paint().apply {
         this.color = color.toArgb()
         isAntiAlias = true
-        if (blur > 0.dp) maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.NORMAL)
+        if (blur > Space.None) maskFilter = BlurMaskFilter(blur.toPx(), BlurMaskFilter.Blur.NORMAL)
     }
     onDrawBehind {
         clipPath(path, ClipOp.Difference) {
@@ -284,7 +284,7 @@ fun Modifier.glassShadow(shape: Shape, color: Color, blur: Dp, dropY: Dp): Modif
 internal fun LiquidDrop(over: HazeState, modifier: Modifier = Modifier) {
     val shade = Color.Black.copy(alpha = if (isDarkSurface()) 0.38f else 0.20f)
     Box(
-        modifier.glassShadow(GlassPill, shade, 8.dp, 2.dp).clip(GlassPill)
+        modifier.glassShadow(GlassPill, shade, Space.Small, Space.Tiny).clip(GlassPill)
             .appGlassEffect(over, GlassPill, backdrop = false, clear = true).liquidRim(GlassPill),
     )
 }

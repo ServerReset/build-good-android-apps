@@ -138,15 +138,15 @@ fun glassSpec(tone: GlassTone, dark: Boolean): GlassSpec = when (tone) {
 
 /** Shared geometry so every glass control lines up with every other. */
 object GlassMetrics {
-    val Control = 48.dp
-    val Bar = 64.dp
-    val Gap = 8.dp
-    val Edge = 16.dp
-    val PanelRadius = 40.dp
+    val Control = Space.Broad
+    val Bar = Space.Vast
+    val Gap = Space.Small
+    val Edge = Space.Roomy
+    val PanelRadius = Space.Gap
 
     /** What a round Material button tightens to while it is held. */
-    val PressCorner = 14.dp
-    val Icon = 24.dp
+    val PressCorner = Space.Trim
+    val Icon = Space.Loose
 }
 
 /**
@@ -258,7 +258,7 @@ fun Modifier.liquidPress(
         val p = press.value
         if (calm || size.width <= 0f) return@graphicsLayer
         // Big panels swell by the same few pixels as a button, not by the same share.
-        val share = minOf(grow, 12.dp.toPx() / size.width)
+        val share = minOf(grow, Space.Medium.toPx() / size.width)
         // Wide while tall is short, and back: what makes it read as jelly.
         val wobble = (press.velocity / 14f).coerceIn(-1f, 1f) * share * 0.7f
         val dir = if (glass) 1f else -0.5f
@@ -279,7 +279,7 @@ fun Modifier.liquidPress(
             Brush.radialGradient(
                 listOf(Color.White.copy(alpha = 0.42f * p), Color.White.copy(alpha = 0.05f * p)),
                 center = centre,
-                radius = maxOf(size.minDimension, 56.dp.toPx()),
+                radius = maxOf(size.minDimension, Space.Ledge.toPx()),
             ),
         )
     }
@@ -365,7 +365,7 @@ enum class GlassRole(override val shape: RoundedCornerShape, override val tone: 
 fun GlassPanel(
     style: GlassStyle,
     modifier: Modifier = Modifier,
-    elevation: Dp = 10.dp,
+    elevation: Dp = Space.Compact,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     contentDescription: String? = null,
@@ -381,7 +381,7 @@ fun GlassPanel(
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = GlassPanelShape,
     tone: GlassTone = GlassTone.REGULAR,
-    elevation: Dp = 10.dp,
+    elevation: Dp = Space.Compact,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     role: Role = Role.Button,
@@ -418,8 +418,8 @@ fun GlassPanel(
     )
     // Material lifts bars and overlays a little and leaves buttons flat.
     val lift = when {
-        nested || elevation == 0.dp -> 0.dp
-        !glass -> if (elevation >= 6.dp) minOf(elevation, 6.dp) else 0.dp
+        nested || elevation == Space.None -> Space.None
+        !glass -> if (elevation >= Space.Cozy) minOf(elevation, Space.Cozy) else Space.None
         dark -> elevation
         else -> elevation * 0.8f
     }
@@ -428,7 +428,7 @@ fun GlassPanel(
     Box(
         modifier
             .graphicsLayer { alpha = dim }
-            .then(if (lift == 0.dp) Modifier else if (glass) Modifier.glassShadow(shape, shade, 6.dp + lift * 0.7f, 1.dp + lift * 0.3f) else Modifier.shadow(lift, shape, clip = false, ambientColor = shade, spotColor = shade))
+            .then(if (lift == Space.None) Modifier else if (glass) Modifier.glassShadow(shape, shade, Space.Cozy + lift * 0.7f, Space.Hairline + lift * 0.3f) else Modifier.shadow(lift, shape, clip = false, ambientColor = shade, spotColor = shade))
             .then(if (onClick != null) Modifier.liquidPress(interaction, shape) else Modifier.clip(shape))
             .then(
                 if (onClick != null) {
@@ -640,7 +640,7 @@ internal fun GlassDivider(modifier: Modifier = Modifier) {
 /** Only used where a border is wanted on a solid surface beside glass. */
 @Composable
 internal fun Modifier.hairline(shape: Shape): Modifier =
-    border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+    border(Space.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
 
 /** The [HazeState] in scope, for callers mixing the kit with [LiquidGlassSurface]. */
 @Composable
@@ -672,8 +672,8 @@ fun SpreadRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.(
 /** Two or more buttons side by side, or stacked full width once type is large. */
 @Composable
 fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
-    if (isLargeType()) Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { first(Modifier.fillMaxWidth()); second(Modifier.fillMaxWidth()) }
-    else Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { first(Modifier.weight(1f)); second(Modifier.weight(1f)) }
+    if (isLargeType()) Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Small)) { first(Modifier.fillMaxWidth()); second(Modifier.fillMaxWidth()) }
+    else Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) { first(Modifier.weight(1f)); second(Modifier.weight(1f)) }
 }
 
 /**

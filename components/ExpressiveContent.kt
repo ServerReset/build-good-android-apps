@@ -92,7 +92,7 @@ fun ShapeBadge(
     modifier: Modifier = Modifier,
     shape: RoundedPolygon = MaterialShapes.Cookie9Sided,
     tone: ShapeTone = ShapeTone.PRIMARY,
-    size: Dp = 48.dp,
+    size: Dp = Space.Broad,
     contentDescription: String? = null,
     into: RoundedPolygon = MaterialShapes.SoftBurst,
     excite: Float = 0f,
@@ -106,7 +106,7 @@ fun ShapeBadge(
 
 /** A person as initials in a shape that is theirs: the same name always gets the same shape and tone. */
 @Composable
-fun ShapeAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp) {
+fun ShapeAvatar(name: String, modifier: Modifier = Modifier, size: Dp = Space.Broad) {
     val h = abs(name.hashCode())
     val shapes = listOf(MaterialShapes.Circle, MaterialShapes.Cookie7Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Pill, MaterialShapes.Cookie4Sided)
     val (fill, ink) = toneColors(ShapeTone.entries[h % 3])
@@ -146,11 +146,11 @@ fun ExpressiveHero(
                 .clip(motif.toShape()).background(ink.copy(alpha = 0.12f)),
         )
         Box(
-            Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 44.dp).requiredSize(120.dp)
+            Modifier.align(Alignment.BottomEnd).offset(x = Space.Small, y = 44.dp).requiredSize(120.dp)
                 .graphicsLayer { rotationZ = -2f * (turn?.value ?: 0f) }
                 .clip(friend.toShape()).background(ink.copy(alpha = 0.10f)),
         ) }
-        Column(Modifier.padding(28.dp).fillMaxWidth(0.88f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(Space.Deep).fillMaxWidth(0.88f), verticalArrangement = Arrangement.spacedBy(Space.Cozy)) {
             Text(eyebrow, style = MaterialTheme.typography.labelLarge, color = ink.copy(alpha = 0.86f))
             // A word is never broken in two: if the longest does not fit, all the letters shrink until it does.
             val big = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold)
@@ -164,7 +164,7 @@ fun ExpressiveHero(
                 Text(headline, Modifier.semantics { heading() }, style = big.copy(fontSize = big.fontSize * fit, lineHeight = big.lineHeight * fit), color = ink)
             }
             if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyLarge, color = ink.copy(alpha = 0.86f))
-            if (action != null) Box(Modifier.padding(top = 12.dp)) { action() }
+            if (action != null) Box(Modifier.padding(top = Space.Medium)) { action() }
         }
     }
 }
@@ -194,9 +194,9 @@ private val RowShapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clove
 @Composable
 fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: String? = null) {
     val c = MaterialTheme.colorScheme
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug)) {
         if (title != null) {
-            Text(title, Modifier.padding(start = 16.dp, bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.onSurface)
+            Text(title, Modifier.padding(start = Space.Roomy, bottom = Space.Small).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.onSurface)
         }
         rows.forEachIndexed { i, row ->
             val interaction = remember { MutableInteractionSource() }
@@ -207,7 +207,7 @@ fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: 
             val bottom by animateDpAsState(if (pressed) 38.dp else b.dp, motion(Feel.EXPRESSIVE), label = "rowBottom")
             // A held row (or a switched-on one) wakes its badge up.
             val excite by animateFloatAsState(if (pressed) 1f else if (row.checked == true) 0.6f else 0f, motion(Feel.EXPRESSIVE), label = "rowExcite")
-            val shape = RoundedCornerShape(top.coerceAtLeast(0.dp), top.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp), bottom.coerceAtLeast(0.dp))
+            val shape = RoundedCornerShape(top.coerceAtLeast(Space.None), top.coerceAtLeast(Space.None), bottom.coerceAtLeast(Space.None), bottom.coerceAtLeast(Space.None))
             val tap = when {
                 row.checked != null && row.onCheckedChange != null ->
                     Modifier.toggleable(row.checked, interaction, null, true, Role.Switch, row.onCheckedChange)
@@ -216,10 +216,10 @@ fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: 
             }
             Row(
                 Modifier.fillMaxWidth().clip(shape).background(if (pressed) c.surfaceContainerHighest else c.surfaceContainer)
-                    .then(tap).focusRing(focused, shape).heightIn(min = 76.dp).padding(horizontal = 18.dp, vertical = 14.dp),
+                    .then(tap).focusRing(focused, shape).heightIn(min = 76.dp).padding(horizontal = 18.dp, vertical = Space.Trim),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (row.icon != null) { ShapeBadge(row.icon, shape = RowShapes[i % RowShapes.size], tone = row.tone, size = 46.dp, excite = excite); Spacer(Modifier.width(if (isLargeType()) 12.dp else 16.dp)) }
+                if (row.icon != null) { ShapeBadge(row.icon, shape = RowShapes[i % RowShapes.size], tone = row.tone, size = 46.dp, excite = excite); Spacer(Modifier.width(if (isLargeType()) Space.Medium else Space.Roomy)) }
                 SpreadRow(Modifier.weight(1f)) {
                 Column {
                     Text(row.title, style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto))
@@ -228,8 +228,8 @@ fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: 
                 if (row.value != null) Text(row.value, style = MaterialTheme.typography.labelLarge, color = c.primary)
                 }
                 when {
-                    row.checked != null -> SwitchFace(row.checked, Modifier.padding(start = 12.dp))
-                    row.onClick != null && row.value == null -> Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.padding(start = 8.dp), tint = c.onSurfaceVariant)
+                    row.checked != null -> SwitchFace(row.checked, Modifier.padding(start = Space.Medium))
+                    row.onClick != null && row.value == null -> Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.padding(start = Space.Small), tint = c.onSurfaceVariant)
                 }
             }
         }
@@ -255,16 +255,16 @@ fun ShapeStat(
             val big = 150.dp.toPx(); val outline = motif.createOutline(Size(big, big), layoutDirection, this)
             onDrawBehind { withTransform({ translate(size.width - big * 0.62f, -big * 0.34f); rotate(14f, Offset(big / 2, big / 2)) }) { drawOutline(outline, ink.copy(alpha = 0.10f)) } }
         }.padding(18.dp).semantics(mergeDescendants = true) { },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.Snug),
     ) {
-        if (icon != null) ShapeBadge(icon, Modifier.padding(bottom = 6.dp), if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided, if (tone == ShapeTone.NEUTRAL) ShapeTone.PRIMARY else ShapeTone.NEUTRAL, 52.dp)
+        if (icon != null) ShapeBadge(icon, Modifier.padding(bottom = Space.Cozy), if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided, if (tone == ShapeTone.NEUTRAL) ShapeTone.PRIMARY else ShapeTone.NEUTRAL, 52.dp)
         Text(value, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = ink, maxLines = 1,
             // A number is never cut: it shrinks to fit instead.
             autoSize = TextAutoSize.StepBased(16.sp, MaterialTheme.typography.displaySmall.fontSize, 1.sp))
         Text(label, style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = 0.84f))
         if (change != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(painterResource(if (good) R.drawable.ic_north_east else R.drawable.ic_south_east), if (good) "Better" else "Worse", Modifier.size(16.dp), tint = ink)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Snug)) {
+                Icon(painterResource(if (good) R.drawable.ic_north_east else R.drawable.ic_south_east), if (good) "Better" else "Worse", Modifier.size(Space.Roomy), tint = ink)
                 Text(change, style = MaterialTheme.typography.labelLarge, color = ink)
             }
         }
@@ -280,7 +280,7 @@ fun ExpressiveEmpty(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().padding(Space.Loose), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Small)) {
         val calm = LocalReduceMotion.current
         val breathe = if (calm) null else rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(Timing.WAVE, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "emptyBreathe")
         val t = breathe?.value ?: 0f
@@ -288,18 +288,18 @@ fun ExpressiveEmpty(
         // Little company while there is nothing else: three shapes going round.
         val round = if (calm) null else rememberInfiniteTransition(label = "orbit").animateFloat(0f, 360f, infiniteRepeatable(tween(Timing.SPIN_SLOW, easing = LinearEasing)), label = "orbitAt")
         val bits = listOf(MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Heart).map { it.toShape() }
-        Box(Modifier.padding(bottom = 8.dp).drawBehind {
+        Box(Modifier.padding(bottom = Space.Small).drawBehind {
             bits.forEachIndexed { i, s ->
                 val g = Math.toRadians(((round?.value ?: 0f) + 25f + 120f * i).toDouble()); val d = (34 - 6 * i).dp.toPx(); val far = 94.dp.toPx()
                 val at = center + Offset((kotlin.math.cos(g) * far).toFloat(), (kotlin.math.sin(g) * far * 0.72f).toFloat())
                 withTransform({ translate(at.x - d / 2, at.y - d / 2) }) { drawOutline(s.createOutline(Size(d, d), layoutDirection, this), listOf(moon.tertiary, moon.primary, moon.secondary)[i]) }
             }
-        }.padding(vertical = 10.dp).size(136.dp).clip(MorphShape(rememberMorph(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided), t, 40f * t)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        }.padding(vertical = Space.Compact).size(136.dp).clip(MorphShape(rememberMorph(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided), t, 40f * t)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), null, Modifier.size(60.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(text, Modifier.widthIn(max = 360.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (action != null) Box(Modifier.padding(top = 12.dp)) { action() }
+        if (action != null) Box(Modifier.padding(top = Space.Medium)) { action() }
     }
 }
 
@@ -325,7 +325,7 @@ fun ShapeGoal(
             .drawBehind {
                 val phase = wave?.value ?: 0f
                 val top = this.size.height * (1f - level)
-                val amp = if (level <= 0.01f || level >= 0.99f) 0f else 4.dp.toPx()
+                val amp = if (level <= 0.01f || level >= 0.99f) 0f else Space.Snug.toPx()
                 val p = Path().apply {
                     moveTo(0f, this@drawBehind.size.height)
                     var x = 0f
@@ -342,7 +342,7 @@ fun ShapeGoal(
     ) {
         // The label sits on its own disc: it must read over both the water and the air.
         Column(
-            Modifier.clip(GlassPill).background(c.surface.copy(alpha = 0.92f)).padding(horizontal = 14.dp, vertical = 6.dp).clearAndSetSemantics { },
+            Modifier.clip(GlassPill).background(c.surface.copy(alpha = 0.92f)).padding(horizontal = Space.Trim, vertical = Space.Cozy).clearAndSetSemantics { },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("${(f * 100).roundToInt()}%", style = MaterialTheme.typography.titleLarge, color = c.onSurface)
@@ -393,7 +393,7 @@ fun FlipCard(
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides if (showBack) c.onTertiaryContainer else c.onPrimaryContainer) {
-            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }.padding(24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.graphicsLayer { if (showBack) rotationY = 180f }.padding(Space.Loose), contentAlignment = Alignment.Center) {
                 if (showBack) back() else front()
             }
         }
@@ -415,7 +415,7 @@ fun AchievementBadge(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ShapeBadge(if (unlocked) icon else R.drawable.ic_lock, Modifier.popIn(unlocked), shape = shape, tone = if (unlocked) ShapeTone.TERTIARY else ShapeTone.NEUTRAL, size = 84.dp)
-        Text(title, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge, color = if (unlocked) c.onSurface else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.padding(top = Space.Small), style = MaterialTheme.typography.labelLarge, color = if (unlocked) c.onSurface else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -444,18 +444,18 @@ fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Sheet)).background(c.tertiaryContainer).padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Roomy),
     ) {
         ShapeBadge(R.drawable.ic_local_fire_department, Modifier.wiggle(), shape = MaterialShapes.VerySunny, tone = ShapeTone.VIVID, size = 72.dp)
         Column(Modifier.weight(1f)) {
             Text(if (days == 1) "1 day streak" else "$days day streak", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = c.onTertiaryContainer)
             Row(
-                Modifier.padding(top = 8.dp).semantics(mergeDescendants = true) { contentDescription = "${week.count { it }} of ${week.size} days this week" },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Modifier.padding(top = Space.Small).semantics(mergeDescendants = true) { contentDescription = "${week.count { it }} of ${week.size} days this week" },
+                horizontalArrangement = Arrangement.spacedBy(Space.Cozy),
             ) {
                 week.forEach { done ->
                     Box(Modifier.size(26.dp).clip(if (done) MaterialShapes.Cookie7Sided.toShape() else CircleShape).background(if (done) c.tertiary else c.onTertiaryContainer.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                        if (done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = c.onTertiary)
+                        if (done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(Space.Roomy), tint = c.onTertiary)
                     }
                 }
             }
@@ -465,11 +465,11 @@ fun StreakCard(days: Int, week: List<Boolean>, modifier: Modifier = Modifier) {
 
 /** A small golden crown with a jewel on each point. */
 @Composable
-private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = 2.dp).size(44.dp, 30.dp)) {
+private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(bottom = Space.Tiny).size(44.dp, 30.dp)) {
     val w = size.width; val h = size.height; val r = 3.dp.toPx()
     val p = Path().apply { moveTo(w * 0.14f, h * 0.92f); lineTo(r, h * 0.3f); lineTo(w * 0.29f, h * 0.55f); lineTo(w / 2, r * 1.4f); lineTo(w * 0.71f, h * 0.55f); lineTo(w - r, h * 0.3f); lineTo(w * 0.86f, h * 0.92f); close() }
     val gold = Brush.verticalGradient(Art.Gold)
-    drawPath(p, gold); drawPath(p, gold, style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+    drawPath(p, gold); drawPath(p, gold, style = Stroke(Space.Snug.toPx(), join = StrokeJoin.Round))
     listOf(Offset(r, h * 0.3f), Offset(w / 2, r * 1.4f), Offset(w - r, h * 0.3f)).forEach { drawCircle(Art.Ray, r, it) }
 }
 
@@ -477,18 +477,18 @@ private fun Crown(modifier: Modifier = Modifier) = Canvas(modifier.padding(botto
 @Composable
 fun Podium(names: List<String>, scores: List<String>, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Cozy), verticalAlignment = Alignment.Bottom) {
         listOf(1, 0, 2).forEach { i ->
             val name = names.getOrNull(i)
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (name != null) {
                     if (i == 0) Crown(Modifier.popIn(delayMillis = 420L).wiggle())
                     ShapeAvatar(name, Modifier.popIn(delayMillis = 120L * (2 - i)), size = if (i == 0) 84.dp else 60.dp)
-                    Text(name, Modifier.padding(top = 6.dp).clearAndSetSemantics { }, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(name, Modifier.padding(top = Space.Cozy).clearAndSetSemantics { }, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(scores.getOrElse(i) { "" }, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
                     Box(
-                        Modifier.padding(top = 8.dp).fillMaxWidth().height(listOf(112, 78, 54)[i].dp)
-                            .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomStart = 12.dp, bottomEnd = 12.dp))
+                        Modifier.padding(top = Space.Small).fillMaxWidth().height(listOf(112, 78, 54)[i].dp)
+                            .clip(RoundedCornerShape(topStart = Space.Airy, topEnd = Space.Airy, bottomStart = Space.Medium, bottomEnd = Space.Medium))
                             .background(if (i == 0) c.primary else c.secondaryContainer)
                             // The winner's step has rays, as if a light stood behind it.
                             .drawBehind { if (i == 0) repeat(9) { k -> val g = PI.toFloat() * (1.04f + 0.115f * k); drawPath(Path().apply { moveTo(center.x, size.height); val far = size.height * 1.6f; lineTo(center.x + cos(g) * far, size.height + sin(g) * far); lineTo(center.x + cos(g + 0.14f) * far, size.height + sin(g + 0.14f) * far); close() }, c.onPrimary.copy(alpha = 0.13f)) } },
@@ -508,7 +508,7 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
     var before by remember { mutableStateOf(picked) }
     LaunchedEffect(picked) { if (picked != before && picked == correct) burst.fire(); before = picked }
     Box(modifier) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainer).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(StudioShape.Huge)).background(c.surfaceContainer).padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
         Text(question, style = MaterialTheme.typography.titleLarge)
         answers.forEachIndexed { i, a ->
             val right = picked != null && i == correct
@@ -526,7 +526,7 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
                     .fillMaxWidth().heightIn(min = 60.dp).liquidPress(interaction, GlassPill).background(fill)
                     .selectable(picked == i, interaction, null, enabled = picked == null, role = Role.RadioButton) { onPick(i) }
                     .semantics { if (right) stateDescription = "Correct answer" else if (wrong) stateDescription = "Your answer, wrong" }
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = Space.Compact),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // A letter in a shape, which bursts into a tick or a cross when the answer is known.
@@ -539,7 +539,7 @@ fun QuizCard(question: String, answers: List<String>, correct: Int, picked: Int?
                     if (right || wrong) Icon(painterResource(if (right) R.drawable.ic_check else R.drawable.ic_close), null, Modifier.size(22.dp), tint = fill)
                     else CappedType(1.2f) { Text(('A' + i % 26).toString(), Modifier.clearAndSetSemantics { }, color = c.onPrimaryContainer, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold) }
                 }
-                Text(a, Modifier.weight(1f).padding(start = 14.dp, end = 10.dp), color = ink, style = MaterialTheme.typography.bodyLarge)
+                Text(a, Modifier.weight(1f).padding(start = Space.Trim, end = Space.Compact), color = ink, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

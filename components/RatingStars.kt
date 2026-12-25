@@ -34,7 +34,7 @@ fun RatingStars(
                 Icon(
                     painterResource(R.drawable.ic_star),
                     contentDescription = "Rate ${index + 1} of $stars",
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(Space.Deep),
                     tint = if (index < rating) colors.primary else colors.outlineVariant,
                 )
             }

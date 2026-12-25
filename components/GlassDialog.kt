@@ -109,7 +109,7 @@ fun GlassAlertDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        val shellModifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 640.dp).fillMaxWidth()
+        val shellModifier = Modifier.padding(horizontal = Space.Roomy).widthIn(max = 640.dp).fillMaxWidth()
         // Material always (owner direction): liquid glass touches only the FAB.
         androidx.compose.material3.Surface(
             shape = MaterialTheme.shapes.extraLarge,
@@ -136,11 +136,11 @@ private fun DialogCardContent(
                 else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>(),
             )
             .heightIn(max = screenHDp * 0.9f)
-            .padding(24.dp),
+            .padding(Space.Loose),
     ) {
         if (icon != null) {
             icon()
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Space.Roomy))
         }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(
@@ -150,15 +150,15 @@ private fun DialogCardContent(
             )
             titleTrailing?.invoke()
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         Column(
             // fill = false: wrap the body while it fits, take only the leftover (and scroll) once capped.
             Modifier.weight(1f, fill = false).verticalScroll(bodyScroll).dialogScrollbar(bodyScroll),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.Medium),
             content = text,
         )
-        Spacer(Modifier.height(16.dp))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), content = buttons)
+        Spacer(Modifier.height(Space.Roomy))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Snug), content = buttons)
     }
 }
 
@@ -172,8 +172,8 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
         if (max <= 0) return@drawWithContent
         val trackH = size.height
         val contentH = trackH + max
-        val w = 4.dp.toPx()
-        val thumbH = (trackH * (trackH / contentH)).coerceIn(24.dp.toPx().coerceAtMost(trackH), trackH)
+        val w = Space.Snug.toPx()
+        val thumbH = (trackH * (trackH / contentH)).coerceIn(Space.Loose.toPx().coerceAtMost(trackH), trackH)
         val y = (trackH - thumbH) * (state.value.toFloat() / max).coerceIn(0f, 1f)
         drawRoundRect(
             color = thumb,
@@ -201,7 +201,7 @@ fun GlassSheetShell(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(
-        topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp,
+        topStart = Space.Deep, topEnd = Space.Deep, bottomStart = Space.None, bottomEnd = Space.None,
     )
     // Material always (owner direction): liquid glass touches only the FAB.
     // hazeState parameter retained for call-site compatibility; unused.
@@ -294,7 +294,7 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                 },
         )
         Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(), contentAlignment = Alignment.Center) {
-            val shellModifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 640.dp).fillMaxWidth()
+            val shellModifier = Modifier.padding(horizontal = Space.Roomy).widthIn(max = 640.dp).fillMaxWidth()
                 .focusRequester(cardFocus)
                 .focusable()
                 // Rises from below the screen (BLOO pop).

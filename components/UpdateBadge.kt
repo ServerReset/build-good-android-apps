@@ -36,24 +36,24 @@ fun UpdateBadged(
     val dot: @Composable () -> Unit = {
         Box(
             Modifier
-                .size(12.dp)
+                .size(Space.Medium)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
-                .border(2.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                .border(Space.Tiny, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
         )
     }
     Box(modifier) {
         content()
         if (LocalReduceMotion.current) {
             if (visible) {
-                Box(Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp)) { dot() }
+                Box(Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = Space.Cozy)) { dot() }
             }
         } else {
             AnimatedVisibility(
                 visible = visible,
                 enter = scaleIn(motion(Feel.STANDARD)) + fadeIn(),
                 exit = scaleOut() + fadeOut(),
-                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp),
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = Space.Cozy),
             ) {
                 dot()
             }

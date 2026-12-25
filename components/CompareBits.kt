@@ -28,14 +28,14 @@ fun ComparisonTable(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.padding(Space.Medium)) {
             Row(Modifier.fillMaxWidth()) {
                 Text("Feature", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 plans.forEach { p -> Text(p, modifier = Modifier.width(72.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold) }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Space.Small))
             rows.forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(vertical = Space.Snug), verticalAlignment = Alignment.CenterVertically) {
                     Text(row.label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     row.values.forEach { v -> Text(if (v) "✓" else "—", modifier = Modifier.width(72.dp), color = if (v) colors.primary else colors.onSurfaceVariant) }
                 }
@@ -70,7 +70,7 @@ fun ReactionRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         reactions.forEach { r ->
             val selected = myReaction == r.emoji
             Surface(shape = MaterialTheme.shapes.small, color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh) {
