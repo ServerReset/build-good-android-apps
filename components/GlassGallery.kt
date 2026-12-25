@@ -205,7 +205,7 @@ private fun DemoOverlays(d: DemoState) {
             GlassPanel(Modifier.fillMaxWidth(), tone = GlassTone.THICK) {
                 Column(Modifier.padding(8.dp).fillMaxWidth()) {
                     if (hits.isEmpty()) Text("No matches for “${d.query}”", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
-                    hits.forEach { Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassPill).clickable(role = Role.Button) { d.search = false }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp)); Text(it, Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge) } }
+                    hits.forEachIndexed { i, it -> Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassPill).clickable(role = Role.Button) { d.search = false }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) { ShapeBadge(R.drawable.ic_history, tone = ShapeTone.entries[i % 3], size = 38.dp); Text(it, Modifier.padding(start = 14.dp), style = MaterialTheme.typography.bodyLarge) } }
                 }
             }
         }

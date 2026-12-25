@@ -143,7 +143,9 @@ fun GlassTabBar(
                                 .semantics { contentDescription = "${d.label}, show all tabs" }
                                 .graphicsLayer { alpha = ((fold - 0.5f) * 2f).coerceIn(0f, 1f) },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(painterResource(d.icon), null, Modifier.size(26.dp), tint = c.primary) }
+                        ) {
+                            Box(Modifier.size(48.dp).background(if (glass) c.primaryContainer else c.primary, GlassPill), contentAlignment = Alignment.Center) { Icon(painterResource(d.icon), null, Modifier.size(26.dp), tint = if (glass) c.onPrimaryContainer else c.onPrimary) }
+                        }
                     }
                 }
             }
@@ -210,7 +212,8 @@ fun GlassTopBar(
     Row(
         modifier
             .fillMaxWidth()
-            .drawBehind { drawRect(Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.86f * veil), c.surface.copy(alpha = 0.55f * veil), c.surface.copy(alpha = 0f)))) }
+            // Solid behind the words, then gone: a title must win over whatever scrolls under it.
+            .drawBehind { val foot = size.height + 18.dp.toPx(); drawRect(Brush.verticalGradient(0f to c.surface.copy(alpha = 0.97f * veil), 0.72f to c.surface.copy(alpha = 0.94f * veil), 1f to c.surface.copy(alpha = 0f), endY = foot), size = Size(size.width, foot)) }
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = GlassMetrics.Edge, vertical = 8.dp)
             .heightIn(min = GlassMetrics.Control),
@@ -381,7 +384,7 @@ fun GlassFabMenu(
                 enter = fadeIn(tween(120, wait)) + scaleIn(tween(260, wait, EaseOutBack), 0.6f, TransformOrigin(1f, 1f)),
                 exit = fadeOut(tween(90, wait)) + scaleOut(tween(120, wait), 0.7f, TransformOrigin(1f, 1f)),
             ) {
-                GlassButton(a.label, { onExpandedChange(false); a.onClick() }, icon = a.icon, enabled = a.enabled)
+                GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
             }
         }
         GlassPanel(

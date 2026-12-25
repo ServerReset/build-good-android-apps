@@ -194,7 +194,7 @@ fun ExpressiveGroup(rows: List<GroupRow>, modifier: Modifier = Modifier, title: 
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (title != null) {
-            Text(title, Modifier.padding(start = 16.dp, bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = c.primary)
+            Text(title, Modifier.padding(start = 16.dp, bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = c.onSurface)
         }
         rows.forEachIndexed { i, row ->
             val interaction = remember { MutableInteractionSource() }

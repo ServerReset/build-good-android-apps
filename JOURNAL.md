@@ -10,6 +10,8 @@ Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
 - **"Unlock" broke into "Unloc / k" at large type:** automatic text sizing checks height and overflow, not broken words. **Rule:** for display text, measure the longest word and shrink until it fits.
 
+- **Only the first screenful had ever been rendered:** scrolled down, page titles were unreadable over the content passing under them, and a short sheet was half empty glass. **Rule:** take pictures of every page scrolled and every overlay open, not just the opening view.
+
 ## 2026-12-25 — Glass kit from BLOO, checked by rendering everything
 
 - **Starter could not launch:** the manifest said `.MainActivity`, but the namespace is `com.lordreset.fnb58.core`, so it named a class that does not exist. The build passed; lint caught it. Rule: use the full class name when namespace and package differ, and keep a test that launches from the icon.

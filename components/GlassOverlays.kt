@@ -158,8 +158,10 @@ fun GlassMenu(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (item.icon != null) {
-                        Icon(painterResource(item.icon), null, Modifier.size(22.dp), tint = ink)
-                        Spacer(Modifier.width(14.dp))
+                        // The badge bursts under the finger.
+                        val stir by animateFloatAsState(if (pressed) 1f else 0f, liquidSpring(0.45f, 420f), label = "menuStir")
+                        ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 36.dp, excite = stir)
+                        Spacer(Modifier.width(12.dp))
                     }
                     Text(item.label, Modifier.weight(1f), color = ink, style = MaterialTheme.typography.bodyLarge)
                     if (item.shortcut != null) {
@@ -228,17 +230,24 @@ fun GlassSheet(
         val height = rememberDragSpring(detents.minOf { it.fraction })
         val settle = liquidSpring<Float>(0.78f, 380f)
         var windowPx by remember { mutableFloatStateOf(1f) }
+        var stops by remember { mutableStateOf(detents) }
         val drag = rememberDraggableState { d -> height.dragBy(-d / windowPx, 0.05f, 0.95f) }
         fun move(to: SheetDetent?) { if (to == null) onDismiss() else height.settle(to.fraction, settle) }
         // The drag lives on the still window, not on the sheet: a node that moves
         // under the finger reads each step as zero and lags or jitters.
         BoxWithConstraints(
             Modifier.matchParentSize().onSizeChanged { windowPx = it.height.toFloat().coerceAtLeast(1f) }
-                .draggable(drag, Orientation.Vertical, onDragStopped = { v -> move(settleDetent(height.value, -v / windowPx, detents)) }),
+                .draggable(drag, Orientation.Vertical, onDragStopped = { v -> move(settleDetent(height.value, -v / windowPx, stops)) }),
             contentAlignment = Alignment.BottomCenter,
         ) {
             GlassScrim(progress, onDismiss = onDismiss)
-            val full by remember { derivedStateOf { ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
+            // A sheet with little in it is only as tall as that: no empty glass below, and nowhere further up to go.
+            var natural by remember { mutableIntStateOf(0) }
+            val low = detents.minOf { it.fraction }
+            val snug = with(LocalDensity.current) { (natural.toDp() + 76.dp) / maxHeight }.takeIf { natural > 0 && it < low }
+            SideEffect { stops = if (snug != null) listOf(detents.minBy { it.fraction }) else detents }
+            fun shown(h: Float) = if (snug == null) h else if (h <= low) (snug + h - low).coerceAtLeast(0.02f) else snug + (h - low) * 0.12f
+            val full by remember(snug == null) { derivedStateOf { if (snug != null) 0f else ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
             GlassPanel(
                 Modifier
                     .padding(horizontal = 10.dp * (1f - full))
@@ -246,7 +255,7 @@ fun GlassSheet(
                     .padding(bottom = 10.dp * (1f - full))
                     .widthIn(max = 640.dp)
                     .fillMaxWidth()
-                    .height(maxHeight * height.value)
+                    .height(maxHeight * shown(height.value))
                     .graphicsLayer { translationY = (1f - progress.value) * size.height * 1.1f }
                     // Taps on the sheet's own empty space must not reach the scrim.
                     .pointerInput(Unit) { detectTapGestures { } }
@@ -265,7 +274,7 @@ fun GlassSheet(
                             Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .clickable(remember { MutableInteractionSource() }, null, onClickLabel = "Resize") {
-                                    val s = detents.sortedBy { it.fraction }
+                                    val s = stops.sortedBy { it.fraction }
                                     move(s.firstOrNull { it.fraction > height.value + 0.02f } ?: s.first())
                                 }
                                 .semantics { contentDescription = "Sheet handle" }
@@ -278,7 +287,7 @@ fun GlassSheet(
                         }
                     }
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                        Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).onSizeChanged { natural = it.height }
                             .padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 32.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         content = content,
@@ -319,16 +328,14 @@ fun GlassActionSheet(
                         if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
                     }
                     items.forEach { item ->
-                        GlassDivider(Modifier.fillMaxWidth().height(1.dp))
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            Modifier.padding(horizontal = 10.dp).fillMaxWidth().heightIn(min = 60.dp).clip(GlassPill)
                                 .clickable(enabled = item.enabled, role = Role.Button) { onDismiss(); item.onClick() }
-                                .padding(horizontal = 20.dp),
-                            horizontalArrangement = Arrangement.Center,
+                                .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val ink = (if (item.destructive) c.error else c.primary).copy(alpha = if (item.enabled) 1f else 0.38f)
-                            if (item.icon != null) { Icon(painterResource(item.icon), null, Modifier.size(22.dp), tint = ink); Spacer(Modifier.width(10.dp)) }
+                            val ink = (if (item.destructive) c.error else c.onSurface).copy(alpha = if (item.enabled) 1f else 0.38f)
+                            if (item.icon != null) { ShapeBadge(item.icon, Modifier.graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }, tone = if (item.destructive) ShapeTone.ERROR else ShapeTone.PRIMARY, size = 44.dp); Spacer(Modifier.width(16.dp)) }
                             Text(item.label, color = ink, style = MaterialTheme.typography.titleMedium)
                         }
                     }
@@ -420,7 +427,7 @@ fun GlassBanner(
             GlassPanelShape, GlassTone.THICK, 14.dp,
         ) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ShapeBadge(icon, size = 46.dp)
+                ShapeBadge(icon, Modifier.wiggle(), tone = ShapeTone.VIVID, size = 46.dp)
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -469,9 +476,9 @@ fun GlassUndoBar(
                 }
                 Text(message, Modifier.padding(horizontal = 12.dp).weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(
-                    Modifier.heightIn(min = 52.dp).clip(GlassPill).clickable(role = Role.Button, onClick = onUndo).padding(horizontal = 16.dp),
+                    Modifier.padding(vertical = 6.dp).heightIn(min = 48.dp).clip(GlassPill).background(c.primary).clickable(role = Role.Button, onClick = onUndo).padding(horizontal = 20.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("Undo", style = MaterialTheme.typography.labelLarge, color = c.primary) }
+                ) { Text("Undo", style = MaterialTheme.typography.labelLarge, color = c.onPrimary) }
             }
         }
     }

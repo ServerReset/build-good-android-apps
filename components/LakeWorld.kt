@@ -54,7 +54,7 @@ enum class LakeHour(internal val hues: Triple<Float, Float, Float>) {
     DUSK(Triple(32f, 355f, 295f)),
     NIGHT(Triple(295f, 330f, 190f)),
     DAWN(Triple(358f, 40f, 280f)),
-    NOON(Triple(158f, 115f, 238f)),
+    NOON(Triple(158f, 192f, 238f)),
     BLUE(Triple(264f, 225f, 345f)),
 }
 

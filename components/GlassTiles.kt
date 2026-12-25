@@ -190,7 +190,9 @@ fun GlassMiniPlayer(
             GlassClusterItem(GlassAction(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow, if (playing) "Pause" else "Play", onClick = onPlayPause))
             GlassClusterItem(GlassAction(R.drawable.ic_skip_next, "Next", onClick = onNext))
         }
-        Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 30.dp).fillMaxWidth().height(2.dp).drawBehind {
+        // The song's progress sits inside the pill, clear of its curved ends.
+        Box(Modifier.align(Alignment.BottomCenter).padding(start = 68.dp, end = 34.dp, bottom = 5.dp).fillMaxWidth().height(3.dp).drawBehind {
+            drawRoundRect(c.onSurface.copy(alpha = 0.14f), cornerRadius = CornerRadius(size.height))
             drawRoundRect(c.primary, size = Size(size.width * fraction.coerceIn(0f, 1f), size.height), cornerRadius = CornerRadius(size.height))
         })
     }

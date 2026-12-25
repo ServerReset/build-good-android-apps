@@ -175,7 +175,7 @@ class GlassUiTest {
     }
 
     @Test fun sheetFollowsTheFinger() {
-        host { GlassSheet(true, {}, "Trip") { Text("Platform 4") } }
+        host { GlassSheet(true, {}, "Trip") { Text("Platform 4"); Box(Modifier.size(100.dp, 1200.dp)) } }
         rule.waitForIdle()
         val top = { rule.onNodeWithText("Trip").fetchSemanticsNode().boundsInRoot.top }
         val was = top()
@@ -330,8 +330,8 @@ class GlassUiTest {
         val items = listOf(GlassMenuItem("Edit", R.drawable.ic_edit, "Ctrl+E") {}, GlassMenuItem("Show grid", R.drawable.ic_grid_view, checked = true, dividerAfter = true) {}, GlassMenuItem("Delete", R.drawable.ic_delete, destructive = true) {})
         var dark by mutableStateOf(false)
         rule.setContent {
-            TestTheme(dark = dark) {
-                GlassHost(content = {
+            TestTheme(dark = dark) { LakeTheme(LakeHour.DAWN) {
+                GlassHost(backdrop = { LakeScene(LakeHour.DAWN) }, content = {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         GlassMenu(which == "menu", { }, items) { GlassButton("Open menu", {}) }
                         GlassPopover(which == "popover", { }, "What is this?", content = { Text("A bubble of glass that grows out of whatever you tapped.") }) { GlassButton("Open popover", {}) }
@@ -344,7 +344,7 @@ class GlassUiTest {
                     GlassUndoBar(which == "undo", "Photo deleted", {}, {})
                     GlassTour(listOf(TourStop(Rect(40f, 40f, 260f, 136f), "Start here", "This button opens the menu.")), if (which == "tour") 0 else -1, {}, {})
                 })
-            }
+            } }
         }
         for (d in listOf(false, true)) for (w in listOf("menu", "popover", "fab", "alert", "actions", "undo", "tour")) {
             rule.runOnIdle { dark = d; which = w }; rule.waitForIdle(); rule.mainClock.advanceTimeBy(1200)
@@ -517,6 +517,22 @@ class GlassUiTest {
         rule.onNodeWithTag("range").performTouchInput { swipe(Offset(width * 0.6f, height - 24f), Offset(width * 0.8f, height - 24f), 300) }
         rule.runOnIdle { assertEquals(60f, r.start, 0.5f); assertTrue("end went to ${r.endInclusive}", r.endInclusive in 215f..265f); r = 30f..90f }
         rule.onNodeWithText("30 to 90").assertExists()
+    }
+
+    @Test fun aShortSheetHasNoEmptyGlass() {
+        rule.setContent { TestTheme(still = true) { GlassHost { GlassSheet(true, {}, "Trip") { Box(Modifier.size(100.dp, 60.dp).testTag("body")) } } } }
+        rule.waitForIdle()
+        val left = rule.onRoot().fetchSemanticsNode().boundsInRoot.bottom - rule.onNodeWithTag("body").fetchSemanticsNode().boundsInRoot.bottom
+        assertTrue("$left px below the content", left < with(rule.density) { 60.dp.toPx() })
+    }
+
+    @Test fun aShortSheetFollowsTheFingerDown() {
+        rule.setContent { TestTheme(still = true) { GlassHost { GlassSheet(true, {}, "Trip") { Box(Modifier.size(100.dp, 200.dp)) } } } }
+        fun top() = rule.onNodeWithText("Trip").fetchSemanticsNode().boundsInRoot.top
+        rule.waitForIdle(); val before = top()
+        rule.onNodeWithText("Trip").performTouchInput { down(center); repeat(10) { moveBy(Offset(0f, 12f)) } }
+        rule.waitForIdle()
+        assertTrue("moved ${top() - before}", top() - before in 80f..121f)
     }
 
     @Test fun livelyMoments() {

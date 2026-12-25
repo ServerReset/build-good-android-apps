@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -127,6 +128,17 @@ class GlassScreensTest(private val demo: GlassDemo) {
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun phoneFlat() = show("phone-flat", glass = false)
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun smallBigType() = show("small-big-type", font = 2f)
     @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun phoneRtl() = show("phone-rtl", rtl = true)
+    /** The rest of each page, a screenful at a time. */
+    private fun scrolled(name: String, dark: Boolean) {
+        show("$name-0", dark)
+        repeat(3) { i ->
+            rule.onRoot().performTouchInput { swipe(Offset(width * 0.03f, height * 0.72f), Offset(width * 0.03f, height * 0.18f), 700) }
+            rule.mainClock.advanceTimeBy(1600)
+            rule.onRoot().shoot("screens/${demo.name.lowercase()}-$name-${i + 1}")
+        }
+    }
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun phoneScrolledLight() = scrolled("scroll-light", false)
+    @Test @Config(qualifiers = "w411dp-h891dp-xhdpi") fun phoneScrolledDark() = scrolled("scroll-dark", true)
     @Test @Config(qualifiers = "w800dp-h1280dp-hdpi") fun tablet() = show("tablet")
     @Test @Config(qualifiers = "w1280dp-h800dp-hdpi") fun desktop() = show("desktop", dark = true)
 }
