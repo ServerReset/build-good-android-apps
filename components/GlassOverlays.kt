@@ -79,14 +79,10 @@ private fun GlassAnchored(expanded: Boolean, onDismiss: () -> Unit, modifier: Mo
 
 /** A menu that pours out of whatever opened it. */
 @Composable
-fun GlassMenu(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    items: List<GlassMenuItem>,
-    modifier: Modifier = Modifier,
-    title: String? = null,
-    anchor: @Composable () -> Unit,
-) = GlassAnchored(expanded, onDismiss, modifier, title ?: "Menu", popup = {
+fun GlassMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<GlassMenuItem>, modifier: Modifier = Modifier, title: String? = null, anchor: @Composable () -> Unit) = GlassMenuBackend(expanded, onDismiss, items, modifier, title, anchor)
+
+@Composable
+private fun GlassMenuBackend(expanded: Boolean, onDismiss: () -> Unit, items: List<GlassMenuItem>, modifier: Modifier, title: String?, anchor: @Composable () -> Unit) = GlassAnchored(expanded, onDismiss, modifier, title ?: "Menu", popup = {
     val c = MaterialTheme.colorScheme
     GlassPanel(style = GlassRole.POPOVER, modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp, max = 320.dp), elevation = Space.Roomy) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(Space.Small)) {
@@ -134,14 +130,10 @@ fun GlassMenu(
 
 /** Any content in a glass bubble grown from its anchor. */
 @Composable
-fun GlassPopover(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-    anchor: @Composable () -> Unit,
-) = GlassAnchored(expanded, onDismiss, modifier, title, popup = {
+fun GlassPopover(expanded: Boolean, onDismiss: () -> Unit, title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit, anchor: @Composable () -> Unit) = GlassPopoverBackend(expanded, onDismiss, title, modifier, content, anchor)
+
+@Composable
+private fun GlassPopoverBackend(expanded: Boolean, onDismiss: () -> Unit, title: String, modifier: Modifier, content: @Composable ColumnScope.() -> Unit, anchor: @Composable () -> Unit) = GlassAnchored(expanded, onDismiss, modifier, title, popup = {
     GlassPanel(style = GlassRole.PANEL_THICK, modifier = Modifier.widthIn(max = 340.dp), elevation = Space.Roomy) {
         Column(Modifier.padding(Space.Wide), verticalArrangement = Arrangement.spacedBy(Space.Compact)) {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
