@@ -362,6 +362,7 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
     var done by remember { mutableStateOf(false) }
     val spring = motion<Float>(Feel.EXPRESSIVE)
     val fire by rememberUpdatedState(onConfirm)
+    val touch = rememberTouch()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val burst = remember { BurstState() }
     LaunchedEffect(done) { if (done) burst.fire() }
@@ -385,7 +386,7 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
                 rememberDraggableState { d -> if (held) x.dragBy(if (rtl) -d else d, 0f, travel) },
                 Orientation.Horizontal, enabled = !done,
                 onDragStarted = { p -> held = (if (rtl) constraints.maxWidth - p.x else p.x) <= x.value + grab },
-                onDragStopped = { if (held && x.value > travel * 0.82f) { done = true; fire() } else x.settle(0f, spring); held = false },
+                onDragStopped = { if (held && x.value > travel * 0.82f) { done = true; touch(Touch.CONFIRM); fire() } else { touch(Touch.REJECT); x.settle(0f, spring) }; held = false },
             ),
         )
         Box(Modifier.fillMaxHeight().width(with(LocalDensity.current) { (at + 68.dp.toPx()).toDp() }).background(Brush.horizontalGradient(listOf(lerp(c.primary, c.primaryContainer, 0.35f), c.primary)), GlassPill))

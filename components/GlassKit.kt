@@ -316,6 +316,22 @@ internal fun expressiveColors(tone: GlassTone, tappable: Boolean, nested: Boolea
  * [glassOn] is false it is a solid Material 3 Expressive container instead,
  * whose corners tighten under the finger.
  */
+/**
+ * What a glass surface is for. Each role is one shape and one tone, so a screen
+ * says the job ("a thick pill") and the look comes from here.
+ */
+enum class GlassRole(val shape: RoundedCornerShape, val tone: GlassTone) {
+    PILL(GlassPill, GlassTone.REGULAR),
+    PILL_THICK(GlassPill, GlassTone.THICK),
+    PANEL(GlassPanelShape, GlassTone.REGULAR),
+    PANEL_THICK(GlassPanelShape, GlassTone.THICK),
+}
+
+/** A glass surface for a [GlassRole]. */
+@Composable
+fun GlassPanel(modifier: Modifier, role: GlassRole, content: @Composable BoxScope.() -> Unit) =
+    GlassPanel(modifier = modifier, shape = role.shape, tone = role.tone, content = content)
+
 @Composable
 fun GlassPanel(
     modifier: Modifier = Modifier,

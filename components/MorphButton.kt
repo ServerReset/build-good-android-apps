@@ -71,10 +71,11 @@ fun MorphButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
+    val touch = rememberTouch()
     Box(
         modifier = modifier.semantics(mergeDescendants = true) {
             role = Role.Button
-            if (!enabled) disabled() else onClick { onClick(); true }
+            if (!enabled) { touch(Touch.REJECT); disabled() } else onClick { touch(Touch.SELECT); onClick(); true }
         },
         contentAlignment = Alignment.Center,
     ) {
@@ -179,9 +180,10 @@ fun ArmedDeleteButton(
     modifier: Modifier = Modifier,
     glyphSize: androidx.compose.ui.unit.Dp = 20.dp,
 ) {
+    val touch = rememberTouch()
     val confirm = rememberConfirmArm()
     MorphIconButton(
-        onClick = { if (confirmGateAction(confirm.armed) == ConfirmGateAction.CONFIRM) onConfirm() else confirm.arm() },
+        onClick = { if (confirmGateAction(confirm.armed) == ConfirmGateAction.CONFIRM) { touch(Touch.CONFIRM); onConfirm() } else { touch(Touch.TICK); confirm.arm() } },
         description = if (confirm.armed) "Confirm delete $name" else "Delete $name",
         modifier = modifier,
         filled = confirm.armed,

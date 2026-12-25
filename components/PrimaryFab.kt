@@ -163,6 +163,7 @@ fun PrimaryFab(primary: PrimaryAction, glassFab: Boolean, hazeState: HazeState?)
 
 @Composable
 private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
+    val touch = rememberTouch()
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -204,7 +205,7 @@ private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
                     enabled = primary.enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
                     onClickLabel = primary.label,
-                    onClick = primary.onClick,
+                    onClick = { touch(Touch.SELECT); primary.onClick() },
                 )
                 .semantics { contentDescription = primary.label },
             contentAlignment = Alignment.Center,
@@ -220,10 +221,11 @@ private fun GlassFab(primary: PrimaryAction, hazeState: HazeState?) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VibrantFab(primary: PrimaryAction) {
+    val touch = rememberTouch()
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(BarMetrics.fabSize).fabEntrance(), contentAlignment = Alignment.Center) {
         androidx.compose.material3.FloatingActionButton(
-            onClick = primary.onClick,
+            onClick = { touch(Touch.SELECT); primary.onClick() },
             modifier = Modifier.size(BarMetrics.fabSize),
             containerColor = if (primary.enabled) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0.38f),
             contentColor = colors.onPrimaryContainer,
@@ -253,6 +255,7 @@ fun ExtendedFab(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
 ) {
+    val touch = rememberTouch()
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -296,7 +299,7 @@ fun ExtendedFab(
                     enabled = primary.enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
                     onClickLabel = primary.label,
-                    onClick = primary.onClick,
+                    onClick = { touch(Touch.SELECT); primary.onClick() },
                 )
                 .semantics { contentDescription = primary.label }
                 .padding(horizontal = 20.dp),

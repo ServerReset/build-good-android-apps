@@ -323,7 +323,7 @@ fun GlassActionSheet(
                 .semantics { paneTitle = title; dismiss { onDismiss(); true } },
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GlassPanel(Modifier.fillMaxWidth(), GlassPanelShape, GlassTone.THICK) {
+            GlassPanel(Modifier.fillMaxWidth(), GlassRole.PANEL_THICK) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -468,7 +468,7 @@ fun GlassUndoBar(
                 val p = progress.value
                 alpha = p.coerceIn(0f, 1f); translationY = (1f - p) * 60.dp.toPx(); scaleX = 0.9f + 0.1f * p; scaleY = 0.9f + 0.1f * p
             }.semantics { liveRegion = LiveRegionMode.Polite },
-            GlassPill, GlassTone.THICK,
+            GlassRole.PILL_THICK,
         ) {
             Row(Modifier.padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(20.dp)) {
