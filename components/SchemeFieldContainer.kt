@@ -24,11 +24,12 @@ import androidx.compose.ui.unit.dp
  * the no-container standard form).
  */
 @Composable
-fun Modifier.m3FieldContainer(
-    isFocused: Boolean,
-    isError: Boolean = false,
-    shape: Shape = MaterialTheme.shapes.extraLarge,
-): Modifier {
+fun Modifier.m3FieldContainer(isFocused: Boolean, isError: Boolean = false, shape: Shape = MaterialTheme.shapes.extraLarge,) : Modifier = m3FieldContainerBackend(isFocused = isFocused, isError = isError, shape = shape)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.m3FieldContainerBackend(isFocused: Boolean, isError: Boolean, shape: Shape) : Modifier {
     val scheme = MaterialTheme.colorScheme
     val borderColor by animateColorAsState(
         when {

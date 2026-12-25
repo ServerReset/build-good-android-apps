@@ -95,58 +95,7 @@ fun rememberConfirmArm(resetMillis: Long = 4000L) : ConfirmArm = rememberConfirm
 fun ArmedDeleteButton(name: String, onConfirm: () -> Unit, modifier: Modifier = Modifier, glyphSize: androidx.compose.ui.unit.Dp = Space.Wide) = ArmedDeleteButtonBackend(name = name, onConfirm = onConfirm, modifier = modifier, glyphSize = glyphSize)
 
 @Composable
-private fun BoxScope.MorphChrome(
-    active: Boolean,
-    interactionSource: MutableInteractionSource,
-    pillCornerPercent: Float,
-    morphedCornerPercent: Float,
-    containerColor: Color,
-    activeContainerColor: Color,
-    disabledContainerColor: Color?,
-    border: BorderStroke?,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val pressed by interactionSource.collectIsPressedAsState()
-    // Reduced motion: the morph snaps instead of springing (BLOO RollingGlyph pattern).
-    val reduceMotion = LocalReduceMotion.current
-    val morph by animateFloatAsState(
-        targetValue = if (active || pressed) 1f else 0f,
-        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
-        label = "morphProgress",
-    )
-    val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
-    val restingShape = remember(pillCornerPercent) {
-        androidx.compose.foundation.shape.RoundedCornerShape(percent = pillCornerPercent.roundToInt())
-    }
-    val shape: Shape = if (morph == 0f) restingShape else androidx.compose.foundation.shape.RoundedCornerShape(percent = cornerPercent)
-    val fill by animateColorAsState(
-        targetValue = when {
-            // M3 disabled container token when no explicit disabled color:
-            // without this a disabled button renders identical to enabled.
-            !enabled -> disabledContainerColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-            active -> activeContainerColor
-            else -> containerColor
-        },
-        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.graphics.Color>(),
-        label = "morphBg",
-    )
-    Box(
-        Modifier
-            .matchParentSize()
-            .clip(shape)
-            .background(color = fill, shape = shape)
-            .then(if (border != null) Modifier.border(border.width, border.brush, shape) else Modifier)
-            .combinedClickable(
-                interactionSource = interactionSource,
-                indication = ripple(),
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .clearAndSetSemantics {},
-    )
-}
+private fun BoxScope.MorphChrome(active: Boolean, interactionSource: MutableInteractionSource, pillCornerPercent: Float, morphedCornerPercent: Float, containerColor: Color, activeContainerColor: Color, disabledContainerColor: Color?, border: BorderStroke?, enabled: Boolean, onClick: () -> Unit,) = MorphChromeBackend(active = active, interactionSource = interactionSource, pillCornerPercent = pillCornerPercent, morphedCornerPercent = morphedCornerPercent, containerColor = containerColor, activeContainerColor = activeContainerColor, disabledContainerColor = disabledContainerColor, border = border, enabled = enabled, onClick = onClick)
 
 // Backends: the bodies behind the one-line presets above.
 
@@ -235,4 +184,49 @@ fun MorphIconButtonBackend(onClick: () -> Unit, description: String, modifier: M
         contentColor = if (filled) (if (danger) scheme.onErrorContainer else scheme.onSecondaryContainer) else LocalContentColor.current,
         contentPadding = PaddingValues(Space.None),
     ) { content() }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun BoxScope.MorphChromeBackend(active: Boolean, interactionSource: MutableInteractionSource, pillCornerPercent: Float, morphedCornerPercent: Float, containerColor: Color, activeContainerColor: Color, disabledContainerColor: Color?, border: BorderStroke?, enabled: Boolean, onClick: () -> Unit) {
+    val pressed by interactionSource.collectIsPressedAsState()
+    // Reduced motion: the morph snaps instead of springing (BLOO RollingGlyph pattern).
+    val reduceMotion = LocalReduceMotion.current
+    val morph by animateFloatAsState(
+        targetValue = if (active || pressed) 1f else 0f,
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
+        label = "morphProgress",
+    )
+    val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
+    val restingShape = remember(pillCornerPercent) {
+        androidx.compose.foundation.shape.RoundedCornerShape(percent = pillCornerPercent.roundToInt())
+    }
+    val shape: Shape = if (morph == 0f) restingShape else androidx.compose.foundation.shape.RoundedCornerShape(percent = cornerPercent)
+    val fill by animateColorAsState(
+        targetValue = when {
+            // M3 disabled container token when no explicit disabled color:
+            // without this a disabled button renders identical to enabled.
+            !enabled -> disabledContainerColor ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            active -> activeContainerColor
+            else -> containerColor
+        },
+        animationSpec = if (reduceMotion) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.graphics.Color>(),
+        label = "morphBg",
+    )
+    Box(
+        Modifier
+            .matchParentSize()
+            .clip(shape)
+            .background(color = fill, shape = shape)
+            .then(if (border != null) Modifier.border(border.width, border.brush, shape) else Modifier)
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .clearAndSetSemantics {},
+    )
 }

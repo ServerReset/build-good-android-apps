@@ -65,7 +65,12 @@ fun <T> rememberDisplayedItems(items: List<T>, resetKey: Any = Unit): List<T> {
  * recomposes. No-op under reduced motion (nothing is held then).
  */
 @Composable
-fun Modifier.leavingFade(leaving: Boolean): Modifier {
+fun Modifier.leavingFade(leaving: Boolean) : Modifier = leavingFadeBackend(leaving = leaving)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.leavingFadeBackend(leaving: Boolean) : Modifier {
     var gone by remember { mutableStateOf(false) }
     LaunchedEffect(leaving) {
         if (leaving) gone = true

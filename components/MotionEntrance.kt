@@ -31,7 +31,12 @@ fun claimEntranceOnce(key: String, entered: MutableSet<String>): Boolean = enter
  * instead of replaying the stagger. Without a key it plays on every entry.
  */
 @Composable
-fun Modifier.fadeSlideEntrance(delayMillis: Long = 0, entranceKey: String? = null): Modifier {
+fun Modifier.fadeSlideEntrance(delayMillis: Long = 0, entranceKey: String? = null) : Modifier = fadeSlideEntranceBackend(delayMillis = delayMillis, entranceKey = entranceKey)
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.fadeSlideEntranceBackend(delayMillis: Long, entranceKey: String?) : Modifier {
     // Reduced motion: content is simply there, no cascade (BLOO RevealText gate).
     if (LocalReduceMotion.current) return this
     val play = if (entranceKey != null) {

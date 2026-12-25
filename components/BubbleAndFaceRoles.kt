@@ -25,25 +25,7 @@ import androidx.compose.ui.unit.dp
  * the fill through this modifier.
  */
 @Composable
-fun Modifier.m3BubbleFill(pending: Boolean = false, outlined: Boolean = false): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val fill = scheme.secondaryContainer.copy(alpha = if (pending) 0.55f else 1f)
-    val shape = RoundedCornerShape(StudioShape.Medium)
-    return drawBehind {
-        val corner = CornerRadius(shape.topStart.toPx(), shape.topStart.toPx())
-        if (outlined) {
-            drawRoundRect(
-                color = scheme.outlineVariant,
-                topLeft = Offset.Zero,
-                size = Size(size.width, size.height),
-                cornerRadius = corner,
-                style = androidx.compose.ui.graphics.drawscope.Stroke(Space.Hairline.toPx()),
-            )
-        } else {
-            drawRoundRect(color = fill, topLeft = Offset.Zero, size = Size(size.width, size.height), cornerRadius = corner)
-        }
-    }.fillMaxWidth()
-}
+fun Modifier.m3BubbleFill(pending: Boolean = false, outlined: Boolean = false) : Modifier = m3BubbleFillBackend(pending = pending, outlined = outlined)
 
 enum class TrailingFace { Send, Stop, Mic, Call }
 
@@ -68,4 +50,27 @@ object TrailingFaceRoles {
     /** The dimmed disabled-send face. */
     @Composable
     fun dimmed() = MaterialTheme.colorScheme.surfaceContainerHighest
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.m3BubbleFillBackend(pending: Boolean, outlined: Boolean) : Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val fill = scheme.secondaryContainer.copy(alpha = if (pending) 0.55f else 1f)
+    val shape = RoundedCornerShape(StudioShape.Medium)
+    return drawBehind {
+        val corner = CornerRadius(shape.topStart.toPx(), shape.topStart.toPx())
+        if (outlined) {
+            drawRoundRect(
+                color = scheme.outlineVariant,
+                topLeft = Offset.Zero,
+                size = Size(size.width, size.height),
+                cornerRadius = corner,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(Space.Hairline.toPx()),
+            )
+        } else {
+            drawRoundRect(color = fill, topLeft = Offset.Zero, size = Size(size.width, size.height), cornerRadius = corner)
+        }
+    }.fillMaxWidth()
 }

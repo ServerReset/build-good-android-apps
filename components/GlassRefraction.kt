@@ -118,29 +118,7 @@ fun glassBlur(clarity: Float): Float =
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-fun Modifier.appGlassEffect(
-    state: HazeState,
-    shape: RoundedCornerShape,
-    ceiling: Float = 1f,
-    /** Samples the pixels already drawn behind it where the phone can, instead of redrawing [state]'s sources. */
-    backdrop: Boolean = true,
-    ultra: Boolean = LocalGlassSettings.current.ultraGlass,
-    /** Bare glass: no backing and the clearest blur, so only the bending rim and the glint show. */
-    clear: Boolean = false,
-    clarity: Float = if (ultra || clear) 1f else LocalGlassSettings.current.clarity,
-): Modifier {
-    val seen = minOf(clarity, ceiling)
-    // `surface` matches the base tone, so the backing only lifts or matches, never darkens.
-    val backing = MaterialTheme.colorScheme.surface.copy(alpha = glassBacking(seen))
-    val blur = glassBlur(seen).dp
-    val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
-    // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
-    return hazeGlass(
-        input = if (backdrop) HazeInput.Backdrop(state) else HazeInput.Sources(state),
-        style = style,
-        performanceMode = HazePerformanceMode.Performance,
-    )
-}
+fun Modifier.appGlassEffect(state: HazeState, shape: RoundedCornerShape, ceiling: Float = 1f, backdrop: Boolean = true, ultra: Boolean = LocalGlassSettings.current.ultraGlass, clear: Boolean = false, clarity: Float = if (ultra || clear) 1f else LocalGlassSettings.current.clarity,) : Modifier = appGlassEffectBackend(state = state, shape = shape, ceiling = ceiling, backdrop = backdrop, ultra = ultra, clear = clear, clarity = clarity)
 
 @OptIn(ExperimentalHazeApi::class)
 private fun glassStyle(shape: RoundedCornerShape, backing: Color, blur: Dp, ultra: Boolean): GlassStyle = GlassStyle.clear.then {
@@ -178,50 +156,7 @@ private fun glassStyle(shape: RoundedCornerShape, backing: Color, blur: Dp, ultr
  * draw cache, so a sample redraws the rim and recomposes nothing.
  */
 @Composable
-fun Modifier.liquidRim(shape: Shape, lipLight: Float = 1f): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val dark = isDarkSurface()
-    val edge = scheme.outline
-    val motion = LocalPowerTier.current == PowerTier.LIQUID && !LocalReduceMotion.current
-    val tilt = if (motion) LocalTilt.current else null
-    return drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val line = GlassValues.LiquidLineDp.dp.toPx()
-        val stops = if (dark) GlassValues.LiquidRimDark else GlassValues.LiquidRimLight
-        val rim = Brush.linearGradient(
-            0f to Color.White.copy(alpha = stops[0]),
-            0.38f to edge.copy(alpha = stops[1]),
-            0.62f to edge.copy(alpha = stops[2]),
-            1f to Color.White.copy(alpha = stops[3]),
-            start = Offset.Zero,
-            end = Offset(size.width, size.height),
-        )
-        val lipEnd = minOf(size.height, GlassValues.LipReachDp.dp.toPx())
-        val lip = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = (if (dark) GlassValues.LipDark else GlassValues.LipLight) * lipLight),
-            1f to Color.Transparent,
-            endY = lipEnd,
-        )
-        var glow: Brush? = null
-        var core: Brush? = null
-        if (tilt != null) {
-            val centre = sheenCentre(tilt.holdX, tilt.holdY)
-            val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
-            // White on dark glass; on pale glass one white would vanish, so the light is the theme's own colour there.
-            val light = if (dark) Color.White else scheme.primary
-            val soften = if (dark) 1f else GlassValues.SheenLightSoften
-            glow = sheenBand(size, centre, GlassValues.SheenGlowHalfWidth, GlassValues.SheenGlowPeak * soften * strength, light)
-            core = sheenBand(size, centre, GlassValues.SheenCoreHalfWidth, GlassValues.SheenCorePeak * soften * strength, light)
-        }
-        onDrawWithContent {
-            clipRect(0f, 0f, size.width, lipEnd) { drawOutline(outline, lip) }
-            drawContent()
-            drawOutline(outline, rim, style = Stroke(line))
-            glow?.let { drawOutline(outline, it, style = Stroke(line * 3f)) }
-            core?.let { drawOutline(outline, it, style = Stroke(line * 1.5f)) }
-        }
-    }
-}
+fun Modifier.liquidRim(shape: Shape, lipLight: Float = 1f) : Modifier = liquidRimBackend(shape = shape, lipLight = lipLight)
 
 /** A soft slanted band of light, [half] either side of [centre] along the sweep (BLOO sheenBrush). */
 private fun sheenBand(size: androidx.compose.ui.geometry.Size, centre: Float, half: Float, peak: Float, light: Color) : Brush = sheenBandBackend(size = size, centre = centre, half = half, peak = peak, light = light)
@@ -320,4 +255,67 @@ fun veilSheenBackend(veil: Color) : Brush {
         return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a.coerceIn(0f, 1f))
     }
     return Brush.linearGradient(0f to over(GlassValues.SheenStart), 0.45f to over(GlassValues.SheenMiddle), 1f to over(GlassValues.SheenEnd))
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.appGlassEffectBackend(state: HazeState, shape: RoundedCornerShape, ceiling: Float, backdrop: Boolean, ultra: Boolean, clear: Boolean, clarity: Float) : Modifier {
+    val seen = minOf(clarity, ceiling)
+    // `surface` matches the base tone, so the backing only lifts or matches, never darkens.
+    val backing = MaterialTheme.colorScheme.surface.copy(alpha = glassBacking(seen))
+    val blur = glassBlur(seen).dp
+    val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
+    // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
+    return hazeGlass(
+        input = if (backdrop) HazeInput.Backdrop(state) else HazeInput.Sources(state),
+        style = style,
+        performanceMode = HazePerformanceMode.Performance,
+    )
+}
+
+@Composable
+fun Modifier.liquidRimBackend(shape: Shape, lipLight: Float) : Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val dark = isDarkSurface()
+    val edge = scheme.outline
+    val motion = LocalPowerTier.current == PowerTier.LIQUID && !LocalReduceMotion.current
+    val tilt = if (motion) LocalTilt.current else null
+    return drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val line = GlassValues.LiquidLineDp.dp.toPx()
+        val stops = if (dark) GlassValues.LiquidRimDark else GlassValues.LiquidRimLight
+        val rim = Brush.linearGradient(
+            0f to Color.White.copy(alpha = stops[0]),
+            0.38f to edge.copy(alpha = stops[1]),
+            0.62f to edge.copy(alpha = stops[2]),
+            1f to Color.White.copy(alpha = stops[3]),
+            start = Offset.Zero,
+            end = Offset(size.width, size.height),
+        )
+        val lipEnd = minOf(size.height, GlassValues.LipReachDp.dp.toPx())
+        val lip = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = (if (dark) GlassValues.LipDark else GlassValues.LipLight) * lipLight),
+            1f to Color.Transparent,
+            endY = lipEnd,
+        )
+        var glow: Brush? = null
+        var core: Brush? = null
+        if (tilt != null) {
+            val centre = sheenCentre(tilt.holdX, tilt.holdY)
+            val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
+            // White on dark glass; on pale glass one white would vanish, so the light is the theme's own colour there.
+            val light = if (dark) Color.White else scheme.primary
+            val soften = if (dark) 1f else GlassValues.SheenLightSoften
+            glow = sheenBand(size, centre, GlassValues.SheenGlowHalfWidth, GlassValues.SheenGlowPeak * soften * strength, light)
+            core = sheenBand(size, centre, GlassValues.SheenCoreHalfWidth, GlassValues.SheenCorePeak * soften * strength, light)
+        }
+        onDrawWithContent {
+            clipRect(0f, 0f, size.width, lipEnd) { drawOutline(outline, lip) }
+            drawContent()
+            drawOutline(outline, rim, style = Stroke(line))
+            glow?.let { drawOutline(outline, it, style = Stroke(line * 3f)) }
+            core?.let { drawOutline(outline, it, style = Stroke(line * 1.5f)) }
+        }
+    }
 }

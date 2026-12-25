@@ -168,18 +168,7 @@ fun isLowTierDevice(context: android.content.Context) : Boolean = isLowTierDevic
  * off-screen ones (scrolled-out pills) should cost no blur passes.
  */
 @Composable
-fun Modifier.cullOffscreenDraw(): Modifier {
-    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
-    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { Space.Broad.toPx() }
-    var onScreen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
-    return this
-        .onGloballyPositioned { c ->
-            val y = c.positionInWindow().y
-            val now = y < windowH + marginPx && y + c.size.height > -marginPx
-            if (now != onScreen) onScreen = now
-        }
-        .drawWithContent { if (onScreen) drawContent() }
-}
+fun Modifier.cullOffscreenDraw() : Modifier = cullOffscreenDrawBackend()
 
 /**
  * Liquid glass, BLOO-style (ServerReset/Bloo `GlassSurface`/`GlassRefraction`):
@@ -201,48 +190,7 @@ fun glassVeilTint() : Color = glassVeilTintBackend()
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-fun Modifier.liquidGlassEffect(
-    state: HazeState,
-    shape: Shape,
-    blur: androidx.compose.ui.unit.Dp = glassProfile().blurDp.dp,
-): Modifier {
-    if (shape !is RoundedCornerShape) return this
-    val colors = MaterialTheme.colorScheme
-    // One fixed profile (BLOO normal): mostly transparent backing, the
-    // bend concentrated at the edges. No clarity/ultra settings.
-    val profile = glassProfile()
-    val backing = colors.surface.copy(alpha = profile.backingAlpha)
-    val style = remember(shape, backing, blur) {
-        GlassStyle.clear.then {
-            shape(shape)
-            backgroundColor(backing)
-            optics(
-                GlassOptics(
-                    refractionStrength = 0.85f,
-                    refractionHeightFraction = 0.35f,
-                    refractionDisplacement = profile.displacementDp.dp,
-                    depth = OpticalSizeValue.Fixed(1f),
-                    blurRadius = OpticalSizeValue.Fixed(blur),
-                    refractionFoldStrength = 0f,
-                    refractionDetailIntensity = 0.7f,
-                    refractionProfile = RefractionProfile.Edge(profile.edgeDp.dp),
-                ),
-            )
-            chromaticAberrationStrength(profile.chromatic)
-            chromaticAberrationMode(ChromaticAberrationMode.Simple)
-            specularIntensity(profile.specular)
-            ambientResponse(0.15f)
-            whitePoint(0.05f)
-            chromaMultiplier(1.1f)
-            contrast(0.04f)
-        }
-    }
-    return this.hazeGlass(
-        input = HazeInput.Backdrop(state),
-        style = style,
-        performanceMode = HazePerformanceMode.Performance,
-    )
-}
+fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape, blur: androidx.compose.ui.unit.Dp = glassProfile().blurDp.dp,) : Modifier = liquidGlassEffectBackend(state = state, shape = shape, blur = blur)
 
 /**
  * The backdrop pass behind the glass kit's panels: the same optics as
@@ -251,24 +199,7 @@ fun Modifier.liquidGlassEffect(
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-internal fun Modifier.glassLens(
-    state: HazeState,
-    shape: RoundedCornerShape,
-    blur: androidx.compose.ui.unit.Dp,
-    tier: PowerTier,
-): Modifier {
-    if (tier == PowerTier.CHEAP) {
-        return clip(shape).hazeBlur(
-            input = HazeInput.Backdrop(state),
-            style = HazeBlurStyle {
-                blurRadius(maxOf(blur, Space.Small))
-                noiseFactor(0f)
-            },
-            performanceMode = HazePerformanceMode.Performance,
-        )
-    }
-    return clip(shape).liquidGlassEffect(state, shape, blur)
-}
+internal fun Modifier.glassLens(state: HazeState, shape: RoundedCornerShape, blur: androidx.compose.ui.unit.Dp, tier: PowerTier,) : Modifier = glassLensBackend(state = state, shape = shape, blur = blur, tier = tier)
 
 /** Tint veil with BLOO's sheen stops (white light from the top-left), composited as one fill. */
 @Composable
@@ -285,30 +216,7 @@ private fun sheenBrush(size: Size, centre: Float, halfWidth: Float, peak: Float,
  * (null tilt -> this is a no-op and the plain rim border stands alone).
  */
 @Composable
-private fun Modifier.tiltRimSheen(shape: Shape, dark: Boolean): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val motion = LocalPowerTier.current == PowerTier.LIQUID &&
-        !LocalReduceMotion.current
-    val tilt = if (motion) LocalTilt.current else null
-    if (tilt == null || !LocalGlassEnabled.current) return this
-    // White on a dark surface; on a pale one white would vanish, so the light
-    // is the theme's own primary there, softened (BLOO SheenLightSoften).
-    val light = if (dark) Color.White else scheme.primary
-    val soften = if (dark) 1f else 0.8f
-    return this.drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val centre = sheenCentre(tilt.holdX, tilt.holdY)
-        val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
-        val glow = sheenBrush(size, centre, 0.40f, 0.40f * soften * strength, light)
-        val core = sheenBrush(size, centre, 0.13f, 0.85f * soften * strength, light)
-        val line = 1.25.dp.toPx()
-        onDrawWithContent {
-            drawContent()
-            drawOutline(outline, glow, style = Stroke(line * 3f))
-            drawOutline(outline, core, style = Stroke(line * 1.5f))
-        }
-    }
-}
+private fun Modifier.tiltRimSheen(shape: Shape, dark: Boolean) : Modifier = tiltRimSheenBackend(shape = shape, dark = dark)
 
 /**
  * The one floating-glass surface. With a capable device, a [hazeState] whose
@@ -592,4 +500,101 @@ private fun sheenBrushBackend(size: Size, centre: Float, halfWidth: Float, peak:
         start = Offset.Zero,
         end = Offset(ux * extent, uy * extent),
     )
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.cullOffscreenDrawBackend() : Modifier {
+    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { Space.Broad.toPx() }
+    var onScreen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+    return this
+        .onGloballyPositioned { c ->
+            val y = c.positionInWindow().y
+            val now = y < windowH + marginPx && y + c.size.height > -marginPx
+            if (now != onScreen) onScreen = now
+        }
+        .drawWithContent { if (onScreen) drawContent() }
+}
+
+@Composable
+fun Modifier.liquidGlassEffectBackend(state: HazeState, shape: Shape, blur: androidx.compose.ui.unit.Dp) : Modifier {
+    if (shape !is RoundedCornerShape) return this
+    val colors = MaterialTheme.colorScheme
+    // One fixed profile (BLOO normal): mostly transparent backing, the
+    // bend concentrated at the edges. No clarity/ultra settings.
+    val profile = glassProfile()
+    val backing = colors.surface.copy(alpha = profile.backingAlpha)
+    val style = remember(shape, backing, blur) {
+        GlassStyle.clear.then {
+            shape(shape)
+            backgroundColor(backing)
+            optics(
+                GlassOptics(
+                    refractionStrength = 0.85f,
+                    refractionHeightFraction = 0.35f,
+                    refractionDisplacement = profile.displacementDp.dp,
+                    depth = OpticalSizeValue.Fixed(1f),
+                    blurRadius = OpticalSizeValue.Fixed(blur),
+                    refractionFoldStrength = 0f,
+                    refractionDetailIntensity = 0.7f,
+                    refractionProfile = RefractionProfile.Edge(profile.edgeDp.dp),
+                ),
+            )
+            chromaticAberrationStrength(profile.chromatic)
+            chromaticAberrationMode(ChromaticAberrationMode.Simple)
+            specularIntensity(profile.specular)
+            ambientResponse(0.15f)
+            whitePoint(0.05f)
+            chromaMultiplier(1.1f)
+            contrast(0.04f)
+        }
+    }
+    return this.hazeGlass(
+        input = HazeInput.Backdrop(state),
+        style = style,
+        performanceMode = HazePerformanceMode.Performance,
+    )
+}
+
+@Composable
+internal fun Modifier.glassLensBackend(state: HazeState, shape: RoundedCornerShape, blur: androidx.compose.ui.unit.Dp, tier: PowerTier) : Modifier {
+    if (tier == PowerTier.CHEAP) {
+        return clip(shape).hazeBlur(
+            input = HazeInput.Backdrop(state),
+            style = HazeBlurStyle {
+                blurRadius(maxOf(blur, Space.Small))
+                noiseFactor(0f)
+            },
+            performanceMode = HazePerformanceMode.Performance,
+        )
+    }
+    return clip(shape).liquidGlassEffect(state, shape, blur)
+}
+
+@Composable
+private fun Modifier.tiltRimSheenBackend(shape: Shape, dark: Boolean) : Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val motion = LocalPowerTier.current == PowerTier.LIQUID &&
+        !LocalReduceMotion.current
+    val tilt = if (motion) LocalTilt.current else null
+    if (tilt == null || !LocalGlassEnabled.current) return this
+    // White on a dark surface; on a pale one white would vanish, so the light
+    // is the theme's own primary there, softened (BLOO SheenLightSoften).
+    val light = if (dark) Color.White else scheme.primary
+    val soften = if (dark) 1f else 0.8f
+    return this.drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val centre = sheenCentre(tilt.holdX, tilt.holdY)
+        val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
+        val glow = sheenBrush(size, centre, 0.40f, 0.40f * soften * strength, light)
+        val core = sheenBrush(size, centre, 0.13f, 0.85f * soften * strength, light)
+        val line = 1.25.dp.toPx()
+        onDrawWithContent {
+            drawContent()
+            drawOutline(outline, glow, style = Stroke(line * 3f))
+            drawOutline(outline, core, style = Stroke(line * 1.5f))
+        }
+    }
 }

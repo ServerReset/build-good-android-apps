@@ -229,61 +229,7 @@ fun badgeText(count: Int): String = if (count > 99) "99+" else count.toString()
  * per frame.
  */
 @Composable
-fun Modifier.liquidPress(
-    interaction: MutableInteractionSource,
-    shape: Shape,
-    grow: Float = 0.06f,
-): Modifier {
-    val press = remember { Animatable(0f) }
-    var at by remember { mutableStateOf(Offset.Unspecified) }
-    val calm = LocalReduceMotion.current
-    val glass = glassOn()
-    val ink = LocalContentColor.current
-    LaunchedEffect(interaction, calm) {
-        var back: kotlinx.coroutines.Job? = null
-        interaction.interactions.collect {
-            when (it) {
-                is PressInteraction.Press -> {
-                    back?.cancel()
-                    at = it.pressPosition
-                    // Finishes even when the finger is already gone, so a quick tap still shows.
-                    if (calm) press.snapTo(1f) else press.animateTo(1f, Feel.QUICK.spring())
-                }
-                is PressInteraction.Release, is PressInteraction.Cancel ->
-                    back = launch { if (calm) press.snapTo(0f) else press.animateTo(0f, Feel.EXPRESSIVE.spring()) }
-            }
-        }
-    }
-    return graphicsLayer {
-        val p = press.value
-        if (calm || size.width <= 0f) return@graphicsLayer
-        // Big panels swell by the same few pixels as a button, not by the same share.
-        val share = minOf(grow, Space.Medium.toPx() / size.width)
-        // Wide while tall is short, and back: what makes it read as jelly.
-        val wobble = (press.velocity / 14f).coerceIn(-1f, 1f) * share * 0.7f
-        val dir = if (glass) 1f else -0.5f
-        scaleX = 1f + dir * share * p - wobble
-        scaleY = 1f + dir * share * p + wobble
-        if (glass && at != Offset.Unspecified) {
-            val lean = 3.dp.toPx() * p
-            translationX = lean * ((at.x / size.width) * 2f - 1f).coerceIn(-1f, 1f)
-            translationY = lean * ((at.y / size.height.coerceAtLeast(1f)) * 2f - 1f).coerceIn(-1f, 1f)
-        }
-    }.clip(shape).drawWithContent {
-        drawContent()
-        val p = press.value.coerceIn(0f, 1f)
-        if (p <= 0.01f) return@drawWithContent
-        if (!glass) return@drawWithContent drawRect(ink.copy(alpha = 0.10f * p))
-        val centre = if (at == Offset.Unspecified) Offset(size.width / 2, size.height / 2) else at
-        drawRect(
-            Brush.radialGradient(
-                listOf(Color.White.copy(alpha = 0.42f * p), Color.White.copy(alpha = 0.05f * p)),
-                center = centre,
-                radius = maxOf(size.minDimension, Space.Ledge.toPx()),
-            ),
-        )
-    }
-}
+fun Modifier.liquidPress(interaction: MutableInteractionSource, shape: Shape, grow: Float = 0.06f,) : Modifier = liquidPressBackend(interaction = interaction, shape = shape, grow = grow)
 
 /** The colours a tone resolves to in the current theme. */
 @Composable
@@ -395,16 +341,7 @@ fun GlassPresence(visible: Boolean, modal: Boolean = false, enter: AnimationSpec
 
 /** Dims the page behind a modal and closes it on tap. */
 @Composable
-internal fun BoxScope.GlassScrim(progress: State<Float>, strength: Float = 0.32f, onDismiss: () -> Unit) {
-    val scrim = MaterialTheme.colorScheme.scrim
-    Box(
-        Modifier
-            .matchParentSize()
-            .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
-            .background(scrim.copy(alpha = strength))
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Close", onClick = onDismiss),
-    )
-}
+internal fun BoxScope.GlassScrim(progress: State<Float>, strength: Float = 0.32f, onDismiss: () -> Unit) = GlassScrimBackend(progress = progress, strength = strength, onDismiss = onDismiss)
 
 /** Colour fields and big soft shapes in the theme's own hues: something worth refracting behind a page. */
 @Composable
@@ -452,11 +389,7 @@ fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> U
  * text shows between two pieces of glass. Put it first in [GlassHost]'s chrome.
  */
 @Composable
-fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme.surface
-    // Solid on every page: nothing of the scrolled content shows between the bars.
-    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)))
-}
+fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier) = GlassEdgeFadeBackend(height = height, modifier = modifier)
 
 // ---- Dragging -------------------------------------------------------------------
 
@@ -722,4 +655,78 @@ fun ButtonPairBackend(modifier: Modifier, first: @Composable (Modifier) -> Unit,
 fun rememberDragSpringBackend(initial: Float, vararg keys: Any?) : DragSpring {
     val scope = rememberCoroutineScope()
     return remember(*keys) { DragSpring(initial, scope) }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+fun Modifier.liquidPressBackend(interaction: MutableInteractionSource, shape: Shape, grow: Float) : Modifier {
+    val press = remember { Animatable(0f) }
+    var at by remember { mutableStateOf(Offset.Unspecified) }
+    val calm = LocalReduceMotion.current
+    val glass = glassOn()
+    val ink = LocalContentColor.current
+    LaunchedEffect(interaction, calm) {
+        var back: kotlinx.coroutines.Job? = null
+        interaction.interactions.collect {
+            when (it) {
+                is PressInteraction.Press -> {
+                    back?.cancel()
+                    at = it.pressPosition
+                    // Finishes even when the finger is already gone, so a quick tap still shows.
+                    if (calm) press.snapTo(1f) else press.animateTo(1f, Feel.QUICK.spring())
+                }
+                is PressInteraction.Release, is PressInteraction.Cancel ->
+                    back = launch { if (calm) press.snapTo(0f) else press.animateTo(0f, Feel.EXPRESSIVE.spring()) }
+            }
+        }
+    }
+    return graphicsLayer {
+        val p = press.value
+        if (calm || size.width <= 0f) return@graphicsLayer
+        // Big panels swell by the same few pixels as a button, not by the same share.
+        val share = minOf(grow, Space.Medium.toPx() / size.width)
+        // Wide while tall is short, and back: what makes it read as jelly.
+        val wobble = (press.velocity / 14f).coerceIn(-1f, 1f) * share * 0.7f
+        val dir = if (glass) 1f else -0.5f
+        scaleX = 1f + dir * share * p - wobble
+        scaleY = 1f + dir * share * p + wobble
+        if (glass && at != Offset.Unspecified) {
+            val lean = 3.dp.toPx() * p
+            translationX = lean * ((at.x / size.width) * 2f - 1f).coerceIn(-1f, 1f)
+            translationY = lean * ((at.y / size.height.coerceAtLeast(1f)) * 2f - 1f).coerceIn(-1f, 1f)
+        }
+    }.clip(shape).drawWithContent {
+        drawContent()
+        val p = press.value.coerceIn(0f, 1f)
+        if (p <= 0.01f) return@drawWithContent
+        if (!glass) return@drawWithContent drawRect(ink.copy(alpha = 0.10f * p))
+        val centre = if (at == Offset.Unspecified) Offset(size.width / 2, size.height / 2) else at
+        drawRect(
+            Brush.radialGradient(
+                listOf(Color.White.copy(alpha = 0.42f * p), Color.White.copy(alpha = 0.05f * p)),
+                center = centre,
+                radius = maxOf(size.minDimension, Space.Ledge.toPx()),
+            ),
+        )
+    }
+}
+
+@Composable
+internal fun BoxScope.GlassScrimBackend(progress: State<Float>, strength: Float, onDismiss: () -> Unit) {
+    val scrim = MaterialTheme.colorScheme.scrim
+    Box(
+        Modifier
+            .matchParentSize()
+            .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
+            .background(scrim.copy(alpha = strength))
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Close", onClick = onDismiss),
+    )
+}
+
+@Composable
+fun BoxScope.GlassEdgeFadeBackend(height: Dp, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme.surface
+    // Solid on every page: nothing of the scrolled content shows between the bars.
+    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.3f to c, 1f to c)))
 }

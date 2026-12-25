@@ -141,30 +141,7 @@ fun Pebble(title: String, @DrawableRes icon: Int, modifier: Modifier = Modifier,
 private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: List<ClusterButton>, onChevron: (Boolean) -> Unit, modifier: Modifier, title: @Composable RowScope.(Modifier) -> Unit) = PebbleHeaderBackend(expanded = expanded, onToggle = onToggle, actions = actions, onChevron = onChevron, modifier = modifier, title = title)
 
 @Composable
-private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () -> Unit) {
-    val calm = LocalReduceMotion.current
-    AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Top, clip = false), exit = shrinkVertically(motion(Feel.FADE), Alignment.Top, clip = false)) {
-        val at = transition.animateFloat(
-            { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(Timing.SETTLE, Timing.DELAY_SHORT, LinearEasing) else tween(Timing.COLLAPSE, easing = LinearEasing) },
-            label = "pebbleRows",
-        ) { if (it == EnterExitState.Visible) 1f else 0f }
-        Layout(content, Modifier.fillMaxWidth().padding(start = Space.Roomy, end = Space.Roomy, top = Space.Snug, bottom = 18.dp)) { rows, con ->
-            val gap = Space.Medium.roundToPx()
-            val placed = rows.map { it.measure(con.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
-            layout(con.maxWidth, placed.sumOf { it.height } + gap * (placed.size - 1).coerceAtLeast(0)) {
-                var y = 0
-                placed.forEachIndexed { i, p ->
-                    p.placeRelativeWithLayer(0, y) {
-                        val t = cascadeAt(at.value, i, placed.size)
-                        alpha = t
-                        translationY = (1f - t) * 18.dp.toPx()
-                    }
-                    y += p.height + gap
-                }
-            }
-        }
-    }
-}
+private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () -> Unit) = PebbleBodyBackend(expanded = expanded, content = content)
 
 // ---- The hero --------------------------------------------------------------------
 
@@ -600,4 +577,32 @@ fun levelBarPartsBackend(width: Float, height: Float, fraction: Float, limit: Fl
     val fill = part(0f, if (filled >= width) width else filled - half)
     if (stop == null || stop <= filled || stop >= width) return listOf(fill, part(from, width), null)
     return listOf(fill, part(from, stop - half), part(stop + half, width))
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun ColumnScope.PebbleBodyBackend(expanded: Boolean, content: @Composable () -> Unit) {
+    val calm = LocalReduceMotion.current
+    AnimatedVisibility(expanded, enter = expandVertically(motion(Feel.BROAD), Alignment.Top, clip = false), exit = shrinkVertically(motion(Feel.FADE), Alignment.Top, clip = false)) {
+        val at = transition.animateFloat(
+            { if (calm) androidx.compose.animation.core.snap() else if (targetState == EnterExitState.Visible) tween(Timing.SETTLE, Timing.DELAY_SHORT, LinearEasing) else tween(Timing.COLLAPSE, easing = LinearEasing) },
+            label = "pebbleRows",
+        ) { if (it == EnterExitState.Visible) 1f else 0f }
+        Layout(content, Modifier.fillMaxWidth().padding(start = Space.Roomy, end = Space.Roomy, top = Space.Snug, bottom = 18.dp)) { rows, con ->
+            val gap = Space.Medium.roundToPx()
+            val placed = rows.map { it.measure(con.copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
+            layout(con.maxWidth, placed.sumOf { it.height } + gap * (placed.size - 1).coerceAtLeast(0)) {
+                var y = 0
+                placed.forEachIndexed { i, p ->
+                    p.placeRelativeWithLayer(0, y) {
+                        val t = cascadeAt(at.value, i, placed.size)
+                        alpha = t
+                        translationY = (1f - t) * 18.dp.toPx()
+                    }
+                    y += p.height + gap
+                }
+            }
+        }
+    }
 }

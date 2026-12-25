@@ -83,25 +83,7 @@ private fun DialogCardContent(icon: (@Composable () -> Unit)?, title: String, ti
 
 /** A thin scrollbar on a dialog body, shown only while there is more to scroll (BLOO). */
 @Composable
-private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
-    val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-    return drawWithContent {
-        drawContent()
-        val max = state.maxValue
-        if (max <= 0) return@drawWithContent
-        val trackH = size.height
-        val contentH = trackH + max
-        val w = Space.Snug.toPx()
-        val thumbH = (trackH * (trackH / contentH)).coerceIn(Space.Loose.toPx().coerceAtMost(trackH), trackH)
-        val y = (trackH - thumbH) * (state.value.toFloat() / max).coerceIn(0f, 1f)
-        drawRoundRect(
-            color = thumb,
-            topLeft = Offset(size.width - w - 3.dp.toPx(), y),
-            size = Size(w, thumbH),
-            cornerRadius = CornerRadius(w / 2f),
-        )
-    }
-}
+private fun Modifier.dialogScrollbar(state: ScrollState) : Modifier = dialogScrollbarBackend(state = state)
 
 /**
  * Glass shell for a [androidx.compose.material3.ModalBottomSheet] (BLOO
@@ -365,4 +347,27 @@ private fun rememberPopBackend(leaving: Boolean, onGone: () -> Unit) : Animatabl
         gone()
     }
     return progress
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun Modifier.dialogScrollbarBackend(state: ScrollState) : Modifier {
+    val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+    return drawWithContent {
+        drawContent()
+        val max = state.maxValue
+        if (max <= 0) return@drawWithContent
+        val trackH = size.height
+        val contentH = trackH + max
+        val w = Space.Snug.toPx()
+        val thumbH = (trackH * (trackH / contentH)).coerceIn(Space.Loose.toPx().coerceAtMost(trackH), trackH)
+        val y = (trackH - thumbH) * (state.value.toFloat() / max).coerceIn(0f, 1f)
+        drawRoundRect(
+            color = thumb,
+            topLeft = Offset(size.width - w - 3.dp.toPx(), y),
+            size = Size(w, thumbH),
+            cornerRadius = CornerRadius(w / 2f),
+        )
+    }
 }

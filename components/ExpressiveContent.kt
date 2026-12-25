@@ -134,22 +134,11 @@ fun AchievementBadge(title: String, modifier: Modifier = Modifier, unlocked: Boo
 
 /** Arrives with a bounce, once, whenever [key] changes. */
 @Composable
-internal fun Modifier.popIn(key: Any? = Unit, delayMillis: Long = 0): Modifier {
-    if (LocalReduceMotion.current) return this
-    val s = remember { Animatable(0.6f) }
-    LaunchedEffect(key) { s.snapTo(0.6f); delay(delayMillis); s.animateTo(1f, Feel.EXPRESSIVE.spring()) }
-    return graphicsLayer { scaleX = s.value; scaleY = s.value }
-}
+internal fun Modifier.popIn(key: Any? = Unit, delayMillis: Long = 0) : Modifier = popInBackend(key = key, delayMillis = delayMillis)
 
 /** Rocks from side to side now and then, like something alive. */
 @Composable
-internal fun Modifier.wiggle(): Modifier {
-    if (LocalReduceMotion.current) return this
-    val t = rememberInfiniteTransition(label = "wiggle").animateFloat(
-        0f, 0f, infiniteRepeatable(keyframes { durationMillis = Timing.WIGGLE_LOOP; 0f at 0; 0f at Timing.WIGGLE_IN; -12f at Timing.WIGGLE_SWING_A; 11f at Timing.WIGGLE_SWING_B; -7f at Timing.WIGGLE_SWING_C; 0f at Timing.WIGGLE_SETTLE }), label = "wiggleTurn",
-    )
-    return graphicsLayer { rotationZ = t.value }
-}
+internal fun Modifier.wiggle() : Modifier = wiggleBackend()
 
 /** Days in a row: a flame, the number, and the week as filled dots. */
 @Composable
@@ -538,4 +527,23 @@ fun AchievementBadgeBackend(title: String, modifier: Modifier, unlocked: Boolean
         ShapeBadge(if (unlocked) icon else R.drawable.ic_lock, Modifier.popIn(unlocked), shape = shape, tone = if (unlocked) ShapeTone.TERTIARY else ShapeTone.NEUTRAL, size = 84.dp)
         Text(title, Modifier.padding(top = Space.Small), style = MaterialTheme.typography.labelLarge, color = if (unlocked) c.onSurface else c.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+internal fun Modifier.popInBackend(key: Any?, delayMillis: Long) : Modifier {
+    if (LocalReduceMotion.current) return this
+    val s = remember { Animatable(0.6f) }
+    LaunchedEffect(key) { s.snapTo(0.6f); delay(delayMillis); s.animateTo(1f, Feel.EXPRESSIVE.spring()) }
+    return graphicsLayer { scaleX = s.value; scaleY = s.value }
+}
+
+@Composable
+internal fun Modifier.wiggleBackend() : Modifier {
+    if (LocalReduceMotion.current) return this
+    val t = rememberInfiniteTransition(label = "wiggle").animateFloat(
+        0f, 0f, infiniteRepeatable(keyframes { durationMillis = Timing.WIGGLE_LOOP; 0f at 0; 0f at Timing.WIGGLE_IN; -12f at Timing.WIGGLE_SWING_A; 11f at Timing.WIGGLE_SWING_B; -7f at Timing.WIGGLE_SWING_C; 0f at Timing.WIGGLE_SETTLE }), label = "wiggleTurn",
+    )
+    return graphicsLayer { rotationZ = t.value }
 }

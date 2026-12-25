@@ -44,19 +44,7 @@ fun worstContrast(textLuma: Float, bg: BandLuma) : Float = worstContrastBackend(
  * otherwise blended toward white or black (whichever the band allows more
  * contrast with) just far enough, or all the way if that is the best there is.
  */
-fun Color.readableOn(bg: BandLuma, target: Float = 4.5f): Color {
-    if (worstContrast(luminance(), bg) >= target) return this
-    val towardWhite = contrastRatio(1f, bg.high) >= contrastRatio(0f, bg.low)
-    val end = if (towardWhite) Color.White else Color.Black
-    if (worstContrast(end.luminance(), bg) < target) return end
-    var lo = 0f
-    var hi = 1f
-    repeat(10) {
-        val mid = (lo + hi) / 2f
-        if (worstContrast(lerp(this, end, mid).luminance(), bg) >= target) hi = mid else lo = mid
-    }
-    return lerp(this, end, hi)
-}
+fun Color.readableOn(bg: BandLuma, target: Float = 4.5f) : Color = readableOnBackend(bg = bg, target = target)
 
 /** This colour made readable on whatever [LocalBackdropBand] describes; unchanged where nothing does. */
 @Composable
@@ -78,4 +66,20 @@ fun contrastRatioBackend(l1: Float, l2: Float) : Float {
 fun worstContrastBackend(textLuma: Float, bg: BandLuma) : Float {
     if (textLuma in bg.low..bg.high) return 1f
     return minOf(contrastRatio(textLuma, bg.low), contrastRatio(textLuma, bg.high))
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+fun Color.readableOnBackend(bg: BandLuma, target: Float) : Color {
+    if (worstContrast(luminance(), bg) >= target) return this
+    val towardWhite = contrastRatio(1f, bg.high) >= contrastRatio(0f, bg.low)
+    val end = if (towardWhite) Color.White else Color.Black
+    if (worstContrast(end.luminance(), bg) < target) return end
+    var lo = 0f
+    var hi = 1f
+    repeat(10) {
+        val mid = (lo + hi) / 2f
+        if (worstContrast(lerp(this, end, mid).luminance(), bg) >= target) hi = mid else lo = mid
+    }
+    return lerp(this, end, hi)
 }

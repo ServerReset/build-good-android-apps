@@ -77,19 +77,7 @@ private fun ChartLegend(items: List<Pair<String, Color>>) = ChartLegendBackend(i
 
 /** Touch anywhere on the plot to read the nearest column; sideways only, so the page still scrolls. */
 @Composable
-private fun Modifier.chartProbe(count: Int, left: Dp, onProbe: (Int?) -> Unit): Modifier {
-    val set by rememberUpdatedState(onProbe)
-    val rtl = false
-    return pointerInput(count, rtl) {
-        val l = left.toPx()
-        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
-        detectTapGestures(onPress = { set(at(it.x)); tryAwaitRelease() })
-    }.pointerInput(count) {
-        val l = left.toPx()
-        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
-        detectHorizontalDragGestures(onDragEnd = { }) { ch, _ -> set(at(ch.position.x)) }
-    }
-}
+private fun Modifier.chartProbe(count: Int, left: Dp, onProbe: (Int?) -> Unit) : Modifier = chartProbeBackend(count = count, left = left, onProbe = onProbe)
 
 /** Room for tick labels, growing with the reader's type size. */
 private val AxisWidth: Dp @Composable get() = 44.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)
@@ -617,4 +605,21 @@ fun contrastBackend(a: Color, b: Color) : Float {
     val x = a.luminance() + 0.05f
     val y = b.luminance() + 0.05f
     return maxOf(x, y) / minOf(x, y)
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun Modifier.chartProbeBackend(count: Int, left: Dp, onProbe: (Int?) -> Unit) : Modifier {
+    val set by rememberUpdatedState(onProbe)
+    val rtl = false
+    return pointerInput(count, rtl) {
+        val l = left.toPx()
+        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
+        detectTapGestures(onPress = { set(at(it.x)); tryAwaitRelease() })
+    }.pointerInput(count) {
+        val l = left.toPx()
+        fun at(x: Float) = if (count <= 1) 0 else (((x - l) / (size.width - l).coerceAtLeast(1f)) * (count - 1)).roundToInt().coerceIn(0, count - 1)
+        detectHorizontalDragGestures(onDragEnd = { }) { ch, _ -> set(at(ch.position.x)) }
+    }
 }

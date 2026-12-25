@@ -216,155 +216,7 @@ private val ToastMaxWidth = 420.dp
 fun ToastHost(state: ToastState, hazeState: HazeState?, modifier: Modifier = Modifier, barRect: androidx.compose.ui.geometry.Rect? = null) = ToastHostBackend(state = state, hazeState = hazeState, modifier = modifier, barRect = barRect)
 
 @Composable
-private fun BoxScope.ToastSlot(
-    entry: ToastEntry,
-    paused: Boolean,
-    startInsetPx: Float,
-    endInsetPx: Float,
-    liftPx: Float,
-    index: Int,
-    stepPx: Float,
-    expandFrac: () -> Float,
-    stackSize: Int,
-    hazeState: HazeState?,
-    onToggleStack: () -> Unit,
-    onSetExpanded: (Boolean) -> Unit,
-    onHold: (Boolean) -> Unit,
-    onGone: () -> Unit,
-) {
-    // Its own clock, re-armed whenever the expiry moves or the pause flips:
-    // while paused the delay never starts; on resume it runs to the shifted expiry.
-    LaunchedEffect(entry.id, entry.expireAt, entry.hardExpireAt, paused) {
-        if (paused) return@LaunchedEffect
-        delay((minOf(entry.expireAt, entry.hardExpireAt) - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
-        entry.leaving = true
-    }
-    // A finger resting on the toast holds every clock (BLOO). Observe-only in the
-    // Initial pass so buttons and swipes still work; released on dispose too.
-    var pressing by remember(entry.id) { mutableStateOf(false) }
-    DisposableEffect(entry.id) { onDispose { if (pressing) onHold(false) } }
-    // The slot it rests in, animated toward [index] so the pile glides as toasts come and go.
-    val slot = remember(entry.id) { Animatable(index.toFloat()) }
-    LaunchedEffect(index) { slot.animateTo(index.toFloat(), ToastReflowSpec) }
-    val reduceNow = rememberUpdatedState(LocalReduceMotion.current)
-    // 0 = below the screen, 1 = resting; the enter spring overshoots past 1 (the jump).
-    val enter = remember(entry.id) { Animatable(0f) }
-    LaunchedEffect(entry.id) {
-        if (reduceNow.value) enter.snapTo(1f) else enter.animateTo(1f, ToastEnterSpec)
-    }
-    val exit = remember(entry.id) { Animatable(0f) }
-    LaunchedEffect(entry.leaving) {
-        if (!entry.leaving) return@LaunchedEffect
-        if (!entry.flung) {
-            if (reduceNow.value) exit.snapTo(1f) else exit.animateTo(1f, ToastExitSpec)
-        }
-        onGone()
-    }
-    // Horizontal swipe: follow the finger, fling off past the threshold, spring back otherwise.
-    val swipeX = remember(entry.id) { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val flingPx = with(density) { 96.dp.toPx() }
-    val barPx = with(density) { Space.Ledge.toPx() }
-    val peekPx = with(density) { ToastPeekHeight.toPx() }
-    val swipePx = with(density) { ToastStackSwipe.toPx() }
-    // Fold/fan state read in the drag callbacks without recomposing per frame.
-    val folded by remember(entry.id) { derivedStateOf { expandFrac() < 0.5f } }
-    val foldedNow by rememberUpdatedState(folded)
-    val toggle by rememberUpdatedState(onSetExpanded)
-    var vDrag by remember(entry.id) { mutableFloatStateOf(0f) }
-    var heightPx by remember(entry.id) { mutableStateOf(1f) }
-
-    Box(
-        Modifier
-            .align(Alignment.BottomCenter)
-            .zIndex(if (entry.leaving) -1f else 0f)
-            .fillMaxWidth()
-            .padding(start = with(density) { startInsetPx.coerceAtLeast(0f).toDp() }, end = with(density) { endInsetPx.coerceAtLeast(0f).toDp() })
-            .onSizeChanged { heightPx = it.height.toFloat().coerceAtLeast(1f) }
-            .graphicsLayer {
-                val e = expandFrac()
-                val s = slot.value
-                val enterV = enter.value
-                // Folded, each older toast peeks a sliver above the newest (two at most);
-                // fanned out, each takes its own full slot above it.
-                val stackY = toastStackOffsetPx(s, stepPx, peekPx, e) - liftPx
-                val offscreen = heightPx + 64f
-                var ty = stackY
-                val merge = 1f - enterV
-                if (merge > 0f) {
-                    ty += merge * offscreen
-                } else if (merge < 0f) {
-                    // The overshoot of the rise: a touch past the slot, then settling.
-                    ty += merge * barPx * 0.6f
-                }
-                ty += exit.value * offscreen
-                // Stretches tall in flight, shrinks as it sits deeper in the folded pile.
-                val stretch = 1f + 0.09f * kotlin.math.sin(Math.PI.toFloat() * enterV.coerceIn(0f, 1f))
-                val shrink = toastFoldShrink(s, e)
-                translationX = swipeX.value
-                translationY = ty
-                scaleX = shrink
-                scaleY = stretch * shrink
-                transformOrigin = TransformOrigin(0.5f, 1f)
-                // Deeper than two behind the newest, a folded toast is not there at all.
-                alpha = enterV.coerceIn(0f, 1f) * toastFoldAlpha(s, e)
-            }
-            .pointerInput(entry.id) {
-                // Observes only (Initial pass, never consumes), so buttons and swipes still work.
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    pressing = true
-                    onHold(true)
-                    waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                    pressing = false
-                    onHold(false)
-                }
-            }
-            .pointerInput(entry.id) {
-                detectHorizontalDragGestures(
-                    onDragEnd = {
-                        if (kotlin.math.abs(swipeX.value) > flingPx) {
-                            entry.flung = true
-                            entry.leaving = true
-                        } else {
-                            scope.launch { swipeX.animateTo(0f, ToastExitSpec) }
-                        }
-                    },
-                    onDragCancel = {
-                        scope.launch { swipeX.animateTo(0f, ToastExitSpec) }
-                    },
-                    onHorizontalDrag = { change, amount ->
-                        change.consume()
-                        scope.launch { swipeX.snapTo(swipeX.value + amount) }
-                    },
-                )
-            }
-            // Up fans the pile out, down folds it back (BLOO).
-            .pointerInput(entry.id, stackSize > 1) {
-                if (stackSize > 1) {
-                    detectVerticalDragGestures(
-                        onDragStart = { vDrag = 0f },
-                        onVerticalDrag = { change, amount -> change.consume(); vDrag += amount },
-                        onDragEnd = {
-                            if (vDrag < -swipePx && foldedNow) toggle(true)
-                            else if (vDrag > swipePx && !foldedNow) toggle(false)
-                            vDrag = 0f
-                        },
-                        onDragCancel = { vDrag = 0f },
-                    )
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        ToastCard(
-            entry = entry,
-            hazeState = hazeState,
-            onDismiss = { entry.leaving = true },
-            onTap = if (stackSize > 1) onToggleStack else null,
-        )
-    }
-}
+private fun BoxScope.ToastSlot(entry: ToastEntry, paused: Boolean, startInsetPx: Float, endInsetPx: Float, liftPx: Float, index: Int, stepPx: Float, expandFrac: () -> Float, stackSize: Int, hazeState: HazeState?, onToggleStack: () -> Unit, onSetExpanded: (Boolean) -> Unit, onHold: (Boolean) -> Unit, onGone: () -> Unit,) = ToastSlotBackend(entry = entry, paused = paused, startInsetPx = startInsetPx, endInsetPx = endInsetPx, liftPx = liftPx, index = index, stepPx = stepPx, expandFrac = expandFrac, stackSize = stackSize, hazeState = hazeState, onToggleStack = onToggleStack, onSetExpanded = onSetExpanded, onHold = onHold, onGone = onGone)
 
 @Composable
 private fun ToastCard(entry: ToastEntry, hazeState: HazeState?, onDismiss: () -> Unit, onTap: (() -> Unit)?) = ToastCardBackend(entry = entry, hazeState = hazeState, onDismiss = onDismiss, onTap = onTap)
@@ -599,4 +451,142 @@ fun toastClearanceBackend(barRect: androidx.compose.ui.geometry.Rect?, windowWid
 internal fun toastStackOffsetPxBackend(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float) : Float {
     val depth = minOf(slot, 2f)
     return -depth * peekPx + (-slot * stepPx + depth * peekPx) * expandFrac
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun BoxScope.ToastSlotBackend(entry: ToastEntry, paused: Boolean, startInsetPx: Float, endInsetPx: Float, liftPx: Float, index: Int, stepPx: Float, expandFrac: () -> Float, stackSize: Int, hazeState: HazeState?, onToggleStack: () -> Unit, onSetExpanded: (Boolean) -> Unit, onHold: (Boolean) -> Unit, onGone: () -> Unit) {
+    // Its own clock, re-armed whenever the expiry moves or the pause flips:
+    // while paused the delay never starts; on resume it runs to the shifted expiry.
+    LaunchedEffect(entry.id, entry.expireAt, entry.hardExpireAt, paused) {
+        if (paused) return@LaunchedEffect
+        delay((minOf(entry.expireAt, entry.hardExpireAt) - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+        entry.leaving = true
+    }
+    // A finger resting on the toast holds every clock (BLOO). Observe-only in the
+    // Initial pass so buttons and swipes still work; released on dispose too.
+    var pressing by remember(entry.id) { mutableStateOf(false) }
+    DisposableEffect(entry.id) { onDispose { if (pressing) onHold(false) } }
+    // The slot it rests in, animated toward [index] so the pile glides as toasts come and go.
+    val slot = remember(entry.id) { Animatable(index.toFloat()) }
+    LaunchedEffect(index) { slot.animateTo(index.toFloat(), ToastReflowSpec) }
+    val reduceNow = rememberUpdatedState(LocalReduceMotion.current)
+    // 0 = below the screen, 1 = resting; the enter spring overshoots past 1 (the jump).
+    val enter = remember(entry.id) { Animatable(0f) }
+    LaunchedEffect(entry.id) {
+        if (reduceNow.value) enter.snapTo(1f) else enter.animateTo(1f, ToastEnterSpec)
+    }
+    val exit = remember(entry.id) { Animatable(0f) }
+    LaunchedEffect(entry.leaving) {
+        if (!entry.leaving) return@LaunchedEffect
+        if (!entry.flung) {
+            if (reduceNow.value) exit.snapTo(1f) else exit.animateTo(1f, ToastExitSpec)
+        }
+        onGone()
+    }
+    // Horizontal swipe: follow the finger, fling off past the threshold, spring back otherwise.
+    val swipeX = remember(entry.id) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val flingPx = with(density) { 96.dp.toPx() }
+    val barPx = with(density) { Space.Ledge.toPx() }
+    val peekPx = with(density) { ToastPeekHeight.toPx() }
+    val swipePx = with(density) { ToastStackSwipe.toPx() }
+    // Fold/fan state read in the drag callbacks without recomposing per frame.
+    val folded by remember(entry.id) { derivedStateOf { expandFrac() < 0.5f } }
+    val foldedNow by rememberUpdatedState(folded)
+    val toggle by rememberUpdatedState(onSetExpanded)
+    var vDrag by remember(entry.id) { mutableFloatStateOf(0f) }
+    var heightPx by remember(entry.id) { mutableStateOf(1f) }
+
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .zIndex(if (entry.leaving) -1f else 0f)
+            .fillMaxWidth()
+            .padding(start = with(density) { startInsetPx.coerceAtLeast(0f).toDp() }, end = with(density) { endInsetPx.coerceAtLeast(0f).toDp() })
+            .onSizeChanged { heightPx = it.height.toFloat().coerceAtLeast(1f) }
+            .graphicsLayer {
+                val e = expandFrac()
+                val s = slot.value
+                val enterV = enter.value
+                // Folded, each older toast peeks a sliver above the newest (two at most);
+                // fanned out, each takes its own full slot above it.
+                val stackY = toastStackOffsetPx(s, stepPx, peekPx, e) - liftPx
+                val offscreen = heightPx + 64f
+                var ty = stackY
+                val merge = 1f - enterV
+                if (merge > 0f) {
+                    ty += merge * offscreen
+                } else if (merge < 0f) {
+                    // The overshoot of the rise: a touch past the slot, then settling.
+                    ty += merge * barPx * 0.6f
+                }
+                ty += exit.value * offscreen
+                // Stretches tall in flight, shrinks as it sits deeper in the folded pile.
+                val stretch = 1f + 0.09f * kotlin.math.sin(Math.PI.toFloat() * enterV.coerceIn(0f, 1f))
+                val shrink = toastFoldShrink(s, e)
+                translationX = swipeX.value
+                translationY = ty
+                scaleX = shrink
+                scaleY = stretch * shrink
+                transformOrigin = TransformOrigin(0.5f, 1f)
+                // Deeper than two behind the newest, a folded toast is not there at all.
+                alpha = enterV.coerceIn(0f, 1f) * toastFoldAlpha(s, e)
+            }
+            .pointerInput(entry.id) {
+                // Observes only (Initial pass, never consumes), so buttons and swipes still work.
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    pressing = true
+                    onHold(true)
+                    waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                    pressing = false
+                    onHold(false)
+                }
+            }
+            .pointerInput(entry.id) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        if (kotlin.math.abs(swipeX.value) > flingPx) {
+                            entry.flung = true
+                            entry.leaving = true
+                        } else {
+                            scope.launch { swipeX.animateTo(0f, ToastExitSpec) }
+                        }
+                    },
+                    onDragCancel = {
+                        scope.launch { swipeX.animateTo(0f, ToastExitSpec) }
+                    },
+                    onHorizontalDrag = { change, amount ->
+                        change.consume()
+                        scope.launch { swipeX.snapTo(swipeX.value + amount) }
+                    },
+                )
+            }
+            // Up fans the pile out, down folds it back (BLOO).
+            .pointerInput(entry.id, stackSize > 1) {
+                if (stackSize > 1) {
+                    detectVerticalDragGestures(
+                        onDragStart = { vDrag = 0f },
+                        onVerticalDrag = { change, amount -> change.consume(); vDrag += amount },
+                        onDragEnd = {
+                            if (vDrag < -swipePx && foldedNow) toggle(true)
+                            else if (vDrag > swipePx && !foldedNow) toggle(false)
+                            vDrag = 0f
+                        },
+                        onDragCancel = { vDrag = 0f },
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        ToastCard(
+            entry = entry,
+            hazeState = hazeState,
+            onDismiss = { entry.leaving = true },
+            onTap = if (stackSize > 1) onToggleStack else null,
+        )
+    }
 }

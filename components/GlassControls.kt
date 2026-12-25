@@ -178,26 +178,7 @@ fun GlassChip(label: String, selected: Boolean, onSelectedChange: (Boolean) -> U
 // ---- The lens: one moving highlight shared by segmented controls and tab bars ----
 
 /** Draws the travelling lens: accent glass with a sheen, a foot shade and its own lit rim. */
-internal fun DrawScope.drawLens(left: Float, top: Float, w: Float, h: Float, color: Color, lit: Float = 1f) {
-    val r = CornerRadius(h / 2f)
-    drawRoundRect(color, Offset(left, top), Size(w, h), r)
-    drawRoundRect(
-        Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.26f * lit),
-            0.5f to Color.White.copy(alpha = 0f),
-            1f to Color.Black.copy(alpha = 0.06f * lit),
-            startY = top, endY = top + h,
-        ),
-        Offset(left, top), Size(w, h), r,
-    )
-    drawRoundRect(
-        Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.55f * lit), Color.White.copy(alpha = 0.10f * lit)),
-            startY = top, endY = top + h,
-        ),
-        Offset(left, top), Size(w, h), r, style = Stroke(Space.Hairline.toPx()),
-    )
-}
+internal fun DrawScope.drawLens(left: Float, top: Float, w: Float, h: Float, color: Color, lit: Float = 1f) = drawLensBackend(left = left, top = top, w = w, h = h, color = color, lit = lit)
 
 /**
  * Equal slots under one liquid lens. Tap a slot, or drag the lens: it follows
@@ -221,14 +202,7 @@ fun segmentWidths(free: Float, weights: FloatArray, naturals: FloatArray) : Floa
 fun GlassSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, @DrawableRes icons: List<Int>? = null,) = GlassSegmentedBackend(options = options, selected = selected, onSelect = onSelect, modifier = modifier, icons = icons)
 
 /** The lit pill behind a chosen option: tinted glass with a sheen from the top, a little shade at the foot and a bright rim. */
-private fun DrawScope.drawLitPill(left: Float, width: Float, color: Color) {
-    val r = CornerRadius(size.height / 2)
-    val at = Offset(left, 0f)
-    val s = Size(width.coerceAtLeast(0f), size.height)
-    drawRoundRect(Brush.horizontalGradient(listOf(color.copy(alpha = 0.82f), color), left, left + width.coerceAtLeast(1f)), at, s, r)
-    drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.10f)), at, s, r)
-    drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), at, s, r, style = Stroke(Space.Hairline.toPx()))
-}
+private fun DrawScope.drawLitPill(left: Float, width: Float, color: Color) = drawLitPillBackend(left = left, width = width, color = color)
 
 // ---- Switch, stepper, sliders ----------------------------------------------------
 
@@ -246,83 +220,7 @@ fun GlassStepper(value: Int, onValueChange: (Int) -> Unit, label: String, modifi
 
 /** Shared slider behaviour: tap, drag, arrow keys and TalkBack all move the same value. */
 @Composable
-internal fun Modifier.trackInput(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    range: ClosedFloatingPointRange<Float>,
-    steps: Int,
-    label: String,
-    valueText: String,
-    enabled: Boolean,
-    vertical: Boolean,
-    interaction: MutableInteractionSource,
-    /** How far past an end the finger has pulled, as a share of the track: negative before the start. */
-    onOver: (Float) -> Unit = {},
-    onHeld: (Boolean) -> Unit,
-): Modifier {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val set by rememberUpdatedState(onValueChange)
-    val now by rememberUpdatedState(value)
-    var size by remember { mutableStateOf(IntSize.Zero) }
-    var raw by remember { mutableFloatStateOf(0f) }
-    // A press that turns into a drag is cancelled after the drag has begun, so the two are kept apart.
-    val hold = remember { BooleanArray(2) }
-    fun held(which: Int, on: Boolean) { hold[which] = on; onHeld(hold[0] || hold[1]) }
-    fun fractionAt(p: Offset): Float = when {
-        vertical -> 1f - p.y / size.height.coerceAtLeast(1)
-        rtl -> 1f - p.x / size.width.coerceAtLeast(1)
-        else -> p.x / size.width.coerceAtLeast(1)
-    }
-    val nudge = if (steps > 0) (range.endInclusive - range.start) / (steps + 1) else (range.endInclusive - range.start) / 20f
-    return this
-        .onSizeChanged { size = it }
-        .semantics(mergeDescendants = true) {
-            contentDescription = label
-            stateDescription = valueText
-            progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range), range, steps)
-            if (!enabled) disabled()
-            else setProgress { target ->
-                val v = trackValue(trackFraction(target, range), range, steps)
-                if (v == now) false else { set(v); true }
-            }
-        }
-        .onKeyEvent { e ->
-            if (!enabled || e.type != KeyEventType.KeyDown) return@onKeyEvent false
-            val d = when (e.key) {
-                Key.DirectionUp -> 1
-                Key.DirectionDown -> -1
-                Key.DirectionRight -> if (rtl) -1 else 1
-                Key.DirectionLeft -> if (rtl) 1 else -1
-                Key.MoveHome -> { set(range.start); return@onKeyEvent true }
-                Key.MoveEnd -> { set(range.endInclusive); return@onKeyEvent true }
-                else -> return@onKeyEvent false
-            }
-            set((now + d * nudge).coerceIn(range))
-            true
-        }
-        .focusable(enabled, interaction)
-        .then(
-            if (!enabled) Modifier else Modifier
-                .pointerInput(range, steps, vertical, rtl) {
-                    detectTapGestures(
-                        onPress = { held(0, true); tryAwaitRelease(); held(0, false) },
-                        onTap = { set(trackValue(fractionAt(it), range, steps)) },
-                    )
-                }
-                .draggable(
-                    rememberDraggableState { d ->
-                        val px = if (vertical) -d / size.height.coerceAtLeast(1) else d / size.width.coerceAtLeast(1) * if (rtl) -1 else 1
-                        raw = (raw + px).coerceIn(-0.3f, 1.3f)
-                        onOver(raw - raw.coerceIn(0f, 1f))
-                        val v = trackValue(raw, range, steps)
-                        if (v != now) set(v)
-                    },
-                    if (vertical) Orientation.Vertical else Orientation.Horizontal,
-                    onDragStarted = { raw = trackFraction(now, range); held(1, true) },
-                    onDragStopped = { onOver(0f); held(1, false) },
-                ),
-        )
-}
+internal fun Modifier.trackInput(value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, steps: Int, label: String, valueText: String, enabled: Boolean, vertical: Boolean, interaction: MutableInteractionSource, onOver: (Float) -> Unit = {}, onHeld: (Boolean) -> Unit,) : Modifier = trackInputBackend(value = value, onValueChange = onValueChange, range = range, steps = steps, label = label, valueText = valueText, enabled = enabled, vertical = vertical, interaction = interaction, onOver = onOver, onHeld = onHeld)
 
 /** The slider. A bar for a handle that narrows and glows while held, a fill that fades away from it, stops that swell as it passes, ends that give. */
 @Composable
@@ -879,4 +777,102 @@ fun segmentWidthsBackend(free: Float, weights: FloatArray, naturals: FloatArray)
         if (!again) return out
     }
     return out
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+internal fun DrawScope.drawLensBackend(left: Float, top: Float, w: Float, h: Float, color: Color, lit: Float) {
+    val r = CornerRadius(h / 2f)
+    drawRoundRect(color, Offset(left, top), Size(w, h), r)
+    drawRoundRect(
+        Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0.26f * lit),
+            0.5f to Color.White.copy(alpha = 0f),
+            1f to Color.Black.copy(alpha = 0.06f * lit),
+            startY = top, endY = top + h,
+        ),
+        Offset(left, top), Size(w, h), r,
+    )
+    drawRoundRect(
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.55f * lit), Color.White.copy(alpha = 0.10f * lit)),
+            startY = top, endY = top + h,
+        ),
+        Offset(left, top), Size(w, h), r, style = Stroke(Space.Hairline.toPx()),
+    )
+}
+
+private fun DrawScope.drawLitPillBackend(left: Float, width: Float, color: Color) {
+    val r = CornerRadius(size.height / 2)
+    val at = Offset(left, 0f)
+    val s = Size(width.coerceAtLeast(0f), size.height)
+    drawRoundRect(Brush.horizontalGradient(listOf(color.copy(alpha = 0.82f), color), left, left + width.coerceAtLeast(1f)), at, s, r)
+    drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.10f)), at, s, r)
+    drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), at, s, r, style = Stroke(Space.Hairline.toPx()))
+}
+
+@Composable
+internal fun Modifier.trackInputBackend(value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, steps: Int, label: String, valueText: String, enabled: Boolean, vertical: Boolean, interaction: MutableInteractionSource, onOver: (Float) -> Unit, onHeld: (Boolean) -> Unit) : Modifier {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val set by rememberUpdatedState(onValueChange)
+    val now by rememberUpdatedState(value)
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var raw by remember { mutableFloatStateOf(0f) }
+    // A press that turns into a drag is cancelled after the drag has begun, so the two are kept apart.
+    val hold = remember { BooleanArray(2) }
+    fun held(which: Int, on: Boolean) { hold[which] = on; onHeld(hold[0] || hold[1]) }
+    fun fractionAt(p: Offset): Float = when {
+        vertical -> 1f - p.y / size.height.coerceAtLeast(1)
+        rtl -> 1f - p.x / size.width.coerceAtLeast(1)
+        else -> p.x / size.width.coerceAtLeast(1)
+    }
+    val nudge = if (steps > 0) (range.endInclusive - range.start) / (steps + 1) else (range.endInclusive - range.start) / 20f
+    return this
+        .onSizeChanged { size = it }
+        .semantics(mergeDescendants = true) {
+            contentDescription = label
+            stateDescription = valueText
+            progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range), range, steps)
+            if (!enabled) disabled()
+            else setProgress { target ->
+                val v = trackValue(trackFraction(target, range), range, steps)
+                if (v == now) false else { set(v); true }
+            }
+        }
+        .onKeyEvent { e ->
+            if (!enabled || e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            val d = when (e.key) {
+                Key.DirectionUp -> 1
+                Key.DirectionDown -> -1
+                Key.DirectionRight -> if (rtl) -1 else 1
+                Key.DirectionLeft -> if (rtl) 1 else -1
+                Key.MoveHome -> { set(range.start); return@onKeyEvent true }
+                Key.MoveEnd -> { set(range.endInclusive); return@onKeyEvent true }
+                else -> return@onKeyEvent false
+            }
+            set((now + d * nudge).coerceIn(range))
+            true
+        }
+        .focusable(enabled, interaction)
+        .then(
+            if (!enabled) Modifier else Modifier
+                .pointerInput(range, steps, vertical, rtl) {
+                    detectTapGestures(
+                        onPress = { held(0, true); tryAwaitRelease(); held(0, false) },
+                        onTap = { set(trackValue(fractionAt(it), range, steps)) },
+                    )
+                }
+                .draggable(
+                    rememberDraggableState { d ->
+                        val px = if (vertical) -d / size.height.coerceAtLeast(1) else d / size.width.coerceAtLeast(1) * if (rtl) -1 else 1
+                        raw = (raw + px).coerceIn(-0.3f, 1.3f)
+                        onOver(raw - raw.coerceIn(0f, 1f))
+                        val v = trackValue(raw, range, steps)
+                        if (v != now) set(v)
+                    },
+                    if (vertical) Orientation.Vertical else Orientation.Horizontal,
+                    onDragStarted = { raw = trackFraction(now, range); held(1, true) },
+                    onDragStopped = { onOver(0f); held(1, false) },
+                ),
+        )
 }

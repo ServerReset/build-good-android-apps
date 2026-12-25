@@ -83,19 +83,7 @@ private fun RecordingPulse(color: Color) = RecordingPulseBackend(color = color)
  * and the vibrant toolbar-slot FAB).
  */
 @Composable
-private fun Modifier.fabEntrance(): Modifier {
-    var appeared by remember { androidx.compose.runtime.mutableStateOf(false) }
-    LaunchedEffect(Unit) { appeared = true }
-    val entranceScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (appeared) 1f else 0f,
-        animationSpec = motion(Feel.EXPRESSIVE),
-        label = "fabEntranceScale",
-    )
-    return this.graphicsLayer {
-        scaleX = entranceScale
-        scaleY = entranceScale
-    }
-}
+private fun Modifier.fabEntrance() : Modifier = fabEntranceBackend()
 
 /**
  * The primary FAB in the toolbar slot: liquid glass ONLY here when the
@@ -339,5 +327,22 @@ fun ExtendedFabBackend(primary: PrimaryAction, glass: Boolean, hazeState: HazeSt
                 )
             }
         }
+    }
+}
+
+// Backends: the bodies behind the one-line presets above.
+
+@Composable
+private fun Modifier.fabEntranceBackend() : Modifier {
+    var appeared by remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(Unit) { appeared = true }
+    val entranceScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = motion(Feel.EXPRESSIVE),
+        label = "fabEntranceScale",
+    )
+    return this.graphicsLayer {
+        scaleX = entranceScale
+        scaleY = entranceScale
     }
 }
