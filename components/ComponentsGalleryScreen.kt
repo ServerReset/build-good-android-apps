@@ -2717,6 +2717,1523 @@ fun ComponentsGalleryScreen(
 
 
 
+
+        gallerySection("Charts (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                DonutChart(values = listOf(3f, 2f, 1f, 1f), centerLabel = "4.2 h")
+                Column(Modifier.weight(1f)) {
+                    BarChart(
+                        values = listOf(12f, 30f, 18f, 42f, 26f, 8f),
+                        labels = listOf("M", "T", "W", "T", "F", "S"),
+                    )
+                }
+            }
+        }
+
+        gallerySection("Avatar stack + file row (BLOO)") {
+            AvatarStack(names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"))
+            FileRow(name = "session-2026-12-18.csv", sizeText = "12.4 KB · CSV", onRemove = { onToast("Removed") })
+        }
+
+        gallerySection("Detail rows + breadcrumbs (BLOO)") {
+            Breadcrumbs(items = listOf("Logs", "December", "Session 42"), onItemClick = { onToast("Crumb $it") })
+            Spacer(Modifier.height(8.dp))
+            DetailRows(
+                listOf(
+                    "Device" to "FNB58",
+                    "Transport" to "Bluetooth LE",
+                    "Samples" to "1,204",
+                    "Duration" to "12m 08s",
+                ),
+            )
+        }
+
+        gallerySection("Checklist (BLOO)") {
+            listOf("Wake the meter", "Unplug the PC cable", "Pair in the app").forEachIndexed { i, label ->
+                ChecklistRow(
+                    text = label,
+                    checked = i in checks,
+                    onCheckedChange = { on ->
+                        checks = if (on) checks + i else checks - i
+                    },
+                )
+            }
+        }
+
+        gallerySection("Password + chat input (BLOO)") {
+            PasswordStrength(password = passwordText, onPasswordChange = { passwordText = it })
+            Spacer(Modifier.height(10.dp))
+            ChatInputBar(
+                value = chatText,
+                onValueChange = { chatText = it },
+                onSend = { onToast("Sent: $chatText"); chatText = "" },
+            )
+        }
+
+        gallerySection("Expandable card (BLOO)") {
+            ExpandableCard(title = "Session details", initiallyExpanded = true) {
+                DetailRows(listOf("Avg V" to "19.87", "Peak W" to "41.8"))
+            }
+            ExpandableCard(title = "Advanced options") {
+                Text("Hidden until you need it.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
+        gallerySection("Feed rows (BLOO)") {
+            NotificationRow(title = "Meter connected", body = "FNB58 is streaming again.", time = "now", icon = R.drawable.ic_bluetooth)
+            HorizontalDivider()
+            NotificationRow(title = "Update available", body = "2.1.122 is ready to install.", time = "2h", unread = false, icon = R.drawable.ic_auto_awesome, onDismiss = { onToast("Dismissed") })
+            HorizontalDivider()
+            ProductRow(title = "USB-C power meter", subtitle = "FNB58 · in stock", price = "$49", trailing = {
+                QuantityStepper(value = quantity, onValueChange = { quantity = it }, min = 1, max = 10)
+            })
+            Spacer(Modifier.height(8.dp))
+            ProfileStats(listOf("128" to "Sessions", "42 h" to "Logged", "7" to "Devices"))
+        }
+
+        gallerySection("Poll (BLOO)") {
+            val votes = listOf(12, 5, 3)
+            val fractions = pollFractions(votes)
+            listOf("USB-C", "Bluetooth LE", "Both").forEachIndexed { index, label ->
+                PollOption(label = label, fraction = fractions[index], selected = index == 0, onClick = { onToast(label) })
+            }
+        }
+
+        gallerySection("Live indicators (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                LiveDot(label = "Live")
+                LiveDot(label = "Offline", live = false)
+            }
+            Waveform()
+        }
+
+        gallerySection("Date navigator (BLOO)") {
+            DateNavigator(isoDate = navDate, onDateChange = { navDate = it })
+        }
+
+        gallerySection("Command palette (BLOO)") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MorphButton(onClick = { paletteOpen = true }) { Text("Open palette") }
+                Spacer(Modifier.width(10.dp))
+                KeyCapRow(listOf("Ctrl", "K"))
+            }
+        }
+
+        gallerySection("Plans + order (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                PlanCard(
+                    title = "Basic",
+                    price = "$0",
+                    period = "/ forever",
+                    features = listOf("Live readings", "One meter"),
+                    onChoose = { onToast("Basic") },
+                    modifier = Modifier.weight(1f),
+                )
+                PlanCard(
+                    title = "Pro",
+                    price = "$4",
+                    period = "/ month",
+                    features = listOf("Everything in Basic", "Unlimited logs", "Cloud export"),
+                    onChoose = { onToast("Pro") },
+                    highlighted = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            OrderSummary(
+                lines = listOf(
+                    OrderLine("USB-C power meter", 4_900, quantity = 1),
+                    OrderLine("USB-C cable 2 m", 1_200, quantity = 2),
+                ),
+                taxCents = 731,
+            )
+        }
+
+        gallerySection("Sign-in + permission (BLOO)") {
+            SignInForm(onSubmit = { _, _ -> onToast("Signed in") }, onForgot = { onToast("Forgot") })
+            Spacer(Modifier.height(12.dp))
+            PermissionCard(
+                title = "Nearby devices",
+                message = "Required to find and talk to your FNB meter over Bluetooth LE.",
+                onAllow = { onToast("Allowed") },
+                onDeny = { onToast("Denied") },
+            )
+        }
+
+        gallerySection("Number pad + swatches (BLOO)") {
+            Text(
+                if (padPin.isEmpty()) "Enter a PIN" else "PIN: " + "•".repeat(padPin.length),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            NumberPad(
+                onDigit = { padPin = appendDigit(padPin, it, 6) },
+                onBackspace = { padPin = backspace(padPin) },
+            )
+            Spacer(Modifier.height(8.dp))
+            ColorSwatchPicker(
+                colors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.inversePrimary),
+                selected = swatch,
+                onSelect = { swatch = it },
+            )
+        }
+
+        gallerySection("Timer + carousel (BLOO)") {
+            TimerDisplay(running = timerRunning, onToggle = { timerRunning = !timerRunning })
+            Spacer(Modifier.height(12.dp))
+            CardCarousel(count = 3) { page ->
+                Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Card ${page + 1}", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        }
+
+        gallerySection("Hold to confirm + success (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                HoldToConfirmButton(label = "Deleted", onConfirm = { checkedIn = true; onToast("Confirmed") })
+                SuccessCheck(shown = checkedIn)
+            }
+            Text(
+                "Press and hold - the fill grows and only a full hold fires.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        }
+
+        gallerySection("Selection bar + photo grid (BLOO)") {
+            SelectionActionBar(
+                count = 3,
+                actions = listOf(R.drawable.ic_download to "Export", R.drawable.ic_delete to "Delete"),
+                onClose = { onToast("Cleared") },
+                onAction = { onToast("Action") },
+            )
+            Spacer(Modifier.height(8.dp))
+            PhotoGrid(count = 7, onOpen = { onToast("Photo ${it + 1}") })
+        }
+
+        gallerySection("Call controls (BLOO)") {
+            CallControls(
+                muted = muted,
+                cameraOn = cameraOn,
+                onToggleMute = { muted = !muted },
+                onToggleCamera = { cameraOn = !cameraOn },
+                onEnd = { onToast("Call ended") },
+            )
+        }
+
+        gallerySection("Ticket + segmented progress (BLOO)") {
+            TicketCard(title = "Session pass", subtitle = "FNB Studio · 65 W charger", code = "FNB-42-1204")
+            Spacer(Modifier.height(10.dp))
+            SegmentedProgress(values = listOf(3f, 2f, 1f, 1f))
+            Spacer(Modifier.height(4.dp))
+            SegmentedProgress(values = listOf(1f, 1f), height = 14.dp)
+        }
+
+        gallerySection("Sticky headers + collapsing panel (BLOO)") {
+            Box(Modifier.height(220.dp)) {
+                StickyHeaderList(
+                    groups = listOf(
+                        "Today" to listOf("Session A", "Session B"),
+                        "Yesterday" to listOf("Session C", "Session D"),
+                        "Last week" to listOf("Session E"),
+                    ),
+                    onItemClick = { onToast(it) },
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.height(200.dp)) {
+                CollapsiblePanel(title = "Filters") {
+                    Text("Voltage range", style = MaterialTheme.typography.bodySmall)
+                    Text("Only FNB meters", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        gallerySection("Vote + share (BLOO)") {
+            VoteRow(up = 128, down = 3, myVote = myVote, onVote = { myVote = it })
+            Spacer(Modifier.height(8.dp))
+            ShareRow(
+                targets = listOf(
+                    R.drawable.ic_code to "Copy",
+                    R.drawable.ic_download to "Save",
+                    R.drawable.ic_arrow_forward to "More",
+                ),
+                onShare = { onToast("Shared") },
+            )
+        }
+
+        gallerySection("Copyable + typing + loading (BLOO)") {
+            CopyableValue(label = "Hub address", value = "http://192.168.86.100:8791", onCopy = { onToast("Copied") })
+            Spacer(Modifier.height(8.dp))
+            TypingIndicator()
+            Spacer(Modifier.height(8.dp))
+            LoadingButton(
+                label = "Save session",
+                loading = savingDemo,
+                onClick = {
+                    savingDemo = true
+                    onToast("Saving…")
+                },
+            )
+        }
+
+        gallerySection("Comparison table (BLOO)") {
+            ComparisonTable(
+                plans = listOf("Basic", "Pro"),
+                rows = listOf(
+                    ComparisonRow("Live readings", listOf(true, true)),
+                    ComparisonRow("Unlimited logs", listOf(false, true)),
+                    ComparisonRow("Cloud export", listOf(false, true)),
+                ),
+            )
+        }
+
+        gallerySection("Section header + reactions (BLOO)") {
+            SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
+            Spacer(Modifier.height(6.dp))
+            ReactionRow(
+                reactions = listOf(Reaction("👍", 12), Reaction("🔥", 4), Reaction("🤯", 1)),
+                myReaction = myReaction,
+                onToggle = { myReaction = if (myReaction == it) null else it },
+            )
+        }
+
+        gallerySection("Presence avatars (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                AvatarWithPresence(name = "Adi Perets", online = true)
+                AvatarWithPresence(name = "Maya Cohen", online = false)
+                AvatarWithPresence(name = "Tom Levi", online = true, size = 56.dp)
+            }
+        }
+
+        gallerySection("Swipe tabs (BLOO)") {
+            SwipeTabs(labels = listOf("Overview", "Readings", "Events"))
+        }
+
+        gallerySection("Progress dialog + update (BLOO)") {
+            MorphButton(onClick = { showProgress = true }) { Text("Show progress") }
+            Spacer(Modifier.height(8.dp))
+            UpdateCard(
+                version = "v2.2.0",
+                notes = "New components and a faster gallery.",
+                onInstall = { onToast("Installing") },
+                onDismiss = { onToast("Later") },
+            )
+        }
+
+        gallerySection("Search highlight (BLOO)") {
+            SearchHighlightText(
+                text = "The charger held 20 V for ten minutes.",
+                query = "charger",
+            )
+            SearchHighlightText(
+                text = "The charger held 20 V for ten minutes.",
+                query = "held 20",
+            )
+        }
+
+        gallerySection("Chat rows (BLOO)") {
+            ChatListRow(name = "Maya Cohen", snippet = "See you at the lab!", time = "12:04", unread = 3, online = true)
+            ChatListRow(name = "Tom Levi", snippet = "Exported the CSV", time = "11:30", unread = 120, online = false)
+            Spacer(Modifier.height(6.dp))
+            ReplyPreview(author = "Maya Cohen", excerpt = "See you at the lab!")
+        }
+
+        gallerySection("Transfers (BLOO)") {
+            DownloadRow(name = "fnb-session-42.csv", sizeText = "2.1 MB", progress = 0.62f, onCancel = { onToast("Canceled") })
+            Spacer(Modifier.height(8.dp))
+            SyncStatusRow(state = SyncState.DONE, detail = "Last sync 2 min ago")
+            SyncStatusRow(state = SyncState.SYNCING, detail = "Uploading 3 items")
+            SyncStatusRow(state = SyncState.ERROR, detail = "No connection", onRetry = { onToast("Retry") })
+        }
+
+        gallerySection("Stories + pill tabs (BLOO)") {
+            StoryRow(
+                names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz"),
+                unseen = setOf("Maya Cohen", "Ron Katz"),
+                onOpen = { onToast(it) },
+            )
+            Spacer(Modifier.height(8.dp))
+            PillTabs(labels = listOf("All", "Meters", "Logs", "Favorites"), selected = pillTab, onSelect = { pillTab = it })
+        }
+
+        gallerySection("Collapsing hero + countdown (BLOO)") {
+            CollapsingHeroHeader(title = "Session 42", subtitle = "Collapses as the page scrolls", collapse = heroCollapse)
+            Slider(value = heroCollapse, onValueChange = { heroCollapse = it })
+            Spacer(Modifier.height(6.dp))
+            CountdownChip(startSec = 90)
+        }
+
+        gallerySection("Language rows (BLOO)") {
+            listOf("English" to "English", "עברית" to "Hebrew", "Español" to "Spanish").forEachIndexed { index, (label, native) ->
+                LanguageRow(language = label, nativeName = native, selected = languageIndex == index, onSelect = { languageIndex = index })
+            }
+        }
+
+        gallerySection("Inline edit (BLOO)") {
+            InlineEditRow(label = "Meter name", value = editedName, onValueChange = { editedName = it })
+        }
+
+        gallerySection("Camera viewfinder (BLOO)") {
+            CameraViewfinder(onCapture = { onToast("Captured") })
+        }
+
+        gallerySection("Media: audio + video (BLOO)") {
+            AudioMessageBubble(durationSec = 14, playing = false, onPlay = { onToast("Playing") })
+            Spacer(Modifier.height(8.dp))
+            VideoCard(title = "Charging curve explained", durationSec = 96, onPlay = { onToast("Play video") })
+        }
+
+        gallerySection("Pull quote (BLOO)") {
+            PullQuote(quote = "The meter never dropped a sample in twelve hours.", author = "Adi Perets")
+        }
+
+        gallerySection("Emoji picker (BLOO)") {
+            EmojiPicker(
+                emojis = listOf("😀", "😂", "🥹", "😍", "🤔", "😎", "🥳", "😴", "🔥", "⚡", "💡", "✅"),
+                selected = emojiSel,
+                onSelect = { emojiSel = it },
+            )
+        }
+
+        gallerySection("Pagination (BLOO)") {
+            Pagination(current = page, total = 12, onSelect = { page = it })
+            Text("Page $page of 12", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+
+        gallerySection("Searchable settings (BLOO)") {
+            SearchableSettings(
+                entries = listOf(
+                    SettingsEntry("Appearance", "Theme, font, color", R.drawable.ic_dark_mode),
+                    SettingsEntry("Notifications", "Alerts and sounds", R.drawable.ic_flag),
+                    SettingsEntry("Bluetooth", "Pair and manage meters", R.drawable.ic_bluetooth),
+                    SettingsEntry("About", "Version and licenses", R.drawable.ic_science),
+                ),
+            )
+        }
+
+        gallerySection("Toggle group (BLOO)") {
+            ToggleRowGroup(
+                title = "Preferences",
+                items = toggleItems,
+                onToggle = { index, checked ->
+                    toggleItems = toggleItems.toMutableList().also { it[index] = it[index].first to checked }
+                },
+            )
+        }
+
+        gallerySection("Vertical stepper + contents (BLOO)") {
+            VerticalStepper(
+                steps = listOf("Pair the meter", "Calibrate", "Start logging"),
+                current = 1,
+                details = listOf("Done in 12 s", "Takes a minute", null),
+            )
+            Spacer(Modifier.height(10.dp))
+            TableOfContents(
+                entries = listOf("Overview", "Readings", "Sessions", "Settings"),
+                active = tocActive,
+                onSelect = { tocActive = it },
+            )
+        }
+
+        gallerySection("Thumbnails + tag cloud + avatar (BLOO)") {
+            MediaThumbnailStrip(count = 6, selected = thumbSel, onSelect = { thumbSel = it })
+            Spacer(Modifier.height(8.dp))
+            TagCloud(
+                tags = listOf("usb-c", "bluetooth", "logging", "export", "csv", "alerts", "themes", "foldable", "tablet"),
+                onTagClick = { onToast(it) },
+            )
+            Spacer(Modifier.height(8.dp))
+            AvatarUpload(name = "Adi Perets", onPick = { onToast("Pick a photo") })
+        }
+
+        gallerySection("Banner carousel (BLOO)") {
+            BannerCarousel(
+                items = listOf(
+                    BannerItem("New: expressive components", "150 live demos in one gallery", R.drawable.ic_auto_awesome),
+                    BannerItem("Adaptive everywhere", "Compact to desktop, all orientations", R.drawable.ic_smartphone),
+                    BannerItem("Pair your meter", "Bluetooth LE or USB", R.drawable.ic_bluetooth),
+                ),
+            )
+        }
+
+        gallerySection("Search history (BLOO)") {
+            SearchHistory(
+                history = history,
+                onPick = { onToast("Search: $it") },
+                onClear = { history = emptyList() },
+            )
+        }
+
+        gallerySection("Success screen (BLOO)") {
+            SuccessScreen(
+                title = "Session saved",
+                message = "1,204 samples exported as CSV.",
+                actionLabel = "Done",
+                onAction = { onToast("Done") },
+            )
+        }
+
+        gallerySection("Diff block (BLOO)") {
+            DiffBlock(
+                lines = listOf(
+                    DiffLine(DiffKind.CONTEXT, "fun voltage(raw: Int) ="),
+                    DiffLine(DiffKind.REMOVED, "    raw / 100.0"),
+                    DiffLine(DiffKind.ADDED, "    raw / 1000.0  // 2.1 V"),
+                ),
+            )
+        }
+
+        gallerySection("Rating summary + ring (BLOO)") {
+            RatingSummary(average = 4.3f, distribution = listOf(3, 1, 2, 4, 10))
+            Spacer(Modifier.height(10.dp))
+            SegmentedRing(values = listOf(5f, 3f, 1f)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("9", style = MaterialTheme.typography.headlineSmall)
+                    Text("sessions", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+
+        gallerySection("Wave divider (BLOO)") {
+            WaveDivider()
+            WaveDivider(color = colors.tertiaryContainer)
+        }
+
+        gallerySection("Week strip + habits (BLOO)") {
+            WeekStrip(
+                isoDate = "2026-12-23",
+                selected = weekSel,
+                onSelect = { weekSel = it },
+                dotted = setOf("2026-12-23", "2026-12-25"),
+            )
+            Spacer(Modifier.height(6.dp))
+            HabitRow(name = "Drink water", done = habitDone, onToggle = { d ->
+                habitDone = if (d in habitDone) habitDone - d else habitDone + d
+            })
+            HabitRow(name = "Walk", done = setOf(2, 4), onToggle = {})
+        }
+
+        gallerySection("Month calendar (BLOO)") {
+            CalendarMonth(
+                year = 2026,
+                month = 12,
+                selected = calSel,
+                onSelect = { calSel = it },
+                dotted = setOf(23, 25, 31),
+            )
+        }
+
+        gallerySection("Wallet card (BLOO)") {
+            WalletCard(holder = "ADI PERETS", last4 = "4242", expiry = "09/28")
+        }
+
+        gallerySection("Image pager (BLOO)") {
+            ImagePager(count = 4)
+        }
+
+        gallerySection("Confetti (BLOO)") {
+            Confetti()
+        }
+
+        gallerySection("Compass + battery (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Compass(heading = heading)
+                Column {
+                    BatteryChip(level = batteryLevel, charging = true)
+                    Spacer(Modifier.height(8.dp))
+                    SignalBars(rssi = -62)
+                    Spacer(Modifier.height(8.dp))
+                    Slider(value = heading / 360f, onValueChange = { heading = it * 360f })
+                    Slider(value = batteryLevel, onValueChange = { batteryLevel = it })
+                }
+            }
+        }
+
+        gallerySection("Connection card (BLOO)") {
+            ConnectionCard(
+                name = "FNB58",
+                transport = "Bluetooth LE · 20 Hz",
+                rssi = -62,
+                battery = 0.72f,
+                charging = false,
+                onDisconnect = { onToast("Disconnected") },
+            )
+        }
+
+        gallerySection("Weather + album (BLOO)") {
+            WeatherCard(location = "Sunnyvale", temperature = 18, condition = "Clear", high = 21, low = 11)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AlbumTile(title = "Charging", artist = "FNB sessions", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
+                AlbumTile(title = "Field notes", artist = "Adi", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
+            }
+        }
+
+        gallerySection("Achievements + quest (BLOO)") {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                AchievementBadge(title = "First log", unlocked = true)
+                AchievementBadge(title = "10k samples", unlocked = true, icon = R.drawable.ic_speed)
+                AchievementBadge(title = "Locked", unlocked = false)
+            }
+            Spacer(Modifier.height(10.dp))
+            QuestCard(level = 7, xp = 320, xpToNext = 500)
+        }
+
+        gallerySection("Kanban board (BLOO)") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                KanbanColumn(
+                    title = "To do",
+                    cards = listOf(
+                        BoardCard("Pair the meter", tag = "ble", count = 2),
+                        BoardCard("Export CSV"),
+                    ),
+                    onCardClick = { onToast(it.title) },
+                    onAdd = { onToast("Add a card") },
+                )
+                KanbanColumn(
+                    title = "Doing",
+                    accent = colors.tertiary,
+                    cards = listOf(BoardCard("Calibrate voltage", tag = "test", count = 5)),
+                )
+                KanbanColumn(title = "Done", accent = colors.secondary, cards = listOf(BoardCard("Write the queue")))
+            }
+        }
+
+        gallerySection("Chat separators + events (BLOO)") {
+            ChatSeparator("Today")
+            ChatSeparator("New messages", unread = true)
+            EventRow(time = "09:41", title = "Charger test", location = "Lab bench · 65 W")
+            EventRow(time = "14:00", title = "Team sync", location = "Meet · 30 min", accent = colors.secondary)
+        }
+
+        gallerySection("Profile cover + themes (BLOO)") {
+            ProfileCoverHeader(name = "Adi Perets", subtitle = "Pixel 9 · 4 projects") {
+                MorphIconButton(onClick = { onToast("Edit profile") }, description = "Edit profile") {
+                    Icon(painterResource(R.drawable.ic_settings), null)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            ThemeSwitcher(
+                swatches = listOf(
+                    ThemeSwatch("Blue", colors.primary, colors.secondary, colors.tertiary),
+                    ThemeSwatch("Warm", colors.tertiary, colors.primary, colors.secondary),
+                    ThemeSwatch("Violet", colors.secondary, colors.tertiary, colors.primary),
+                ),
+                selected = themeSel,
+                onSelect = { themeSel = it },
+            )
+        }
+
+        gallerySection("Activity rings + progress (BLOO)") {
+            ActivityRings(values = listOf(0.8f, 0.45f, 0.6f, 0.3f), labels = listOf("Move", "Exercise", "Stand", "Focus"))
+            Spacer(Modifier.height(10.dp))
+            ProgressList(
+                rows = listOf(
+                    ProgressRow("Storage", 0.62f, "62 GB of 100"),
+                    ProgressRow("Battery", 0.72f),
+                    ProgressRow("This week", 0.35f, "3 of 9 sessions"),
+                ),
+            )
+        }
+
+        gallerySection("Wizard card (BLOO)") {
+            WizardCard(
+                steps = listOf("Pair", "Calibrate", "Log"),
+                current = wizardStep,
+                onStepChange = { wizardStep = it },
+                onFinish = { onToast("Wizard finished") },
+            ) { step ->
+                Text(
+                    when (step) {
+                        0 -> "Wake the meter and pair it."
+                        1 -> "Hold the load steady while it calibrates."
+                        else -> "Everything is ready - start logging."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Text("Step $wizardStep", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        gallerySection("Reorderable list (BLOO)") {
+            ReorderableList(
+                items = order,
+                onMove = { from, to -> order = moveItem(order, from, to) },
+            )
+            Text(
+                order.joinToString(" → "),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        gallerySection("Typography specimen (BLOO)") {
+            val typography = MaterialTheme.typography
+            listOf(
+                "displayLarge" to typography.displayLarge,
+                "displaySmall" to typography.displaySmall,
+                "headlineLarge" to typography.headlineLarge,
+                "headlineMedium" to typography.headlineMedium,
+                "headlineSmall" to typography.headlineSmall,
+                "titleLarge" to typography.titleLarge,
+                "titleMedium" to typography.titleMedium,
+                "titleSmall" to typography.titleSmall,
+                "bodyLarge" to typography.bodyLarge,
+                "bodyMedium" to typography.bodyMedium,
+                "bodySmall" to typography.bodySmall,
+                "labelLarge" to typography.labelLarge,
+                "labelMedium" to typography.labelMedium,
+                "labelSmall" to typography.labelSmall,
+            ).forEach { (name, style) ->
+                Text(name, style = style, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+
+        gallerySection("Surface levels (BLOO)") {
+            listOf(
+                "surfaceContainerLowest" to colors.surfaceContainerLowest,
+                "surfaceContainerLow" to colors.surfaceContainerLow,
+                "surfaceContainer" to colors.surfaceContainer,
+                "surfaceContainerHigh" to colors.surfaceContainerHigh,
+                "surfaceContainerHighest" to colors.surfaceContainerHighest,
+                "surfaceBright" to colors.surfaceBright,
+                "surfaceDim" to colors.surfaceDim,
+            ).forEach { (name, color) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(36.dp, 20.dp).clip(StudioShape.let { androidx.compose.foundation.shape.RoundedCornerShape(it.Tiny) }).background(color)
+                            .border(1.dp, colors.outlineVariant, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Tiny)),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(name, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        gallerySection("Icon grid (BLOO)") {
+            // every drawable in the app, enumerated from R at runtime
+            val icons = remember {
+                // only our own icons: transitive R also lists library drawables,
+                // and some of those are XML shapes painterResource rejects
+                R.drawable::class.java.fields.filter { it.name.startsWith("ic_") }.mapNotNull { field ->
+                    runCatching { field.getInt(null) }.getOrNull()?.let { field.name to it }
+                }.sortedBy { it.first }
+            }
+            Text("${icons.size} icons", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                icons.forEach { (name, res) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+                        Icon(painterResource(res), null, Modifier.size(22.dp), tint = colors.onSurface)
+                        Text(
+                            name.removePrefix("ic_"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+
+        gallerySection("Signature pad (BLOO)") {
+            SignaturePad(onChanged = { signed = it })
+            Text(
+                if (signed) "Signed" else "Not signed yet",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        gallerySection("Marquee + divider (BLOO)") {
+            MarqueeText("fnb-session-2026-12-23T12-48-00-0700-bluetooth-le-recording-with-all-groups.csv")
+            Spacer(Modifier.height(10.dp))
+            DividerWithLabel("or continue with")
+        }
+
+        gallerySection("Call grid (BLOO)") {
+            VideoCallGrid(
+                participants = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"),
+                muted = setOf("Maya Cohen", "Dana Bar"),
+            )
+        }
+
+        gallerySection("Music queue (BLOO)") {
+            MusicQueue(
+                nowPlaying = "Charging curve",
+                artist = "FNB sessions",
+                upcoming = listOf("Field notes", "Voltage theme", "Wattage"),
+            )
+        }
+
+        gallerySection("Zoomable image (BLOO)") {
+            ZoomableImage()
+        }
+
+        gallerySection("Coach mark + NPS (BLOO)") {
+            CoachMark(
+                title = "New: the style FAB",
+                message = "The FAB at the bottom right filters the gallery by component style.",
+                onDismiss = { onToast("Got it") },
+                onSkip = { onToast("Skipped") },
+            )
+            Spacer(Modifier.height(10.dp))
+            NpsScale(selected = nps, onSelect = { nps = it })
+        }
+
+        gallerySection("Survey (BLOO)") {
+            SurveyOptions(
+                question = "How do you use the gallery?",
+                options = listOf("Browsing components", "Copying code", "Testing on a device"),
+                selected = survey,
+                onSelect = { survey = it },
+            )
+        }
+
+        gallerySection("Speed test + credits (BLOO)") {
+            SpeedTestCard(downloadMbps = 92.4f, uploadMbps = 18.7f, pingMs = 14)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CreditsChip(amount = 120)
+                CreditsChip(amount = 42)
+            }
+        }
+
+        gallerySection("Splash view (BLOO)") {
+            Box(Modifier.fillMaxWidth().height(220.dp)) {
+                SplashView(appName = "FNB Studio")
+            }
+        }
+
+        gallerySection("Ad banner (BLOO)") {
+            AdBanner()
+        }
+
+        gallerySection("Split pane (BLOO)") {
+            SplitPane(
+                left = {
+                    Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, modifier = Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Inspector", style = MaterialTheme.typography.labelMedium) }
+                    }
+                },
+                right = {
+                    Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Content", style = MaterialTheme.typography.labelMedium) }
+                    }
+                },
+            )
+        }
+
+        gallerySection("Trim bar (BLOO)") {
+            TrimBar(start = trimStart, end = trimEnd, duration = 60f, onRangeChange = { a, b -> trimStart = a; trimEnd = b })
+        }
+
+        gallerySection("Trend + recorder (BLOO)") {
+            TrendCard(label = "Session power", value = "40.1", unit = "W", series = listOf(18f, 26f, 22f, 34f, 30f, 41f))
+            Spacer(Modifier.height(8.dp))
+            RecorderCard(
+                recording = recording,
+                onToggle = { recording = !recording },
+                elapsed = "0:%02d".format(if (recording) 7 else 0),
+            )
+        }
+
+        gallerySection("Player (BLOO)") {
+            FullPlayerControls(
+                title = "Charging curve",
+                artist = "FNB sessions",
+                positionSec = playerPos,
+                durationSec = 120,
+                playing = playing2,
+                onPlayPause = { playing2 = !playing2 },
+                onSeek = { playerPos = it },
+            )
+        }
+
+        gallerySection("Hue slider + weather strip (BLOO)") {
+            HueSlider(hue = hue, onHueChange = { hue = it })
+            Spacer(Modifier.height(8.dp))
+            WeatherHourlyStrip(
+                hours = listOf(
+                    Triple("9 AM", R.drawable.ic_bolt, 14),
+                    Triple("10 AM", R.drawable.ic_bolt, 16),
+                    Triple("11 AM", R.drawable.ic_auto_awesome, 18),
+                    Triple("12 PM", R.drawable.ic_auto_awesome, 19),
+                    Triple("1 PM", R.drawable.ic_bolt, 18),
+                ),
+            )
+        }
+
+        gallerySection("Contrast checker (BLOO)") {
+            ContrastChecker(foreground = colors.onSurface, background = colors.surfaceContainerLow)
+            Spacer(Modifier.height(8.dp))
+            ContrastChecker(foreground = colors.onErrorContainer, background = colors.errorContainer)
+        }
+
+        gallerySection("Unit converter (BLOO)") {
+            UnitConverter(
+                groups = listOf(
+                    UnitGroup(
+                        "Length",
+                        listOf(
+                            UnitOption("m", 1f),
+                            UnitOption("km", 1000f),
+                            UnitOption("mi", 1609.344f),
+                            UnitOption("ft", 0.3048f),
+                        ),
+                    ),
+                ),
+            )
+        }
+
+        gallerySection("Fields (BLOO)") {
+            CurrencyField(value = currencyText, onValueChange = { currencyText = it })
+            Spacer(Modifier.height(8.dp))
+            PhoneField(value = phoneText, onValueChange = { phoneText = it })
+            Spacer(Modifier.height(8.dp))
+            PasswordField(value = passwordText2, onValueChange = { passwordText2 = it })
+        }
+
+        gallerySection("Selection list (BLOO)") {
+            SelectionList(
+                items = listOf("Session 42", "Session 41", "Session 40", "Session 39"),
+                selected = selectedItems,
+                onSelectionChange = { selectedItems = it },
+            )
+        }
+
+        gallerySection("Before/after slider (BLOO)") {
+            BeforeAfterSlider()
+        }
+
+        gallerySection("Sortable table (BLOO)") {
+            val base = listOf("Pixel" to "USB-C", "Galaxy" to "USB-C", "iPhone" to "Lightning", "Laptop" to "USB-C PD")
+            val sorted = when (sortCol) {
+                0 -> sortRows(base, sortDirection) { it.first }
+                else -> sortRows(base, sortDirection) { it.second }
+            }
+            SortableTable(
+                headers = "Device" to "Port",
+                rows = sorted,
+                sortColumn = sortCol,
+                sortDir = sortDirection,
+                onSort = { col, dir -> sortCol = col; sortDirection = dir },
+            )
+        }
+
+        gallerySection("Rating breakdown (BLOO)") {
+            RatingBreakdown(countsByStar = mapOf(5 to 128, 4 to 42, 3 to 12, 2 to 5, 1 to 3))
+        }
+
+        gallerySection("Vertical timeline (BLOO)") {
+            VerticalTimeline(
+                steps = listOf("Order placed", "Packed", "Shipped", "Out for delivery", "Delivered"),
+                currentIndex = 2,
+            )
+        }
+
+        gallerySection("OTP + inbox (BLOO)") {
+            OtpCodeDisplay(code = otpCode)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = otpCode, onValueChange = { otpCode = it.filter { c -> c.isDigit() }.take(6) }, label = { Text("Code") }, singleLine = true, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(8.dp))
+            Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
+                Column(Modifier.padding(horizontal = 12.dp)) {
+                    InboxItem(title = "Charge complete", body = "Pixel reached 100% at 25W.", time = "2m", unread = true)
+                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
+                    InboxItem(title = "Export ready", body = "Session CSV is ready to share.", time = "1h", unread = false)
+                }
+            }
+        }
+
+        gallerySection("Stopwatch + transfer (BLOO)") {
+            StopwatchCard(elapsedMs = 83_420, laps = listOf(31_200L, 58_900L, 83_420L), running = true)
+            Spacer(Modifier.height(8.dp))
+            TransferStatsCard(bytes = 1_536_000, bitrate = 2_500_000)
+        }
+
+        gallerySection("Swatches + segments (BLOO)") {
+            val swatches = listOf(Color(0xFFE57373), Color(0xFFFFB74D), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8))
+            SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
+            Spacer(Modifier.height(10.dp))
+            SegmentedProgress(
+                segments = listOf(
+                    45f to colors.primary,
+                    30f to colors.secondary,
+                    15f to colors.tertiary,
+                    10f to colors.error,
+                ),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text("Storage split", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        gallerySection("FAQ + metrics (BLOO)") {
+            FaqList(
+                items = listOf(
+                    "What is FNB Studio?" to "A USB meter dashboard for FNIRSI FNB58 with recording and live charts.",
+                    "Does it work offline?" to "Yes. Device data stays local; no account required.",
+                    "How do I export?" to "Use the Record screen to capture a session, then share the CSV.",
+                ),
+            )
+            Spacer(Modifier.height(10.dp))
+            MetricGrid(
+                metrics = listOf("Voltage" to "9.12 V", "Current" to "1.24 A", "Power" to "11.3 W", "Energy" to "2.4 Wh"),
+            )
+        }
+
+        gallerySection("Tags (BLOO)") {
+            TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { demoTags = normalizeTags(demoTags + "USB-C") }) { Text("+ USB-C") }
+                TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
+                TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
+            }
+        }
+
+        gallerySection("Credit card (BLOO)") {
+            CreditCardDisplay(number = "4111111111111111", name = "ADI PERETS", expiry = "12/28")
+        }
+
+        gallerySection("Pagination, page numbers (BLOO)") {
+            Pagination(current = page, total = 10, onSelect = { page = it })
+            Spacer(Modifier.height(8.dp))
+            Text("Page $page of 10", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        gallerySection("Avatars + breadcrumbs (BLOO)") {
+            AvatarGroup(names = listOf("Adi Perets", "Gemini AI", "Claude Code", "Pixel User", "Extra Person"))
+            Spacer(Modifier.height(10.dp))
+            BreadcrumbBar(items = listOf("Home", "Projects", "FNB58", "Core", "Components"))
+        }
+
+        gallerySection("Countdown (BLOO)") {
+            CountdownCard(remainingMs = 90_000, label = "Flash sale ends in")
+            Spacer(Modifier.height(8.dp))
+            CountdownCard(remainingMs = 0, label = "Offer")
+        }
+
+        gallerySection("Spark bars + file row (BLOO)") {
+            SparkBarChart(values = listOf(12f, 18f, 9f, 24f, 16f, 30f, 22f), labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
+            Spacer(Modifier.height(10.dp))
+            FileRow(name = "session-2026-12-23.csv", meta = "Exported 2m ago", size = "48 KB")
+        }
+
+        gallerySection("Password strength (BLOO)") {
+            PasswordStrengthField(value = pw, onValueChange = { pw = it })
+        }
+
+        gallerySection("Payment fields (BLOO)") {
+            PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it })
+        }
+
+        gallerySection("Coupon (BLOO)") {
+            CouponField(value = coupon, onValueChange = { coupon = it }, onApply = {})
+        }
+
+        gallerySection("Numeric stepper (BLOO)") {
+            NumericStepper(value = qty, onValueChange = { qty = it }, minValue = 1, maxValue = 10, label = "Quantity")
+        }
+
+        gallerySection("Filter chips (BLOO)") {
+            FilterChipGroup(options = listOf("USB-C", "PD", "QC", "PPS"), selected = filters, onSelectedChange = { filters = it })
+        }
+
+        gallerySection("Stacked bar (BLOO)") {
+            StackedBar(
+                segments = listOf(
+                    Triple("System", 45f, colors.primary),
+                    Triple("Apps", 30f, colors.secondary),
+                    Triple("Media", 15f, colors.tertiary),
+                    Triple("Free", 10f, colors.outline),
+                ),
+            )
+        }
+
+        gallerySection("Skeleton list (BLOO)") {
+            SkeletonList(rows = 3)
+        }
+
+        gallerySection("Receipt (BLOO)") {
+            ReceiptCard(
+                lines = listOf(
+                    ReceiptLine("FNB58 USB Tester", 5999),
+                    ReceiptLine("Cable", 1299),
+                    ReceiptLine("Tax", 584),
+                    ReceiptLine("Total", 7882, isTotal = true),
+                ),
+            )
+        }
+
+        gallerySection("Quota + time ago (BLOO)") {
+            QuotaBar(usedBytes = 7_500L * 1024 * 1024 * 1024, totalBytes = 10L * 1024 * 1024 * 1024)
+            Spacer(Modifier.height(8.dp))
+            Text("Updated ${timeAgo(300)} · Backup ${timeAgo(86400 * 2)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        gallerySection("Rating input (BLOO)") {
+            RatingInput(value = stars, onValueChange = { stars = it })
+        }
+
+        gallerySection("Address form (BLOO)") {
+            AddressForm(address = addr, onAddressChange = { addr = it })
+        }
+
+        gallerySection("Checkout summary (BLOO)") {
+            CheckoutSummary(
+                items = listOf("Items (2)" to "$72.98", "Shipping" to "Free", "Tax" to "$5.84"),
+                total = "$78.82",
+            )
+        }
+
+        gallerySection("Segmented gauge (BLOO)") {
+            SegmentedGauge(label = "Battery health", value = 72f, minValue = 0f, maxValue = 100f, segments = 12)
+            Spacer(Modifier.height(8.dp))
+            SegmentedGauge(label = "Thermal", value = 91f, minValue = 0f, maxValue = 100f, segments = 12)
+        }
+
+        gallerySection("Promo carousel (BLOO)") {
+            PromoCarousel(
+                banners = listOf(
+                    "Fast charging" to "Use a PD cable for best results.",
+                    "Export sessions" to "Save CSV logs for later analysis.",
+                    "New themes" to "Material 3 dynamic color adapts to your wallpaper.",
+                ),
+            )
+        }
+
+        gallerySection("Masked inputs (BLOO)") {
+            MaskedInputs(pin = pin, onPinChange = { pin = it }, ssn = ssn, onSsnChange = { ssn = it })
+        }
+
+        gallerySection("Order tracking (BLOO)") {
+            OrderTracking(
+                steps = buildTrackSteps(
+                    listOf("Order placed", "Packed", "Shipped", "Delivered"),
+                    listOf("Dec 20, 9:14 AM", "Dec 20, 4:02 PM", "Dec 21, 8:30 AM", null),
+                    lastDoneIndex = 2,
+                ),
+            )
+        }
+
+        gallerySection("Settings matrix (BLOO)") {
+            SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
+        }
+
+        gallerySection("Invoice (BLOO)") {
+            InvoiceCard(subtotalCents = 12999, taxRatePercent = 8.25f, discountCents = 1500)
+        }
+
+        gallerySection("Bandwidth + price badge (BLOO)") {
+            BandwidthMeter(usedMbps = 72.5f, limitMbps = 100f)
+            Spacer(Modifier.height(10.dp))
+            BandwidthMeter(usedMbps = 120f, limitMbps = 100f)
+            Spacer(Modifier.height(10.dp))
+            PriceBadge(priceCents = 7999, compareAtCents = 9999)
+        }
+
+        gallerySection("Mini wizard (BLOO)") {
+            MiniWizard()
+        }
+
+        gallerySection("Comment thread (BLOO)") {
+            CommentThread(
+                node = CommentNode(
+                    "1", "Adi", "This component library is getting huge.",
+                    replies = listOf(
+                        CommentNode("2", "Claude", "Tests are green too."),
+                        CommentNode("3", "Gemini", "Ship it."),
+                    ),
+                ),
+            )
+        }
+
+        gallerySection("Uptime bars (BLOO)") {
+            UptimeBars(samples = listOf(true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,true))
+        }
+
+        gallerySection("Macro summary (BLOO)") {
+            MacroSummary(split = MacroSplit(carbs = 45f, protein = 30f, fat = 25f))
+        }
+
+        gallerySection("Seat picker (BLOO)") {
+            SeatPicker(rows = 3, cols = 6, state = seatState, onToggle = { id -> seatState = toggleSeat(seatState, id) })
+        }
+
+        gallerySection("Kanban + audio (BLOO)") {
+            val lanes = listOf("Todo", "Doing", "Done")
+            val cards = listOf("a" to "Todo", "b" to "Doing", "c" to "Todo", "d" to "Done")
+            KanbanSummary(lanes = lanes, counts = laneCounts(cards, lanes))
+            Spacer(Modifier.height(10.dp))
+            AudioLevelMeter(amplitude = 0.65f, bars = 12)
+        }
+
+        gallerySection("BMI + ETA (BLOO)") {
+            BmiCard(weightKg = 72f, heightCm = 178f)
+            Spacer(Modifier.height(8.dp))
+            ShippingEtaCard(status = "Out for delivery", hoursRemaining = 5)
+        }
+
+        gallerySection("Poll results (BLOO)") {
+            PollResults(question = "Favorite port?", options = listOf("USB-C" to 62, "USB-A" to 18, "Lightning" to 10))
+        }
+
+        gallerySection("Heatmap + flags (BLOO)") {
+            CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
+            Spacer(Modifier.height(10.dp))
+            FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
+        }
+
+        gallerySection("Battery + Wi-Fi (BLOO)") {
+            BatteryHealthCard(designMah = 5000, currentMah = 4320)
+            Spacer(Modifier.height(8.dp))
+            WifiSignalCard(ssid = "Home Wi-Fi", dbm = -58)
+        }
+
+        gallerySection("Serial + CSV (BLOO)") {
+            SerialCard(label = "Device serial", raw = "fnb58usbc20261223")
+            Spacer(Modifier.height(8.dp))
+            CsvPreview(csv = "time,voltage,current\n0.1,5.01,1.2\n0.2,5.00,1.3\n0.3,4.99,1.4\n")
+        }
+
+        gallerySection("Tier comparison (BLOO)") {
+            TierComparison(tiers = listOf(
+                Tier("Free", "$0", listOf("Basic charts", "1 device"), false),
+                Tier("Pro", "$4/mo", listOf("All charts", "Export", "No ads"), true),
+            ))
+        }
+
+        gallerySection("Downloads (BLOO)") {
+            val states = listOf(DownloadState.DONE, DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.FAILED)
+            QueueSummaryCard(summary = summarizeQueue(states))
+            Spacer(Modifier.height(8.dp))
+            DownloadRow(name = "firmware.bin", downloaded = 2_000_000, total = 4_000_000, state = DownloadState.RUNNING)
+            DownloadRow(name = "notes.txt", downloaded = 1200, total = 1200, state = DownloadState.DONE)
+        }
+
+        gallerySection("Permission + speed test (BLOO)") {
+            PermissionRationale(title = "Allow Bluetooth", reason = "Needed to connect to your FNB58 meter and read live measurements.", onAllow = {}, onDeny = {})
+            Spacer(Modifier.height(8.dp))
+            SpeedTestCard(downloadMbps = 245.6f, uploadMbps = 22.3f, pingMs = 12)
+        }
+
+        gallerySection("Release notes + logs (BLOO)") {
+            ReleaseNoteCard(version = "2.1.150", notes = listOf("More components", "More tests", "Better gallery"))
+            Spacer(Modifier.height(8.dp))
+            val logs = listOf("DEBUG" to "scan started", "INFO" to "device found", "WARN" to "slow response", "ERROR" to "timeout")
+            LogList(lines = filterLogs(logs, "INFO"))
+        }
+
+        gallerySection("Retry + connectivity (BLOO)") {
+            RetryCard(attempt = 2, maxAttempts = 5)
+            Spacer(Modifier.height(8.dp))
+            ConnectivityBanner(state = ConnState.DEGRADED)
+        }
+
+        gallerySection("Validation + version bump (BLOO)") {
+            LoginValidationCard(email = "adi@example.com", password = "short")
+            Spacer(Modifier.height(8.dp))
+            VersionBumpRow(oldCode = 153, newCode = 154)
+            Spacer(Modifier.height(4.dp))
+            VersionBumpRow(oldCode = 140, newCode = 154)
+        }
+
+        gallerySection("Time slots (BLOO)") {
+            TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
+            Spacer(Modifier.height(6.dp))
+            Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+
+        gallerySection("Milestones (BLOO)") {
+            MilestoneCard(title = "Release plan", items = milestones, onToggle = { i, v -> milestones = milestones.toMutableList().also { it[i] = it[i].copy(second = v) } })
+        }
+
+        gallerySection("Severity banners (BLOO)") {
+            SeverityBanner(code = 200, message = "All systems nominal")
+            Spacer(Modifier.height(8.dp))
+            SeverityBanner(code = 429, message = "Rate limit approaching")
+            Spacer(Modifier.height(8.dp))
+            SeverityBanner(code = 503, message = "Upstream service unavailable")
+        }
+
+        gallerySection("Storage + agenda (BLOO)") {
+            StorageBreakdown(slices = listOf(StorageSlice("Photos", 3_500_000_000L), StorageSlice("Apps", 2_000_000_000L), StorageSlice("System", 1_500_000_000L)))
+            Spacer(Modifier.height(8.dp))
+            AgendaCard(items = listOf("Intro" to 10, "Demo" to 45, "Q&A" to 20))
+        }
+
+        gallerySection("Empty state (BLOO)") {
+            EmptyStateCard(title = "No results", body = "Try a different search or clear filters.", action = "Clear filters")
+        }
+
+        gallerySection("Redaction + reading (BLOO)") {
+            RedactionCard(email = "adi.perets@example.com")
+            Spacer(Modifier.height(8.dp))
+            ReadingStatsCard(text = "FNB Studio is a USB meter dashboard for FNIRSI FNB58 with recording, live charts, and a growing Material 3 component gallery.")
+        }
+
+        gallerySection("Ops summary (BLOO)") {
+            OpsCard(wipCount = 5, wipLimit = 5, score = 87, totalCents = 1599, qty = 3f)
+        }
+
+        gallerySection("Cycle + ETA (BLOO)") {
+            CycleEtaCard(cycles = 180, remainingBytes = 12_000_000, bytesPerSecond = 1_500_000)
+        }
+
+        gallerySection("Agenda (BLOO)") {
+            AgendaList(events = listOf(AgendaEvent("09:00", "Standup", "Meet"), AgendaEvent("11:30", "Design review", "Room 2"), AgendaEvent("14:00", "Ship FNB Studio")))
+        }
+
+        gallerySection("Recent + status tones (BLOO)") {
+            RecentSearches(items = listOf("USB-C cable", "usb-c cable", "PD meter", "FNB58"))
+            Spacer(Modifier.height(8.dp))
+            StatusToneRow(statuses = listOf("Paid", "Pending", "Offline", "Draft"))
+        }
+
+        gallerySection("Risk + split (BLOO)") {
+            RiskCard(value = 62)
+            Spacer(Modifier.height(8.dp))
+            SplitBillCard(totalCents = 1000, people = 3)
+        }
+
+        gallerySection("Promo + compatibility (BLOO)") {
+            PromoCompatCard(promo = "SAVE-SUMMER", required = setOf("USB", "BLE", "NFC"), available = setOf("ble", "usb"))
+        }
+
+        gallerySection("Weighted checklist (BLOO)") {
+            WeightedChecklist(items = listOf(WeightedItem(3, true), WeightedItem(2, false), WeightedItem(1, true)), labels = listOf("Design", "Tests", "Docs"))
+        }
+
+        gallerySection("Tip + pass/fail (BLOO)") {
+            TipCard(billCents = 8500, tipPercent = 18, people = 3)
+            Spacer(Modifier.height(8.dp))
+            PassFailCard(score = 82, threshold = 70)
+        }
+
+        gallerySection("Files + availability (BLOO)") {
+            FileKindCard(names = listOf("photo.jpg", "demo.mp4", "spec.pdf", "app.apk"))
+            Spacer(Modifier.height(8.dp))
+            AvailabilityCard(slots = listOf(true, false, true, true, false))
+        }
+
+        gallerySection("Distance (BLOO)") {
+            DistanceCard(km = 10f)
+        }
+
+        gallerySection("Loan + slug (BLOO)") {
+            LoanCard(principalCents = 1_000_000, annualRatePercent = 6.5f, months = 36)
+            Spacer(Modifier.height(8.dp))
+            SlugCard(input = "FNB Studio: The Ultimate Gallery!")
+        }
+
+        gallerySection("Stock + age/speed (BLOO)") {
+            StockCard(name = "FNB58 USB Tester", onHand = 3, reorderPoint = 5)
+            Spacer(Modifier.height(8.dp))
+            AgeSpeedCard(birthYear = 1996, nowYear = 2026, bytesPerSecond = 12_500_000)
+        }
+
+        gallerySection("Roman + temp (BLOO)") {
+            RomanCard(number = 2026)
+            Spacer(Modifier.height(8.dp))
+            TempCard(celsius = 22.5f)
+        }
+
+        gallerySection("Ellipsis + rank (BLOO)") {
+            EllipsisCard(text = "very-long-filename-with-important-suffix-2026-12-23.apk")
+            Spacer(Modifier.height(8.dp))
+            RankStreakCard(rank = 3, total = 120, streakDays = 7)
+        }
+
+        gallerySection("ID + pace (BLOO)") {
+            IdCard(id = "txn_1234567890abcdef1234567890")
+            Spacer(Modifier.height(8.dp))
+            PaceCard(distanceKm = 5.0f, durationMinutes = 26)
+        }
+
+        gallerySection("Savings + HTTP (BLOO)") {
+            SavingsCard(originalCents = 12999, saleCents = 9999)
+            Spacer(Modifier.height(8.dp))
+            HttpStatusCard(codes = listOf(200, 404, 503))
+        }
+
+        gallerySection("Fuel + data cap (BLOO)") {
+            FuelCard(distanceKm = 120f, kmPerLiter = 14.5f, priceCentsPerLiter = 459)
+            Spacer(Modifier.height(8.dp))
+            DataCapCard(usedMb = 7200, capMb = 10000)
+        }
+
+        gallerySection("Priority + names (BLOO)") {
+            PriorityPresetCard(priorities = listOf(1,2,3,4), presets = listOf(30, 60, 90))
+            Spacer(Modifier.height(8.dp))
+            NameColorCard(names = listOf("Adi", "Maya", "Tom", "Dana"))
+        }
+
+        gallerySection("Shipping weight (BLOO)") {
+            ShippingWeightCard(actualKg = 1.2f, l = 30f, w = 20f, h = 10f)
+        }
+
+        gallerySection("Discount + reading (BLOO)") {
+            DiscountLadderCard(originalCents = 10000, discounts = listOf(20, 10))
+            Spacer(Modifier.height(8.dp))
+            ReadingFilenameCard(currentPage = 120, totalPages = 350, filename = "My Report (final).pdf", offsetMinutes = -480)
+        }
+
+        gallerySection("Curve + renewal (BLOO)") {
+            CurveCard(score = 88, curve = 7)
+            Spacer(Modifier.height(8.dp))
+            RenewalDiffCard(nowDay = 100, renewalDay = 114, old = listOf("v1", "v2", "v3"), new = listOf("v2", "v3", "v4"))
+        }
+
+        gallerySection("URL + headroom (BLOO)") {
+            UrlHeadroomCard(url = "https://github.com/ServerReset/FNB-Studio/releases/latest", used = 82, capacity = 100)
+        }
+
+        gallerySection("Cost per day + bulk (BLOO)") {
+            CostPerDayCard(totalCents = 12000, days = 30)
+            Spacer(Modifier.height(8.dp))
+            BulkCard(prices = listOf("Small" to 299, "Large" to 199, "Family" to 249))
+        }
+
+        gallerySection("Shelf progress (BLOO)") {
+            ShelfCard(donePages = listOf(100, 50, 0), totalPages = listOf(100, 200, 300), weights = listOf(500, 700, 300))
+        }
+
+        gallerySection("Gym volume (BLOO)") {
+            GymCard(sets = 5, reps = 8, weightKg = 60f)
+        }
+
+        gallerySection("Entropy + RSVP (BLOO)") {
+            EntropyRsvpCard(password = "Abcdefgh1!", responses = listOf("yes", "yes", "no", "maybe"))
+        }
+
+        gallerySection("Unit price + ETA (BLOO)") {
+            UnitEtaCard(priceCents = 599, grams = 350, done = 40, total = 100, ratePerDay = 8f)
+        }
+
+        gallerySection("Lease + grocery (BLOO)") {
+            LeaseCard(allowed = 12000, driven = 12350, centsPerMile = 25)
+            Spacer(Modifier.height(8.dp))
+            GroceryCard(subtotalCents = 8450, taxPercent = 8.75f)
+        }
+
+        gallerySection("Water/score + size (BLOO)") {
+            WaterScoreCard(mlDrunk = 1500, goalMl = 2500, home = 3, away = 2)
+            Spacer(Modifier.height(8.dp))
+            SizeCard(bytes = 1_536_000)
+        }
+
+        gallerySection("Occupancy + battery ETA (BLOO)") {
+            OccupancyCard(occupied = 87, capacity = 100)
+            Spacer(Modifier.height(8.dp))
+            BatteryEtaCard(percent = 42, drainPerHour = 12f)
+        }
+
+        gallerySection("ISBN + coupon + tracking (BLOO)") {
+            IsbnCouponCard(first9 = "030640615", code = "SAVE20")
+            Spacer(Modifier.height(8.dp))
+            TrackingStepCard(current = 2, total = 4)
+        }
+
+        gallerySection("HR zone (BLOO)") {
+            HrZoneCard(bpm = 152, maxHr = 190)
+        }
+
+        gallerySection("ROI + WPM (BLOO)") {
+            RoiWpmCard(gainCents = 15000, costCents = 10000, words = 900, minutes = 4f)
+        }
+
+        gallerySection("MIME guess (BLOO)") {
+            MimeCard(names = listOf("photo.png", "report.pdf", "song.mp3", "data.csv"))
+        }
+
+        gallerySection("LTV (BLOO)") {
+            LtvMajorityCard(loanCents = 32000000, valueCents = 40000000)
+        }
+
+        gallerySection("Overlap + volume (BLOO)") {
+            OverlapVolumeCard(startA = 9, durA = 3, startB = 10, durB = 4, l = 30f, w = 20f, h = 15f)
+        }
+
+        gallerySection("Readability + majority (BLOO)") {
+            ReadabilityCard(words = 120, sentences = 8, syllables = 160, votes = listOf(12, 45, 30))
+        }
+
+        gallerySection("Rate limit (BLOO)") {
+            RateLimitCard(used = 820, limit = 1000)
+        }
+
+        gallerySection("Email + comfort (BLOO)") {
+            EmailComfortCard(email = "adi.perets@example.com", celsius = 22f)
+        }
+
+        gallerySection("Burn rate + seat (BLOO)") {
+            BurnSeatCard(spentCents = 45000, daysElapsed = 15, row = 2, col = 5)
+        }
+
+        gallerySection("1RM (BLOO)") {
+            OneRmCard(weightKg = 80f, reps = 5)
+        }
+
+        gallerySection("Subscription + tags (BLOO)") {
+            SubscriptionTagsCard(monthlyCents = 1299, yearlyCents = 9999, text = "Build more components for the gallery")
+        }
+
+        gallerySection("Charge + waitlist (BLOO)") {
+            ChargeWaitCard(currentPercent = 35, targetPercent = 80, percentPerHour = 25f, signups = 42, capacity = 30)
+        }
+
+        gallerySection("GPA + interest (BLOO)") {
+            GpaInterestCard(points = listOf(4f, 3.5f, 3f), credits = listOf(3, 4, 2), principalCents = 100000, rate = 5f, years = 3)
+        }
+
+        gallerySection("Username + color (BLOO)") {
+            UsernameColorCard(name = "Adi_1", hex = "#3366CC")
+            Spacer(Modifier.height(8.dp))
+            UsernameColorCard(name = "1 bad", hex = "#3366CC")
+        }
+
+        gallerySection("Category sums (BLOO)") {
+            CategorySumCard(items = listOf("Gear" to 1200, "Food" to 800, "Gear" to 300))
+        }
+
+        gallerySection("Text stats (BLOO)") {
+            TextStatsCard(text = "FNB Studio is getting bigger.\nThis is the ultimate gallery.")
+        }
+
+        gallerySection("Recipe + carbon (BLOO)") {
+            RecipeCarbonCard(amount = 200f, from = 2, to = 5, distanceKm = 12f, mode = "car")
+        }
+
+        gallerySection("Truncate + dose (BLOO)") {
+            TruncateDoseCard(text = "Take with food and water after breakfast for best results.", startHour = 8, timesPerDay = 3)
+        }
+
+        gallerySection("Latency + chunks (BLOO)") {
+            LatencyChunksCard(ms = 42, totalBytes = 5_000_000, chunkBytes = 1024 * 1024)
+        }
+
+        gallerySection("Solar + milestones (BLOO)") {
+            SolarMilestoneCard(solarKwh = 12f, usedKwh = 9f, done = 7, total = 10)
+        }
+
+        gallerySection("Initials (BLOO)") {
+            InitialsCard(emails = listOf("adi.perets@example.com", "admin@example.com", "x@y.com"))
+        }
+
+        gallerySection("Subject + steps (BLOO)") {
+            SubjectStepsCard(subject = "Re: Fwd: RE: Project update", steps = 8432, goal = 10000)
+        }
+
+        gallerySection("Parking + split (BLOO)") {
+            ParkingSplitCard(minutes = 95, centsPerHour = 600, balanceCents = 250000, monthlyRatePercent = 0.4f, paymentCents = 3500)
+        }
+
+        gallerySection("Dedupe name (BLOO)") {
+            DedupeCard(name = "report.pdf", existing = listOf("report.pdf", "report (2).pdf"))
+        }
     }
 
         if (showDrawer) {
@@ -2774,1574 +4291,254 @@ fun ComponentsGalleryScreen(
         }
 
 
-        GallerySection("Charts (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                DonutChart(values = listOf(3f, 2f, 1f, 1f), centerLabel = "4.2 h")
-                Column(Modifier.weight(1f)) {
-                    BarChart(
-                        values = listOf(12f, 30f, 18f, 42f, 26f, 8f),
-                        labels = listOf("M", "T", "W", "T", "F", "S"),
-                    )
-                }
-            }
-        }
-
-        GallerySection("Avatar stack + file row (BLOO)") {
-            AvatarStack(names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"))
-            FileRow(name = "session-2026-12-18.csv", sizeText = "12.4 KB · CSV", onRemove = { onToast("Removed") })
-        }
-
-        GallerySection("Detail rows + breadcrumbs (BLOO)") {
-            Breadcrumbs(items = listOf("Logs", "December", "Session 42"), onItemClick = { onToast("Crumb $it") })
-            Spacer(Modifier.height(8.dp))
-            DetailRows(
-                listOf(
-                    "Device" to "FNB58",
-                    "Transport" to "Bluetooth LE",
-                    "Samples" to "1,204",
-                    "Duration" to "12m 08s",
-                ),
-            )
-        }
-
-        GallerySection("Checklist (BLOO)") {
-            listOf("Wake the meter", "Unplug the PC cable", "Pair in the app").forEachIndexed { i, label ->
-                ChecklistRow(
-                    text = label,
-                    checked = i in checks,
-                    onCheckedChange = { on ->
-                        checks = if (on) checks + i else checks - i
-                    },
-                )
-            }
-        }
-
-        GallerySection("Password + chat input (BLOO)") {
-            PasswordStrength(password = passwordText, onPasswordChange = { passwordText = it })
-            Spacer(Modifier.height(10.dp))
-            ChatInputBar(
-                value = chatText,
-                onValueChange = { chatText = it },
-                onSend = { onToast("Sent: $chatText"); chatText = "" },
-            )
-        }
-
-        GallerySection("Expandable card (BLOO)") {
-            ExpandableCard(title = "Session details", initiallyExpanded = true) {
-                DetailRows(listOf("Avg V" to "19.87", "Peak W" to "41.8"))
-            }
-            ExpandableCard(title = "Advanced options") {
-                Text("Hidden until you need it.", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-
-        GallerySection("Feed rows (BLOO)") {
-            NotificationRow(title = "Meter connected", body = "FNB58 is streaming again.", time = "now", icon = R.drawable.ic_bluetooth)
-            HorizontalDivider()
-            NotificationRow(title = "Update available", body = "2.1.122 is ready to install.", time = "2h", unread = false, icon = R.drawable.ic_auto_awesome, onDismiss = { onToast("Dismissed") })
-            HorizontalDivider()
-            ProductRow(title = "USB-C power meter", subtitle = "FNB58 · in stock", price = "$49", trailing = {
-                QuantityStepper(value = quantity, onValueChange = { quantity = it }, min = 1, max = 10)
-            })
-            Spacer(Modifier.height(8.dp))
-            ProfileStats(listOf("128" to "Sessions", "42 h" to "Logged", "7" to "Devices"))
-        }
-
-        GallerySection("Poll (BLOO)") {
-            val votes = listOf(12, 5, 3)
-            val fractions = pollFractions(votes)
-            listOf("USB-C", "Bluetooth LE", "Both").forEachIndexed { index, label ->
-                PollOption(label = label, fraction = fractions[index], selected = index == 0, onClick = { onToast(label) })
-            }
-        }
-
-        GallerySection("Live indicators (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LiveDot(label = "Live")
-                LiveDot(label = "Offline", live = false)
-            }
-            Waveform()
-        }
-
-        GallerySection("Date navigator (BLOO)") {
-            DateNavigator(isoDate = navDate, onDateChange = { navDate = it })
-        }
-
-        GallerySection("Command palette (BLOO)") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MorphButton(onClick = { paletteOpen = true }) { Text("Open palette") }
-                Spacer(Modifier.width(10.dp))
-                KeyCapRow(listOf("Ctrl", "K"))
-            }
-        }
-
-
-        GallerySection("Plans + order (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                PlanCard(
-                    title = "Basic",
-                    price = "$0",
-                    period = "/ forever",
-                    features = listOf("Live readings", "One meter"),
-                    onChoose = { onToast("Basic") },
-                    modifier = Modifier.weight(1f),
-                )
-                PlanCard(
-                    title = "Pro",
-                    price = "$4",
-                    period = "/ month",
-                    features = listOf("Everything in Basic", "Unlimited logs", "Cloud export"),
-                    onChoose = { onToast("Pro") },
-                    highlighted = true,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            OrderSummary(
-                lines = listOf(
-                    OrderLine("USB-C power meter", 4_900, quantity = 1),
-                    OrderLine("USB-C cable 2 m", 1_200, quantity = 2),
-                ),
-                taxCents = 731,
-            )
-        }
-
-        GallerySection("Sign-in + permission (BLOO)") {
-            SignInForm(onSubmit = { _, _ -> onToast("Signed in") }, onForgot = { onToast("Forgot") })
-            Spacer(Modifier.height(12.dp))
-            PermissionCard(
-                title = "Nearby devices",
-                message = "Required to find and talk to your FNB meter over Bluetooth LE.",
-                onAllow = { onToast("Allowed") },
-                onDeny = { onToast("Denied") },
-            )
-        }
-
-        GallerySection("Number pad + swatches (BLOO)") {
-            Text(
-                if (padPin.isEmpty()) "Enter a PIN" else "PIN: " + "•".repeat(padPin.length),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            NumberPad(
-                onDigit = { padPin = appendDigit(padPin, it, 6) },
-                onBackspace = { padPin = backspace(padPin) },
-            )
-            Spacer(Modifier.height(8.dp))
-            ColorSwatchPicker(
-                colors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.inversePrimary),
-                selected = swatch,
-                onSelect = { swatch = it },
-            )
-        }
-
-        GallerySection("Timer + carousel (BLOO)") {
-            TimerDisplay(running = timerRunning, onToggle = { timerRunning = !timerRunning })
-            Spacer(Modifier.height(12.dp))
-            CardCarousel(count = 3) { page ->
-                Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Card ${page + 1}", style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            }
-        }
-
-
-        GallerySection("Hold to confirm + success (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                HoldToConfirmButton(label = "Deleted", onConfirm = { checkedIn = true; onToast("Confirmed") })
-                SuccessCheck(shown = checkedIn)
-            }
-            Text(
-                "Press and hold - the fill grows and only a full hold fires.",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-            )
-        }
-
-        GallerySection("Selection bar + photo grid (BLOO)") {
-            SelectionActionBar(
-                count = 3,
-                actions = listOf(R.drawable.ic_download to "Export", R.drawable.ic_delete to "Delete"),
-                onClose = { onToast("Cleared") },
-                onAction = { onToast("Action") },
-            )
-            Spacer(Modifier.height(8.dp))
-            PhotoGrid(count = 7, onOpen = { onToast("Photo ${it + 1}") })
-        }
-
-        GallerySection("Call controls (BLOO)") {
-            CallControls(
-                muted = muted,
-                cameraOn = cameraOn,
-                onToggleMute = { muted = !muted },
-                onToggleCamera = { cameraOn = !cameraOn },
-                onEnd = { onToast("Call ended") },
-            )
-        }
-
-        GallerySection("Ticket + segmented progress (BLOO)") {
-            TicketCard(title = "Session pass", subtitle = "FNB Studio · 65 W charger", code = "FNB-42-1204")
-            Spacer(Modifier.height(10.dp))
-            SegmentedProgress(values = listOf(3f, 2f, 1f, 1f))
-            Spacer(Modifier.height(4.dp))
-            SegmentedProgress(values = listOf(1f, 1f), height = 14.dp)
-        }
-
-
-        GallerySection("Sticky headers + collapsing panel (BLOO)") {
-            Box(Modifier.height(220.dp)) {
-                StickyHeaderList(
-                    groups = listOf(
-                        "Today" to listOf("Session A", "Session B"),
-                        "Yesterday" to listOf("Session C", "Session D"),
-                        "Last week" to listOf("Session E"),
-                    ),
-                    onItemClick = { onToast(it) },
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.height(200.dp)) {
-                CollapsiblePanel(title = "Filters") {
-                    Text("Voltage range", style = MaterialTheme.typography.bodySmall)
-                    Text("Only FNB meters", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-
-        GallerySection("Vote + share (BLOO)") {
-            VoteRow(up = 128, down = 3, myVote = myVote, onVote = { myVote = it })
-            Spacer(Modifier.height(8.dp))
-            ShareRow(
-                targets = listOf(
-                    R.drawable.ic_code to "Copy",
-                    R.drawable.ic_download to "Save",
-                    R.drawable.ic_arrow_forward to "More",
-                ),
-                onShare = { onToast("Shared") },
-            )
-        }
-
-        GallerySection("Copyable + typing + loading (BLOO)") {
-            CopyableValue(label = "Hub address", value = "http://192.168.86.100:8791", onCopy = { onToast("Copied") })
-            Spacer(Modifier.height(8.dp))
-            TypingIndicator()
-            Spacer(Modifier.height(8.dp))
-            LoadingButton(
-                label = "Save session",
-                loading = savingDemo,
-                onClick = {
-                    savingDemo = true
-                    onToast("Saving…")
-                },
-            )
-        }
-
-
-        GallerySection("Comparison table (BLOO)") {
-            ComparisonTable(
-                plans = listOf("Basic", "Pro"),
-                rows = listOf(
-                    ComparisonRow("Live readings", listOf(true, true)),
-                    ComparisonRow("Unlimited logs", listOf(false, true)),
-                    ComparisonRow("Cloud export", listOf(false, true)),
-                ),
-            )
-        }
-
-        GallerySection("Section header + reactions (BLOO)") {
-            SectionHeaderWithAction(title = "Charger notes", actionLabel = "See all", onAction = { onToast("See all") })
-            Spacer(Modifier.height(6.dp))
-            ReactionRow(
-                reactions = listOf(Reaction("👍", 12), Reaction("🔥", 4), Reaction("🤯", 1)),
-                myReaction = myReaction,
-                onToggle = { myReaction = if (myReaction == it) null else it },
-            )
-        }
-
-        GallerySection("Presence avatars (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                AvatarWithPresence(name = "Adi Perets", online = true)
-                AvatarWithPresence(name = "Maya Cohen", online = false)
-                AvatarWithPresence(name = "Tom Levi", online = true, size = 56.dp)
-            }
-        }
-
-        GallerySection("Swipe tabs (BLOO)") {
-            SwipeTabs(labels = listOf("Overview", "Readings", "Events"))
-        }
-
-        GallerySection("Progress dialog + update (BLOO)") {
-            MorphButton(onClick = { showProgress = true }) { Text("Show progress") }
-            Spacer(Modifier.height(8.dp))
-            UpdateCard(
-                version = "v2.2.0",
-                notes = "New components and a faster gallery.",
-                onInstall = { onToast("Installing") },
-                onDismiss = { onToast("Later") },
-            )
-        }
-
-        GallerySection("Search highlight (BLOO)") {
-            SearchHighlightText(
-                text = "The charger held 20 V for ten minutes.",
-                query = "charger",
-            )
-            SearchHighlightText(
-                text = "The charger held 20 V for ten minutes.",
-                query = "held 20",
-            )
-        }
-
-
-        GallerySection("Chat rows (BLOO)") {
-            ChatListRow(name = "Maya Cohen", snippet = "See you at the lab!", time = "12:04", unread = 3, online = true)
-            ChatListRow(name = "Tom Levi", snippet = "Exported the CSV", time = "11:30", unread = 120, online = false)
-            Spacer(Modifier.height(6.dp))
-            ReplyPreview(author = "Maya Cohen", excerpt = "See you at the lab!")
-        }
-
-        GallerySection("Transfers (BLOO)") {
-            DownloadRow(name = "fnb-session-42.csv", sizeText = "2.1 MB", progress = 0.62f, onCancel = { onToast("Canceled") })
-            Spacer(Modifier.height(8.dp))
-            SyncStatusRow(state = SyncState.DONE, detail = "Last sync 2 min ago")
-            SyncStatusRow(state = SyncState.SYNCING, detail = "Uploading 3 items")
-            SyncStatusRow(state = SyncState.ERROR, detail = "No connection", onRetry = { onToast("Retry") })
-        }
-
-        GallerySection("Stories + pill tabs (BLOO)") {
-            StoryRow(
-                names = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz"),
-                unseen = setOf("Maya Cohen", "Ron Katz"),
-                onOpen = { onToast(it) },
-            )
-            Spacer(Modifier.height(8.dp))
-            PillTabs(labels = listOf("All", "Meters", "Logs", "Favorites"), selected = pillTab, onSelect = { pillTab = it })
-        }
-
-        GallerySection("Collapsing hero + countdown (BLOO)") {
-            CollapsingHeroHeader(title = "Session 42", subtitle = "Collapses as the page scrolls", collapse = heroCollapse)
-            Slider(value = heroCollapse, onValueChange = { heroCollapse = it })
-            Spacer(Modifier.height(6.dp))
-            CountdownChip(startSec = 90)
-        }
-
-
-        GallerySection("Language rows (BLOO)") {
-            listOf("English" to "English", "עברית" to "Hebrew", "Español" to "Spanish").forEachIndexed { index, (label, native) ->
-                LanguageRow(language = label, nativeName = native, selected = languageIndex == index, onSelect = { languageIndex = index })
-            }
-        }
-
-        GallerySection("Inline edit (BLOO)") {
-            InlineEditRow(label = "Meter name", value = editedName, onValueChange = { editedName = it })
-        }
-
-        GallerySection("Camera viewfinder (BLOO)") {
-            CameraViewfinder(onCapture = { onToast("Captured") })
-        }
-
-        GallerySection("Media: audio + video (BLOO)") {
-            AudioMessageBubble(durationSec = 14, playing = false, onPlay = { onToast("Playing") })
-            Spacer(Modifier.height(8.dp))
-            VideoCard(title = "Charging curve explained", durationSec = 96, onPlay = { onToast("Play video") })
-        }
-
-        GallerySection("Pull quote (BLOO)") {
-            PullQuote(quote = "The meter never dropped a sample in twelve hours.", author = "Adi Perets")
-        }
-
-        GallerySection("Emoji picker (BLOO)") {
-            EmojiPicker(
-                emojis = listOf("😀", "😂", "🥹", "😍", "🤔", "😎", "🥳", "😴", "🔥", "⚡", "💡", "✅"),
-                selected = emojiSel,
-                onSelect = { emojiSel = it },
-            )
-        }
-
-        GallerySection("Pagination (BLOO)") {
-            Pagination(current = page, total = 12, onSelect = { page = it })
-            Text("Page $page of 12", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-
-
-        GallerySection("Searchable settings (BLOO)") {
-            SearchableSettings(
-                entries = listOf(
-                    SettingsEntry("Appearance", "Theme, font, color", R.drawable.ic_dark_mode),
-                    SettingsEntry("Notifications", "Alerts and sounds", R.drawable.ic_flag),
-                    SettingsEntry("Bluetooth", "Pair and manage meters", R.drawable.ic_bluetooth),
-                    SettingsEntry("About", "Version and licenses", R.drawable.ic_science),
-                ),
-            )
-        }
-
-        GallerySection("Toggle group (BLOO)") {
-            ToggleRowGroup(
-                title = "Preferences",
-                items = toggleItems,
-                onToggle = { index, checked ->
-                    toggleItems = toggleItems.toMutableList().also { it[index] = it[index].first to checked }
-                },
-            )
-        }
-
-        GallerySection("Vertical stepper + contents (BLOO)") {
-            VerticalStepper(
-                steps = listOf("Pair the meter", "Calibrate", "Start logging"),
-                current = 1,
-                details = listOf("Done in 12 s", "Takes a minute", null),
-            )
-            Spacer(Modifier.height(10.dp))
-            TableOfContents(
-                entries = listOf("Overview", "Readings", "Sessions", "Settings"),
-                active = tocActive,
-                onSelect = { tocActive = it },
-            )
-        }
-
-        GallerySection("Thumbnails + tag cloud + avatar (BLOO)") {
-            MediaThumbnailStrip(count = 6, selected = thumbSel, onSelect = { thumbSel = it })
-            Spacer(Modifier.height(8.dp))
-            TagCloud(
-                tags = listOf("usb-c", "bluetooth", "logging", "export", "csv", "alerts", "themes", "foldable", "tablet"),
-                onTagClick = { onToast(it) },
-            )
-            Spacer(Modifier.height(8.dp))
-            AvatarUpload(name = "Adi Perets", onPick = { onToast("Pick a photo") })
-        }
-
-
-        GallerySection("Banner carousel (BLOO)") {
-            BannerCarousel(
-                items = listOf(
-                    BannerItem("New: expressive components", "150 live demos in one gallery", R.drawable.ic_auto_awesome),
-                    BannerItem("Adaptive everywhere", "Compact to desktop, all orientations", R.drawable.ic_smartphone),
-                    BannerItem("Pair your meter", "Bluetooth LE or USB", R.drawable.ic_bluetooth),
-                ),
-            )
-        }
-
-        GallerySection("Search history (BLOO)") {
-            SearchHistory(
-                history = history,
-                onPick = { onToast("Search: $it") },
-                onClear = { history = emptyList() },
-            )
-        }
-
-        GallerySection("Success screen (BLOO)") {
-            SuccessScreen(
-                title = "Session saved",
-                message = "1,204 samples exported as CSV.",
-                actionLabel = "Done",
-                onAction = { onToast("Done") },
-            )
-        }
-
-        GallerySection("Diff block (BLOO)") {
-            DiffBlock(
-                lines = listOf(
-                    DiffLine(DiffKind.CONTEXT, "fun voltage(raw: Int) ="),
-                    DiffLine(DiffKind.REMOVED, "    raw / 100.0"),
-                    DiffLine(DiffKind.ADDED, "    raw / 1000.0  // 2.1 V"),
-                ),
-            )
-        }
-
-        GallerySection("Rating summary + ring (BLOO)") {
-            RatingSummary(average = 4.3f, distribution = listOf(3, 1, 2, 4, 10))
-            Spacer(Modifier.height(10.dp))
-            SegmentedRing(values = listOf(5f, 3f, 1f)) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("9", style = MaterialTheme.typography.headlineSmall)
-                    Text("sessions", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                }
-            }
-        }
-
-        GallerySection("Wave divider (BLOO)") {
-            WaveDivider()
-            WaveDivider(color = colors.tertiaryContainer)
-        }
-
-
-        GallerySection("Week strip + habits (BLOO)") {
-            WeekStrip(
-                isoDate = "2026-12-23",
-                selected = weekSel,
-                onSelect = { weekSel = it },
-                dotted = setOf("2026-12-23", "2026-12-25"),
-            )
-            Spacer(Modifier.height(6.dp))
-            HabitRow(name = "Drink water", done = habitDone, onToggle = { d ->
-                habitDone = if (d in habitDone) habitDone - d else habitDone + d
-            })
-            HabitRow(name = "Walk", done = setOf(2, 4), onToggle = {})
-        }
-
-        GallerySection("Month calendar (BLOO)") {
-            CalendarMonth(
-                year = 2026,
-                month = 12,
-                selected = calSel,
-                onSelect = { calSel = it },
-                dotted = setOf(23, 25, 31),
-            )
-        }
-
-        GallerySection("Wallet card (BLOO)") {
-            WalletCard(holder = "ADI PERETS", last4 = "4242", expiry = "09/28")
-        }
-
-        GallerySection("Image pager (BLOO)") {
-            ImagePager(count = 4)
-        }
-
-        GallerySection("Confetti (BLOO)") {
-            Confetti()
-        }
-
-
-        GallerySection("Compass + battery (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Compass(heading = heading)
-                Column {
-                    BatteryChip(level = batteryLevel, charging = true)
-                    Spacer(Modifier.height(8.dp))
-                    SignalBars(rssi = -62)
-                    Spacer(Modifier.height(8.dp))
-                    Slider(value = heading / 360f, onValueChange = { heading = it * 360f })
-                    Slider(value = batteryLevel, onValueChange = { batteryLevel = it })
-                }
-            }
-        }
-
-        GallerySection("Connection card (BLOO)") {
-            ConnectionCard(
-                name = "FNB58",
-                transport = "Bluetooth LE · 20 Hz",
-                rssi = -62,
-                battery = 0.72f,
-                charging = false,
-                onDisconnect = { onToast("Disconnected") },
-            )
-        }
-
-        GallerySection("Weather + album (BLOO)") {
-            WeatherCard(location = "Sunnyvale", temperature = 18, condition = "Clear", high = 21, low = 11)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AlbumTile(title = "Charging", artist = "FNB sessions", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
-                AlbumTile(title = "Field notes", artist = "Adi", onPlay = { onToast("Play") }, modifier = Modifier.weight(1f))
-            }
-        }
-
-        GallerySection("Achievements + quest (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                AchievementBadge(title = "First log", unlocked = true)
-                AchievementBadge(title = "10k samples", unlocked = true, icon = R.drawable.ic_speed)
-                AchievementBadge(title = "Locked", unlocked = false)
-            }
-            Spacer(Modifier.height(10.dp))
-            QuestCard(level = 7, xp = 320, xpToNext = 500)
-        }
-
-
-        GallerySection("Kanban board (BLOO)") {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                KanbanColumn(
-                    title = "To do",
-                    cards = listOf(
-                        BoardCard("Pair the meter", tag = "ble", count = 2),
-                        BoardCard("Export CSV"),
-                    ),
-                    onCardClick = { onToast(it.title) },
-                    onAdd = { onToast("Add a card") },
-                )
-                KanbanColumn(
-                    title = "Doing",
-                    accent = colors.tertiary,
-                    cards = listOf(BoardCard("Calibrate voltage", tag = "test", count = 5)),
-                )
-                KanbanColumn(title = "Done", accent = colors.secondary, cards = listOf(BoardCard("Write the queue")))
-            }
-        }
-
-        GallerySection("Chat separators + events (BLOO)") {
-            ChatSeparator("Today")
-            ChatSeparator("New messages", unread = true)
-            EventRow(time = "09:41", title = "Charger test", location = "Lab bench · 65 W")
-            EventRow(time = "14:00", title = "Team sync", location = "Meet · 30 min", accent = colors.secondary)
-        }
-
-        GallerySection("Profile cover + themes (BLOO)") {
-            ProfileCoverHeader(name = "Adi Perets", subtitle = "Pixel 9 · 4 projects") {
-                MorphIconButton(onClick = { onToast("Edit profile") }, description = "Edit profile") {
-                    Icon(painterResource(R.drawable.ic_settings), null)
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            ThemeSwitcher(
-                swatches = listOf(
-                    ThemeSwatch("Blue", colors.primary, colors.secondary, colors.tertiary),
-                    ThemeSwatch("Warm", colors.tertiary, colors.primary, colors.secondary),
-                    ThemeSwatch("Violet", colors.secondary, colors.tertiary, colors.primary),
-                ),
-                selected = themeSel,
-                onSelect = { themeSel = it },
-            )
-        }
-
-        GallerySection("Activity rings + progress (BLOO)") {
-            ActivityRings(values = listOf(0.8f, 0.45f, 0.6f, 0.3f), labels = listOf("Move", "Exercise", "Stand", "Focus"))
-            Spacer(Modifier.height(10.dp))
-            ProgressList(
-                rows = listOf(
-                    ProgressRow("Storage", 0.62f, "62 GB of 100"),
-                    ProgressRow("Battery", 0.72f),
-                    ProgressRow("This week", 0.35f, "3 of 9 sessions"),
-                ),
-            )
-        }
-
-        GallerySection("Wizard card (BLOO)") {
-            WizardCard(
-                steps = listOf("Pair", "Calibrate", "Log"),
-                current = wizardStep,
-                onStepChange = { wizardStep = it },
-                onFinish = { onToast("Wizard finished") },
-            ) { step ->
-                Text(
-                    when (step) {
-                        0 -> "Wake the meter and pair it."
-                        1 -> "Hold the load steady while it calibrates."
-                        else -> "Everything is ready - start logging."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            Text("Step $wizardStep", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
-
-
-        GallerySection("Reorderable list (BLOO)") {
-            ReorderableList(
-                items = order,
-                onMove = { from, to -> order = moveItem(order, from, to) },
-            )
-            Text(
-                order.joinToString(" → "),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
-
-        GallerySection("Typography specimen (BLOO)") {
-            val typography = MaterialTheme.typography
-            listOf(
-                "displayLarge" to typography.displayLarge,
-                "displaySmall" to typography.displaySmall,
-                "headlineLarge" to typography.headlineLarge,
-                "headlineMedium" to typography.headlineMedium,
-                "headlineSmall" to typography.headlineSmall,
-                "titleLarge" to typography.titleLarge,
-                "titleMedium" to typography.titleMedium,
-                "titleSmall" to typography.titleSmall,
-                "bodyLarge" to typography.bodyLarge,
-                "bodyMedium" to typography.bodyMedium,
-                "bodySmall" to typography.bodySmall,
-                "labelLarge" to typography.labelLarge,
-                "labelMedium" to typography.labelMedium,
-                "labelSmall" to typography.labelSmall,
-            ).forEach { (name, style) ->
-                Text(name, style = style, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-        }
-
-        GallerySection("Surface levels (BLOO)") {
-            listOf(
-                "surfaceContainerLowest" to colors.surfaceContainerLowest,
-                "surfaceContainerLow" to colors.surfaceContainerLow,
-                "surfaceContainer" to colors.surfaceContainer,
-                "surfaceContainerHigh" to colors.surfaceContainerHigh,
-                "surfaceContainerHighest" to colors.surfaceContainerHighest,
-                "surfaceBright" to colors.surfaceBright,
-                "surfaceDim" to colors.surfaceDim,
-            ).forEach { (name, color) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(36.dp, 20.dp).clip(StudioShape.let { androidx.compose.foundation.shape.RoundedCornerShape(it.Tiny) }).background(color)
-                            .border(1.dp, colors.outlineVariant, androidx.compose.foundation.shape.RoundedCornerShape(StudioShape.Tiny)),
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(name, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-
-        GallerySection("Icon grid (BLOO)") {
-            // every drawable in the app, enumerated from R at runtime
-            val icons = remember {
-                // only our own icons: transitive R also lists library drawables,
-                // and some of those are XML shapes painterResource rejects
-                R.drawable::class.java.fields.filter { it.name.startsWith("ic_") }.mapNotNull { field ->
-                    runCatching { field.getInt(null) }.getOrNull()?.let { field.name to it }
-                }.sortedBy { it.first }
-            }
-            Text("${icons.size} icons", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                icons.forEach { (name, res) ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
-                        Icon(painterResource(res), null, Modifier.size(22.dp), tint = colors.onSurface)
-                        Text(
-                            name.removePrefix("ic_"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-
-
-        GallerySection("Signature pad (BLOO)") {
-            SignaturePad(onChanged = { signed = it })
-            Text(
-                if (signed) "Signed" else "Not signed yet",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
-
-        GallerySection("Marquee + divider (BLOO)") {
-            MarqueeText("fnb-session-2026-12-23T12-48-00-0700-bluetooth-le-recording-with-all-groups.csv")
-            Spacer(Modifier.height(10.dp))
-            DividerWithLabel("or continue with")
-        }
-
-        GallerySection("Call grid (BLOO)") {
-            VideoCallGrid(
-                participants = listOf("Adi Perets", "Maya Cohen", "Tom Levi", "Ron Katz", "Dana Bar"),
-                muted = setOf("Maya Cohen", "Dana Bar"),
-            )
-        }
-
-        GallerySection("Music queue (BLOO)") {
-            MusicQueue(
-                nowPlaying = "Charging curve",
-                artist = "FNB sessions",
-                upcoming = listOf("Field notes", "Voltage theme", "Wattage"),
-            )
-        }
-
-        GallerySection("Zoomable image (BLOO)") {
-            ZoomableImage()
-        }
-
-
-        GallerySection("Coach mark + NPS (BLOO)") {
-            CoachMark(
-                title = "New: the style FAB",
-                message = "The FAB at the bottom right filters the gallery by component style.",
-                onDismiss = { onToast("Got it") },
-                onSkip = { onToast("Skipped") },
-            )
-            Spacer(Modifier.height(10.dp))
-            NpsScale(selected = nps, onSelect = { nps = it })
-        }
-
-        GallerySection("Survey (BLOO)") {
-            SurveyOptions(
-                question = "How do you use the gallery?",
-                options = listOf("Browsing components", "Copying code", "Testing on a device"),
-                selected = survey,
-                onSelect = { survey = it },
-            )
-        }
-
-        GallerySection("Speed test + credits (BLOO)") {
-            SpeedTestCard(downloadMbps = 92.4f, uploadMbps = 18.7f, pingMs = 14)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CreditsChip(amount = 120)
-                CreditsChip(amount = 42)
-            }
-        }
-
-        GallerySection("Splash view (BLOO)") {
-            Box(Modifier.fillMaxWidth().height(220.dp)) {
-                SplashView(appName = "FNB Studio")
-            }
-        }
-
-        GallerySection("Ad banner (BLOO)") {
-            AdBanner()
-        }
-
-
-        GallerySection("Split pane (BLOO)") {
-            SplitPane(
-                left = {
-                    Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, modifier = Modifier.fillMaxSize()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Inspector", style = MaterialTheme.typography.labelMedium) }
-                    }
-                },
-                right = {
-                    Surface(shape = MaterialTheme.shapes.medium, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxSize()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Content", style = MaterialTheme.typography.labelMedium) }
-                    }
-                },
-            )
-        }
-
-        GallerySection("Trim bar (BLOO)") {
-            TrimBar(start = trimStart, end = trimEnd, duration = 60f, onRangeChange = { a, b -> trimStart = a; trimEnd = b })
-        }
-
-        GallerySection("Trend + recorder (BLOO)") {
-            TrendCard(label = "Session power", value = "40.1", unit = "W", series = listOf(18f, 26f, 22f, 34f, 30f, 41f))
-            Spacer(Modifier.height(8.dp))
-            RecorderCard(
-                recording = recording,
-                onToggle = { recording = !recording },
-                elapsed = "0:%02d".format(if (recording) 7 else 0),
-            )
-        }
-
-        GallerySection("Player (BLOO)") {
-            FullPlayerControls(
-                title = "Charging curve",
-                artist = "FNB sessions",
-                positionSec = playerPos,
-                durationSec = 120,
-                playing = playing2,
-                onPlayPause = { playing2 = !playing2 },
-                onSeek = { playerPos = it },
-            )
-        }
-
-        GallerySection("Hue slider + weather strip (BLOO)") {
-            HueSlider(hue = hue, onHueChange = { hue = it })
-            Spacer(Modifier.height(8.dp))
-            WeatherHourlyStrip(
-                hours = listOf(
-                    Triple("9 AM", R.drawable.ic_bolt, 14),
-                    Triple("10 AM", R.drawable.ic_bolt, 16),
-                    Triple("11 AM", R.drawable.ic_auto_awesome, 18),
-                    Triple("12 PM", R.drawable.ic_auto_awesome, 19),
-                    Triple("1 PM", R.drawable.ic_bolt, 18),
-                ),
-            )
-        }
-
-
-        GallerySection("Contrast checker (BLOO)") {
-            ContrastChecker(foreground = colors.onSurface, background = colors.surfaceContainerLow)
-            Spacer(Modifier.height(8.dp))
-            ContrastChecker(foreground = colors.onErrorContainer, background = colors.errorContainer)
-        }
-
-        GallerySection("Unit converter (BLOO)") {
-            UnitConverter(
-                groups = listOf(
-                    UnitGroup(
-                        "Length",
-                        listOf(
-                            UnitOption("m", 1f),
-                            UnitOption("km", 1000f),
-                            UnitOption("mi", 1609.344f),
-                            UnitOption("ft", 0.3048f),
-                        ),
-                    ),
-                ),
-            )
-        }
-
-        GallerySection("Fields (BLOO)") {
-            CurrencyField(value = currencyText, onValueChange = { currencyText = it })
-            Spacer(Modifier.height(8.dp))
-            PhoneField(value = phoneText, onValueChange = { phoneText = it })
-            Spacer(Modifier.height(8.dp))
-            PasswordField(value = passwordText2, onValueChange = { passwordText2 = it })
-        }
-
-        GallerySection("Selection list (BLOO)") {
-            SelectionList(
-                items = listOf("Session 42", "Session 41", "Session 40", "Session 39"),
-                selected = selectedItems,
-                onSelectionChange = { selectedItems = it },
-            )
-        }
-
-        GallerySection("Before/after slider (BLOO)") {
-            BeforeAfterSlider()
-        }
-
-
-        GallerySection("Sortable table (BLOO)") {
-            val base = listOf("Pixel" to "USB-C", "Galaxy" to "USB-C", "iPhone" to "Lightning", "Laptop" to "USB-C PD")
-            val sorted = when (sortCol) {
-                0 -> sortRows(base, sortDirection) { it.first }
-                else -> sortRows(base, sortDirection) { it.second }
-            }
-            SortableTable(
-                headers = "Device" to "Port",
-                rows = sorted,
-                sortColumn = sortCol,
-                sortDir = sortDirection,
-                onSort = { col, dir -> sortCol = col; sortDirection = dir },
-            )
-        }
-
-        GallerySection("Rating breakdown (BLOO)") {
-            RatingBreakdown(countsByStar = mapOf(5 to 128, 4 to 42, 3 to 12, 2 to 5, 1 to 3))
-        }
-
-        GallerySection("Vertical timeline (BLOO)") {
-            VerticalTimeline(
-                steps = listOf("Order placed", "Packed", "Shipped", "Out for delivery", "Delivered"),
-                currentIndex = 2,
-            )
-        }
-
-        GallerySection("OTP + inbox (BLOO)") {
-            OtpCodeDisplay(code = otpCode)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = otpCode, onValueChange = { otpCode = it.filter { c -> c.isDigit() }.take(6) }, label = { Text("Code") }, singleLine = true, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(8.dp))
-            Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerLow) {
-                Column(Modifier.padding(horizontal = 12.dp)) {
-                    InboxItem(title = "Charge complete", body = "Pixel reached 100% at 25W.", time = "2m", unread = true)
-                    HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.4f))
-                    InboxItem(title = "Export ready", body = "Session CSV is ready to share.", time = "1h", unread = false)
-                }
-            }
-        }
-
-
-        GallerySection("Stopwatch + transfer (BLOO)") {
-            StopwatchCard(elapsedMs = 83_420, laps = listOf(31_200L, 58_900L, 83_420L), running = true)
-            Spacer(Modifier.height(8.dp))
-            TransferStatsCard(bytes = 1_536_000, bitrate = 2_500_000)
-        }
-
-        GallerySection("Swatches + segments (BLOO)") {
-            val swatches = listOf(Color(0xFFE57373), Color(0xFFFFB74D), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFBA68C8))
-            SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
-            Spacer(Modifier.height(10.dp))
-            SegmentedProgress(
-                segments = listOf(
-                    45f to colors.primary,
-                    30f to colors.secondary,
-                    15f to colors.tertiary,
-                    10f to colors.error,
-                ),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text("Storage split", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
-
-        GallerySection("FAQ + metrics (BLOO)") {
-            FaqList(
-                items = listOf(
-                    "What is FNB Studio?" to "A USB meter dashboard for FNIRSI FNB58 with recording and live charts.",
-                    "Does it work offline?" to "Yes. Device data stays local; no account required.",
-                    "How do I export?" to "Use the Record screen to capture a session, then share the CSV.",
-                ),
-            )
-            Spacer(Modifier.height(10.dp))
-            MetricGrid(
-                metrics = listOf("Voltage" to "9.12 V", "Current" to "1.24 A", "Power" to "11.3 W", "Energy" to "2.4 Wh"),
-            )
-        }
-
-        GallerySection("Tags (BLOO)") {
-            TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { demoTags = normalizeTags(demoTags + "USB-C") }) { Text("+ USB-C") }
-                TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
-                TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
-            }
-        }
-
-
-        GallerySection("Credit card (BLOO)") {
-            CreditCardDisplay(number = "4111111111111111", name = "ADI PERETS", expiry = "12/28")
-        }
-
-        GallerySection("Pagination (BLOO)") {
-            Pagination(current = page, total = 10, onSelect = { page = it })
-            Spacer(Modifier.height(8.dp))
-            Text("Page $page of 10", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
-
-        GallerySection("Avatars + breadcrumbs (BLOO)") {
-            AvatarGroup(names = listOf("Adi Perets", "Gemini AI", "Claude Code", "Pixel User", "Extra Person"))
-            Spacer(Modifier.height(10.dp))
-            BreadcrumbBar(items = listOf("Home", "Projects", "FNB58", "Core", "Components"))
-        }
-
-        GallerySection("Countdown (BLOO)") {
-            CountdownCard(remainingMs = 90_000, label = "Flash sale ends in")
-            Spacer(Modifier.height(8.dp))
-            CountdownCard(remainingMs = 0, label = "Offer")
-        }
-
-        GallerySection("Spark bars + file row (BLOO)") {
-            SparkBarChart(values = listOf(12f, 18f, 9f, 24f, 16f, 30f, 22f), labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
-            Spacer(Modifier.height(10.dp))
-            FileRow(name = "session-2026-12-23.csv", meta = "Exported 2m ago", size = "48 KB")
-        }
-
-
-        GallerySection("Password strength (BLOO)") {
-            PasswordStrengthField(value = pw, onValueChange = { pw = it })
-        }
-
-        GallerySection("Payment fields (BLOO)") {
-            PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it })
-        }
-
-        GallerySection("Coupon (BLOO)") {
-            CouponField(value = coupon, onValueChange = { coupon = it }, onApply = {})
-        }
-
-        GallerySection("Numeric stepper (BLOO)") {
-            NumericStepper(value = qty, onValueChange = { qty = it }, minValue = 1, maxValue = 10, label = "Quantity")
-        }
-
-        GallerySection("Filter chips (BLOO)") {
-            FilterChipGroup(options = listOf("USB-C", "PD", "QC", "PPS"), selected = filters, onSelectedChange = { filters = it })
-        }
-
-        GallerySection("Stacked bar (BLOO)") {
-            StackedBar(
-                segments = listOf(
-                    Triple("System", 45f, colors.primary),
-                    Triple("Apps", 30f, colors.secondary),
-                    Triple("Media", 15f, colors.tertiary),
-                    Triple("Free", 10f, colors.outline),
-                ),
-            )
-        }
-
-        GallerySection("Skeleton list (BLOO)") {
-            SkeletonList(rows = 3)
-        }
-
-
-        GallerySection("Receipt (BLOO)") {
-            ReceiptCard(
-                lines = listOf(
-                    ReceiptLine("FNB58 USB Tester", 5999),
-                    ReceiptLine("Cable", 1299),
-                    ReceiptLine("Tax", 584),
-                    ReceiptLine("Total", 7882, isTotal = true),
-                ),
-            )
-        }
-
-        GallerySection("Quota + time ago (BLOO)") {
-            QuotaBar(usedBytes = 7_500L * 1024 * 1024 * 1024, totalBytes = 10L * 1024 * 1024 * 1024)
-            Spacer(Modifier.height(8.dp))
-            Text("Updated ${timeAgo(300)} · Backup ${timeAgo(86400 * 2)}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
-
-        GallerySection("Rating input (BLOO)") {
-            RatingInput(value = stars, onValueChange = { stars = it })
-        }
-
-        GallerySection("Address form (BLOO)") {
-            AddressForm(address = addr, onAddressChange = { addr = it })
-        }
-
-        GallerySection("Checkout summary (BLOO)") {
-            CheckoutSummary(
-                items = listOf("Items (2)" to "$72.98", "Shipping" to "Free", "Tax" to "$5.84"),
-                total = "$78.82",
-            )
-        }
-
-
-        GallerySection("Segmented gauge (BLOO)") {
-            SegmentedGauge(label = "Battery health", value = 72f, minValue = 0f, maxValue = 100f, segments = 12)
-            Spacer(Modifier.height(8.dp))
-            SegmentedGauge(label = "Thermal", value = 91f, minValue = 0f, maxValue = 100f, segments = 12)
-        }
-
-        GallerySection("Promo carousel (BLOO)") {
-            PromoCarousel(
-                banners = listOf(
-                    "Fast charging" to "Use a PD cable for best results.",
-                    "Export sessions" to "Save CSV logs for later analysis.",
-                    "New themes" to "Material 3 dynamic color adapts to your wallpaper.",
-                ),
-            )
-        }
-
-        GallerySection("Masked inputs (BLOO)") {
-            MaskedInputs(pin = pin, onPinChange = { pin = it }, ssn = ssn, onSsnChange = { ssn = it })
-        }
-
-        GallerySection("Order tracking (BLOO)") {
-            OrderTracking(
-                steps = buildTrackSteps(
-                    listOf("Order placed", "Packed", "Shipped", "Delivered"),
-                    listOf("Dec 20, 9:14 AM", "Dec 20, 4:02 PM", "Dec 21, 8:30 AM", null),
-                    lastDoneIndex = 2,
-                ),
-            )
-        }
-
-        GallerySection("Settings matrix (BLOO)") {
-            SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
-        }
-
-
-        GallerySection("Invoice (BLOO)") {
-            InvoiceCard(subtotalCents = 12999, taxRatePercent = 8.25f, discountCents = 1500)
-        }
-
-        GallerySection("Bandwidth + price badge (BLOO)") {
-            BandwidthMeter(usedMbps = 72.5f, limitMbps = 100f)
-            Spacer(Modifier.height(10.dp))
-            BandwidthMeter(usedMbps = 120f, limitMbps = 100f)
-            Spacer(Modifier.height(10.dp))
-            PriceBadge(priceCents = 7999, compareAtCents = 9999)
-        }
-
-        GallerySection("Mini wizard (BLOO)") {
-            MiniWizard()
-        }
-
-        GallerySection("Comment thread (BLOO)") {
-            CommentThread(
-                node = CommentNode(
-                    "1", "Adi", "This component library is getting huge.",
-                    replies = listOf(
-                        CommentNode("2", "Claude", "Tests are green too."),
-                        CommentNode("3", "Gemini", "Ship it."),
-                    ),
-                ),
-            )
-        }
-
-
-        GallerySection("Uptime bars (BLOO)") {
-            UptimeBars(samples = listOf(true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,true))
-        }
-
-        GallerySection("Macro summary (BLOO)") {
-            MacroSummary(split = MacroSplit(carbs = 45f, protein = 30f, fat = 25f))
-        }
-
-        GallerySection("Seat picker (BLOO)") {
-            SeatPicker(rows = 3, cols = 6, state = seatState, onToggle = { id -> seatState = toggleSeat(seatState, id) })
-        }
-
-        GallerySection("Kanban + audio (BLOO)") {
-            val lanes = listOf("Todo", "Doing", "Done")
-            val cards = listOf("a" to "Todo", "b" to "Doing", "c" to "Todo", "d" to "Done")
-            KanbanSummary(lanes = lanes, counts = laneCounts(cards, lanes))
-            Spacer(Modifier.height(10.dp))
-            AudioLevelMeter(amplitude = 0.65f, bars = 12)
-        }
-
-
-        GallerySection("BMI + ETA (BLOO)") {
-            BmiCard(weightKg = 72f, heightCm = 178f)
-            Spacer(Modifier.height(8.dp))
-            ShippingEtaCard(status = "Out for delivery", hoursRemaining = 5)
-        }
-
-        GallerySection("Poll results (BLOO)") {
-            PollResults(question = "Favorite port?", options = listOf("USB-C" to 62, "USB-A" to 18, "Lightning" to 10))
-        }
-
-        GallerySection("Heatmap + flags (BLOO)") {
-            CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
-            Spacer(Modifier.height(10.dp))
-            FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
-        }
-
-
-        GallerySection("Battery + Wi-Fi (BLOO)") {
-            BatteryHealthCard(designMah = 5000, currentMah = 4320)
-            Spacer(Modifier.height(8.dp))
-            WifiSignalCard(ssid = "Home Wi-Fi", dbm = -58)
-        }
-
-        GallerySection("Serial + CSV (BLOO)") {
-            SerialCard(label = "Device serial", raw = "fnb58usbc20261223")
-            Spacer(Modifier.height(8.dp))
-            CsvPreview(csv = "time,voltage,current\n0.1,5.01,1.2\n0.2,5.00,1.3\n0.3,4.99,1.4\n")
-        }
-
-        GallerySection("Tier comparison (BLOO)") {
-            TierComparison(tiers = listOf(
-                Tier("Free", "$0", listOf("Basic charts", "1 device"), false),
-                Tier("Pro", "$4/mo", listOf("All charts", "Export", "No ads"), true),
-            ))
-        }
-
-
-        GallerySection("Downloads (BLOO)") {
-            val states = listOf(DownloadState.DONE, DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.FAILED)
-            QueueSummaryCard(summary = summarizeQueue(states))
-            Spacer(Modifier.height(8.dp))
-            DownloadRow(name = "firmware.bin", downloaded = 2_000_000, total = 4_000_000, state = DownloadState.RUNNING)
-            DownloadRow(name = "notes.txt", downloaded = 1200, total = 1200, state = DownloadState.DONE)
-        }
-
-        GallerySection("Permission + speed test (BLOO)") {
-            PermissionRationale(title = "Allow Bluetooth", reason = "Needed to connect to your FNB58 meter and read live measurements.", onAllow = {}, onDeny = {})
-            Spacer(Modifier.height(8.dp))
-            SpeedTestCard(downloadMbps = 245.6f, uploadMbps = 22.3f, pingMs = 12)
-        }
-
-        GallerySection("Release notes + logs (BLOO)") {
-            ReleaseNoteCard(version = "2.1.150", notes = listOf("More components", "More tests", "Better gallery"))
-            Spacer(Modifier.height(8.dp))
-            val logs = listOf("DEBUG" to "scan started", "INFO" to "device found", "WARN" to "slow response", "ERROR" to "timeout")
-            LogList(lines = filterLogs(logs, "INFO"))
-        }
-
-
-        GallerySection("Retry + connectivity (BLOO)") {
-            RetryCard(attempt = 2, maxAttempts = 5)
-            Spacer(Modifier.height(8.dp))
-            ConnectivityBanner(state = ConnState.DEGRADED)
-        }
-
-        GallerySection("Validation + version bump (BLOO)") {
-            LoginValidationCard(email = "adi@example.com", password = "short")
-            Spacer(Modifier.height(8.dp))
-            VersionBumpRow(oldCode = 153, newCode = 154)
-            Spacer(Modifier.height(4.dp))
-            VersionBumpRow(oldCode = 140, newCode = 154)
-        }
-
-        GallerySection("Time slots (BLOO)") {
-            TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
-            Spacer(Modifier.height(6.dp))
-            Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
-
-
-        GallerySection("Milestones (BLOO)") {
-            MilestoneCard(title = "Release plan", items = milestones, onToggle = { i, v -> milestones = milestones.toMutableList().also { it[i] = it[i].copy(second = v) } })
-        }
-
-        GallerySection("Severity banners (BLOO)") {
-            SeverityBanner(code = 200, message = "All systems nominal")
-            Spacer(Modifier.height(8.dp))
-            SeverityBanner(code = 429, message = "Rate limit approaching")
-            Spacer(Modifier.height(8.dp))
-            SeverityBanner(code = 503, message = "Upstream service unavailable")
-        }
-
-        GallerySection("Storage + agenda (BLOO)") {
-            StorageBreakdown(slices = listOf(StorageSlice("Photos", 3_500_000_000L), StorageSlice("Apps", 2_000_000_000L), StorageSlice("System", 1_500_000_000L)))
-            Spacer(Modifier.height(8.dp))
-            AgendaCard(items = listOf("Intro" to 10, "Demo" to 45, "Q&A" to 20))
-        }
-
-        GallerySection("Empty state (BLOO)") {
-            EmptyStateCard(title = "No results", body = "Try a different search or clear filters.", action = "Clear filters")
-        }
-
-
-        GallerySection("Redaction + reading (BLOO)") {
-            RedactionCard(email = "adi.perets@example.com")
-            Spacer(Modifier.height(8.dp))
-            ReadingStatsCard(text = "FNB Studio is a USB meter dashboard for FNIRSI FNB58 with recording, live charts, and a growing Material 3 component gallery.")
-        }
-
-        GallerySection("Ops summary (BLOO)") {
-            OpsCard(wipCount = 5, wipLimit = 5, score = 87, totalCents = 1599, qty = 3f)
-        }
-
-
-        GallerySection("Cycle + ETA (BLOO)") {
-            CycleEtaCard(cycles = 180, remainingBytes = 12_000_000, bytesPerSecond = 1_500_000)
-        }
-
-        GallerySection("Agenda (BLOO)") {
-            AgendaList(events = listOf(AgendaEvent("09:00", "Standup", "Meet"), AgendaEvent("11:30", "Design review", "Room 2"), AgendaEvent("14:00", "Ship FNB Studio")))
-        }
-
-        GallerySection("Recent + status tones (BLOO)") {
-            RecentSearches(items = listOf("USB-C cable", "usb-c cable", "PD meter", "FNB58"))
-            Spacer(Modifier.height(8.dp))
-            StatusToneRow(statuses = listOf("Paid", "Pending", "Offline", "Draft"))
-        }
-
-
-        GallerySection("Risk + split (BLOO)") {
-            RiskCard(value = 62)
-            Spacer(Modifier.height(8.dp))
-            SplitBillCard(totalCents = 1000, people = 3)
-        }
-
-        GallerySection("Promo + compatibility (BLOO)") {
-            PromoCompatCard(promo = "SAVE-SUMMER", required = setOf("USB", "BLE", "NFC"), available = setOf("ble", "usb"))
-        }
-
-        GallerySection("Weighted checklist (BLOO)") {
-            WeightedChecklist(items = listOf(WeightedItem(3, true), WeightedItem(2, false), WeightedItem(1, true)), labels = listOf("Design", "Tests", "Docs"))
-        }
-
-
-        GallerySection("Tip + pass/fail (BLOO)") {
-            TipCard(billCents = 8500, tipPercent = 18, people = 3)
-            Spacer(Modifier.height(8.dp))
-            PassFailCard(score = 82, threshold = 70)
-        }
-
-        GallerySection("Files + availability (BLOO)") {
-            FileKindCard(names = listOf("photo.jpg", "demo.mp4", "spec.pdf", "app.apk"))
-            Spacer(Modifier.height(8.dp))
-            AvailabilityCard(slots = listOf(true, false, true, true, false))
-        }
-
-        GallerySection("Distance (BLOO)") {
-            DistanceCard(km = 10f)
-        }
-
-
-        GallerySection("Loan + slug (BLOO)") {
-            LoanCard(principalCents = 1_000_000, annualRatePercent = 6.5f, months = 36)
-            Spacer(Modifier.height(8.dp))
-            SlugCard(input = "FNB Studio: The Ultimate Gallery!")
-        }
-
-        GallerySection("Stock + age/speed (BLOO)") {
-            StockCard(name = "FNB58 USB Tester", onHand = 3, reorderPoint = 5)
-            Spacer(Modifier.height(8.dp))
-            AgeSpeedCard(birthYear = 1996, nowYear = 2026, bytesPerSecond = 12_500_000)
-        }
-
-
-        GallerySection("Roman + temp (BLOO)") {
-            RomanCard(number = 2026)
-            Spacer(Modifier.height(8.dp))
-            TempCard(celsius = 22.5f)
-        }
-
-        GallerySection("Ellipsis + rank (BLOO)") {
-            EllipsisCard(text = "very-long-filename-with-important-suffix-2026-12-23.apk")
-            Spacer(Modifier.height(8.dp))
-            RankStreakCard(rank = 3, total = 120, streakDays = 7)
-        }
-
-
-        GallerySection("ID + pace (BLOO)") {
-            IdCard(id = "txn_1234567890abcdef1234567890")
-            Spacer(Modifier.height(8.dp))
-            PaceCard(distanceKm = 5.0f, durationMinutes = 26)
-        }
-
-        GallerySection("Savings + HTTP (BLOO)") {
-            SavingsCard(originalCents = 12999, saleCents = 9999)
-            Spacer(Modifier.height(8.dp))
-            HttpStatusCard(codes = listOf(200, 404, 503))
-        }
-
-
-        GallerySection("Fuel + data cap (BLOO)") {
-            FuelCard(distanceKm = 120f, kmPerLiter = 14.5f, priceCentsPerLiter = 459)
-            Spacer(Modifier.height(8.dp))
-            DataCapCard(usedMb = 7200, capMb = 10000)
-        }
-
-        GallerySection("Priority + names (BLOO)") {
-            PriorityPresetCard(priorities = listOf(1,2,3,4), presets = listOf(30, 60, 90))
-            Spacer(Modifier.height(8.dp))
-            NameColorCard(names = listOf("Adi", "Maya", "Tom", "Dana"))
-        }
-
-
-        GallerySection("Shipping weight (BLOO)") {
-            ShippingWeightCard(actualKg = 1.2f, l = 30f, w = 20f, h = 10f)
-        }
-
-        GallerySection("Discount + reading (BLOO)") {
-            DiscountLadderCard(originalCents = 10000, discounts = listOf(20, 10))
-            Spacer(Modifier.height(8.dp))
-            ReadingFilenameCard(currentPage = 120, totalPages = 350, filename = "My Report (final).pdf", offsetMinutes = -480)
-        }
-
-
-        GallerySection("Curve + renewal (BLOO)") {
-            CurveCard(score = 88, curve = 7)
-            Spacer(Modifier.height(8.dp))
-            RenewalDiffCard(nowDay = 100, renewalDay = 114, old = listOf("v1", "v2", "v3"), new = listOf("v2", "v3", "v4"))
-        }
-
-        GallerySection("URL + headroom (BLOO)") {
-            UrlHeadroomCard(url = "https://github.com/ServerReset/FNB-Studio/releases/latest", used = 82, capacity = 100)
-        }
-
-
-        GallerySection("Cost per day + bulk (BLOO)") {
-            CostPerDayCard(totalCents = 12000, days = 30)
-            Spacer(Modifier.height(8.dp))
-            BulkCard(prices = listOf("Small" to 299, "Large" to 199, "Family" to 249))
-        }
-
-        GallerySection("Shelf progress (BLOO)") {
-            ShelfCard(donePages = listOf(100, 50, 0), totalPages = listOf(100, 200, 300), weights = listOf(500, 700, 300))
-        }
-
-
-        GallerySection("Gym volume (BLOO)") {
-            GymCard(sets = 5, reps = 8, weightKg = 60f)
-        }
-
-        GallerySection("Entropy + RSVP (BLOO)") {
-            EntropyRsvpCard(password = "Abcdefgh1!", responses = listOf("yes", "yes", "no", "maybe"))
-        }
-
-        GallerySection("Unit price + ETA (BLOO)") {
-            UnitEtaCard(priceCents = 599, grams = 350, done = 40, total = 100, ratePerDay = 8f)
-        }
-
-
-        GallerySection("Lease + grocery (BLOO)") {
-            LeaseCard(allowed = 12000, driven = 12350, centsPerMile = 25)
-            Spacer(Modifier.height(8.dp))
-            GroceryCard(subtotalCents = 8450, taxPercent = 8.75f)
-        }
-
-        GallerySection("Water/score + size (BLOO)") {
-            WaterScoreCard(mlDrunk = 1500, goalMl = 2500, home = 3, away = 2)
-            Spacer(Modifier.height(8.dp))
-            SizeCard(bytes = 1_536_000)
-        }
-
-
-        GallerySection("Occupancy + battery ETA (BLOO)") {
-            OccupancyCard(occupied = 87, capacity = 100)
-            Spacer(Modifier.height(8.dp))
-            BatteryEtaCard(percent = 42, drainPerHour = 12f)
-        }
-
-        GallerySection("ISBN + coupon + tracking (BLOO)") {
-            IsbnCouponCard(first9 = "030640615", code = "SAVE20")
-            Spacer(Modifier.height(8.dp))
-            TrackingStepCard(current = 2, total = 4)
-        }
-
-
-        GallerySection("HR zone (BLOO)") {
-            HrZoneCard(bpm = 152, maxHr = 190)
-        }
-
-        GallerySection("ROI + WPM (BLOO)") {
-            RoiWpmCard(gainCents = 15000, costCents = 10000, words = 900, minutes = 4f)
-        }
-
-        GallerySection("MIME guess (BLOO)") {
-            MimeCard(names = listOf("photo.png", "report.pdf", "song.mp3", "data.csv"))
-        }
-
-
-        GallerySection("LTV (BLOO)") {
-            LtvMajorityCard(loanCents = 32000000, valueCents = 40000000)
-        }
-
-        GallerySection("Overlap + volume (BLOO)") {
-            OverlapVolumeCard(startA = 9, durA = 3, startB = 10, durB = 4, l = 30f, w = 20f, h = 15f)
-        }
-
-        GallerySection("Readability + majority (BLOO)") {
-            ReadabilityCard(words = 120, sentences = 8, syllables = 160, votes = listOf(12, 45, 30))
-        }
-
-
-        GallerySection("Rate limit (BLOO)") {
-            RateLimitCard(used = 820, limit = 1000)
-        }
-
-        GallerySection("Email + comfort (BLOO)") {
-            EmailComfortCard(email = "adi.perets@example.com", celsius = 22f)
-        }
-
-        GallerySection("Burn rate + seat (BLOO)") {
-            BurnSeatCard(spentCents = 45000, daysElapsed = 15, row = 2, col = 5)
-        }
-
-
-        GallerySection("1RM (BLOO)") {
-            OneRmCard(weightKg = 80f, reps = 5)
-        }
-
-        GallerySection("Subscription + tags (BLOO)") {
-            SubscriptionTagsCard(monthlyCents = 1299, yearlyCents = 9999, text = "Build more components for the gallery")
-        }
-
-        GallerySection("Charge + waitlist (BLOO)") {
-            ChargeWaitCard(currentPercent = 35, targetPercent = 80, percentPerHour = 25f, signups = 42, capacity = 30)
-        }
-
-
-        GallerySection("GPA + interest (BLOO)") {
-            GpaInterestCard(points = listOf(4f, 3.5f, 3f), credits = listOf(3, 4, 2), principalCents = 100000, rate = 5f, years = 3)
-        }
-
-        GallerySection("Username + color (BLOO)") {
-            UsernameColorCard(name = "Adi_1", hex = "#3366CC")
-            Spacer(Modifier.height(8.dp))
-            UsernameColorCard(name = "1 bad", hex = "#3366CC")
-        }
-
-        GallerySection("Category sums (BLOO)") {
-            CategorySumCard(items = listOf("Gear" to 1200, "Food" to 800, "Gear" to 300))
-        }
-
-
-        GallerySection("Text stats (BLOO)") {
-            TextStatsCard(text = "FNB Studio is getting bigger.\nThis is the ultimate gallery.")
-        }
-
-        GallerySection("Recipe + carbon (BLOO)") {
-            RecipeCarbonCard(amount = 200f, from = 2, to = 5, distanceKm = 12f, mode = "car")
-        }
-
-        GallerySection("Truncate + dose (BLOO)") {
-            TruncateDoseCard(text = "Take with food and water after breakfast for best results.", startHour = 8, timesPerDay = 3)
-        }
-
-
-        GallerySection("Latency + chunks (BLOO)") {
-            LatencyChunksCard(ms = 42, totalBytes = 5_000_000, chunkBytes = 1024 * 1024)
-        }
-
-        GallerySection("Solar + milestones (BLOO)") {
-            SolarMilestoneCard(solarKwh = 12f, usedKwh = 9f, done = 7, total = 10)
-        }
-
-        GallerySection("Initials (BLOO)") {
-            InitialsCard(emails = listOf("adi.perets@example.com", "admin@example.com", "x@y.com"))
-        }
-
-
-        GallerySection("Subject + steps (BLOO)") {
-            SubjectStepsCard(subject = "Re: Fwd: RE: Project update", steps = 8432, goal = 10000)
-        }
-
-        GallerySection("Parking + split (BLOO)") {
-            ParkingSplitCard(minutes = 95, centsPerHour = 600, balanceCents = 250000, monthlyRatePercent = 0.4f, paymentCents = 3500)
-        }
-
-        GallerySection("Dedupe name (BLOO)") {
-            DedupeCard(name = "report.pdf", existing = listOf("report.pdf", "report (2).pdf"))
-        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (showStockDialog) {
             AlertDialog(

@@ -32,7 +32,7 @@ class MoreComponentsTest {
     @Test
     fun speedFormat() {
         assertEquals("8.0 Mbps", formatSpeed(1_000_000)) // 1MB/s = 8Mbps
-        assertEquals("8000 bps", formatSpeed(1000))
+        assertEquals("8.0 Kbps", formatSpeed(1000))
         assertTrue(formatSpeed(0).contains("0"))
     }
 }

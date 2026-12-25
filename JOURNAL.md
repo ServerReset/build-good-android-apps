@@ -2,6 +2,16 @@
 
 Append-only. Newest first. Each entry: what broke, evidence, fix, rule.
 
+## 2026-12-25 — Glass kit from BLOO, checked by rendering everything
+
+- **Starter could not launch:** the manifest said `.MainActivity`, but the namespace is `com.lordreset.fnb58.core`, so it named a class that does not exist. The build passed; lint caught it. Rule: use the full class name when namespace and package differ, and keep a test that launches from the icon.
+- **Glass showed nothing behind it:** Haze samples only sources with a lower zIndex. Rule: let `GlassHost` own the layers.
+- **Captions vanished over pictures:** Haze paints its background colour only where no source is behind the glass. Rule: draw the readable backing yourself, on top of the refraction.
+- **64 became 46 in right-to-left:** `RollingNumber` is a Row of digits, and Rows mirror. Rule: pin digits to left-to-right.
+- **Blank icons:** three drawables had 24-unit paths under a 960 viewport. Rule: render every icon once; a build will not notice.
+- **Gallery sections piled on top of each other:** many sections sat in one lazy item. Rule: one lazy item per section.
+- **Rule:** render each part in light, dark, 2x type with right-to-left, and with glass off. Most of the faults above were invisible in code and obvious in a picture.
+
 ## 2026-12-19 — anchoredDraggable is one axis; coupled multi-axis sims stay custom
 
 - Evaluated replacing OpenCode's OnePicker detent simulation (five coupled closed-form springs: top, bottom, side progress, reveal, reduce-fade; `step(dt)` driven synchronously by tests) with `AnchoredDraggableState`. Blockers: anchored state animates on the frame clock and exposes no manual `step(dt)`, so the deterministic physics tests (pose-at-time assertions, keyboard-riding retargets, pin-closing-to-composer) cannot drive it; it models one axis, leaving four custom solvers anyway; and bottom-edge keyboard sync needs per-frame retargets with preserved velocity that the anchored fling doesn't express.

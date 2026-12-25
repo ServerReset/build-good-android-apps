@@ -48,8 +48,23 @@ android {
         }
     }
 
+    sourceSets {
+        // The library's own tests run against the same single copy of the sources.
+        getByName("test") { kotlin.srcDir("../../tests") }
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Compose UI and screenshot tests run on the JVM (Robolectric), no device needed.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.maxHeapSize = "3g"
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+            it.systemProperty("robolectric.graphicsMode", "NATIVE")
+            it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            // -Pshots=<dir> also writes a PNG of every part, screen and theme there.
+            providers.gradleProperty("shots").orNull?.let { dir -> it.systemProperty("shots", dir) }
+        }
     }
 }
 
@@ -85,5 +100,10 @@ dependencies {
     implementation("dev.chrisbanes.haze:haze-blur:2.0.0")
     implementation("dev.chrisbanes.haze:haze-glass:2.0.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("com.google.zxing:core:3.6.0")
 }

@@ -30,6 +30,8 @@ fun RollingNumber(
         Text(text = value, style = style, color = color, maxLines = 1, softWrap = false, modifier = modifier)
         return
     }
+    // Digits read left to right in every language; a mirrored row would say 46 for 64.
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
         value.forEachIndexed { index, ch ->
             key(index) {
@@ -56,5 +58,6 @@ fun RollingNumber(
                 }
             }
         }
+    }
     }
 }

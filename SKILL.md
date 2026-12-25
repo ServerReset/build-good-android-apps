@@ -764,6 +764,22 @@ BLOO (ServerReset/Bloo) ships a real liquid-glass system on Haze 2.0
   package + marked constants: update `REPO`/`APK_ASSET_NAME`, toggle
   defaults), and keep app copies and repo copies in sync when you change one.
 
+### Glass kit (`GlassHost` and friends)
+
+For a new app start here; the notes above describe the older FNB Studio bar.
+
+- Wrap the app in `GlassHost(glassEnabled = ...)`. Never set z-order by hand:
+  Haze glass samples only sources with a LOWER zIndex, so equal layers show nothing.
+- One API, two looks. Ship the switch (`GlassLookPicker` or a top bar action) and
+  save it. Off means solid Material 3 Expressive, not grey glass.
+- Glass is the card, bar, menu or sheet. Buttons on it are solid and tonal. Do
+  not put glass on glass.
+- Basics have ONE default look (BLOO's). Do not add style variants.
+- In this kit cards may be glass (BLOO's pebbles). Reading-heavy content such as
+  forms, charts and lists stays solid.
+- Text over a picture needs `GlassTone.THICK`, which lays a readable backing.
+- Do not caption showcase components. They should explain themselves.
+
 ## 11. GitHub self-updates (learned from BLOO)
 
 BLOO's update system (`app/.../update/`) for sideload builds. Adaptations
@@ -908,6 +924,8 @@ scaffold a new app. It adds `../components` as a source dir (one copy of every
 component), carries the support code (theme, models, protocol, drawables), and
 its `:app:assembleDebug` + `:app:testDebugUnitTest` are the compile proof for
 the whole component set.
+
+The liquid glass kit has its own index in `components/README.md`.
 
 | Area | Component | Where / pattern | Status |
 |---|---|---|---|

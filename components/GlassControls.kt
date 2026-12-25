@@ -1,0 +1,866 @@
+package com.lordreset.fnb58.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.layout.layout
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.lordreset.fnb58.core.R
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+// ---- Pure maths (all tested) --------------------------------------------------
+
+/** How far the lens stretches along its travel at [velocity] (slots per second): 1 at rest, 1.28 at most. */
+fun lensStretch(velocity: Float): Float = 1f + (abs(velocity) / 40f).coerceAtMost(0.28f)
+
+/** Which of [count] equal slots a touch at [x] falls in. */
+fun slotAt(x: Float, width: Float, count: Int, rtl: Boolean = false): Int {
+    if (count <= 0 || width <= 0f) return 0
+    val i = (x / (width / count)).toInt().coerceIn(0, count - 1)
+    return if (rtl) count - 1 - i else i
+}
+
+/** Value under a pointer at [fraction] of the track, snapped to [steps] inner stops (0 = continuous). */
+fun trackValue(fraction: Float, range: ClosedFloatingPointRange<Float>, steps: Int = 0): Float {
+    val f = fraction.coerceIn(0f, 1f)
+    val snapped = if (steps > 0) (f * (steps + 1)).roundToInt() / (steps + 1f) else f
+    return range.start + snapped * (range.endInclusive - range.start)
+}
+
+/** Where [value] sits in [range], 0..1; an empty range reads as 0. */
+fun trackFraction(value: Float, range: ClosedFloatingPointRange<Float>): Float {
+    val span = range.endInclusive - range.start
+    return if (span <= 0f) 0f else ((value - range.start) / span).coerceIn(0f, 1f)
+}
+
+// ---- Buttons ------------------------------------------------------------------
+
+/** A tone as a solid button: these sit ON glass, so they are never glass themselves. */
+@Composable
+private fun buttonColors(tone: GlassTone): Pair<Color, Color> {
+    val c = MaterialTheme.colorScheme
+    return when (tone) {
+        GlassTone.PROMINENT -> c.primary to c.onPrimary
+        GlassTone.DANGER -> c.errorContainer to c.onErrorContainer
+        GlassTone.ACCENT -> c.tertiaryContainer to c.onTertiaryContainer
+        else -> c.secondaryContainer to c.onSecondaryContainer
+    }
+}
+
+/**
+ * The button. One look everywhere: tonal, a pill at rest, a rounded box under
+ * the finger. Use PROMINENT once per screen, for the thing people came to do.
+ */
+@Composable
+fun GlassButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    tone: GlassTone = GlassTone.REGULAR,
+    enabled: Boolean = true,
+) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val morph by animateFloatAsState(if (pressed && enabled) 1f else 0f, liquidSpring(0.5f, 380f), label = "buttonMorph")
+    val (fill, ink) = buttonColors(tone)
+    val shape = RoundedCornerShape((50f - 22f * morph).roundToInt().coerceIn(0, 50))
+    val face by animateColorAsState(if (enabled) fill else c.onSurface.copy(alpha = 0.06f), liquidSpring(1f), label = "buttonFill")
+    Box(
+        modifier
+            .defaultMinSize(minHeight = 52.dp)
+            .graphicsLayer { scaleX = 1f + minOf(0.05f, 10.dp.toPx() / size.width.coerceAtLeast(1f)) * morph }
+            .clip(shape)
+            .background(face)
+            .then(if (tone == GlassTone.PROMINENT && enabled) Modifier else Modifier.border(1.dp, c.outline.copy(alpha = 0.18f), shape))
+            .clickable(interaction, androidx.compose.material3.ripple(), enabled, role = Role.Button, onClick = onClick)
+            .focusRing(focused, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (enabled) ink else c.onSurface.copy(alpha = 0.38f)) {
+            Row(
+                Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp))
+                Text(label, style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold, maxLines = if (isLargeType()) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** A round glass control with one icon. [label] is what TalkBack says; it is never optional. */
+@Composable
+fun GlassIconButton(
+    @DrawableRes icon: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = GlassMetrics.Control,
+    tone: GlassTone = GlassTone.REGULAR,
+    enabled: Boolean = true,
+    badge: Int? = null,
+    shape: RoundedCornerShape = GlassPill,
+) {
+    Box(modifier) {
+        GlassPanel(
+            modifier = Modifier.requiredSize(maxOf(size, GlassMetrics.Control)),
+            shape = shape,
+            tone = tone,
+            elevation = 6.dp,
+            onClick = onClick,
+            enabled = enabled,
+            contentDescription = if (badge != null && badge > 0) "$label, $badge new" else label,
+        ) { Icon(painterResource(icon), null, Modifier.size(size * 0.46f)) }
+        GlassBadge(badge, Modifier.align(Alignment.TopEnd))
+    }
+}
+
+/** The count bubble that rides on glass controls. */
+@Composable
+internal fun GlassBadge(count: Int?, modifier: Modifier = Modifier) {
+    if (count == null || count <= 0) return
+    Box(
+        modifier
+            .defaultMinSize(18.dp, 18.dp)
+            .background(MaterialTheme.colorScheme.error, GlassPill)
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        CappedType { Text("\u200E" + badgeText(count), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onError, maxLines = 1) }
+    }
+}
+
+/** Several related actions sharing one piece of glass, split by hairlines of space rather than borders. */
+@Composable
+fun GlassButtonCluster(actions: List<GlassAction>, modifier: Modifier = Modifier, tone: GlassTone = GlassTone.REGULAR) {
+    GlassPanel(modifier, GlassPill, tone, elevation = 6.dp) {
+        Row(Modifier.padding(horizontal = 4.dp)) {
+            actions.forEach { GlassClusterItem(it) }
+        }
+    }
+}
+
+@Composable
+internal fun GlassClusterItem(action: GlassAction, modifier: Modifier = Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    // The held one takes a little room from the others, as in an M3 Expressive button group.
+    val wide by animateDpAsState(if (pressed) 60.dp else GlassMetrics.Control, liquidSpring(0.5f, 800f), label = "clusterWide")
+    Box(
+        modifier
+            .size(wide.coerceAtLeast(GlassMetrics.Control), GlassMetrics.Control)
+            .liquidPress(interaction, GlassPill, grow = 0.10f)
+            .selectableAction(action, interaction)
+            .focusRing(focused, GlassPill),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(action.icon), null, Modifier.size(22.dp),
+            tint = LocalContentColor.current.copy(alpha = if (action.enabled) 1f else 0.38f),
+        )
+        GlassBadge(action.badge, Modifier.align(Alignment.TopEnd).padding(4.dp))
+    }
+}
+
+@Composable
+private fun Modifier.selectableAction(action: GlassAction, interaction: MutableInteractionSource): Modifier =
+    this.then(
+        Modifier
+            .clickableNoRipple(interaction, action.enabled, action.onClick)
+            .semantics { contentDescription = action.label },
+    )
+
+@Composable
+internal fun Modifier.clickableNoRipple(
+    interaction: MutableInteractionSource,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+): Modifier = clickable(
+    interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick,
+)
+
+/** A filter or a suggestion: a tonal pill that fills with the accent and squares off when chosen, so shape says it as well as colour. */
+@Composable
+fun GlassChip(
+    label: String,
+    selected: Boolean,
+    onSelectedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val morph by animateFloatAsState(if (selected || pressed) 1f else 0f, liquidSpring(0.45f, 380f), label = "chipMorph")
+    val fill by animateColorAsState(if (selected) c.primary else c.secondaryContainer, liquidSpring(1f), label = "chipFill")
+    val ink by animateColorAsState(if (selected) c.onPrimary else c.onSecondaryContainer, liquidSpring(1f), label = "chipInk")
+    val shape = RoundedCornerShape((50f - 22f * morph).roundToInt().coerceIn(0, 50))
+    Row(
+        modifier
+            .defaultMinSize(minHeight = GlassMetrics.Control)
+            .clip(shape)
+            .background(fill)
+            .then(if (selected) Modifier else Modifier.border(1.dp, c.outline.copy(alpha = 0.18f), shape))
+            .toggleable(selected, interaction, androidx.compose.material3.ripple(), role = Role.Checkbox, onValueChange = onSelectedChange)
+            .focusRing(focused, shape)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(18.dp), tint = ink)
+        Text(label, style = MaterialTheme.typography.titleSmall.solid(), fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, softWrap = false)
+    }
+}
+
+// ---- The lens: one moving highlight shared by segmented controls and tab bars ----
+
+/** Draws the travelling lens: accent glass with a sheen, a foot shade and its own lit rim. */
+internal fun DrawScope.drawLens(left: Float, top: Float, w: Float, h: Float, color: Color, lit: Float = 1f) {
+    val r = CornerRadius(h / 2f)
+    drawRoundRect(color, Offset(left, top), Size(w, h), r)
+    drawRoundRect(
+        Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0.26f * lit),
+            0.5f to Color.White.copy(alpha = 0f),
+            1f to Color.Black.copy(alpha = 0.06f * lit),
+            startY = top, endY = top + h,
+        ),
+        Offset(left, top), Size(w, h), r,
+    )
+    drawRoundRect(
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.55f * lit), Color.White.copy(alpha = 0.10f * lit)),
+            startY = top, endY = top + h,
+        ),
+        Offset(left, top), Size(w, h), r, style = Stroke(1.dp.toPx()),
+    )
+}
+
+/**
+ * Equal slots under one liquid lens. Tap a slot, or drag the lens: it follows
+ * the finger, stretches with speed and settles on the nearest slot.
+ */
+@Composable
+internal fun LiquidSelector(
+    count: Int,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    lensColor: Color,
+    modifier: Modifier = Modifier,
+    inset: Dp = 4.dp,
+    /** A fixed-size highlight near the top of each slot (a nav bar's icon pill) instead of one that fills it. */
+    indicator: DpSize? = null,
+    slot: @Composable BoxScope.(index: Int, active: Boolean) -> Unit,
+) {
+    if (count <= 0) return
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val scope = rememberCoroutineScope()
+    val calm = LocalReduceMotion.current
+    val glass = glassOn()
+    val pos = rememberDragSpring(selected.coerceIn(0, count - 1).toFloat(), count)
+    val lift = remember { Animatable(0f) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var dragging by remember { mutableStateOf(false) }
+    val pick by rememberUpdatedState(onSelect)
+    LaunchedEffect(selected, count, dragging) {
+        if (dragging) return@LaunchedEffect
+        val to = selected.coerceIn(0, count - 1).toFloat()
+        pos.settle(to, if (calm) snap() else spring(0.58f, 360f))
+    }
+    val active = pos.target.roundToInt().coerceIn(0, count - 1)
+    // While it moves, the highlight is a real drop of glass: the labels it passes bend at its rim.
+    val under = dev.chrisbanes.haze.rememberHazeState()
+    val alive by remember { derivedStateOf { lift.value > 0.02f || abs(pos.velocity) > 0.4f } }
+    val fluid = glass && !calm && LocalPowerTier.current == PowerTier.LIQUID
+    Box(modifier) {
+    Row(
+        Modifier
+            .fillMaxSize()
+            .then(if (fluid) Modifier.hazeSource(under) else Modifier)
+            .selectableGroup()
+            .onSizeChanged { size = it }
+            .draggable(
+                rememberDraggableState { dx ->
+                    if (size.width > 0) {
+                        val step = dx / (size.width.toFloat() / count) * if (rtl) -1 else 1
+                        pos.dragBy(step, -0.12f, count - 1 + 0.12f)
+                    }
+                },
+                Orientation.Horizontal,
+                onDragStarted = {
+                    dragging = true
+                    if (!calm) scope.launch { lift.animateTo(1f, spring(0.6f, 700f)) }
+                },
+                onDragStopped = {
+                    val to = pos.value.roundToInt().coerceIn(0, count - 1)
+                    dragging = false
+                    if (to != selected) pick(to)
+                    scope.launch { lift.animateTo(0f, spring(0.7f, 500f)) }
+                },
+            )
+            .drawBehind {
+                val pad = inset.toPx()
+                val lit = if (glass) 1f else 0f
+                val slotW = (this.size.width - 2 * pad) / count
+                val at = if (rtl) count - 1 - pos.value else pos.value
+                val stretch = if (calm) 1f else lensStretch(pos.velocity)
+                val grow = lift.value * 3.dp.toPx()
+                val w = (indicator?.width?.toPx() ?: slotW) * stretch + grow * 2
+                val tall = indicator?.height?.toPx() ?: (this.size.height - 2 * pad)
+                val h = tall / (1f + (stretch - 1f) * 0.45f) + grow * 2
+                val cx = pad + slotW * (at + 0.5f)
+                val cy = if (indicator == null) this.size.height / 2 else pad + tall / 2 + 4.dp.toPx()
+                drawLens(cx - w / 2, cy - h / 2, w, h, lensColor, lit)
+            }
+            .padding(inset),
+    ) {
+        repeat(count) { i ->
+            val interaction = remember { MutableInteractionSource() }
+            val focused by interaction.collectIsFocusedAsState()
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    // Not clipped: a badge may hang over its slot's round corner.
+                    .selectable(i == selected, interaction, indication = null, role = Role.Tab) { pick(i) }
+                    .focusRing(focused, GlassPill),
+                contentAlignment = Alignment.Center,
+            ) { slot(i, i == active) }
+        }
+    }
+    if (fluid && alive) {
+        LiquidDrop(
+            under,
+            Modifier.layout { m, con ->
+                val pad = inset.toPx()
+                val slotW = (con.maxWidth - 2 * pad) / count
+                val stretch = lensStretch(pos.velocity)
+                val w = (slotW * stretch + 4.dp.toPx()).roundToInt().coerceIn(1, con.maxWidth)
+                val h = (con.maxHeight - 4.dp.toPx()).roundToInt().coerceAtLeast(1)
+                val at = if (rtl) count - 1 - pos.value else pos.value
+                val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
+                layout(con.maxWidth, con.maxHeight) { p.place((pad + slotW * (at + 0.5f) - w / 2f).roundToInt(), ((con.maxHeight - h) / 2f).roundToInt()) }
+            },
+        )
+    }
+    }
+}
+
+/** Each option's share of the track: the one under the highlight stretches to [ratio] and the rest squash. [pos] may sit between two. */
+fun segmentWeights(count: Int, pos: Float, ratio: Float): FloatArray =
+    FloatArray(count) { 1f + (ratio - 1f) * (1f - abs(pos - it)).coerceAtLeast(0f) }
+
+/** How much wider the chosen option is than the others. */
+fun segmentStretch(count: Int): Float = when { count <= 2 -> 1.6f; count == 3 -> 1.5f; count == 4 -> 1.35f; else -> 1.2f }
+
+/** Widths filling [free]: by weight, but never narrower than the words need while there is room for them all. */
+fun segmentWidths(free: Float, weights: FloatArray, naturals: FloatArray): FloatArray {
+    val need = naturals.sum()
+    if (need >= free) return FloatArray(weights.size) { free * naturals[it] / need.coerceAtLeast(0.01f) }
+    val out = FloatArray(weights.size)
+    val pinned = BooleanArray(weights.size)
+    repeat(weights.size) {
+        val taken = weights.indices.filter { pinned[it] }.sumOf { naturals[it].toDouble() }.toFloat()
+        val total = weights.indices.filter { !pinned[it] }.sumOf { weights[it].toDouble() }.toFloat().coerceAtLeast(0.01f)
+        var again = false
+        for (i in weights.indices) {
+            out[i] = if (pinned[i]) naturals[i] else (free - taken) * weights[i] / total
+            if (!pinned[i] && out[i] < naturals[i]) { pinned[i] = true; again = true }
+        }
+        if (!again) return out
+    }
+    return out
+}
+
+/** Pick one of a few. The chosen one stretches, the rest make room; tap, or drag the highlight along. */
+@Composable
+fun GlassSegmented(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icons: List<Int>? = null,
+) {
+    if (options.isEmpty()) return
+    val c = MaterialTheme.colorScheme
+    val n = options.size
+    val calm = LocalReduceMotion.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val pick by rememberUpdatedState(onSelect)
+    val now by rememberUpdatedState(selected)
+    val pos = rememberDragSpring(selected.coerceIn(0, n - 1).toFloat(), n)
+    var dragging by remember { mutableStateOf(false) }
+    LaunchedEffect(selected, n, dragging) { if (!dragging) pos.settle(selected.coerceIn(0, n - 1).toFloat(), if (calm) snap() else spring(0.62f, 320f)) }
+    val widths = remember(n) { FloatArray(n) }
+    val lit = pos.target.roundToInt().coerceIn(0, n - 1)
+    GlassPanel(modifier.fillMaxWidth(), GlassPill, elevation = 3.dp) {
+        androidx.compose.ui.layout.Layout(
+            content = {
+                options.forEachIndexed { i, text ->
+                    val interaction = remember { MutableInteractionSource() }
+                    val focused by interaction.collectIsFocusedAsState()
+                    val ink by animateColorAsState(if (i == lit) c.onPrimary else c.onSurfaceVariant, liquidSpring(1f), label = "segInk")
+                    Row(
+                        Modifier.selectable(i == selected, interaction, indication = null, role = Role.Tab) { pick(i) }.focusRing(focused, GlassPill).padding(horizontal = 14.dp),
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        icons?.getOrNull(i)?.let { Icon(painterResource(it), null, Modifier.padding(end = 8.dp).size(18.dp), tint = ink) }
+                        CappedType(if (n > 3) 1.15f else 1.4f) { Text(text, style = MaterialTheme.typography.titleSmall.solid(), fontWeight = if (i == lit) FontWeight.SemiBold else FontWeight.Medium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
+                }
+            },
+            modifier = Modifier
+                .padding(4.dp)
+                .selectableGroup()
+                .draggable(
+                    rememberDraggableState { dx ->
+                        // One option's travel is the average width, so the highlight keeps up with the finger.
+                        val step = (widths.sum() / n).coerceAtLeast(1f)
+                        pos.dragBy(dx / step * if (rtl) -1 else 1, -0.14f, n - 1 + 0.14f)
+                    },
+                    Orientation.Horizontal,
+                    onDragStarted = { dragging = true },
+                    onDragStopped = {
+                        val to = pos.value.roundToInt().coerceIn(0, n - 1)
+                        dragging = false
+                        if (to != now) pick(to)
+                    },
+                )
+                .drawBehind {
+                    val g = 4.dp.toPx()
+                    val p = pos.value
+                    fun left(i: Int): Float { var x = 0f; for (k in 0 until i) x += widths[k] + g; return x }
+                    val i = p.toInt().coerceIn(0, n - 1)
+                    val j = (i + 1).coerceAtMost(n - 1)
+                    val f = (p - i).coerceIn(0f, 1f)
+                    // Past an end it leans out a little and springs back.
+                    val lean = (if (p < 0f) p else (p - (n - 1)).coerceAtLeast(0f)) * 26.dp.toPx()
+                    val l = left(i) + (left(j) - left(i)) * f + lean
+                    val w = widths[i] + (widths[j] - widths[i]) * f
+                    drawLitPill(if (rtl) size.width - l - w else l, w, c.primary)
+                },
+        ) { slots, con ->
+            val g = 4.dp.roundToPx()
+            val h = maxOf(48.dp.roundToPx(), slots.maxOf { it.maxIntrinsicHeight(Constraints.Infinity) })
+            val free = (con.maxWidth - g * (n - 1)).toFloat()
+            segmentWidths(free, segmentWeights(n, pos.value, segmentStretch(n)), FloatArray(n) { slots[it].maxIntrinsicWidth(h).toFloat() }).copyInto(widths)
+            val placed = slots.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i].toInt().coerceAtLeast(0), h)) }
+            layout(con.maxWidth, h) {
+                var x = 0f
+                placed.forEachIndexed { i, p -> p.placeRelative(x.roundToInt(), 0); x += widths[i] + g }
+            }
+        }
+    }
+}
+
+/** The lit pill behind a chosen option: tinted glass with a sheen from the top, a little shade at the foot and a bright rim. */
+private fun DrawScope.drawLitPill(left: Float, width: Float, color: Color) {
+    val r = CornerRadius(size.height / 2)
+    val at = Offset(left, 0f)
+    val s = Size(width.coerceAtLeast(0f), size.height)
+    drawRoundRect(Brush.horizontalGradient(listOf(color.copy(alpha = 0.82f), color), left, left + width.coerceAtLeast(1f)), at, s, r)
+    drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.22f), 0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.10f)), at, s, r)
+    drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f))), at, s, r, style = Stroke(1.dp.toPx()))
+}
+
+// ---- Switch, stepper, sliders ----------------------------------------------------
+
+/** On/off. The thumb grows as it crosses. */
+@Composable
+fun GlassSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    Box(
+        modifier
+            .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
+            .toggleable(checked, interaction, null, enabled, Role.Switch, onCheckedChange)
+            .semantics { contentDescription = label }
+            .defaultMinSize(GlassMetrics.Control, GlassMetrics.Control),
+        contentAlignment = Alignment.Center,
+    ) { SwitchFace(checked, Modifier.focusRing(focused, GlassPill), pressed) }
+}
+
+/** The switch as a picture, for a row that is itself the control. */
+@Composable
+internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed: Boolean = false) {
+    val c = MaterialTheme.colorScheme
+    val at by animateFloatAsState(if (checked) 1f else 0f, liquidSpring(0.6f, 420f), label = "switchAt")
+    val wide by animateFloatAsState(if (pressed) 1f else 0f, liquidSpring(0.6f, 900f), label = "switchWide")
+    val track by animateColorAsState(if (checked) c.primary else c.secondaryContainer, liquidSpring(1f), label = "switchTrack")
+    val thumb by animateColorAsState(if (checked) c.onPrimary else c.onSurfaceVariant, liquidSpring(1f), label = "switchThumb")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(
+        modifier.size(52.dp, 32.dp).clip(GlassPill).background(track).border(1.dp, c.outline.copy(alpha = if (checked) 0.18f else 0.5f), GlassPill).drawBehind {
+            val f = at.coerceIn(0f, 1.1f)
+            val pad = 4.dp.toPx()
+            val h = 18.dp.toPx() + 6.dp.toPx() * f
+            val w = h + 5.dp.toPx() * wide
+            val from = pad + 3.dp.toPx()
+            val x = from + (size.width - pad - w - from) * at.coerceIn(-0.05f, 1.04f)
+            drawRoundRect(thumb, Offset(if (rtl) size.width - x - w else x, (size.height - h) / 2), Size(w, h), CornerRadius(h / 2))
+        },
+    )
+}
+
+/** A small count with minus and plus on one pill. Ends disable themselves. */
+@Composable
+fun GlassStepper(
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    range: IntRange = 0..99,
+) {
+    GlassPanel(modifier, GlassPill, elevation = 3.dp) {
+        Row(
+            Modifier.padding(horizontal = 4.dp).semantics { stateDescription = "$label $value" },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlassClusterItem(
+                GlassAction(R.drawable.ic_remove, "Decrease $label", value > range.first) {
+                    onValueChange((value - 1).coerceIn(range))
+                },
+            )
+            RollingNumber(
+                value = value.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                color = LocalContentColor.current,
+                modifier = Modifier.widthIn(min = 32.dp),
+            )
+            GlassClusterItem(
+                GlassAction(R.drawable.ic_add, "Increase $label", value < range.last) {
+                    onValueChange((value + 1).coerceIn(range))
+                },
+            )
+        }
+    }
+}
+
+/** Shared slider behaviour: tap, drag, arrow keys and TalkBack all move the same value. */
+@Composable
+internal fun Modifier.trackInput(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    label: String,
+    valueText: String,
+    enabled: Boolean,
+    vertical: Boolean,
+    interaction: MutableInteractionSource,
+    /** How far past an end the finger has pulled, as a share of the track: negative before the start. */
+    onOver: (Float) -> Unit = {},
+    onHeld: (Boolean) -> Unit,
+): Modifier {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val set by rememberUpdatedState(onValueChange)
+    val now by rememberUpdatedState(value)
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var raw by remember { mutableFloatStateOf(0f) }
+    fun fractionAt(p: Offset): Float = when {
+        vertical -> 1f - p.y / size.height.coerceAtLeast(1)
+        rtl -> 1f - p.x / size.width.coerceAtLeast(1)
+        else -> p.x / size.width.coerceAtLeast(1)
+    }
+    val nudge = if (steps > 0) (range.endInclusive - range.start) / (steps + 1) else (range.endInclusive - range.start) / 20f
+    return this
+        .onSizeChanged { size = it }
+        .semantics(mergeDescendants = true) {
+            contentDescription = label
+            stateDescription = valueText
+            progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range), range, steps)
+            if (!enabled) disabled()
+            else setProgress { target ->
+                val v = trackValue(trackFraction(target, range), range, steps)
+                if (v == now) false else { set(v); true }
+            }
+        }
+        .onKeyEvent { e ->
+            if (!enabled || e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            val d = when (e.key) {
+                Key.DirectionUp -> 1
+                Key.DirectionDown -> -1
+                Key.DirectionRight -> if (rtl) -1 else 1
+                Key.DirectionLeft -> if (rtl) 1 else -1
+                Key.MoveHome -> { set(range.start); return@onKeyEvent true }
+                Key.MoveEnd -> { set(range.endInclusive); return@onKeyEvent true }
+                else -> return@onKeyEvent false
+            }
+            set((now + d * nudge).coerceIn(range))
+            true
+        }
+        .focusable(enabled, interaction)
+        .then(
+            if (!enabled) Modifier else Modifier
+                .pointerInput(range, steps, vertical, rtl) {
+                    detectTapGestures(
+                        onPress = { onHeld(true); tryAwaitRelease(); onHeld(false) },
+                        onTap = { set(trackValue(fractionAt(it), range, steps)) },
+                    )
+                }
+                .draggable(
+                    rememberDraggableState { d ->
+                        val px = if (vertical) -d / size.height.coerceAtLeast(1) else d / size.width.coerceAtLeast(1) * if (rtl) -1 else 1
+                        raw = (raw + px).coerceIn(-0.3f, 1.3f)
+                        onOver(raw - raw.coerceIn(0f, 1f))
+                        val v = trackValue(raw, range, steps)
+                        if (v != now) set(v)
+                    },
+                    if (vertical) Orientation.Vertical else Orientation.Horizontal,
+                    onDragStarted = { raw = trackFraction(now, range); onHeld(true) },
+                    onDragStopped = { onOver(0f); onHeld(false) },
+                ),
+        )
+}
+
+/** The slider. A bar for a handle that narrows and glows while held, a fill that fades away from it, stops that swell as it passes, ends that give. */
+@Composable
+fun GlassSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    range: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+    valueText: String = "${(trackFraction(value, range) * 100).roundToInt()}%",
+    /** The filled part ripples along, for something that is playing. */
+    wavy: Boolean = false,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    /** Where the fill grows from, for a two-sided scale. Null is the start. */
+    fillFrom: Float? = null,
+    laneBrush: Brush? = null,
+) {
+    val c = MaterialTheme.colorScheme
+    val calm = LocalReduceMotion.current
+    val swell by animateFloatAsState(if (wavy) 1f else 0f, liquidSpring(0.8f, 200f), label = "sliderWave")
+    val phase = if (wavy && !calm) rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "wavePhase") else null
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    var held by remember { mutableStateOf(false) }
+    var over by remember { mutableFloatStateOf(0f) }
+    val lift by animateFloatAsState(if (held) 1f else 0f, liquidSpring(0.6f, 700f), label = "sliderLift")
+    val at by animateFloatAsState(trackFraction(value, range), if (held && steps == 0) snap() else liquidSpring(0.75f, 500f), label = "sliderAt")
+    val pull by animateFloatAsState(over, if (held) snap() else liquidSpring(0.4f, 400f), label = "sliderPull")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val lane = LocalContentColor.current.copy(alpha = 0.13f)
+    val tail = accent.copy(alpha = 0.72f)
+    val dotOn = if (accent == c.primary) c.onPrimary.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f)
+    val dotOff = c.onSurfaceVariant.copy(alpha = 0.55f)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(GlassMetrics.Control)
+            .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
+            // Drawn left to right and mirrored whole; trackInput mirrors the touch itself.
+            .drawBehind { scale(if (rtl) -1f else 1f, 1f) {
+                val pad = 14.dp.toPx()
+                val travel = (size.width - 2 * pad).coerceAtLeast(1f)
+                // Gives like rubber: the further you pull, the less it moves.
+                val give = pull / (1f + 6f * abs(pull)) * 0.5f * 80.dp.toPx()
+                val x = pad + travel * at + give
+                val y = size.height / 2
+                val left = minOf(0f, give)
+                val right = maxOf(size.width, size.width + give)
+                val wave = swell.coerceIn(0f, 1f)
+                val th = 14.dp.toPx() - 8.dp.toPx() * wave - minOf(4.dp.toPx(), abs(give) * 0.25f)
+                val r = CornerRadius(th / 2)
+                val base = laneBrush ?: androidx.compose.ui.graphics.SolidColor(lane)
+                val from = if (fillFrom == null) left else pad + travel * trackFraction(fillFrom, range)
+                val a = minOf(from, x)
+                val b = maxOf(from, x)
+                if (wave < 0.01f) {
+                    drawRoundRect(base, Offset(left, y - th / 2), Size(right - left, th), r)
+                    if (b - a > 1f) clipRect(a, 0f, b, size.height) {
+                        drawRoundRect(Brush.horizontalGradient(if (x >= from) listOf(tail, accent) else listOf(accent, tail), a, b), Offset(left, y - th / 2), Size(right - left, th), r)
+                    }
+                } else {
+                    drawRoundRect(base, Offset(x, y - th / 2), Size((right - x).coerceAtLeast(0f), th), r)
+                    val len = 30.dp.toPx()
+                    val amp = 5.dp.toPx() * swell * (1f - lift)
+                    val turn = (phase?.value ?: 0f) * 2f * kotlin.math.PI.toFloat()
+                    val path = androidx.compose.ui.graphics.Path()
+                    var px = th / 2
+                    while (px <= x) {
+                        // Flat at both ends so the wave grows out of the track.
+                        val py = y + amp * minOf(1f, px / len, (x - px) / len) * kotlin.math.sin(px / len * 2f * kotlin.math.PI.toFloat() - turn)
+                        if (path.isEmpty) path.moveTo(px, py) else path.lineTo(px, py)
+                        px += 2.dp.toPx()
+                    }
+                    drawPath(path, accent, style = Stroke(th, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                }
+                if (steps > 0) for (i in 0..steps + 1) {
+                    val sx = pad + travel * i / (steps + 1f)
+                    if (abs(sx - x) < 8.dp.toPx()) continue
+                    val near = (1f - abs(sx - x) / (pad * 4f)).coerceIn(0f, 1f)
+                    drawCircle(if (sx in a..b) dotOn else dotOff, 2.5.dp.toPx() * (1f + 0.7f * near * lift), Offset(sx, y))
+                }
+                if (lift > 0.01f) drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.38f * lift.coerceIn(0f, 1f)), Color.Transparent), Offset(x, y), 30.dp.toPx()), 30.dp.toPx(), Offset(x, y))
+                val tw = 6.dp.toPx() * (1f - 0.25f * lift)
+                val tall = 40.dp.toPx() + 6.dp.toPx() * lift
+                drawRoundRect(accent, Offset(x - tw / 2, y - tall / 2), Size(tw, tall), CornerRadius(tw / 2))
+            } }
+            .trackInput(value, onValueChange, range, steps, label, valueText, enabled, false, interaction, { over = it }) { held = it }
+            .focusRing(focused, GlassPill),
+    )
+}
+
+/** The tall control-centre level (brightness, volume): the whole tile is the track. */
+@Composable
+fun GlassLevel(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    @DrawableRes icon: Int,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    var held by remember { mutableStateOf(false) }
+    val swell by animateFloatAsState(if (held) 1f else 0f, liquidSpring(0.5f, 500f), label = "levelSwell")
+    val at by animateFloatAsState(value.coerceIn(0f, 1f), if (held) androidx.compose.animation.core.snap() else liquidSpring(0.8f), label = "levelAt")
+    val glass = glassOn()
+    val shape = RoundedCornerShape(36.dp)
+    GlassPanel(
+        modifier
+            .defaultMinSize(72.dp, 160.dp)
+            .graphicsLayer { scaleX = 1f + 0.03f * swell; scaleY = 1f + 0.03f * swell }
+            .trackInput(value, onValueChange, 0f..1f, 0, label, "${(value * 100).roundToInt()}%", enabled, true, interaction) { held = it }
+            .focusRing(focused, shape),
+        shape = shape,
+        enabled = enabled,
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Box(Modifier.matchParentSize().drawBehind {
+            val h = size.height * at
+            val r = 14.dp.toPx() * (1f - ((at - 0.9f) / 0.1f).coerceIn(0f, 1f))
+            drawRoundRect(c.primary, Offset(0f, size.height - h), Size(size.width, h + r * 2), CornerRadius(r))
+            if (!glass) drawRoundRect(c.primary, Offset(size.width / 2 - 14.dp.toPx(), size.height - h - 9.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(3.dp.toPx()))
+            else if (at in 0.02f..0.98f) drawRect(Color.White.copy(alpha = 0.35f), Offset(r, size.height - h), Size(size.width - 2 * r, 1.5.dp.toPx()))
+        })
+        Icon(
+            painterResource(icon), null,
+            Modifier.padding(bottom = 18.dp).size(26.dp),
+            tint = if (at > 0.2f) c.onPrimary else LocalContentColor.current,
+        )
+    }
+}
+
+/** Glass or Material: the one choice to offer in an app's settings. */
+@Composable
+fun GlassLookPicker(glass: Boolean, onGlassChange: (Boolean) -> Unit, modifier: Modifier = Modifier) =
+    GlassSegmented(listOf(if (isLargeType()) "Glass" else "Liquid glass", "Material"), if (glass) 0 else 1, { onGlassChange(it == 0) }, modifier,
+        // At large type the words need the room the icons take.
+        icons = if (isLargeType()) emptyList() else listOf(R.drawable.ic_liquid_glass, R.drawable.ic_auto_awesome))

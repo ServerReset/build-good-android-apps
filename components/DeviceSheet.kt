@@ -466,28 +466,6 @@ private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) {
 }
 
 @Composable
-private fun SignalBars(rssi: Int) {
-    val colors = MaterialTheme.colorScheme
-    val bars = when {
-        rssi >= -60 -> 4
-        rssi >= -70 -> 3
-        rssi >= -80 -> 2
-        else -> 1
-    }
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        for (i in 1..4) {
-            Box(
-                Modifier
-                    .width(3.dp)
-                    .height((5 + i * 3).dp)
-                    .clip(RoundedCornerShape(StudioShape.Hairline))
-                    .background(if (i <= bars) colors.primary else colors.outlineVariant),
-            )
-        }
-    }
-}
-
-@Composable
 private fun UsbDevicesCard(
     attachedUsbDevices: () -> List<UsbDevice>,
     onConnectUsb: (UsbDevice) -> Unit,

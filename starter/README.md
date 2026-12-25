@@ -1,6 +1,7 @@
 # Expressive starter
 
-A minimal Compose app that boots into the component gallery - the fastest way
+A minimal Compose app that boots into the glass demo (the older component
+gallery is one tap away) - the fastest way
 to see every component in `../components/` running on your own theme, and the
 skeleton to copy when starting a new app.
 
@@ -12,7 +13,7 @@ starter/
   app/src/main/java/com/lordreset/fnb58/MainActivity.kt  # gallery host
   app/src/main/java/com/lordreset/fnb58/{data,protocol,ui/theme}/  # support code
   app/src/main/res/      # drawables + fonts the components use
-  app/src/test/          # AdaptiveLayoutTest (reflow rules)
+  app/src/test/          # AdaptiveLayoutTest (reflow rules); ../../tests is added too
 ```
 
 The component library is NOT copied into the starter: the app module adds
@@ -28,6 +29,10 @@ ANDROID_HOME=$HOME/Android/Sdk ./gradlew :app:testDebugUnitTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Add `-Pshots=/some/folder` to the test run to save a picture of every part in
+light, dark, large type with right-to-left, and Material, plus the demo screens.
+No emulator is needed: Robolectric draws the real refraction.
+
 ## Scaffold a new app
 
 1. Copy this folder, rename `applicationId`/`namespace` (all component
@@ -41,6 +46,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## Verified
 
 - `:app:assembleDebug` - BUILD SUCCESSFUL
-- `:app:testDebugUnitTest` - 4 tests, 0 failures (AdaptiveLayoutTest)
-- Installed and launched on a Pixel 9 (`com.lordreset.starter`): the gallery
-  is on screen (dark theme, dynamic color), no crash in logcat
+- `:app:assembleRelease` - BUILD SUCCESSFUL (unsigned)
+- `:app:testDebugUnitTest` - passes, including a launch from the app icon
+- `:app:lintDebug` - 0 errors
+- The older gallery was installed and launched on a Pixel 9. The glass demo has
+  so far only been checked in JVM renders, not on a device.

@@ -35,6 +35,18 @@ stock Material 3 Expressive components and the first-party ones - so a new
 app can be scaffolded by copying the folder and adjusting package lines.
 See `components/README.md` for the index.
 
+### Liquid glass kit
+
+A second set, built on BLOO's liquid glass (refraction, rim, tilt sheen, held
+drop) with one switch between two looks:
+
+- **Glass:** cards, bars, menus, sheets and floating controls bend what is
+  behind them. Solid tonal buttons sit on top, as in BLOO.
+- **Material:** the same components as solid Material 3 Expressive.
+
+Wrap the app in `GlassHost(glassEnabled = ...)` and use the components inside;
+nothing else changes. The starter opens on a demo with the switch in the top bar.
+
 ## Provenance
 
 Distilled 2026-12-14 from building **FNB Studio** end-to-end: a
@@ -43,6 +55,10 @@ tester family (Bluetooth LE + USB HID), Material 3 Expressive
 adaptive/foldable shell with real floating toolbars, full keyboard/mouse
 support, Material You theming, phone-side energy/cost features, unit
 tests, and signed releases installed on a Pixel 9.
+
+Liquid glass and the pebble components are adapted from
+[BLOO](https://github.com/ServerReset/bloo). Added icons are Material Symbols
+(Apache 2.0).
 
 ## Keeping it alive
 

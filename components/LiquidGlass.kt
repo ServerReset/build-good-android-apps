@@ -215,14 +215,17 @@ fun glassVeilTint(): Color {
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
+fun Modifier.liquidGlassEffect(
+    state: HazeState,
+    shape: Shape,
+    blur: androidx.compose.ui.unit.Dp = glassProfile().blurDp.dp,
+): Modifier {
     if (shape !is RoundedCornerShape) return this
     val colors = MaterialTheme.colorScheme
     // One fixed profile (BLOO normal): mostly transparent backing, the
     // bend concentrated at the edges. No clarity/ultra settings.
     val profile = glassProfile()
     val backing = colors.surface.copy(alpha = profile.backingAlpha)
-    val blur = profile.blurDp.dp
     val style = remember(shape, backing, blur) {
         GlassStyle.clear.then {
             shape(shape)
@@ -253,6 +256,32 @@ fun Modifier.liquidGlassEffect(state: HazeState, shape: Shape): Modifier {
         style = style,
         performanceMode = HazePerformanceMode.Performance,
     )
+}
+
+/**
+ * The backdrop pass behind the glass kit's panels: the same optics as
+ * [liquidGlassEffect] with a tone-dependent [blur], or a plain blur on the
+ * [PowerTier.CHEAP] tier.
+ */
+@OptIn(ExperimentalHazeApi::class)
+@Composable
+internal fun Modifier.glassLens(
+    state: HazeState,
+    shape: RoundedCornerShape,
+    blur: androidx.compose.ui.unit.Dp,
+    tier: PowerTier,
+): Modifier {
+    if (tier == PowerTier.CHEAP) {
+        return clip(shape).hazeBlur(
+            input = HazeInput.Backdrop(state),
+            style = HazeBlurStyle {
+                blurRadius(maxOf(blur, 8.dp))
+                noiseFactor(0f)
+            },
+            performanceMode = HazePerformanceMode.Performance,
+        )
+    }
+    return clip(shape).liquidGlassEffect(state, shape, blur)
 }
 
 /** Tint veil with BLOO's sheen stops (white light from the top-left), composited as one fill. */
@@ -310,7 +339,7 @@ private fun Modifier.tiltRimSheen(shape: Shape, dark: Boolean): Modifier {
     val motion = LocalPowerTier.current == PowerTier.LIQUID &&
         !LocalReduceMotion.current
     val tilt = if (motion) LocalTilt.current else null
-    if (tilt == null) return this
+    if (tilt == null || !LocalGlassEnabled.current) return this
     // White on a dark surface; on a pale one white would vanish, so the light
     // is the theme's own primary there, softened (BLOO SheenLightSoften).
     val light = if (dark) Color.White else scheme.primary
@@ -415,7 +444,7 @@ fun LiquidGlassSurface(
             .then(clickableModifier),
         contentAlignment = Alignment.Center,
     ) {
-        val capable = hazeState != null && liquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val capable = hazeState != null && liquid && LocalGlassEnabled.current && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         when {
             capable && LocalPowerTier.current == PowerTier.LIQUID -> {
                 Box(
@@ -443,7 +472,9 @@ fun LiquidGlassSurface(
             }
             // FLAT tier (or incapable): veil + rim only, no backdrop pass.
         }
-        Box(Modifier.matchParentSize().clip(shape).background(veilWithSheen(tint)))
+        // Glass off: a solid Material container, not a clear one with nothing behind it.
+        if (LocalGlassEnabled.current) Box(Modifier.matchParentSize().clip(shape).background(veilWithSheen(tint)))
+        else Box(Modifier.matchParentSize().clip(shape).background(scheme.primaryContainer))
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
         }

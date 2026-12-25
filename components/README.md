@@ -24,6 +24,25 @@ diagnostics, frame governor, floating bar assembly).
 | `StudioTopBar.kt` | `MediumFlexibleTopAppBar` with revealed title/subtitle and a actions slot | Deps: RevealText.kt, material3 1.5+ (MediumFlexibleTopAppBar). |
  — |
 
+## Liquid glass kit
+
+Put everything inside `GlassHost`. It draws the backdrop, content and floating
+layers in the order the glass needs (glass only sees layers below it).
+
+| File | What |
+|---|---|
+| `GlassRefraction.kt` | BLOO's glass: `appGlassEffect`, `liquidRim`, tilt sheen, held `LiquidDrop`, text halo, `GlassSettings` (clarity 0.8) |
+| `GlassKit.kt` | `GlassHost`, `GlassPanel`, tones, `glassOn()`, shared motion |
+| `GlassControls.kt` | BLOO's one default each: button, chip, segmented, switch, slider; `GlassLookPicker` |
+| `Pebbles.kt` | BLOO's app pieces: `HeroPebble`, `Pebble`, `ButtonCluster`, `LevelBar`, `BigValue`, `WarmCoolSlider`, `GlassFact`, `GlassSearchPill`, `GlassPullRefresh` |
+| `GlassNavigation.kt`, `GlassOverlays.kt`, `GlassTiles.kt` | Tab bar, rail, top bar; menus, sheets, alerts, banners; media, control tiles, loupe |
+| `Expressive*.kt`, `ReadoutBits.kt`, `QrCode.kt` | Solid Material 3 Expressive content: inputs, charts, collections, patterns, play |
+| `GlassGallery.kt` | The demo screens and `glassParts()`, which the tests render one by one |
+
+With glass off, every one of these is solid Material 3 Expressive.
+
+## Older set
+
 Floating-element rule: liquid glass is for floating chrome only (the bar
 pill + FAB assembly). Content cards stay flat M3 surfaces. It is always
 optional (Settings toggle) and inert below Android 12.
