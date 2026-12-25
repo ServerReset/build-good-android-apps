@@ -657,7 +657,6 @@ fun ComponentsGalleryScreen(
     val hazeState = LocalGlassHazeState.current
     var glassOn by remember { mutableStateOf(true) }
     var fabState by remember { mutableIntStateOf(0) }
-    var chipIndex by remember { mutableIntStateOf(0) }
     var switchA by remember { mutableStateOf(true) }
     var switchB by remember { mutableStateOf(false) }
     var volts by remember { mutableFloatStateOf(20f) }
@@ -687,7 +686,6 @@ fun ComponentsGalleryScreen(
     var dropdownValue by remember { mutableStateOf("FNB58") }
     var showStockDialog by remember { mutableStateOf(false) }
     var showBasicDialog by remember { mutableStateOf(false) }
-    var navBarIndex by remember { mutableIntStateOf(0) }
     var wideRailIndex by remember { mutableIntStateOf(0) }
     val wideRailState = rememberWideNavigationRailState()
     var segSingle by remember { mutableIntStateOf(0) }
@@ -701,20 +699,14 @@ fun ComponentsGalleryScreen(
     val cascadeProgress = remember { Animatable(0f) }
     val cascadeScope = rememberCoroutineScope()
     var showDeviceSheet by remember { mutableStateOf(false) }
-    var tagList by remember { mutableStateOf(listOf("usb", "ble")) }
     var quantity by remember { mutableIntStateOf(2) }
-    var rating by remember { mutableIntStateOf(3) }
     var playing by remember { mutableStateOf(false) }
-    var mapSelected by remember { mutableStateOf<String?>(null) }
     var chatText by remember { mutableStateOf("") }
     var passwordText by remember { mutableStateOf("") }
     var checks by remember { mutableStateOf(setOf(0)) }
     var view by remember { mutableStateOf(GalleryView.ALL) }
     var styleMenuOpen by remember { mutableStateOf(false) }
     var paletteOpen by remember { mutableStateOf(false) }
-    var navDate by remember { mutableStateOf("2026-12-23") }
-    var padPin by remember { mutableStateOf("") }
-    var swatch by remember { mutableIntStateOf(0) }
     var timerRunning by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
     var cameraOn by remember { mutableStateOf(true) }
@@ -725,54 +717,22 @@ fun ComponentsGalleryScreen(
     var myReaction by remember { mutableStateOf<String?>(null) }
     var pillTab by remember { mutableIntStateOf(0) }
     var heroCollapse by remember { mutableFloatStateOf(0f) }
-    var languageIndex by remember { mutableIntStateOf(0) }
-    var editedName by remember { mutableStateOf("FNB58") }
-    var emojiSel by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableIntStateOf(3) }
     var toggleItems by remember { mutableStateOf(listOf("Wifi only" to true, "Auto sync" to false, "Haptics" to true)) }
-    var tocActive by remember { mutableIntStateOf(1) }
     var thumbSel by remember { mutableIntStateOf(0) }
     var history by remember { mutableStateOf(listOf("charger 65w", "usb meter")) }
-    var weekSel by remember { mutableStateOf("2026-12-23") }
-    var calSel by remember { mutableIntStateOf(23) }
-    var habitDone by remember { mutableStateOf(setOf(0, 1, 3)) }
-    var heading by remember { mutableFloatStateOf(30f) }
-    var batteryLevel by remember { mutableFloatStateOf(0.72f) }
     var wizardStep by remember { mutableIntStateOf(0) }
     var themeSel by remember { mutableIntStateOf(0) }
-    var order by remember { mutableStateOf(listOf("Pair meter", "Calibrate", "Log session", "Export")) }
-    var signed by remember { mutableStateOf(false) }
     var nps by remember { mutableStateOf<Int?>(null) }
-    var survey by remember { mutableStateOf<Int?>(null) }
-    var trimStart by remember { mutableFloatStateOf(6f) }
-    var trimEnd by remember { mutableFloatStateOf(42f) }
     var recording by remember { mutableStateOf(false) }
     var playing2 by remember { mutableStateOf(false) }
     var playerPos by remember { mutableIntStateOf(34) }
-    var hue by remember { mutableFloatStateOf(210f) }
-    var currencyText by remember { mutableStateOf("") }
-    var phoneText by remember { mutableStateOf("") }
-    var passwordText2 by remember { mutableStateOf("") }
-    var selectedItems by remember { mutableStateOf(setOf(1)) }
-    var sortCol by remember { mutableIntStateOf(0) }
-    var sortDirection by remember { mutableStateOf(SortDir.ASC) }
     var otpCode by remember { mutableStateOf("42") }
-    var swatchSel by remember { mutableIntStateOf(0) }
-    var demoTags by remember { mutableStateOf(listOf("USB-C", "PD", "Fast")) }
-    var pw by remember { mutableStateOf("") }
     var expiry by remember { mutableStateOf("") }
     var iban by remember { mutableStateOf("") }
     var coupon by remember { mutableStateOf("") }
     var qty by remember { mutableIntStateOf(2) }
     var filters by remember { mutableStateOf(setOf("USB-C")) }
-    var stars by remember { mutableIntStateOf(4) }
-    var addr by remember { mutableStateOf(AddressInput("", "", "", "")) }
-    var pin by remember { mutableStateOf("") }
-    var ssn by remember { mutableStateOf("") }
-    var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
-    var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
-    var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
-    var slotHour by remember { mutableIntStateOf(12) }
     var milestones by remember { mutableStateOf(listOf("Design" to true, "Build" to true, "Test" to false, "Ship" to false)) }
 
     val galleryList = rememberLazyListState()
@@ -866,22 +826,7 @@ fun ComponentsGalleryScreen(
             }
         }
 
-        gallerySection("Chips & tags") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("QC2", "QC3", "FCP").forEachIndexed { i, label ->
-                    FilterChip(
-                        selected = chipIndex == i,
-                        onClick = { chipIndex = i },
-                        label = { Text(label) },
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = {}, label = { Text("Assist") })
-                InfoTag("Live", R.drawable.ic_flash_on)
-                InfoTag("USB", R.drawable.ic_usb)
-            }
-        }
+        gallerySection("Chips & tags", ::ChipsTagsSection)
 
         gallerySection("Switches & slider") {
             SettingSwitchRow(
@@ -1408,19 +1353,7 @@ fun ComponentsGalleryScreen(
             }
         }
 
-        gallerySection("Short navigation bar (stock)") {
-            ShortNavigationBar {
-                listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
-                    .forEachIndexed { i, (label, icon) ->
-                        ShortNavigationBarItem(
-                            selected = navBarIndex == i,
-                            onClick = { navBarIndex = i },
-                            icon = { Icon(painterResource(icon), null) },
-                            label = { Text(label) },
-                        )
-                    }
-            }
-        }
+        gallerySection("Short navigation bar (stock)", ::ShortNavigationBarStockSection)
 
         gallerySection("Wide navigation rail (stock)") {
             WideNavigationRail(
@@ -2034,14 +1967,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Wizard stepper (BLOO)", ::WizardStepperBlooSection)
 
-        gallerySection("Tag editor (BLOO)") {
-            TagEditor(tags = tagList, onTagsChange = { tagList = it })
-            Text(
-                tagList.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
+        gallerySection("Tag editor (BLOO)", ::TagEditorBlooSection)
 
         gallerySection("Gauge + sparkline (BLOO)", ::GaugeSparklineBlooSection)
 
@@ -2069,10 +1995,7 @@ fun ComponentsGalleryScreen(
             PinInput(length = 6, onComplete = { onToast("PIN entered") })
         }
 
-        gallerySection("Rating (BLOO)") {
-            RatingStars(rating = rating, onRatingChange = { rating = it })
-            Text("$rating of 5", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
+        gallerySection("Rating (BLOO)", ::RatingBlooSection)
 
         gallerySection("Media player (BLOO)") {
             MediaPlayerBar(
@@ -2107,48 +2030,7 @@ fun ComponentsGalleryScreen(
         }
 
 
-        gallerySection("Map + popup (BLOO)") {
-            val places = remember {
-                listOf(
-                    MapMarker("home", "Home", -120f, -80f),
-                    MapMarker("work", "Work", 160f, 40f),
-                    MapMarker("park", "Park", 40f, -180f),
-                )
-            }
-            StudioMap(
-                markers = places,
-                selectedId = mapSelected,
-                onMarkerClick = { mapSelected = if (mapSelected == it.id) null else it.id },
-                popup = { marker ->
-                    androidx.compose.material3.Surface(
-                        shape = MaterialTheme.shapes.largeIncreased,
-                        color = colors.surfaceContainerHigh,
-                        tonalElevation = 6.dp,
-                    ) {
-                        Row(
-                            Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(marker.label, style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    "%.0f, %.0f".format(marker.x, marker.y),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.onSurfaceVariant,
-                                )
-                            }
-                            MorphIconButton(onClick = { mapSelected = null }, description = "Close") {
-                                Icon(painterResource(R.drawable.ic_close), null)
-                            }
-                        }
-                    }
-                },
-            )
-            Text(
-                "Drag to pan, pinch or use the glass controls to zoom, tap a marker for the popup. Drawn procedurally - no map SDK.",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-            )
-        }
+        gallerySection("Map + popup (BLOO)", ::MapPopupBlooSection)
 
         gallerySection("Timeline (BLOO)", ::TimelineBlooSection)
 
@@ -2233,9 +2115,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Live indicators (BLOO)", ::LiveIndicatorsBlooSection)
 
-        gallerySection("Date navigator (BLOO)") {
-            DateNavigator(isoDate = navDate, onDateChange = { navDate = it })
-        }
+        gallerySection("Date navigator (BLOO)", ::DateNavigatorBlooSection)
 
         gallerySection("Command palette (BLOO)") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2285,22 +2165,7 @@ fun ComponentsGalleryScreen(
             )
         }
 
-        gallerySection("Number pad + swatches (BLOO)") {
-            Text(
-                if (padPin.isEmpty()) "Enter a PIN" else "PIN: " + "•".repeat(padPin.length),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            NumberPad(
-                onDigit = { padPin = appendDigit(padPin, it, 6) },
-                onBackspace = { padPin = backspace(padPin) },
-            )
-            Spacer(Modifier.height(8.dp))
-            ColorSwatchPicker(
-                colors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.inversePrimary),
-                selected = swatch,
-                onSelect = { swatch = it },
-            )
-        }
+        gallerySection("Number pad + swatches (BLOO)", ::NumberPadSwatchesBlooSection)
 
         gallerySection("Timer + carousel (BLOO)") {
             TimerDisplay(running = timerRunning, onToggle = { timerRunning = !timerRunning })
@@ -2461,15 +2326,9 @@ fun ComponentsGalleryScreen(
             CountdownChip(startSec = 90)
         }
 
-        gallerySection("Language rows (BLOO)") {
-            listOf("English" to "English", "עברית" to "Hebrew", "Español" to "Spanish").forEachIndexed { index, (label, native) ->
-                LanguageRow(language = label, nativeName = native, selected = languageIndex == index, onSelect = { languageIndex = index })
-            }
-        }
+        gallerySection("Language rows (BLOO)", ::LanguageRowsBlooSection)
 
-        gallerySection("Inline edit (BLOO)") {
-            InlineEditRow(label = "Meter name", value = editedName, onValueChange = { editedName = it })
-        }
+        gallerySection("Inline edit (BLOO)", ::InlineEditBlooSection)
 
         gallerySection("Camera viewfinder (BLOO)") {
             CameraViewfinder(onCapture = { onToast("Captured") })
@@ -2483,13 +2342,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Pull quote (BLOO)", ::PullQuoteBlooSection)
 
-        gallerySection("Emoji picker (BLOO)") {
-            EmojiPicker(
-                emojis = listOf("😀", "😂", "🥹", "😍", "🤔", "😎", "🥳", "😴", "🔥", "⚡", "💡", "✅"),
-                selected = emojiSel,
-                onSelect = { emojiSel = it },
-            )
-        }
+        gallerySection("Emoji picker (BLOO)", ::EmojiPickerBlooSection)
 
         gallerySection("Pagination (BLOO)") {
             Pagination(current = page, total = 12, onSelect = { page = it })
@@ -2508,19 +2361,7 @@ fun ComponentsGalleryScreen(
             )
         }
 
-        gallerySection("Vertical stepper + contents (BLOO)") {
-            VerticalStepper(
-                steps = listOf("Pair the meter", "Calibrate", "Start logging"),
-                current = 1,
-                details = listOf("Done in 12 s", "Takes a minute", null),
-            )
-            Spacer(Modifier.height(10.dp))
-            TableOfContents(
-                entries = listOf("Overview", "Readings", "Sessions", "Settings"),
-                active = tocActive,
-                onSelect = { tocActive = it },
-            )
-        }
+        gallerySection("Vertical stepper + contents (BLOO)", ::VerticalStepperContentsBlooSection)
 
         gallerySection("Thumbnails + tag cloud + avatar (BLOO)") {
             MediaThumbnailStrip(count = 6, selected = thumbSel, onSelect = { thumbSel = it })
@@ -2558,29 +2399,9 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Wave divider (BLOO)", ::WaveDividerBlooSection)
 
-        gallerySection("Week strip + habits (BLOO)") {
-            WeekStrip(
-                isoDate = "2026-12-23",
-                selected = weekSel,
-                onSelect = { weekSel = it },
-                dotted = setOf("2026-12-23", "2026-12-25"),
-            )
-            Spacer(Modifier.height(6.dp))
-            HabitRow(name = "Drink water", done = habitDone, onToggle = { d ->
-                habitDone = if (d in habitDone) habitDone - d else habitDone + d
-            })
-            HabitRow(name = "Walk", done = setOf(2, 4), onToggle = {})
-        }
+        gallerySection("Week strip + habits (BLOO)", ::WeekStripHabitsBlooSection)
 
-        gallerySection("Month calendar (BLOO)") {
-            CalendarMonth(
-                year = 2026,
-                month = 12,
-                selected = calSel,
-                onSelect = { calSel = it },
-                dotted = setOf(23, 25, 31),
-            )
-        }
+        gallerySection("Month calendar (BLOO)", ::MonthCalendarBlooSection)
 
         gallerySection("Wallet card (BLOO)") {
             WalletCard(holder = "ADI PERETS", last4 = "4242", expiry = "09/28")
@@ -2590,19 +2411,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Confetti (BLOO)", ::ConfettiBlooSection)
 
-        gallerySection("Compass + battery (BLOO)") {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Compass(heading = heading)
-                Column {
-                    BatteryChip(level = batteryLevel, charging = true)
-                    Spacer(Modifier.height(8.dp))
-                    SignalBars(rssi = -62)
-                    Spacer(Modifier.height(8.dp))
-                    Slider(value = heading / 360f, onValueChange = { heading = it * 360f })
-                    Slider(value = batteryLevel, onValueChange = { batteryLevel = it })
-                }
-            }
-        }
+        gallerySection("Compass + battery (BLOO)", ::CompassBatteryBlooSection)
 
         gallerySection("Connection card (BLOO)") {
             ConnectionCard(
@@ -2687,17 +2496,7 @@ fun ComponentsGalleryScreen(
             Text("Step $wizardStep", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
 
-        gallerySection("Reorderable list (BLOO)") {
-            ReorderableList(
-                items = order,
-                onMove = { from, to -> order = moveItem(order, from, to) },
-            )
-            Text(
-                order.joinToString(" → "),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
+        gallerySection("Reorderable list (BLOO)", ::ReorderableListBlooSection)
 
         gallerySection("Typography specimen (BLOO)") {
             val typography = MaterialTheme.typography
@@ -2749,14 +2548,7 @@ fun ComponentsGalleryScreen(
             }
         }
 
-        gallerySection("Signature pad (BLOO)") {
-            SignaturePad(onChanged = { signed = it })
-            Text(
-                if (signed) "Signed" else "Not signed yet",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
+        gallerySection("Signature pad (BLOO)", ::SignaturePadBlooSection)
 
         gallerySection("Marquee + divider (BLOO)") {
             MarqueeText("fnb-session-2026-12-23T12-48-00-0700-bluetooth-le-recording-with-all-groups.csv")
@@ -2786,14 +2578,7 @@ fun ComponentsGalleryScreen(
             NpsScale(selected = nps, onSelect = { nps = it })
         }
 
-        gallerySection("Survey (BLOO)") {
-            SurveyOptions(
-                question = "How do you use the gallery?",
-                options = listOf("Browsing components", "Copying code", "Testing on a device"),
-                selected = survey,
-                onSelect = { survey = it },
-            )
-        }
+        gallerySection("Survey (BLOO)", ::SurveyBlooSection)
 
         gallerySection("Speed test + credits (BLOO)", ::SpeedTestCreditsBlooSection)
 
@@ -2816,9 +2601,7 @@ fun ComponentsGalleryScreen(
             )
         }
 
-        gallerySection("Trim bar (BLOO)") {
-            TrimBar(start = trimStart, end = trimEnd, duration = 60f, onRangeChange = { a, b -> trimStart = a; trimEnd = b })
-        }
+        gallerySection("Trim bar (BLOO)", ::TrimBarBlooSection)
 
         gallerySection("Trend + recorder (BLOO)") {
             TrendCard(label = "Session power", value = "40.1", unit = "W", series = listOf(18f, 26f, 22f, 34f, 30f, 41f))
@@ -2842,56 +2625,19 @@ fun ComponentsGalleryScreen(
             )
         }
 
-        gallerySection("Hue slider + weather strip (BLOO)") {
-            HueSlider(hue = hue, onHueChange = { hue = it })
-            Spacer(Modifier.height(8.dp))
-            WeatherHourlyStrip(
-                hours = listOf(
-                    Triple("9 AM", R.drawable.ic_bolt, 14),
-                    Triple("10 AM", R.drawable.ic_bolt, 16),
-                    Triple("11 AM", R.drawable.ic_auto_awesome, 18),
-                    Triple("12 PM", R.drawable.ic_auto_awesome, 19),
-                    Triple("1 PM", R.drawable.ic_bolt, 18),
-                ),
-            )
-        }
+        gallerySection("Hue slider + weather strip (BLOO)", ::HueSliderWeatherStripBlooSection)
 
         gallerySection("Contrast checker (BLOO)", ::ContrastCheckerBlooSection)
 
         gallerySection("Unit converter (BLOO)", ::UnitConverterBlooSection)
 
-        gallerySection("Fields (BLOO)") {
-            CurrencyField(value = currencyText, onValueChange = { currencyText = it })
-            Spacer(Modifier.height(8.dp))
-            PhoneField(value = phoneText, onValueChange = { phoneText = it })
-            Spacer(Modifier.height(8.dp))
-            PasswordField(value = passwordText2, onValueChange = { passwordText2 = it })
-        }
+        gallerySection("Fields (BLOO)", ::FieldsBlooSection)
 
-        gallerySection("Selection list (BLOO)") {
-            SelectionList(
-                items = listOf("Session 42", "Session 41", "Session 40", "Session 39"),
-                selected = selectedItems,
-                onSelectionChange = { selectedItems = it },
-            )
-        }
+        gallerySection("Selection list (BLOO)", ::SelectionListBlooSection)
 
         gallerySection("Before/after slider (BLOO)", ::BeforeAfterSliderBlooSection)
 
-        gallerySection("Sortable table (BLOO)") {
-            val base = listOf("Pixel" to "USB-C", "Galaxy" to "USB-C", "iPhone" to "Lightning", "Laptop" to "USB-C PD")
-            val sorted = when (sortCol) {
-                0 -> sortRows(base, sortDirection) { it.first }
-                else -> sortRows(base, sortDirection) { it.second }
-            }
-            SortableTable(
-                headers = "Device" to "Port",
-                rows = sorted,
-                sortColumn = sortCol,
-                sortDir = sortDirection,
-                onSort = { col, dir -> sortCol = col; sortDirection = dir },
-            )
-        }
+        gallerySection("Sortable table (BLOO)", ::SortableTableBlooSection)
 
         gallerySection("Rating breakdown (BLOO)", ::RatingBreakdownBlooSection)
 
@@ -2915,21 +2661,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Stopwatch + transfer (BLOO)", ::StopwatchTransferBlooSection)
 
-        gallerySection("Swatches + segments (BLOO)") {
-            val swatches = Art.Swatches
-            SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
-            Spacer(Modifier.height(10.dp))
-            SegmentedProgress(
-                segments = listOf(
-                    45f to colors.primary,
-                    30f to colors.secondary,
-                    15f to colors.tertiary,
-                    10f to colors.error,
-                ),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text("Storage split", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
+        gallerySection("Swatches + segments (BLOO)", ::SwatchesSegmentsBlooSection)
 
         gallerySection("FAQ + metrics (BLOO)") {
             FaqList(
@@ -2945,15 +2677,7 @@ fun ComponentsGalleryScreen(
             )
         }
 
-        gallerySection("Tags (BLOO)") {
-            TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { demoTags = normalizeTags(demoTags + "USB-C") }) { Text("+ USB-C") }
-                TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
-                TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
-            }
-        }
+        gallerySection("Tags (BLOO)", ::TagsBlooSection)
 
         gallerySection("Credit card (BLOO)") {
             CreditCardDisplay(number = "4111111111111111", name = "ADI PERETS", expiry = "12/28")
@@ -2971,9 +2695,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Spark bars + file row (BLOO)", ::SparkBarsFileRowBlooSection)
 
-        gallerySection("Password strength (BLOO)") {
-            PasswordStrengthField(value = pw, onValueChange = { pw = it })
-        }
+        gallerySection("Password strength (BLOO)", ::PasswordStrengthBlooSection)
 
         gallerySection("Payment fields (BLOO)") {
             PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it })
@@ -2999,13 +2721,9 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Quota + time ago (BLOO)", ::QuotaTimeAgoBlooSection)
 
-        gallerySection("Rating input (BLOO)") {
-            RatingInput(value = stars, onValueChange = { stars = it })
-        }
+        gallerySection("Rating input (BLOO)", ::RatingInputBlooSection)
 
-        gallerySection("Address form (BLOO)") {
-            AddressForm(address = addr, onAddressChange = { addr = it })
-        }
+        gallerySection("Address form (BLOO)", ::AddressFormBlooSection)
 
         gallerySection("Checkout summary (BLOO)", ::CheckoutSummaryBlooSection)
 
@@ -3013,15 +2731,11 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Promo carousel (BLOO)", ::PromoCarouselBlooSection)
 
-        gallerySection("Masked inputs (BLOO)") {
-            MaskedInputs(pin = pin, onPinChange = { pin = it }, ssn = ssn, onSsnChange = { ssn = it })
-        }
+        gallerySection("Masked inputs (BLOO)", ::MaskedInputsBlooSection)
 
         gallerySection("Order tracking (BLOO)", ::OrderTrackingBlooSection)
 
-        gallerySection("Settings matrix (BLOO)") {
-            SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
-        }
+        gallerySection("Settings matrix (BLOO)", ::SettingsMatrixBlooSection)
 
         gallerySection("Invoice (BLOO)", ::InvoiceBlooSection)
 
@@ -3035,9 +2749,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Macro summary (BLOO)", ::MacroSummaryBlooSection)
 
-        gallerySection("Seat picker (BLOO)") {
-            SeatPicker(rows = 3, cols = 6, state = seatState, onToggle = { id -> seatState = toggleSeat(seatState, id) })
-        }
+        gallerySection("Seat picker (BLOO)", ::SeatPickerBlooSection)
 
         gallerySection("Kanban + audio (BLOO)", ::KanbanAudioBlooSection)
 
@@ -3045,11 +2757,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Poll results (BLOO)", ::PollResultsBlooSection)
 
-        gallerySection("Heatmap + flags (BLOO)") {
-            CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
-            Spacer(Modifier.height(10.dp))
-            FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
-        }
+        gallerySection("Heatmap + flags (BLOO)", ::HeatmapFlagsBlooSection)
 
         gallerySection("Battery + Wi-Fi (BLOO)", ::BatteryWiFiBlooSection)
 
@@ -3067,11 +2775,7 @@ fun ComponentsGalleryScreen(
 
         gallerySection("Validation + version bump (BLOO)", ::ValidationVersionBumpBlooSection)
 
-        gallerySection("Time slots (BLOO)") {
-            TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
-            Spacer(Modifier.height(6.dp))
-            Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
+        gallerySection("Time slots (BLOO)", ::TimeSlotsBlooSection)
 
         gallerySection("Milestones (BLOO)") {
             MilestoneCard(title = "Release plan", items = milestones, onToggle = { i, v -> milestones = milestones.toMutableList().also { it[i] = it[i].copy(second = v) } })
@@ -5484,4 +5188,436 @@ private fun ParkingSplitBlooSection() {
 private fun DedupeNameBlooSection() {
             DedupeCard(name = "report.pdf", existing = listOf("report.pdf", "report (2).pdf"))
        
+}
+
+@Composable
+private fun ChipsTagsSection() {
+        var chipIndex by remember { mutableIntStateOf(0) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("QC2", "QC3", "FCP").forEachIndexed { i, label ->
+                    FilterChip(
+                        selected = chipIndex == i,
+                        onClick = { chipIndex = i },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = {}, label = { Text("Assist") })
+                InfoTag("Live", R.drawable.ic_flash_on)
+                InfoTag("USB", R.drawable.ic_usb)
+            }
+        
+}
+
+@Composable
+private fun ShortNavigationBarStockSection() {
+        var navBarIndex by remember { mutableIntStateOf(0) }
+            ShortNavigationBar {
+                listOf("Meter" to R.drawable.ic_bolt, "Logs" to R.drawable.ic_flag, "More" to R.drawable.ic_more_vert)
+                    .forEachIndexed { i, (label, icon) ->
+                        ShortNavigationBarItem(
+                            selected = navBarIndex == i,
+                            onClick = { navBarIndex = i },
+                            icon = { Icon(painterResource(icon), null) },
+                            label = { Text(label) },
+                        )
+                    }
+            }
+        
+}
+
+@Composable
+private fun TagEditorBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var tagList by remember { mutableStateOf(listOf("usb", "ble")) }
+            TagEditor(tags = tagList, onTagsChange = { tagList = it })
+            Text(
+                tagList.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        
+}
+
+@Composable
+private fun RatingBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var rating by remember { mutableIntStateOf(3) }
+            RatingStars(rating = rating, onRatingChange = { rating = it })
+            Text("$rating of 5", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        
+}
+
+@Composable
+private fun MapPopupBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var mapSelected by remember { mutableStateOf<String?>(null) }
+            val places = remember {
+                listOf(
+                    MapMarker("home", "Home", -120f, -80f),
+                    MapMarker("work", "Work", 160f, 40f),
+                    MapMarker("park", "Park", 40f, -180f),
+                )
+            }
+            StudioMap(
+                markers = places,
+                selectedId = mapSelected,
+                onMarkerClick = { mapSelected = if (mapSelected == it.id) null else it.id },
+                popup = { marker ->
+                    androidx.compose.material3.Surface(
+                        shape = MaterialTheme.shapes.largeIncreased,
+                        color = colors.surfaceContainerHigh,
+                        tonalElevation = 6.dp,
+                    ) {
+                        Row(
+                            Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(marker.label, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "%.0f, %.0f".format(marker.x, marker.y),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            }
+                            MorphIconButton(onClick = { mapSelected = null }, description = "Close") {
+                                Icon(painterResource(R.drawable.ic_close), null)
+                            }
+                        }
+                    }
+                },
+            )
+            Text(
+                "Drag to pan, pinch or use the glass controls to zoom, tap a marker for the popup. Drawn procedurally - no map SDK.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+            )
+        
+}
+
+@Composable
+private fun DateNavigatorBlooSection() {
+        var navDate by remember { mutableStateOf("2026-12-23") }
+            DateNavigator(isoDate = navDate, onDateChange = { navDate = it })
+        
+}
+
+@Composable
+private fun NumberPadSwatchesBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var padPin by remember { mutableStateOf("") }
+        var swatch by remember { mutableIntStateOf(0) }
+            Text(
+                if (padPin.isEmpty()) "Enter a PIN" else "PIN: " + "•".repeat(padPin.length),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            NumberPad(
+                onDigit = { padPin = appendDigit(padPin, it, 6) },
+                onBackspace = { padPin = backspace(padPin) },
+            )
+            Spacer(Modifier.height(8.dp))
+            ColorSwatchPicker(
+                colors = listOf(colors.primary, colors.secondary, colors.tertiary, colors.error, colors.primaryContainer, colors.secondaryContainer, colors.tertiaryContainer, colors.inversePrimary),
+                selected = swatch,
+                onSelect = { swatch = it },
+            )
+        
+}
+
+@Composable
+private fun LanguageRowsBlooSection() {
+        var languageIndex by remember { mutableIntStateOf(0) }
+            listOf("English" to "English", "עברית" to "Hebrew", "Español" to "Spanish").forEachIndexed { index, (label, native) ->
+                LanguageRow(language = label, nativeName = native, selected = languageIndex == index, onSelect = { languageIndex = index })
+            }
+        
+}
+
+@Composable
+private fun InlineEditBlooSection() {
+        var editedName by remember { mutableStateOf("FNB58") }
+            InlineEditRow(label = "Meter name", value = editedName, onValueChange = { editedName = it })
+        
+}
+
+@Composable
+private fun EmojiPickerBlooSection() {
+        var emojiSel by remember { mutableStateOf<String?>(null) }
+            EmojiPicker(
+                emojis = listOf("😀", "😂", "🥹", "😍", "🤔", "😎", "🥳", "😴", "🔥", "⚡", "💡", "✅"),
+                selected = emojiSel,
+                onSelect = { emojiSel = it },
+            )
+        
+}
+
+@Composable
+private fun VerticalStepperContentsBlooSection() {
+        var tocActive by remember { mutableIntStateOf(1) }
+            VerticalStepper(
+                steps = listOf("Pair the meter", "Calibrate", "Start logging"),
+                current = 1,
+                details = listOf("Done in 12 s", "Takes a minute", null),
+            )
+            Spacer(Modifier.height(10.dp))
+            TableOfContents(
+                entries = listOf("Overview", "Readings", "Sessions", "Settings"),
+                active = tocActive,
+                onSelect = { tocActive = it },
+            )
+        
+}
+
+@Composable
+private fun WeekStripHabitsBlooSection() {
+        var weekSel by remember { mutableStateOf("2026-12-23") }
+        var habitDone by remember { mutableStateOf(setOf(0, 1, 3)) }
+            WeekStrip(
+                isoDate = "2026-12-23",
+                selected = weekSel,
+                onSelect = { weekSel = it },
+                dotted = setOf("2026-12-23", "2026-12-25"),
+            )
+            Spacer(Modifier.height(6.dp))
+            HabitRow(name = "Drink water", done = habitDone, onToggle = { d ->
+                habitDone = if (d in habitDone) habitDone - d else habitDone + d
+            })
+            HabitRow(name = "Walk", done = setOf(2, 4), onToggle = {})
+        
+}
+
+@Composable
+private fun MonthCalendarBlooSection() {
+        var calSel by remember { mutableIntStateOf(23) }
+            CalendarMonth(
+                year = 2026,
+                month = 12,
+                selected = calSel,
+                onSelect = { calSel = it },
+                dotted = setOf(23, 25, 31),
+            )
+        
+}
+
+@Composable
+private fun CompassBatteryBlooSection() {
+        var heading by remember { mutableFloatStateOf(30f) }
+        var batteryLevel by remember { mutableFloatStateOf(0.72f) }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Compass(heading = heading)
+                Column {
+                    BatteryChip(level = batteryLevel, charging = true)
+                    Spacer(Modifier.height(8.dp))
+                    SignalBars(rssi = -62)
+                    Spacer(Modifier.height(8.dp))
+                    Slider(value = heading / 360f, onValueChange = { heading = it * 360f })
+                    Slider(value = batteryLevel, onValueChange = { batteryLevel = it })
+                }
+            }
+        
+}
+
+@Composable
+private fun ReorderableListBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var order by remember { mutableStateOf(listOf("Pair meter", "Calibrate", "Log session", "Export")) }
+            ReorderableList(
+                items = order,
+                onMove = { from, to -> order = moveItem(order, from, to) },
+            )
+            Text(
+                order.joinToString(" → "),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        
+}
+
+@Composable
+private fun SignaturePadBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var signed by remember { mutableStateOf(false) }
+            SignaturePad(onChanged = { signed = it })
+            Text(
+                if (signed) "Signed" else "Not signed yet",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        
+}
+
+@Composable
+private fun SurveyBlooSection() {
+        var survey by remember { mutableStateOf<Int?>(null) }
+            SurveyOptions(
+                question = "How do you use the gallery?",
+                options = listOf("Browsing components", "Copying code", "Testing on a device"),
+                selected = survey,
+                onSelect = { survey = it },
+            )
+        
+}
+
+@Composable
+private fun TrimBarBlooSection() {
+        var trimStart by remember { mutableFloatStateOf(6f) }
+        var trimEnd by remember { mutableFloatStateOf(42f) }
+            TrimBar(start = trimStart, end = trimEnd, duration = 60f, onRangeChange = { a, b -> trimStart = a; trimEnd = b })
+        
+}
+
+@Composable
+private fun HueSliderWeatherStripBlooSection() {
+        var hue by remember { mutableFloatStateOf(210f) }
+            HueSlider(hue = hue, onHueChange = { hue = it })
+            Spacer(Modifier.height(8.dp))
+            WeatherHourlyStrip(
+                hours = listOf(
+                    Triple("9 AM", R.drawable.ic_bolt, 14),
+                    Triple("10 AM", R.drawable.ic_bolt, 16),
+                    Triple("11 AM", R.drawable.ic_auto_awesome, 18),
+                    Triple("12 PM", R.drawable.ic_auto_awesome, 19),
+                    Triple("1 PM", R.drawable.ic_bolt, 18),
+                ),
+            )
+        
+}
+
+@Composable
+private fun FieldsBlooSection() {
+        var currencyText by remember { mutableStateOf("") }
+        var phoneText by remember { mutableStateOf("") }
+        var passwordText2 by remember { mutableStateOf("") }
+            CurrencyField(value = currencyText, onValueChange = { currencyText = it })
+            Spacer(Modifier.height(8.dp))
+            PhoneField(value = phoneText, onValueChange = { phoneText = it })
+            Spacer(Modifier.height(8.dp))
+            PasswordField(value = passwordText2, onValueChange = { passwordText2 = it })
+        
+}
+
+@Composable
+private fun SelectionListBlooSection() {
+        var selectedItems by remember { mutableStateOf(setOf(1)) }
+            SelectionList(
+                items = listOf("Session 42", "Session 41", "Session 40", "Session 39"),
+                selected = selectedItems,
+                onSelectionChange = { selectedItems = it },
+            )
+        
+}
+
+@Composable
+private fun SortableTableBlooSection() {
+        var sortCol by remember { mutableIntStateOf(0) }
+        var sortDirection by remember { mutableStateOf(SortDir.ASC) }
+            val base = listOf("Pixel" to "USB-C", "Galaxy" to "USB-C", "iPhone" to "Lightning", "Laptop" to "USB-C PD")
+            val sorted = when (sortCol) {
+                0 -> sortRows(base, sortDirection) { it.first }
+                else -> sortRows(base, sortDirection) { it.second }
+            }
+            SortableTable(
+                headers = "Device" to "Port",
+                rows = sorted,
+                sortColumn = sortCol,
+                sortDir = sortDirection,
+                onSort = { col, dir -> sortCol = col; sortDirection = dir },
+            )
+        
+}
+
+@Composable
+private fun SwatchesSegmentsBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var swatchSel by remember { mutableIntStateOf(0) }
+            val swatches = Art.Swatches
+            SwatchRow(colors = swatches, selected = swatchSel, onSelect = { swatchSel = it })
+            Spacer(Modifier.height(10.dp))
+            SegmentedProgress(
+                segments = listOf(
+                    45f to colors.primary,
+                    30f to colors.secondary,
+                    15f to colors.tertiary,
+                    10f to colors.error,
+                ),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text("Storage split", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        
+}
+
+@Composable
+private fun TagsBlooSection() {
+        var demoTags by remember { mutableStateOf(listOf("USB-C", "PD", "Fast")) }
+            TagRow(tags = demoTags, onRemove = { t -> demoTags = demoTags.filterNot { it.equals(t, ignoreCase = true) } })
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { demoTags = normalizeTags(demoTags + "USB-C") }) { Text("+ USB-C") }
+                TextButton(onClick = { demoTags = normalizeTags(demoTags + "QC3") }) { Text("+ QC3") }
+                TextButton(onClick = { demoTags = emptyList() }) { Text("Clear") }
+            }
+        
+}
+
+@Composable
+private fun PasswordStrengthBlooSection() {
+        var pw by remember { mutableStateOf("") }
+            PasswordStrengthField(value = pw, onValueChange = { pw = it })
+        
+}
+
+@Composable
+private fun RatingInputBlooSection() {
+        var stars by remember { mutableIntStateOf(4) }
+            RatingInput(value = stars, onValueChange = { stars = it })
+        
+}
+
+@Composable
+private fun AddressFormBlooSection() {
+        var addr by remember { mutableStateOf(AddressInput("", "", "", "")) }
+            AddressForm(address = addr, onAddressChange = { addr = it })
+        
+}
+
+@Composable
+private fun MaskedInputsBlooSection() {
+        var pin by remember { mutableStateOf("") }
+        var ssn by remember { mutableStateOf("") }
+            MaskedInputs(pin = pin, onPinChange = { pin = it }, ssn = ssn, onSsnChange = { ssn = it })
+        
+}
+
+@Composable
+private fun SettingsMatrixBlooSection() {
+        var settingsRows by remember { mutableStateOf(listOf(Triple("Notifications", "Alerts and sounds", true), Triple("Auto backup", "Daily at 2:00 AM", false), Triple("Analytics", "Share anonymous usage", false))) }
+            SettingsMatrix(rows = settingsRows, onToggle = { i, v -> settingsRows = settingsRows.toMutableList().also { it[i] = it[i].copy(third = v) } })
+        
+}
+
+@Composable
+private fun SeatPickerBlooSection() {
+        var seatState by remember { mutableStateOf(mapOf("A2" to SeatState.TAKEN, "B3" to SeatState.TAKEN, "C1" to SeatState.SELECTED)) }
+            SeatPicker(rows = 3, cols = 6, state = seatState, onToggle = { id -> seatState = toggleSeat(seatState, id) })
+        
+}
+
+@Composable
+private fun HeatmapFlagsBlooSection() {
+        var flags by remember { mutableStateOf(listOf("New dashboard" to true, "Beta charts" to false, "Verbose logs" to false)) }
+            CalendarHeatmap(values = List(35) { (it * 3) % 11 }, maxValue = 10)
+            Spacer(Modifier.height(10.dp))
+            FeatureFlags(flags = flags, onToggle = { i, v -> flags = flags.toMutableList().also { it[i] = it[i].copy(second = v) } })
+        
+}
+
+@Composable
+private fun TimeSlotsBlooSection() {
+        val colors = MaterialTheme.colorScheme
+        var slotHour by remember { mutableIntStateOf(12) }
+            TimeSlotRow(selectedHour = slotHour, onSelect = { slotHour = it })
+            Spacer(Modifier.height(6.dp))
+            Text("Selected: ${slotHour}:00", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        
 }
