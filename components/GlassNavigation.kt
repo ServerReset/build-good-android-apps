@@ -213,7 +213,7 @@ fun GlassTopBar(
         modifier
             .fillMaxWidth()
             // Solid behind the words, then gone: a title must win over whatever scrolls under it.
-            .drawBehind { val foot = size.height + 18.dp.toPx(); drawRect(Brush.verticalGradient(0f to c.surface.copy(alpha = 0.97f * veil), 0.72f to c.surface.copy(alpha = 0.94f * veil), 1f to c.surface.copy(alpha = 0f), endY = foot), size = Size(size.width, foot)) }
+            .drawBehind { val foot = size.height + 18.dp.toPx(); drawRect(Brush.verticalGradient(0f to c.surface.copy(alpha = 0.98f * veil), 0.8f to c.surface.copy(alpha = 0.97f * veil), 1f to c.surface.copy(alpha = 0f), endY = foot), size = Size(size.width, foot)) }
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = GlassMetrics.Edge, vertical = 8.dp)
             .heightIn(min = GlassMetrics.Control),
