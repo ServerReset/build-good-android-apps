@@ -12,7 +12,8 @@ starter/
   app/build.gradle.kts   # adds ../../components as a source dir (one copy)
   app/src/main/java/com/lordreset/fnb58/MainActivity.kt  # gallery host
   app/src/main/java/com/lordreset/fnb58/{data,protocol,ui/theme}/  # support code
-  app/src/main/res/      # drawables + fonts the components use
+  app/src/main/res/      # drawables, app icon + fonts the components use
+  app/src/main/assets/fonts/  # licence for the rounded typeface; keep it with the font
   app/src/test/          # AdaptiveLayoutTest (reflow rules); ../../tests is added too
 ```
 

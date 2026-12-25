@@ -598,9 +598,9 @@ fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> U
  * text shows between two pieces of glass. Put it first in [GlassHost]'s chrome.
  */
 @Composable
-fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier) {
+fun BoxScope.GlassEdgeFade(height: Dp, modifier: Modifier = Modifier, strength: Float = 1f) {
     val c = MaterialTheme.colorScheme.surface
-    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.45f to c.copy(alpha = 0.62f), 1f to c.copy(alpha = 0.94f))))
+    Box(modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height).background(Brush.verticalGradient(0f to c.copy(alpha = 0f), 0.45f to c.copy(alpha = 0.62f * strength), 1f to c.copy(alpha = 0.94f * strength))))
 }
 
 // ---- Dragging -------------------------------------------------------------------

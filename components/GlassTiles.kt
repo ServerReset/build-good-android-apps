@@ -110,18 +110,14 @@ fun GlassNowPlaying(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    art: @Composable BoxScope.() -> Unit = { ArtworkPlaceholder(track.title) },
+    art: @Composable BoxScope.() -> Unit = { CoverArt(track.title) },
 ) {
     val c = MaterialTheme.colorScheme
     GlassPanel(modifier.fillMaxWidth(), RoundedCornerShape(44.dp)) {
         Column(Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Box(Modifier.size(92.dp).clip(MaterialShapes.Cookie12Sided.toShape()), content = art)
-                Column(Modifier.weight(1f)) {
-                    Text(track.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(track.artist, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            TurningCover(playing, Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 14.dp), art = art)
+            Text(track.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(track.artist, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             GlassSlider(
                 if (track.lengthMs > 0) positionMs.toFloat() / track.lengthMs else 0f,
                 { onSeek((it * track.lengthMs).toLong()) }, "Position",
@@ -172,20 +168,6 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
     }
 }
 
-/** Stand-in artwork grown from the title: same title, same art. */
-@Composable
-fun ArtworkPlaceholder(seed: String, modifier: Modifier = Modifier) {
-    val c = MaterialTheme.colorScheme
-    val h = seed.hashCode()
-    Canvas(modifier.fillMaxSize()) {
-        drawRect(Brush.linearGradient(listOf(c.primary, c.tertiary)))
-        val x = ((h and 0xFF) / 255f)
-        val y = ((h shr 8 and 0xFF) / 255f)
-        drawCircle(c.primaryContainer.copy(alpha = 0.75f), size.minDimension * 0.42f, Offset(size.width * (0.2f + 0.6f * x), size.height * (0.2f + 0.6f * y)))
-        drawCircle(c.tertiaryContainer.copy(alpha = 0.70f), size.minDimension * 0.24f, Offset(size.width * (0.8f - 0.6f * y), size.height * (0.8f - 0.6f * x)))
-    }
-}
-
 /** The one-line player that sits on top of a tab bar. The hairline along the foot is the position. */
 @Composable
 fun GlassMiniPlayer(
@@ -200,7 +182,7 @@ fun GlassMiniPlayer(
     val c = MaterialTheme.colorScheme
     GlassPanel(modifier.fillMaxWidth().height(GlassMetrics.Bar), GlassPill, onClick = onOpen) {
         Row(Modifier.padding(start = 10.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).clip(MaterialShapes.Cookie9Sided.toShape())) { ArtworkPlaceholder(track.title) }
+            Box(Modifier.size(46.dp).clip(MaterialShapes.Cookie9Sided.toShape())) { CoverArt(track.title) }
             CappedType { Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(track.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(track.artist, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -262,7 +244,7 @@ fun GlassMediaCard(
     onLikedChange: ((Boolean) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     aspect: Float = 1.5f,
-    image: @Composable BoxScope.() -> Unit = { ArtworkPlaceholder(title) },
+    image: @Composable BoxScope.() -> Unit = { CoverArt(title) },
 ) {
     val c = MaterialTheme.colorScheme
     Box(modifier.fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(44.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)) {

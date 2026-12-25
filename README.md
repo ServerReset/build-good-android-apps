@@ -47,6 +47,10 @@ drop) with one switch between two looks:
 Wrap the app in `GlassHost(glassEnabled = ...)` and use the components inside;
 nothing else changes. The starter opens on a demo with the switch in the top bar.
 
+The demo has its own world, a lake at five hours of the day: each tab moves the
+sun and changes the colours. It uses its own palette, not wallpaper colours, to
+show how far an app's identity can go. Everything is drawn in code, no bitmaps.
+
 ## Provenance
 
 Distilled 2026-12-14 from building **FNB Studio** end-to-end: a
@@ -57,7 +61,8 @@ support, Material You theming, phone-side energy/cost features, unit
 tests, and signed releases installed on a Pixel 9.
 
 Liquid glass and the pebble components are adapted from
-[BLOO](https://github.com/ServerReset/bloo). Added icons are Material Symbols
+[BLOO](https://github.com/ServerReset/bloo). The rounded typeface is a subset of Google Sans Flex
+(SIL Open Font License, included in the starter's assets). Added icons are Material Symbols
 (Apache 2.0).
 
 ## Keeping it alive

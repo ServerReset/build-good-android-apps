@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -50,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -207,7 +207,8 @@ private fun ClusterFace(b: ClusterButton, first: Boolean, last: Boolean, press: 
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (b.icon != null) Icon(painterResource(b.icon), null, Modifier.size(if (b.label == null) 24.dp else 20.dp), tint = ink)
+        // The picture leans into the press and springs back.
+        if (b.icon != null) Icon(painterResource(b.icon), null, Modifier.size(if (b.label == null) 24.dp else 20.dp).graphicsLayer { val q = press(); scaleX = 1f + 0.28f * q; scaleY = 1f + 0.28f * q; rotationZ = -16f * q }, tint = ink)
         if (b.label != null) {
             if (b.icon != null) Spacer(Modifier.width(8.dp))
             Text(
@@ -241,8 +242,12 @@ fun Pebble(
     /** Null for a pebble that never opens: a row of controls on glass. */
     onToggle: (() -> Unit)? = null,
     actions: List<ClusterButton> = emptyList(),
+    tone: ShapeTone = ShapeTone.TERTIARY,
+    /** The badge behind the icon. It turns and bursts as the pebble opens. */
+    shape: androidx.graphics.shapes.RoundedPolygon = androidx.compose.material3.MaterialShapes.Cookie9Sided,
     content: @Composable () -> Unit = {},
 ) {
+    val excite by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.38f, 180f), label = "pebbleBadge")
     var header by remember { mutableIntStateOf(0) }
     var chevron by remember { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -254,7 +259,7 @@ fun Pebble(
             PebbleHeader(
                 expanded, onToggle, actions, { chevron = it }, Modifier.onSizeChanged { header = it.height },
             ) { m ->
-                Icon(painterResource(icon), null, Modifier.size(24.dp), tint = LocalContentColor.current.copy(alpha = 0.82f))
+                ShapeBadge(icon, shape = shape, tone = tone, size = 44.dp, excite = excite)
                 Spacer(Modifier.width(12.dp))
                 Column(m) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -281,7 +286,7 @@ private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: Li
                 .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
                 .focusRing(focused, RoundedCornerShape(PebbleRadius)),
         )
-        .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
+        .padding(12.dp)
         .defaultMinSize(minHeight = 52.dp)
     val cluster: @Composable (Modifier) -> Unit = { m -> ButtonCluster(buttons, m) { i, down -> if (onToggle != null && i == buttons.lastIndex) onChevron(down) } }
     Layout(
@@ -295,9 +300,11 @@ private fun PebbleHeader(expanded: Boolean, onToggle: (() -> Unit)?, actions: Li
         val gap = 10.dp.roundToPx()
         val side = parts.getOrNull(1)?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
         // Beside each other while the title keeps its words; otherwise the buttons take a line of their own.
-        val beside = parts.size < 2 || minOf(parts[0].maxIntrinsicWidth(Constraints.Infinity), w * 3 / 5) + gap + side <= w
+        val need = minOf(parts[0].maxIntrinsicWidth(Constraints.Infinity) + 2, w * 3 / 5)
+        // A cluster keeps spare room for presses and can lend a little of it.
+        val beside = parts.size < 2 || need + gap + side * 9 / 10 <= w
         val loose = con.copy(minWidth = 0, minHeight = 0)
-        val buttonsAt = parts.getOrNull(1)?.measure(loose)
+        val buttonsAt = parts.getOrNull(1)?.measure(if (beside) loose.copy(maxWidth = (w - gap - need).coerceAtLeast(0)) else loose)
         val words = parts[0].measure(loose.copy(maxWidth = if (beside && buttonsAt != null) w - gap - buttonsAt.width else w))
         val h = maxOf(con.minHeight, if (beside) maxOf(words.height, buttonsAt?.height ?: 0) else words.height + gap + buttonsAt!!.height)
         layout(w, h) {
@@ -335,11 +342,11 @@ private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () ->
 
 // ---- The hero --------------------------------------------------------------------
 
-private val LevelGreen = Color(0xFF1B8A41) to Color(0xFF2EBD59)
+private val LevelGreen = Color(0xFF12A05C) to Color(0xFF3FD977)
 
 /**
  * A level in three parts: what you have, what is still coming, and what lies
- * past the limit you set. While [live], light runs along the filled part.
+ * past the limit you set. While [live], it fizzes.
  */
 @Composable
 fun LevelBar(
@@ -354,9 +361,10 @@ fun LevelBar(
 ) {
     val at by animateFloatAsState(fraction.coerceIn(0f, 1f), liquidSpring(0.7f, 200f), label = "level")
     val stop by animateFloatAsState(limit ?: 1f, liquidSpring(0.9f, 300f), label = "levelLimit")
-    val shine = if (live && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID) {
-        rememberInfiniteTransition(label = "shine").animateFloat(-0.6f, 1.6f, infiniteRepeatable(tween(1800, 300), RepeatMode.Restart), label = "shineAt")
+    val flow = if (live && !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID) {
+        rememberInfiniteTransition(label = "fizz").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "fizzAt")
     } else null
+    val clip = remember { androidx.compose.ui.graphics.Path() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier.fillMaxWidth().height(height).semantics { contentDescription = label; progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }
@@ -369,9 +377,21 @@ fun LevelBar(
                 part(past, SolidColor(track.copy(alpha = track.alpha * 0.45f)))
                 if (done == null) return@drawBehind
                 part(done, Brush.horizontalGradient(listOf(fill.first, fill.second), 0f, done.width))
-                shine?.let {
-                    val mid = done.width * it.value
-                    part(done, Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.38f), Color.Transparent), Offset(mid - done.width * 0.3f, 0f), Offset(mid + done.width * 0.3f, 0f)))
+                val h = size.height
+                clip.rewind(); clip.addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, done.width, h, r))
+                clipPath(clip) {
+                    // A bright skin along the top, as on anything wet.
+                    drawRoundRect(Color.White.copy(alpha = 0.28f), Offset(h * 0.35f, h * 0.14f), Size((done.width - h * 0.7f).coerceAtLeast(0f), h * 0.20f), CornerRadius(h))
+                    if (live) {
+                        // It fizzes while it fills: bubbles run to the end, and the end glows.
+                        val t = flow?.value ?: 0.35f
+                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFD6FF7A).copy(alpha = 0.75f)), done.width - h * 4f, done.width))
+                        for (i in 0 until 14) {
+                            val f = (t * (1 + i % 2) + i * 0.381f) % 1f
+                            val y = h * (0.5f + 0.30f * kotlin.math.sin(i * 2.4f + f * 9f))
+                            drawCircle(Color.White.copy(alpha = 0.75f * minOf(1f, f * 5f, (1f - f) * 6f)), h * (0.06f + 0.035f * (i % 4)), Offset(done.width * f, y))
+                        }
+                    }
                 }
             },
     )
@@ -394,6 +414,8 @@ fun HeroPebble(
     limit: Float? = null,
     live: Boolean = false,
     number: String = "${(fraction * 100).roundToInt()}%",
+    /** Shown between the title and the number while open. */
+    art: (@Composable () -> Unit)? = null,
 ) {
     val c = MaterialTheme.colorScheme
     val open by animateFloatAsState(if (expanded) 1f else 0f, liquidSpring(0.72f, 240f), label = "heroOpen")
@@ -415,8 +437,9 @@ fun HeroPebble(
                 .then(if (glassOn()) Modifier.liquidRim(shape, 0.5f) else Modifier),
         ) {
             PebbleHeader(expanded, onToggle, emptyList(), {}, Modifier) { m ->
+                Spacer(Modifier.width(6.dp))
                 Icon(painterResource(icon), null, Modifier.size(26.dp))
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(12.dp))
                 Text(title, m, style = type.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!expanded) RollingNumber(number, type.titleLarge.copy(fontWeight = FontWeight.Bold), LocalContentColor.current)
             }
@@ -425,8 +448,10 @@ fun HeroPebble(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 AnimatedVisibility(expanded, enter = expandVertically(liquidSpring(0.7f, 260f), Alignment.Bottom), exit = shrinkVertically(liquidSpring(1f, 400f), Alignment.Bottom)) {
+                    Column {
+                    art?.invoke()
                     FlowRow(
-                        Modifier.fillMaxWidth().padding(top = 28.dp).graphicsLayer { alpha = open.coerceIn(0f, 1f); val s = 0.7f + 0.3f * open; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 1f) },
+                        Modifier.fillMaxWidth().padding(top = if (art == null) 28.dp else 8.dp).graphicsLayer { alpha = open.coerceIn(0f, 1f); val s = 0.7f + 0.3f * open; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0f, 1f) },
                         horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom,
                     ) {
                         CappedType { RollingNumber(number, type.displayLarge.copy(fontWeight = FontWeight.ExtraBold), LocalContentColor.current) }
@@ -434,6 +459,7 @@ fun HeroPebble(
                             if (side != null) Text(side, style = type.headlineMedium, fontWeight = FontWeight.Bold)
                             if (status != null) Text(status, style = type.titleSmall)
                         }
+                    }
                     }
                 }
                 LevelBar(fraction, limit = limit, live = live, height = 12.dp + 8.dp * open.coerceIn(0f, 1.2f), label = title)

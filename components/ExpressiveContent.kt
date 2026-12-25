@@ -236,8 +236,13 @@ fun ShapeStat(
     tone: ShapeTone = ShapeTone.NEUTRAL,
 ) {
     val (fill, ink) = toneColors(tone)
+    // The badge's own shape again, huge, bleeding off the corner.
+    val motif = (if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided).toShape()
     Column(
-        modifier.clip(RoundedCornerShape(40.dp)).background(fill).padding(18.dp).semantics(mergeDescendants = true) { },
+        modifier.clip(RoundedCornerShape(40.dp)).background(fill).drawWithCache {
+            val big = 150.dp.toPx(); val outline = motif.createOutline(Size(big, big), layoutDirection, this)
+            onDrawBehind { withTransform({ translate(size.width - big * 0.62f, -big * 0.34f); rotate(14f, Offset(big / 2, big / 2)) }) { drawOutline(outline, ink.copy(alpha = 0.10f)) } }
+        }.padding(18.dp).semantics(mergeDescendants = true) { },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (icon != null) ShapeBadge(icon, Modifier.padding(bottom = 6.dp), if (good) MaterialShapes.Clover4Leaf else MaterialShapes.Cookie6Sided, if (tone == ShapeTone.NEUTRAL) ShapeTone.PRIMARY else ShapeTone.NEUTRAL, 52.dp)
@@ -267,7 +272,17 @@ fun ExpressiveEmpty(
         val calm = LocalReduceMotion.current
         val breathe = if (calm) null else rememberInfiniteTransition(label = "empty").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "emptyBreathe")
         val t = breathe?.value ?: 0f
-        Box(Modifier.padding(bottom = 8.dp).size(136.dp).clip(MorphShape(rememberMorph(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided), t, 40f * t)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        val moon = MaterialTheme.colorScheme
+        // Little company while there is nothing else: three shapes going round.
+        val round = if (calm) null else rememberInfiniteTransition(label = "orbit").animateFloat(0f, 360f, infiniteRepeatable(tween(16_000, easing = LinearEasing)), label = "orbitAt")
+        val bits = listOf(MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Heart).map { it.toShape() }
+        Box(Modifier.padding(bottom = 8.dp).drawBehind {
+            bits.forEachIndexed { i, s ->
+                val g = Math.toRadians(((round?.value ?: 0f) + 25f + 120f * i).toDouble()); val d = (34 - 6 * i).dp.toPx(); val far = 94.dp.toPx()
+                val at = center + Offset((kotlin.math.cos(g) * far).toFloat(), (kotlin.math.sin(g) * far * 0.72f).toFloat())
+                withTransform({ translate(at.x - d / 2, at.y - d / 2) }) { drawOutline(s.createOutline(Size(d, d), layoutDirection, this), listOf(moon.tertiary, moon.primary, moon.secondary)[i]) }
+            }
+        }.padding(vertical = 10.dp).size(136.dp).clip(MorphShape(rememberMorph(MaterialShapes.Sunny, MaterialShapes.Cookie9Sided), t, 40f * t)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), null, Modifier.size(60.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)

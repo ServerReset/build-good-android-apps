@@ -421,7 +421,7 @@ class GlassUiTest {
     }
 
     @Test fun glassDropFollowsTheFinger() {
-        rule.setContent { TestTheme(still = true) { GlassHost { GlassLoupe(Modifier.size(320.dp, 260.dp)) { ArtworkPlaceholder("x") } } } }
+        rule.setContent { TestTheme(still = true) { GlassHost { GlassLoupe(Modifier.size(320.dp, 260.dp)) { CoverArt("x") } } } }
         val drop = rule.onNodeWithContentDescription("Glass drop, drag to move")
         val was = drop.fetchSemanticsNode().positionInRoot
         drop.performTouchInput { down(center); repeat(8) { moveBy(Offset(-10f, 5f)) }; up() }
@@ -443,8 +443,8 @@ class GlassUiTest {
             rule.mainClock.advanceTimeBy(400); rule.onRoot().shoot("held-$tag")
             rule.onNodeWithTag(tag).performTouchInput { up() }; rule.mainClock.advanceTimeBy(800)
         }
-        rule.onNodeWithContentDescription("V").performTouchInput { down(center) }
-        rule.mainClock.advanceTimeBy(500); rule.onRoot().shoot("held-slider")
+        rule.onNodeWithContentDescription("V").performTouchInput { down(center); repeat(6) { moveBy(Offset(width * 0.03f, 0f)) } }
+        rule.mainClock.advanceTimeBy(700); rule.onRoot().shoot("held-slider")
     }
 
     @Test fun pebbleOpensFromItsWholeHeaderAndSaysSo() {
@@ -490,4 +490,37 @@ class GlassUiTest {
         val four = rule.onNodeWithText("4", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertTrue(six.left < four.left)
     }
+
+    @Test fun carHonksAndSaysHowFullItIs() {
+        var honks by mutableStateOf(0)
+        rule.setContent { TestTheme { GlassHost { RoadTripCar(0.64f, true, honks = honks, onHonk = { honks++ }) } } }
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithContentDescription("Your car, 64% and charging").assertHasClickAction().performClick()
+        rule.mainClock.advanceTimeBy(400)
+        assertEquals(1, honks); rule.onRoot().shoot("held-honk")
+    }
+
+    @Test fun lampIsASwitchAndItsColoursAreAChoice() {
+        var on by mutableStateOf(false); var tint by mutableStateOf(0)
+        rule.setContent { TestTheme(still = true) { GlassHost { Column {
+            GlowLamp(on, { on = it }, androidx.compose.ui.graphics.Color.Red, Modifier.size(200.dp), "Lamp")
+            BloomSwatches(listOf("Red" to androidx.compose.ui.graphics.Color.Red, "Blue" to androidx.compose.ui.graphics.Color.Blue), tint, { tint = it })
+        } } } }
+        rule.onNodeWithContentDescription("Lamp").assertIsOff().performClick().assertIsOn()
+        rule.onNodeWithContentDescription("Blue").assertIsNotSelected().performClick().assertIsSelected()
+        rule.onNodeWithContentDescription("Red").assertIsNotSelected()
+    }
+
+    @Test fun aDragStillCountsAsHeld() {
+        val seen = mutableListOf<Boolean>()
+        rule.setContent { TestTheme(still = true) { Box(Modifier.size(300.dp, 60.dp).testTag("track").heldProbe { seen += it }) } }
+        rule.onNodeWithTag("track").performTouchInput { down(center); repeat(8) { moveBy(Offset(10f, 0f)) } }
+        rule.runOnIdle { assertEquals("dragging is holding", true, seen.last()) }
+        rule.onNodeWithTag("track").performTouchInput { up() }
+        rule.runOnIdle { assertEquals(false, seen.last()) }
+    }
 }
+
+@androidx.compose.runtime.Composable
+private fun Modifier.heldProbe(onHeld: (Boolean) -> Unit): Modifier =
+    this.trackInput(0.5f, {}, 0f..1f, 0, "Track", "half", true, false, androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, onHeld = onHeld)

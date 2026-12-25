@@ -206,6 +206,8 @@ fun PassCard(title: String, subtitle: String, code: String, fields: List<Pair<St
     val c = MaterialTheme.colorScheme
     // Its own layer, so the ticket's notches are real holes and not painted dots.
     Column(modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.clip(RoundedCornerShape(52.dp)).background(c.primary)) {
+        // Its own poster across the top, like any ticket worth keeping.
+        Box(Modifier.fillMaxWidth().height(132.dp)) { CoverArt(title) }
         Column(Modifier.padding(24.dp)) {
             Text(subtitle, style = MaterialTheme.typography.labelLarge, color = c.onPrimary)
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, color = c.onPrimary)
@@ -268,12 +270,12 @@ fun bubbleRun(senders: List<Boolean>, index: Int): Pair<Boolean, Boolean> =
 @Composable
 fun RunBubble(text: String, mine: Boolean, first: Boolean, last: Boolean, modifier: Modifier = Modifier, time: String? = null, reaction: String? = null) {
     val c = MaterialTheme.colorScheme
-    val big = 22.dp; val tight = 6.dp
+    val big = 26.dp; val tight = 8.dp
     val shape = if (mine) RoundedCornerShape(big, if (first) big else tight, if (last) big else tight, big) else RoundedCornerShape(if (first) big else tight, big, big, if (last) big else tight)
     Column(modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         Box {
             Text(
-                text, Modifier.padding(bottom = if (reaction != null) 12.dp else 0.dp).widthIn(max = 280.dp).clip(shape).background(if (mine) c.primary else c.surfaceContainerHighest).padding(horizontal = 16.dp, vertical = 10.dp),
+                text, Modifier.padding(bottom = if (reaction != null) 12.dp else 0.dp).widthIn(max = 280.dp).clip(shape).background(if (mine) Brush.linearGradient(listOf(c.primary, androidx.compose.ui.graphics.lerp(c.primary, c.tertiary, 0.55f))) else SolidColor(c.surfaceContainerHighest)).padding(horizontal = 16.dp, vertical = 10.dp),
                 color = if (mine) c.onPrimary else c.onSurface, style = MaterialTheme.typography.bodyLarge,
             )
             if (reaction != null) Text(reaction, Modifier.align(if (mine) Alignment.BottomStart else Alignment.BottomEnd).padding(horizontal = 8.dp).clip(GlassPill).background(c.surface).border(1.dp, c.outlineVariant, GlassPill).padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)

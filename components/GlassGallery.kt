@@ -53,6 +53,9 @@ private val Tabs = listOf(
     GlassDestination(R.drawable.ic_grid_view, "Parts"),
 )
 
+/** Each tab is the same lake at another hour. */
+private val Hours = listOf(LakeHour.DUSK, LakeHour.NIGHT, LakeHour.DAWN, LakeHour.NOON, LakeHour.BLUE)
+
 /** Screens of the gallery, in tab order. */
 enum class GlassDemo { HOME, LISTEN, CHAT, SHOP, PARTS }
 
@@ -67,15 +70,18 @@ fun GlassGalleryScreen(
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(start.ordinal) }
     val scroll = rememberGlassScrollState()
     val demo = rememberDemoState()
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    val hour = Hours[tab]
+    LakeTheme(hour) { BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= 600.dp
         val expanded = maxWidth >= 1100.dp
         GlassHost(
             glassEnabled = glass,
+            backdrop = { LakeScene(hour, cabin = tab != 0, scroll = { scroll.depth }) },
             chrome = {
-                if (!wide || tab in listOf(0, 2, 3)) GlassEdgeFade(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (wide || tab == 1 || tab == 4) 120.dp else 210.dp)
+                if (!wide || tab in listOf(0, 2, 3)) GlassEdgeFade(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (wide || tab == 1 || tab == 4) 120.dp else 210.dp, strength = 0.85f)
                 GlassTopBar(
                     listOf("Good evening", "Listen", "Maya Lindqvist", "Shop", "Parts")[tab],
+                    scrim = !scroll.atTop,
                     subtitle = if (tab == 2) "Active now" else null,
                     // The look switch is on every screen: flip it and watch the same app change material.
                     actions = listOf(GlassAction(if (glass) R.drawable.ic_liquid_glass else R.drawable.ic_auto_awesome, if (glass) "Turn glass off" else "Turn glass on") { onGlassChange(!glass) }) + when (tab) {
@@ -88,7 +94,7 @@ fun GlassGalleryScreen(
                     },
                 )
                 if (wide) {
-                    GlassSideRail(Tabs, tab, { tab = it; scroll.restore() }, Modifier.align(Alignment.CenterStart).padding(start = 16.dp), expanded)
+                    GlassSideRail(Tabs, tab, { tab = it; scroll.reset() }, Modifier.align(Alignment.CenterStart).padding(start = 16.dp), expanded)
                 }
                 Column(
                     Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)).padding(horizontal = 16.dp, vertical = 12.dp)
@@ -96,13 +102,13 @@ fun GlassGalleryScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     when (tab) {
-                        0 -> GlassMiniPlayer(demo.track, demo.position, demo.playing, { demo.playing = !demo.playing }, { demo.position = 0f }, { tab = 1 })
+                        0 -> GlassMiniPlayer(demo.track, demo.position, demo.playing, { demo.playing = !demo.playing }, { demo.position = 0f }, { tab = 1; scroll.reset() })
                         2 -> GlassComposer(demo.draft, { demo.draft = it }, { demo.send() }, onAttach = { demo.attach = true })
                         3 -> GlassBuyBar("$" + 129 * demo.quantity, demo.quantity, { demo.quantity = it }, { demo.undo = true }, buyLabel = "Add")
                     }
                     if (!wide) {
                         GlassTabBar(
-                            Tabs, tab, { tab = it; scroll.restore() }, minimized = scroll.minimized, onRestore = { scroll.restore() },
+                            Tabs, tab, { tab = it; scroll.reset() }, minimized = scroll.minimized, onRestore = { scroll.restore() },
                             accessory = GlassAction(R.drawable.ic_search, "Search") { demo.search = true },
                         )
                     }
@@ -128,7 +134,7 @@ fun GlassGalleryScreen(
             }
             DemoOverlays(demo)
         }
-    }
+    }    }
 }
 
 @Stable
@@ -161,8 +167,13 @@ internal class DemoState {
     var warmth by mutableFloatStateOf(21f)
     var preset by mutableIntStateOf(0)
     var seat by mutableIntStateOf(2)
-    var open by mutableStateOf(setOf("hero", "charge"))
+    var open by mutableStateOf(setOf("hero"))
     var refreshing by mutableStateOf(false)
+    var honks by mutableIntStateOf(0)
+    var flashes by mutableIntStateOf(0)
+    var lamp by mutableStateOf(true)
+    var tint by mutableIntStateOf(0)
+    fun lock() { locked = !locked; flashes++ }
     fun flip(id: String) { open = if (id in open) open - id else open + id }
     var stars by mutableIntStateOf(4)
     val sent = mutableStateListOf(
@@ -231,15 +242,14 @@ private fun HomeDemo(d: DemoState, pad: PaddingValues) {
     LaunchedEffect(d.refreshing) { if (d.refreshing) { kotlinx.coroutines.delay(1400); d.refreshing = false } }
     GlassPullRefresh(d.refreshing, { d.refreshing = true }, Modifier.fillMaxSize(), pad.calculateTopPadding()) {
         DemoColumn(pad, 12.dp) {
-            item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { GlassFact("Ioniq 5"); GlassFact(if (d.refreshing) "Updating" else "Updated just now", icon = R.drawable.ic_refresh) { d.refreshing = true } } }
-            item { DemoHero(d) }
+            item { RoadTrip(d) }
             item { DemoLock(d) }
             item { DemoCharge(d) }
             item { DemoClimate(d) }
             item {
                 Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ShapeStat("8,432", "Steps", Modifier.weight(1f), R.drawable.ic_directions_walk, "12% on last week")
-                    ShapeStat("7h 20", "Sleep", Modifier.weight(1f), R.drawable.ic_bedtime, "18 min less", good = false, tone = ShapeTone.SECONDARY)
+                    ShapeStat("8,432", "Steps", Modifier.weight(1f), R.drawable.ic_directions_walk, "Further than the ducks")
+                    ShapeStat("7h 20", "Sleep", Modifier.weight(1f), R.drawable.ic_bedtime, "18 min less", good = false, tone = ShapeTone.TERTIARY)
                 }
             }
             item { MoodPicker(d.mood, { d.mood = it }) }
@@ -248,25 +258,55 @@ private fun HomeDemo(d: DemoState, pad: PaddingValues) {
     }
 }
 
+/** The opening: a line worth reading, the car on its road, and what is in the battery. */
+@Composable
+private fun RoadTrip(d: DemoState) = Column {
+    AnimatedContent(d.locked, transitionSpec = { (fadeIn(tween(260, 90)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(120)) }, label = "headline") { locked ->
+        Text(
+            if (locked) "214 miles.\nGo catch\nthat sunset." else "Hop in.\nThe dog is\ndriving.",
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { heading() }, style = MaterialTheme.typography.displayMedium.copy(lineHeight = 1.08.em), maxLines = 3, softWrap = false,
+            // Three lines whatever the phone: a narrow one gets smaller letters, not more lines.
+            autoSize = TextAutoSize.StepBased(26.sp, MaterialTheme.typography.displayMedium.fontSize, 1.sp),
+        )
+    }
+    DemoCar(d, Modifier.padding(top = 10.dp))
+    GlassPanel(Modifier.fillMaxWidth().padding(top = 10.dp), RoundedCornerShape(34.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                RollingNumber("64%", MaterialTheme.typography.displaySmall, LocalContentColor.current)
+                Text(if (d.charging) "Full at 21:40" else "Unplugged", style = MaterialTheme.typography.titleMedium)
+            }
+            LevelBar(0.64f, limit = d.limit / 100f, live = d.charging, height = 26.dp, track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f), label = "Battery")
+        }
+    }
+}
+
+@Composable
+private fun DemoCar(d: DemoState, modifier: Modifier = Modifier) = RoadTripCar(
+    0.64f, d.charging, modifier, d.flashes, d.honks, (d.warmth - 16f) / 12f, onHonk = { d.honks++ },
+)
+
 @Composable
 private fun DemoHero(d: DemoState) = HeroPebble(
-    "My car", R.drawable.ic_bolt, 0.64f, "hero" in d.open, { d.flip("hero") }, side = "214 mi", status = if (d.charging) "Charging" else "Parked", limit = d.limit / 100f, live = d.charging,
+    "My car", R.drawable.ic_bolt, 0.64f, "hero" in d.open, { d.flip("hero") }, side = "214 mi", status = if (d.charging) "Charging" else "Parked", limit = d.limit / 100f, live = d.charging, art = { DemoCar(d) },
 )
 
 @Composable
 private fun DemoLock(d: DemoState) = Pebble(
     if (d.locked) "Locked" else "Open", if (d.locked) R.drawable.ic_lock else R.drawable.ic_lock_open,
     actions = listOf(
-        ClusterButton(icon = R.drawable.ic_flash_on, description = "Flash the lights") {},
-        ClusterButton(icon = R.drawable.ic_notifications, description = "Sound the horn") {},
-        ClusterButton(if (d.locked) "Unlock" else "Lock", if (d.locked) R.drawable.ic_lock_open else R.drawable.ic_lock) { d.locked = !d.locked },
+        ClusterButton(icon = R.drawable.ic_flash_on, description = "Flash the lights") { d.flashes++ },
+        ClusterButton(icon = R.drawable.ic_notifications, description = "Sound the horn") { d.honks++ },
+        ClusterButton(if (d.locked) "Unlock" else "Lock", if (d.locked) R.drawable.ic_lock_open else R.drawable.ic_lock) { d.lock() },
     ),
+    shape = if (d.locked) MaterialShapes.Cookie4Sided else MaterialShapes.Sunny,
 )
 
 @Composable
 private fun DemoCharge(d: DemoState) = Pebble(
     "Charge", R.drawable.ic_bolt, summary = if (d.charging) "Full at 21:40" else "Not charging", expanded = "charge" in d.open, onToggle = { d.flip("charge") },
     actions = listOf(ClusterButton(if (d.charging) "Stop" else "Start", active = false) { d.charging = !d.charging }),
+    tone = ShapeTone.VIVID, shape = MaterialShapes.Cookie12Sided,
 ) {
     ButtonCluster(listOf(ClusterButton("Home limit", R.drawable.ic_home, value = "${d.limit.roundToInt()}%", weight = 1f) {}, ClusterButton("Set") {}), Modifier.fillMaxWidth())
     GlassSlider(d.limit, { d.limit = it }, "Home limit", range = 50f..100f, steps = 4, valueText = "${d.limit.roundToInt()}%")
@@ -275,8 +315,11 @@ private fun DemoCharge(d: DemoState) = Pebble(
 @Composable
 private fun DemoClimate(d: DemoState) = Pebble(
     "Climate", R.drawable.ic_thermostat, summary = "${d.warmth.roundToInt()}° inside", expanded = "climate" in d.open, onToggle = { d.flip("climate") },
+    tone = ShapeTone.PRIMARY, shape = MaterialShapes.Clover4Leaf,
 ) {
-    BigValue(d.warmth, { d.warmth = it }, "Inside", 16f..28f, 11, valueText = "${d.warmth.roundToInt()}°")
+    // The number, the slider and the car's windows all take the colour of the air.
+    val heat = (d.warmth - 16f) / 12f
+    BigValue(d.warmth, { d.warmth = it }, "Inside", 16f..28f, 11, valueText = "${d.warmth.roundToInt()}°", accent = if (isDarkSurface()) lerp(Color(0xFF7CC8FF), Color(0xFFFF9D7A), heat) else lerp(Color(0xFF0B62C4), Color(0xFFC2331F), heat))
     listOf("Morning" to "21°", "Frosty" to "25°").forEachIndexed { i, (name, at) ->
         ButtonCluster(listOf(ClusterButton(name, if (i == 0) R.drawable.ic_sunny else R.drawable.ic_waves, value = at, weight = 1f, active = d.preset == i) { d.preset = i }, ClusterButton(icon = R.drawable.ic_edit, description = "Edit $name") {}), Modifier.fillMaxWidth())
     }
@@ -285,9 +328,9 @@ private fun DemoClimate(d: DemoState) = Pebble(
 
 @Composable
 private fun ListenDemo(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
-    item { GlassMediaCard("Night Swim", "New from Noor Vale", liked = d.torch, onLikedChange = { d.torch = it }) }
     item { GlassNowPlaying(d.track, (d.position * d.track.lengthMs).toLong(), d.playing, { d.playing = !d.playing }, { d.position = it.toFloat() / d.track.lengthMs }, { d.position = 0f }, { d.position = 0f }) }
-    item { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, { d.position = 0f }) { ArtworkPlaceholder(it) } }
+    item { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, { d.position = 0f }) { CoverArt(it) } }
+    item { GlassMediaCard("Night Swim", "New from Noor Vale", liked = d.torch, onLikedChange = { d.torch = it }) { LakeScene(LakeHour.NIGHT, dark = true, alive = false) } }
     item { ExpressiveGroup(listOf("Salt Air", "Paper Boats", "Slow Tide", "Lantern").mapIndexed { i, t -> GroupRow(t, "Noor Vale", R.drawable.ic_music_note, ShapeTone.entries[i % 3], value = playTime(180_000L + i * 17_000), onClick = {}) }, title = "Up next") }
 }
 
@@ -303,7 +346,7 @@ private fun ChatDemo(d: DemoState, pad: PaddingValues) = DemoColumn(pad) {
         }
     }
     item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ReactionBar(d.reaction, { d.reaction = it }) } }
-    item { GlassMediaCard("Lake house", "Saturday, 10:00", liked = true, onLikedChange = {}) }
+    item { GlassMediaCard("Lake house", "Saturday, 10:00", liked = true, onLikedChange = {}) { LakeScene(LakeHour.DUSK, dark = false, alive = false) } }
 }
 
 @Composable
@@ -311,7 +354,18 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
     var chips by remember { mutableStateOf(setOf("In stock")) }
     var price by remember { mutableStateOf(40f..160f) }
     DemoColumn(pad) {
-        item { GlassMediaCard("Aurora lamp", "Hand-blown glass, warm white") }
+        item {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                GlowLamp(d.lamp, { d.lamp = it }, LampTints[d.tint].second, Modifier.size(300.dp), "Aurora lamp")
+                GlassPanel(Modifier.fillMaxWidth(), RoundedCornerShape(40.dp)) {
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Aurora lamp", Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
+                        Text(if (d.lamp) "Moths included" else "Tap to wake it up", style = MaterialTheme.typography.titleMedium)
+                        BloomSwatches(LampTints, d.tint, { d.tint = it; d.lamp = true }, Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
+        }
         item { ExpressiveHero("This week only", "20% off lighting", supporting = "Ends Sunday at midnight", tone = ShapeTone.VIVID) }
         item { ScratchCard(d.scratched, { d.scratched = true }, hint = "Scratch for a treat") { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Free delivery", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold); Text("Code TIDE", style = MaterialTheme.typography.titleMedium) } } }
         item {
@@ -324,6 +378,8 @@ private fun ShopDemo(d: DemoState, pad: PaddingValues) {
         item { PassCard("Harbour Lights", "Sat 14 June, 19:30", "https://example.com/t/8F2K-19", listOf("Seat" to "F 12", "Gate" to "B", "Guest" to "Maya L")) }
     }
 }
+
+private val LampTints = listOf("Amber" to Color(0xFFFF9A2E), "Coral" to Color(0xFFFF5470), "Lagoon" to Color(0xFF12B5A6), "Iris" to Color(0xFF7A5CFF), "Sky" to Color(0xFF2F95FF))
 
 /** One catalogue entry. [title] names it for tests and screenshots; the gallery does not show it. */
 class GlassPart(val title: String, val content: @Composable () -> Unit)
@@ -345,11 +401,12 @@ private fun Flow(content: @Composable () -> Unit) = FlowRow(horizontalArrangemen
 /** Every kit component, live, with state that works. The screenshot tests walk this same list. */
 fun glassParts(): List<GlassPart> = listOf(
     GlassPart("Hero pebble") { DemoHero(rememberDemoState()) },
+    GlassPart("Glow lamp") { val d = rememberDemoState(); Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { GlowLamp(d.lamp, { d.lamp = it }, LampTints[d.tint].second, Modifier.size(260.dp)); BloomSwatches(LampTints, d.tint, { d.tint = it }) } },
     GlassPart("Pebble row") { DemoLock(rememberDemoState()) },
-    GlassPart("Pebble open") { DemoCharge(rememberDemoState()) },
+    GlassPart("Pebble open") { DemoCharge(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "charge" } }) },
     GlassPart("Pebble climate") { DemoClimate(rememberDemoState().also { LaunchedEffect(Unit) { it.open += "climate" } }) },
     GlassPart("Search pill") { var q by remember { mutableStateOf("") }; var o by remember { mutableStateOf(false) }; GlassSearchPill(q, { q = it }, o, { o = it }) },
-    GlassPart("Glass drop") { GlassLoupe(Modifier.fillMaxWidth().height(260.dp)) { ArtworkPlaceholder("Prism bay"); Text("Drag the drop. Everything under it bends.", Modifier.align(Alignment.Center).padding(28.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary, textAlign = TextAlign.Center) } },
+    GlassPart("Glass drop") { GlassLoupe(Modifier.fillMaxWidth().height(260.dp)) { LakeScene(LakeHour.DUSK, dark = true); Text("Drag the drop. Everything under it bends.", Modifier.align(Alignment.Center).padding(28.dp), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center) } },
     GlassPart("Big action") { BigAction("Let's go", {}, icon = R.drawable.ic_rocket_launch, celebrate = true) },
     GlassPart("Split action") { SplitAction("Send now", {}, listOf(GlassMenuItem("Send later", R.drawable.ic_schedule) {}, GlassMenuItem("Save draft", R.drawable.ic_edit) {}), icon = R.drawable.ic_rocket_launch) },
     GlassPart("Shape toggles") { val on = remember { mutableStateListOf(true, false, true, false) }; Flow { listOf(Triple(R.drawable.ic_favorite, "Favourite", MaterialShapes.Heart), Triple(R.drawable.ic_notifications, "Alerts", MaterialShapes.Cookie9Sided), Triple(R.drawable.ic_lightbulb, "Lamp", MaterialShapes.VerySunny), Triple(R.drawable.ic_dark_mode, "Night", MaterialShapes.Clover4Leaf)).forEachIndexed { i, (icon, l, s) -> ShapeToggle(icon, l, on[i], { on[i] = it }, shape = s) } } },
@@ -359,7 +416,7 @@ fun glassParts(): List<GlassPart> = listOf(
     GlassPart("Prize wheel") { SpinWheel(listOf("Sticker", "10% off", "Coffee", "Try again", "Tote bag", "Free ship"), {}) },
     GlassPart("Scratch card") { var r by remember { mutableStateOf(false) }; ScratchCard(r, { r = true }) { Text("You found it!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold) } },
     GlassPart("Level and wavy bar") { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { LevelCard(7, 1840, 2400); WavyBar(0.35f, label = "Upload") } },
-    GlassPart("Shape carousel") { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, {}) { ArtworkPlaceholder(it) } },
+    GlassPart("Shape carousel") { ShapeCarousel(listOf("Tidewater", "Low Sun", "Driftwood", "Foxglove", "Marram"), { it }, {}) { CoverArt(it) } },
     GlassPart("Buttons") {
         Flow { GlassButton("Continue", {}, tone = GlassTone.PROMINENT); GlassButton("Share", {}, icon = R.drawable.ic_share); GlassButton("Delete", {}, icon = R.drawable.ic_delete, tone = GlassTone.DANGER); GlassButton("Unavailable", {}, enabled = false) }
     },
@@ -448,8 +505,8 @@ fun glassParts(): List<GlassPart> = listOf(
     GlassPart("Tree") { var o by remember { mutableStateOf(setOf("docs")) }; var s by remember { mutableStateOf<String?>("plan") }; TreeView(listOf(TreeNode("docs", "Documents", children = listOf(TreeNode("plan", "Launch plan"), TreeNode("old", "Archive", children = listOf(TreeNode("n1", "Notes"))))), TreeNode("pics", "Pictures", children = listOf(TreeNode("p1", "Lake", R.drawable.ic_image)))), o, { o = it }, selected = s, onSelect = { s = it.id }) },
     GlassPart("Alphabet list") { AlphabetList(listOf("Ada", "Amir", "Bea", "Cleo", "Dario", "Edda", "Finn", "Gus", "Hana", "Ines", "Jules", "Kai", "Lars", "Maya", "Noor", "Otis", "Priya", "Quinn", "Rosa", "Sam", "Tove", "Uma", "Viggo", "Wren", "Zadie"), Modifier.fillMaxWidth().height(480.dp)) },
     GlassPart("List tails and jump") { Column { Flow { JumpToLatest(true, 4, {}); JumpToLatest(true, 0, {}) }; ListFooter(ListTail.LOADING, {}); ListFooter(ListTail.ERROR, {}); ListFooter(ListTail.END, {}) } },
-    GlassPart("Masonry") { Masonry(Modifier.fillMaxWidth()) { listOf(120, 180, 150, 96, 140, 110).forEachIndexed { i, h -> Box(Modifier.height(h.dp).clip(RoundedCornerShape(40.dp))) { ArtworkPlaceholder("tile $i of six") } } } },
-    GlassPart("Swipe deck") { var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { ArtworkPlaceholder(it); Text(it, Modifier.align(Alignment.BottomStart).padding(20.dp).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge) } },
+    GlassPart("Masonry") { Masonry(Modifier.fillMaxWidth()) { listOf(120, 180, 150, 96, 140, 110).forEachIndexed { i, h -> Box(Modifier.height(h.dp).clip(RoundedCornerShape(40.dp))) { CoverArt("tile $i of six") } } } },
+    GlassPart("Swipe deck") { var deck by remember { mutableStateOf(listOf("Lake house", "City loft", "Tree cabin", "Harbour flat")) }; SwipeDeck(deck, { it, _ -> deck = deck - it }, empty = { ExpressiveEmpty(R.drawable.ic_check, "That's everyone", "Nothing left to sort.") }) { CoverArt(it); Text(it, Modifier.align(Alignment.BottomStart).padding(20.dp).clip(GlassPill).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge) } },
     GlassPart("Day schedule") { DaySchedule(listOf(DayEvent("Stand-up", 9 * 60, 9 * 60 + 30), DayEvent("Design review", 10 * 60, 11 * 60 + 30, ShapeTone.TERTIARY, "Room 4"), DayEvent("Call with Sam", 10 * 60 + 30, 11 * 60 + 30, ShapeTone.SECONDARY), DayEvent("Lunch", 12 * 60 + 30, 13 * 60 + 30, ShapeTone.NEUTRAL)), from = 9, to = 14, now = 11 * 60 + 45) },
     GlassPart("Board") { var b by remember { mutableStateOf(mapOf("To do" to listOf(BoardTask("1", "Write the invite", "Copy", "Maya Lindqvist"), BoardTask("2", "Book the boat", null, "Sam Oduya")), "Doing" to listOf(BoardTask("3", "Fix the dock light", "Home")), "Done" to emptyList())) }; BoardView(b, { id, to -> b = moveCard(b, id, to) }) },
     GlassPart("Paywall") { var p by remember { mutableIntStateOf(1) }; Paywall("Unlock every tide table", listOf(R.drawable.ic_download to "Use it offline", R.drawable.ic_notifications to "Storm alerts"), listOf(PaywallPlan("Monthly", "$4", "a month"), PaywallPlan("Yearly", "$36", "a year", "Save 25%")), p, { p = it }, {}, {}) },

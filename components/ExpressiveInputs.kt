@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.*
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -255,6 +256,7 @@ fun DialKnob(
     val set by rememberUpdatedState(onValueChange)
     val now by rememberUpdatedState(value)
     val f by animateFloatAsState(trackFraction(value, range), liquidSpring(0.8f, 600f), label = "dial")
+    val knob = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie7Sided)
     Box(
         modifier.size(size)
             .semantics(mergeDescendants = true) {
@@ -277,12 +279,17 @@ fun DialKnob(
                 val box = Size(this.size.width - w, this.size.height - w)
                 val tl = Offset(w / 2, w / 2)
                 drawArc(c.surfaceContainerHighest, 135f, 270f, false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
-                if (f > 0f) drawArc(c.primary, 135f, 270f * f.coerceIn(0f, 1f), false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
+                // The arc warms along its length, and small ticks light up as it passes them.
+                val hot = Brush.sweepGradient(0f to lerp(c.tertiary, c.primary, 0.62f), 0.12f to c.primary, 0.25f to c.tertiary, 0.375f to c.tertiary, 1f to lerp(c.tertiary, c.primary, 0.62f))
+                if (f > 0f) drawArc(hot, 135f, 270f * f.coerceIn(0f, 1f), false, tl, box, style = Stroke(w, cap = StrokeCap.Round))
+                for (k in 0..18) { val g = Math.toRadians(135.0 + 15.0 * k); val on = k / 18f <= f + 0.001f; val at = box.width / 2 - 22.dp.toPx(); drawCircle(if (on) c.primary else c.outlineVariant, (if (on) 2.6f else 1.8f).dp.toPx(), center + Offset((cos(g) * at).toFloat(), (sin(g) * at).toFloat())) }
                 val a = Math.toRadians(135.0 + 270.0 * f)
                 val r = box.width / 2
                 val p = center + Offset((cos(a) * r).toFloat(), (sin(a) * r).toFloat())
-                drawCircle(Color.Black.copy(alpha = 0.18f), 15.dp.toPx(), p + Offset(0f, 2.dp.toPx()))
-                drawLens(p.x - 14.dp.toPx(), p.y - 14.dp.toPx(), 28.dp.toPx(), 28.dp.toPx(), Color.White)
+                drawCircle(Color.Black.copy(alpha = 0.18f), 18.dp.toPx(), p + Offset(0f, 2.dp.toPx()))
+                val d = 36.dp.toPx()
+                translate(p.x - d / 2, p.y - d / 2) { drawOutline(MorphShape(knob, 0f, 540f * f).createOutline(Size(d, d), layoutDirection, this), Color.White) }
+                drawCircle(c.primary, 6.dp.toPx(), p)
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -444,15 +451,20 @@ fun XYPad(x: Float, y: Float, onChange: (Float, Float) -> Unit, label: String, m
                 }
             },
     ) {
-        val step = 24.dp.toPx()
+        val r = 24.dp.toPx()
+        val p = Offset(r + (size.width - 2 * r) * (px + 1) / 2, r + (size.height - 2 * r) * (1 - py) / 2)
+        val step = 22.dp.toPx()
         var gx = size.width / 2 % step
         while (gx < size.width) {
             var gy = size.height / 2 % step
-            while (gy < size.height) { drawCircle(c.outlineVariant, 1.5.dp.toPx(), Offset(gx, gy)); gy += step }
+            while (gy < size.height) {
+                // The puck has weight: dots near it are pushed aside, grow and take its colour.
+                val away = Offset(gx, gy) - p; val far = away.getDistance().coerceAtLeast(1f)
+                val near = (1f - far / 96.dp.toPx()).coerceIn(0f, 1f)
+                drawCircle(lerp(c.outline.copy(alpha = 0.55f), lerp(c.primary, c.tertiary, gx / size.width), near), (1.6f + 4.2f * near).dp.toPx(), Offset(gx, gy) + away / far * (near * 13.dp.toPx())); gy += step
+            }
             gx += step
         }
-        val r = 24.dp.toPx()
-        val p = Offset(r + (size.width - 2 * r) * (px + 1) / 2, r + (size.height - 2 * r) * (1 - py) / 2)
         drawLine(c.primary.copy(alpha = 0.35f), Offset(p.x, 0f), Offset(p.x, size.height), 1.5.dp.toPx())
         drawLine(c.primary.copy(alpha = 0.35f), Offset(0f, p.y), Offset(size.width, p.y), 1.5.dp.toPx())
         drawCircle(Color.Black.copy(alpha = 0.16f), r, p + Offset(0f, 3.dp.toPx()))

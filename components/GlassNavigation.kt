@@ -50,6 +50,18 @@ class GlassScrollState(private val threshold: Float = 48f) {
     var minimized by mutableStateOf(false)
         private set
     private var travel = 0f
+    private var offset = 0f
+
+    /** False once the page has left its top edge. */
+    var atTop by mutableStateOf(true)
+        private set
+
+    /** How far down the page is, for parallax. */
+    var depth by mutableFloatStateOf(0f)
+        private set
+
+    /** A new page: back at its top. */
+    fun reset() { offset = 0f; depth = 0f; atTop = true; restore() }
 
     fun onScroll(dy: Float) {
         if (dy == 0f) return
@@ -72,6 +84,7 @@ class GlassScrollState(private val threshold: Float = 48f) {
             source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
         ): Offset {
             onScroll(consumed.y)
+            offset = (offset - consumed.y).coerceAtLeast(0f); depth = offset; atTop = offset < 24f
             // Pulling against the top edge means "show me everything".
             if (available.y > 0f) restore()
             return Offset.Zero
@@ -189,12 +202,15 @@ fun GlassTopBar(
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     actions: List<GlassAction> = emptyList(),
+    /** Fades the page out behind the title. Turn it off at the top of a page whose picture should show. */
+    scrim: Boolean = true,
 ) {
     val c = MaterialTheme.colorScheme
+    val veil by animateFloatAsState(if (scrim) 1f else 0f, liquidSpring(1f, 300f), label = "topVeil")
     Row(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.86f), c.surface.copy(alpha = 0.55f), c.surface.copy(alpha = 0f))))
+            .drawBehind { drawRect(Brush.verticalGradient(listOf(c.surface.copy(alpha = 0.86f * veil), c.surface.copy(alpha = 0.55f * veil), c.surface.copy(alpha = 0f)))) }
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = GlassMetrics.Edge, vertical = 8.dp)
             .heightIn(min = GlassMetrics.Control),
@@ -203,7 +219,9 @@ fun GlassTopBar(
     ) {
         if (onBack != null) GlassIconButton(R.drawable.ic_arrow_back, "Back", onBack)
         Column(Modifier.weight(1f)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                // Beside a row of buttons, huge type shrinks before it is cut.
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.sp, MaterialTheme.typography.titleLarge.fontSize, 1.sp))
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

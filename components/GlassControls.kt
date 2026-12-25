@@ -86,6 +86,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.derivedStateOf
@@ -599,15 +603,23 @@ internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed
     val track by animateColorAsState(if (checked) c.primary else c.secondaryContainer, liquidSpring(1f), label = "switchTrack")
     val thumb by animateColorAsState(if (checked) c.onPrimary else c.onSurfaceVariant, liquidSpring(1f), label = "switchThumb")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val morph = rememberMorph(androidx.compose.material3.MaterialShapes.Circle, androidx.compose.material3.MaterialShapes.Cookie7Sided)
+    val tick = remember { androidx.compose.ui.graphics.Path() }
     Box(
         modifier.size(52.dp, 32.dp).clip(GlassPill).background(track).border(1.dp, c.outline.copy(alpha = if (checked) 0.18f else 0.5f), GlassPill).drawBehind {
-            val f = at.coerceIn(0f, 1.1f)
-            val pad = 4.dp.toPx()
-            val h = 18.dp.toPx() + 6.dp.toPx() * f
-            val w = h + 5.dp.toPx() * wide
-            val from = pad + 3.dp.toPx()
-            val x = from + (size.width - pad - w - from) * at.coerceIn(-0.05f, 1.04f)
-            drawRoundRect(thumb, Offset(if (rtl) size.width - x - w else x, (size.height - h) / 2), Size(w, h), CornerRadius(h / 2))
+            val f = at.coerceIn(0f, 1.15f)
+            // The dot rolls across and blooms on the way; pressing swells it.
+            val d = 18.dp.toPx() + 8.dp.toPx() * f + 3.dp.toPx() * wide
+            val from = 16.dp.toPx(); val to = size.width - 16.dp.toPx()
+            val x = (from + (to - from) * at.coerceIn(-0.06f, 1.06f)).let { if (rtl) size.width - it else it }
+            translate(x - d / 2, size.height / 2 - d / 2) {
+                drawOutline(MorphShape(morph, f, 150f * at * if (rtl) -1f else 1f).createOutline(Size(d, d), layoutDirection, this), thumb)
+                val t = ((f - 0.45f) / 0.55f).coerceIn(0f, 1f)
+                if (t > 0f) {
+                    tick.rewind(); tick.moveTo(d * 0.31f, d * 0.52f); tick.lineTo(d * 0.45f, d * 0.65f); tick.lineTo(d * 0.45f + d * 0.25f * t, d * 0.65f - d * 0.29f * t)
+                    drawPath(tick, track.copy(alpha = t), style = Stroke(d * 0.10f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                }
+            }
         },
     )
 }
@@ -667,6 +679,9 @@ internal fun Modifier.trackInput(
     val now by rememberUpdatedState(value)
     var size by remember { mutableStateOf(IntSize.Zero) }
     var raw by remember { mutableFloatStateOf(0f) }
+    // A press that turns into a drag is cancelled after the drag has begun, so the two are kept apart.
+    val hold = remember { BooleanArray(2) }
+    fun held(which: Int, on: Boolean) { hold[which] = on; onHeld(hold[0] || hold[1]) }
     fun fractionAt(p: Offset): Float = when {
         vertical -> 1f - p.y / size.height.coerceAtLeast(1)
         rtl -> 1f - p.x / size.width.coerceAtLeast(1)
@@ -704,7 +719,7 @@ internal fun Modifier.trackInput(
             if (!enabled) Modifier else Modifier
                 .pointerInput(range, steps, vertical, rtl) {
                     detectTapGestures(
-                        onPress = { onHeld(true); tryAwaitRelease(); onHeld(false) },
+                        onPress = { held(0, true); tryAwaitRelease(); held(0, false) },
                         onTap = { set(trackValue(fractionAt(it), range, steps)) },
                     )
                 }
@@ -717,8 +732,8 @@ internal fun Modifier.trackInput(
                         if (v != now) set(v)
                     },
                     if (vertical) Orientation.Vertical else Orientation.Horizontal,
-                    onDragStarted = { raw = trackFraction(now, range); onHeld(true) },
-                    onDragStopped = { onOver(0f); onHeld(false) },
+                    onDragStarted = { raw = trackFraction(now, range); held(1, true) },
+                    onDragStopped = { onOver(0f); held(1, false) },
                 ),
         )
 }
@@ -757,6 +772,10 @@ fun GlassSlider(
     val tail = accent.copy(alpha = 0.72f)
     val dotOn = if (accent == c.primary) c.onPrimary.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f)
     val dotOff = c.onSurfaceVariant.copy(alpha = 0.55f)
+    val bubble = rememberMorph(androidx.compose.material3.MaterialShapes.Cookie9Sided, androidx.compose.material3.MaterialShapes.Cookie9Sided)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val bubbleStyle = MaterialTheme.typography.titleMedium.solid()
+    val bubbleInk = if (accent == c.primary) c.onPrimary else if (accent.luminance() > 0.35f) Color.Black else Color.White
     Box(
         modifier
             .fillMaxWidth()
@@ -810,6 +829,16 @@ fun GlassSlider(
                 val tall = 40.dp.toPx() + 6.dp.toPx() * lift
                 drawRoundRect(accent, Offset(x - tw / 2, y - tall / 2), Size(tw, tall), CornerRadius(tw / 2))
             } }
+            .drawBehind {
+                // Held, the number rides up out of the handle in a turning cookie. Never mirrored: it is text.
+                if (lift < 0.02f) return@drawBehind
+                val pad = 14.dp.toPx(); val f = if (rtl) 1f - at else at
+                val words = measurer.measure(valueText, bubbleStyle, maxLines = 1)
+                val d = maxOf(58.dp.toPx(), words.size.width + 26.dp.toPx()) * lift.coerceIn(0f, 1.2f)
+                val mid = Offset(pad + (size.width - 2 * pad) * f, size.height / 2 - 26.dp.toPx() - d / 2)
+                translate(mid.x - d / 2, mid.y - d / 2) { drawOutline(MorphShape(bubble, 0f, 200f * at).createOutline(Size(d, d), layoutDirection, this), accent) }
+                if (lift > 0.6f) drawText(words, bubbleInk, Offset(mid.x - words.size.width / 2f, mid.y - words.size.height / 2f), alpha = ((lift - 0.6f) / 0.4f).coerceIn(0f, 1f))
+            }
             .trackInput(value, onValueChange, range, steps, label, valueText, enabled, false, interaction, { over = it }) { held = it }
             .focusRing(focused, GlassPill),
     )
@@ -831,7 +860,8 @@ fun GlassLevel(
     var held by remember { mutableStateOf(false) }
     val swell by animateFloatAsState(if (held) 1f else 0f, liquidSpring(0.5f, 500f), label = "levelSwell")
     val at by animateFloatAsState(value.coerceIn(0f, 1f), if (held) androidx.compose.animation.core.snap() else liquidSpring(0.8f), label = "levelAt")
-    val glass = glassOn()
+    val lag by animateFloatAsState(value.coerceIn(0f, 1f), spring(0.16f, 90f), label = "levelLag")
+    val pool = remember { androidx.compose.ui.graphics.Path() }
     val shape = RoundedCornerShape(36.dp)
     GlassPanel(
         modifier
@@ -844,11 +874,18 @@ fun GlassLevel(
         contentAlignment = Alignment.BottomCenter,
     ) {
         Box(Modifier.matchParentSize().drawBehind {
-            val h = size.height * at
-            val r = 14.dp.toPx() * (1f - ((at - 0.9f) / 0.1f).coerceIn(0f, 1f))
-            drawRoundRect(c.primary, Offset(0f, size.height - h), Size(size.width, h + r * 2), CornerRadius(r))
-            if (!glass) drawRoundRect(c.primary, Offset(size.width / 2 - 14.dp.toPx(), size.height - h - 9.dp.toPx()), Size(28.dp.toPx(), 5.dp.toPx()), CornerRadius(3.dp.toPx()))
-            else if (at in 0.02f..0.98f) drawRect(Color.White.copy(alpha = 0.35f), Offset(r, size.height - h), Size(size.width - 2 * r, 1.5.dp.toPx()))
+            // It is a tank: the surface tips and rocks when the level moves, then settles.
+            val top = size.height * (1f - at)
+            val rock = ((lag - at) * size.height * 0.9f).coerceIn(-26.dp.toPx(), 26.dp.toPx())
+            val still = 3.dp.toPx() * (1f - ((at - 0.94f) / 0.06f).coerceIn(0f, 1f))
+            fun surface(lift: Float, flip: Float) {
+                pool.rewind(); pool.moveTo(0f, size.height); pool.lineTo(0f, top - lift)
+                for (k in 0..24) { val f = k / 24f; pool.lineTo(size.width * f, top - lift + (rock + still * flip) * kotlin.math.sin((f - 0.5f) * 2f * kotlin.math.PI.toFloat() * 0.8f)) }
+                pool.lineTo(size.width, size.height); pool.close()
+            }
+            if (at <= 0f) return@drawBehind
+            surface(5.dp.toPx(), -1f); drawPath(pool, c.primary.copy(alpha = 0.38f))
+            surface(0f, 1f); drawPath(pool, Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(c.primary, c.primaryContainer, 0.42f), c.primary), top, size.height))
         })
         Icon(
             painterResource(icon), null,

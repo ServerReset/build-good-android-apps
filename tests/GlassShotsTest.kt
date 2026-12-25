@@ -67,9 +67,11 @@ class GlassPartsTest(private val index: Int, private val title: String) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             TestTheme(dark, font, rtl) {
-                GlassHost(glassEnabled = glass) {
+                // Each part at another hour, so all five sets of colour are looked at.
+                val hour = LakeHour.entries[index % 5]
+                LakeTheme(hour) { GlassHost(glassEnabled = glass, backdrop = { LakeScene(hour, cabin = false, scroll = { 2000f }) }) {
                     Box(Modifier.width(width.dp).testTag("part").padding(16.dp)) { glassParts()[index].content() }
-                }
+                } }
             }
         }
         rule.mainClock.advanceTimeBy(2500)

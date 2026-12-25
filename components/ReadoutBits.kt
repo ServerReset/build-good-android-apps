@@ -157,7 +157,7 @@ fun AlbumTile(
     artist: String,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
-    artwork: @Composable BoxScope.() -> Unit = { ArtworkPlaceholder(title) },
+    artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) },
 ) {
     val c = MaterialTheme.colorScheme
     Column(modifier.clip(RoundedCornerShape(28.dp)).clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay).padding(bottom = 8.dp)) {

@@ -778,6 +778,13 @@ For a new app start here; the notes above describe the older FNB Studio bar.
 - In this kit cards may be glass (BLOO's pebbles). Reading-heavy content such as
   forms, charts and lists stays solid.
 - Text over a picture needs `GlassTone.THICK`, which lays a readable backing.
+- Give the app one world before polishing parts: a scene, drawn objects, a display
+  face and a palette that all belong to the same idea. Correct components on a
+  blank gradient still look generic. See `LakeWorld.kt`; draw your own, do not
+  ship the lake.
+- Each control should show its job: a level sloshes, a dial warms, a slider lifts
+  its value above the finger. Motion stops with reduced motion.
+- Test text contrast against the scene's own colours, moon included.
 - Do not caption showcase components. They should explain themselves.
 
 ## 11. GitHub self-updates (learned from BLOO)
