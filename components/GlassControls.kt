@@ -586,10 +586,11 @@ fun GlassSwitch(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
+    val touch = rememberTouch()
     Box(
         modifier
             .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
-            .toggleable(checked, interaction, null, enabled, Role.Switch, onCheckedChange)
+            .toggleable(checked, interaction, null, enabled, Role.Switch) { touch(if (it) Touch.ON else Touch.OFF); onCheckedChange(it) }
             .semantics { contentDescription = label }
             .defaultMinSize(GlassMetrics.Control, GlassMetrics.Control),
         contentAlignment = Alignment.Center,

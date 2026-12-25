@@ -255,8 +255,10 @@ fun DialKnob(
     val c = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val set by rememberUpdatedState(onValueChange)
     val now by rememberUpdatedState(value)
+    val touch = rememberTouch()
+    val onChange by rememberUpdatedState(onValueChange)
+    val set: (Float) -> Unit = { v -> if (steps > 0 && v != now) touch(Touch.TICK); onChange(v) }
     val f by animateFloatAsState(trackFraction(value, range), motion(Feel.QUICK), label = "dial")
     val knob = rememberMorph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie7Sided)
     Box(
