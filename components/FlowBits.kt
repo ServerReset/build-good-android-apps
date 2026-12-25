@@ -57,12 +57,7 @@ fun highlighted(text: String, query: String, style: SpanStyle = SpanStyle(fontWe
 
 /** Search result text with the query highlighted. */
 @Composable
-fun SearchHighlightText(
-    text: String,
-    query: String,
-    modifier: Modifier = Modifier,
-    color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
-) = SearchHighlightTextBackend(text = text, query = query, modifier = modifier, color = color)
+fun SearchHighlightText(text: String, query: String, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface) = SearchHighlightTextBackend(text = text, query = query, modifier = modifier, color = color)
 
 /** Tabs and their pages swipe together: the tab row follows the pager. */
 @Composable
@@ -70,22 +65,11 @@ fun SwipeTabs(labels: List<String>, modifier: Modifier = Modifier) = SwipeTabsBa
 
 /** A blocking progress dialog with an optional cancel - for work the user must wait on. */
 @Composable
-fun ProgressDialog(
-    visible: Boolean,
-    message: String,
-    progress: Float? = null,
-    onCancel: (() -> Unit)? = null,
-) = ProgressDialogBackend(visible = visible, message = message, progress = progress, onCancel = onCancel)
+fun ProgressDialog(visible: Boolean, message: String, progress: Float? = null, onCancel: (() -> Unit)? = null) = ProgressDialogBackend(visible = visible, message = message, progress = progress, onCancel = onCancel)
 
 /** An "update available" card: version, notes and an install action. */
 @Composable
-fun UpdateCard(
-    version: String,
-    notes: String,
-    onInstall: () -> Unit,
-    modifier: Modifier = Modifier,
-    onDismiss: (() -> Unit)? = null,
-) = UpdateCardBackend(version = version, notes = notes, onInstall = onInstall, modifier = modifier, onDismiss = onDismiss)
+fun UpdateCard(version: String, notes: String, onInstall: () -> Unit, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) = UpdateCardBackend(version = version, notes = notes, onInstall = onInstall, modifier = modifier, onDismiss = onDismiss)
 
 // Backends: the bodies behind the one-line presets above.
 

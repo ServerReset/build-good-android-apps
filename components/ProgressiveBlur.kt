@@ -38,14 +38,7 @@ enum class BlurEdge { TOP, BOTTOM }
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-fun ProgressiveBlur(
-    hazeState: HazeState,
-    edge: BlurEdge,
-    modifier: Modifier = Modifier,
-    shape: Shape = RectangleShape,
-    blur: Dp = Space.Small,
-    fuzzSides: Boolean = false,
-) = ProgressiveBlurBackend(hazeState = hazeState, edge = edge, modifier = modifier, shape = shape, blur = blur, fuzzSides = fuzzSides)
+fun ProgressiveBlur(hazeState: HazeState, edge: BlurEdge, modifier: Modifier = Modifier, shape: Shape = RectangleShape, blur: Dp = Space.Small, fuzzSides: Boolean = false) = ProgressiveBlurBackend(hazeState = hazeState, edge = edge, modifier = modifier, shape = shape, blur = blur, fuzzSides = fuzzSides)
 
 // Backends: the bodies behind the one-line presets above.
 

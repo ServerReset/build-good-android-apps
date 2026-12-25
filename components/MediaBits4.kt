@@ -44,20 +44,11 @@ fun clampZoom(zoom: Float, min: Float = 1f, max: Float = 4f): Float = zoom.coerc
 
 /** A 2-column call grid: initials tile per participant, a mute badge and the name. */
 @Composable
-fun VideoCallGrid(
-    participants: List<String>,
-    modifier: Modifier = Modifier,
-    muted: Set<String> = emptySet(),
-) = VideoCallGridBackend(participants = participants, modifier = modifier, muted = muted)
+fun VideoCallGrid(participants: List<String>, modifier: Modifier = Modifier, muted: Set<String> = emptySet()) = VideoCallGridBackend(participants = participants, modifier = modifier, muted = muted)
 
 /** Now playing plus the upcoming tracks: the queue every music app shows. */
 @Composable
-fun MusicQueue(
-    nowPlaying: String,
-    artist: String,
-    upcoming: List<String>,
-    modifier: Modifier = Modifier,
-) = MusicQueueBackend(nowPlaying = nowPlaying, artist = artist, upcoming = upcoming, modifier = modifier)
+fun MusicQueue(nowPlaying: String, artist: String, upcoming: List<String>, modifier: Modifier = Modifier) = MusicQueueBackend(nowPlaying = nowPlaying, artist = artist, upcoming = upcoming, modifier = modifier)
 
 /**
  * A pinch-to-zoom / pan surface (a stand-in image here): the zoom is clamped by

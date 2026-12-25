@@ -32,12 +32,7 @@ fun TypingIndicator(modifier: Modifier = Modifier) = TypingIndicatorBackend(modi
 
 /** A button that swaps its label for a spinner while [loading] - no double submits. */
 @Composable
-fun LoadingButton(
-    label: String,
-    loading: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = LoadingButtonBackend(label = label, loading = loading, onClick = onClick, modifier = modifier)
+fun LoadingButton(label: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) = LoadingButtonBackend(label = label, loading = loading, onClick = onClick, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

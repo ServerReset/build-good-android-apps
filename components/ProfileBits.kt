@@ -32,12 +32,7 @@ import com.lordreset.fnb58.core.R
  * its bottom edge, the name and subtitle, and trailing actions.
  */
 @Composable
-fun ProfileCoverHeader(
-    name: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    actions: @Composable (() -> Unit)? = null,
-) = ProfileCoverHeaderBackend(name = name, subtitle = subtitle, modifier = modifier, actions = actions)
+fun ProfileCoverHeader(name: String, subtitle: String, modifier: Modifier = Modifier, actions: @Composable (() -> Unit)? = null) = ProfileCoverHeaderBackend(name = name, subtitle = subtitle, modifier = modifier, actions = actions)
 
 /** A named colour scheme a [ThemeSwitcher] can pick. */
 data class ThemeSwatch(val name: String, val primary: Color, val secondary: Color, val tertiary: Color)
@@ -47,12 +42,7 @@ data class ThemeSwatch(val name: String, val primary: Color, val secondary: Colo
  * outlined. The caller applies the theme.
  */
 @Composable
-fun ThemeSwitcher(
-    swatches: List<ThemeSwatch>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = ThemeSwitcherBackend(swatches = swatches, selected = selected, onSelect = onSelect, modifier = modifier)
+fun ThemeSwitcher(swatches: List<ThemeSwatch>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = ThemeSwitcherBackend(swatches = swatches, selected = selected, onSelect = onSelect, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

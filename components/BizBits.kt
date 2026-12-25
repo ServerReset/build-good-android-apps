@@ -68,41 +68,23 @@ fun countThread(node: CommentNode): Int = 1 + node.replies.sumOf { countThread(i
 
 /** Invoice card. */
 @Composable
-fun InvoiceCard(
-    subtotalCents: Int,
-    taxRatePercent: Float,
-    discountCents: Int = 0,
-    modifier: Modifier = Modifier,
-) = InvoiceCardBackend(subtotalCents = subtotalCents, taxRatePercent = taxRatePercent, discountCents = discountCents, modifier = modifier)
+fun InvoiceCard(subtotalCents: Int, taxRatePercent: Float, discountCents: Int = 0, modifier: Modifier = Modifier) = InvoiceCardBackend(subtotalCents = subtotalCents, taxRatePercent = taxRatePercent, discountCents = discountCents, modifier = modifier)
 
 /** Bandwidth meter. */
 @Composable
-fun BandwidthMeter(
-    usedMbps: Float,
-    limitMbps: Float,
-    modifier: Modifier = Modifier,
-) = BandwidthMeterBackend(usedMbps = usedMbps, limitMbps = limitMbps, modifier = modifier)
+fun BandwidthMeter(usedMbps: Float, limitMbps: Float, modifier: Modifier = Modifier) = BandwidthMeterBackend(usedMbps = usedMbps, limitMbps = limitMbps, modifier = modifier)
 
 /** Price badge. */
 @Composable
-fun PriceBadge(
-    priceCents: Int,
-    compareAtCents: Int,
-    modifier: Modifier = Modifier,
-) = PriceBadgeBackend(priceCents = priceCents, compareAtCents = compareAtCents, modifier = modifier)
+fun PriceBadge(priceCents: Int, compareAtCents: Int, modifier: Modifier = Modifier) = PriceBadgeBackend(priceCents = priceCents, compareAtCents = compareAtCents, modifier = modifier)
 
 /** Simple wizard. */
 @Composable
-fun MiniWizard(
-    modifier: Modifier = Modifier,
-) = MiniWizardBackend(modifier = modifier)
+fun MiniWizard(modifier: Modifier = Modifier) = MiniWizardBackend(modifier = modifier)
 
 /** Collapsible comment thread. */
 @Composable
-fun CommentThread(
-    node: CommentNode,
-    modifier: Modifier = Modifier,
-) = CommentThreadBackend(node = node, modifier = modifier)
+fun CommentThread(node: CommentNode, modifier: Modifier = Modifier) = CommentThreadBackend(node = node, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

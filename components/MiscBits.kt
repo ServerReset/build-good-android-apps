@@ -90,46 +90,23 @@ fun buildTrackSteps(labels: List<String>, times: List<String?>, lastDoneIndex: I
 
 /** Segmented gauge. */
 @Composable
-fun SegmentedGauge(
-    label: String,
-    value: Float,
-    minValue: Float = 0f,
-    maxValue: Float = 100f,
-    segments: Int = 10,
-    modifier: Modifier = Modifier,
-) = SegmentedGaugeBackend(label = label, value = value, minValue = minValue, maxValue = maxValue, segments = segments, modifier = modifier)
+fun SegmentedGauge(label: String, value: Float, minValue: Float = 0f, maxValue: Float = 100f, segments: Int = 10, modifier: Modifier = Modifier) = SegmentedGaugeBackend(label = label, value = value, minValue = minValue, maxValue = maxValue, segments = segments, modifier = modifier)
 
 /** Promo banner carousel. */
 @Composable
-fun PromoCarousel(
-    banners: List<Pair<String, String>>,
-    modifier: Modifier = Modifier,
-) = PromoCarouselBackend(banners = banners, modifier = modifier)
+fun PromoCarousel(banners: List<Pair<String, String>>, modifier: Modifier = Modifier) = PromoCarouselBackend(banners = banners, modifier = modifier)
 
 /** Masked PIN/SSN inputs. */
 @Composable
-fun MaskedInputs(
-    pin: String,
-    onPinChange: (String) -> Unit,
-    ssn: String,
-    onSsnChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = MaskedInputsBackend(pin = pin, onPinChange = onPinChange, ssn = ssn, onSsnChange = onSsnChange, modifier = modifier)
+fun MaskedInputs(pin: String, onPinChange: (String) -> Unit, ssn: String, onSsnChange: (String) -> Unit, modifier: Modifier = Modifier) = MaskedInputsBackend(pin = pin, onPinChange = onPinChange, ssn = ssn, onSsnChange = onSsnChange, modifier = modifier)
 
 /** Order tracking timeline with timestamps. */
 @Composable
-fun OrderTracking(
-    steps: List<TrackStep>,
-    modifier: Modifier = Modifier,
-) = OrderTrackingBackend(steps = steps, modifier = modifier)
+fun OrderTracking(steps: List<TrackStep>, modifier: Modifier = Modifier) = OrderTrackingBackend(steps = steps, modifier = modifier)
 
 /** Expandable settings matrix. */
 @Composable
-fun SettingsMatrix(
-    rows: List<Triple<String, String, Boolean>>,
-    onToggle: (Int, Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) = SettingsMatrixBackend(rows = rows, onToggle = onToggle, modifier = modifier)
+fun SettingsMatrix(rows: List<Triple<String, String, Boolean>>, onToggle: (Int, Boolean) -> Unit, modifier: Modifier = Modifier) = SettingsMatrixBackend(rows = rows, onToggle = onToggle, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

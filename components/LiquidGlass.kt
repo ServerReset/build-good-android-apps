@@ -346,17 +346,7 @@ private fun Modifier.tiltRimSheen(shape: Shape, dark: Boolean): Modifier {
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-fun LiquidGlassSurface(
-    shape: Shape,
-    modifier: Modifier = Modifier,
-    hazeState: HazeState? = null,
-    liquid: Boolean = true,
-    tint: Color = glassVeilTint(),
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    onClick: (() -> Unit)? = null,
-    contentDescription: String? = null,
-    content: @Composable BoxScope.() -> Unit,
-) = LiquidGlassSurfaceBackend(shape = shape, modifier = modifier, hazeState = hazeState, liquid = liquid, tint = tint, contentColor = contentColor, onClick = onClick, contentDescription = contentDescription, content = content)
+fun LiquidGlassSurface(shape: Shape, modifier: Modifier = Modifier, hazeState: HazeState? = null, liquid: Boolean = true, tint: Color = glassVeilTint(), contentColor: Color = MaterialTheme.colorScheme.onSurface, onClick: (() -> Unit)? = null, contentDescription: String? = null, content: @Composable BoxScope.() -> Unit) = LiquidGlassSurfaceBackend(shape = shape, modifier = modifier, hazeState = hazeState, liquid = liquid, tint = tint, contentColor = contentColor, onClick = onClick, contentDescription = contentDescription, content = content)
 
 /**
  * The app backdrop (BLOO `AppBackdrop` pattern): a full-window surface
@@ -416,13 +406,7 @@ class AnimatedCornerShape(private val corner: androidx.compose.runtime.State<and
  * cards, never for alert/code surfaces that need full opacity.
  */
 @Composable
-fun GlassCardShell(
-    shape: Shape,
-    containerColor: Color,
-    modifier: Modifier = Modifier,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    content: @Composable () -> Unit,
-) = GlassCardShellBackend(shape = shape, containerColor = containerColor, modifier = modifier, contentColor = contentColor, content = content)
+fun GlassCardShell(shape: Shape, containerColor: Color, modifier: Modifier = Modifier, contentColor: Color = MaterialTheme.colorScheme.onSurface, content: @Composable () -> Unit) = GlassCardShellBackend(shape = shape, containerColor = containerColor, modifier = modifier, contentColor = contentColor, content = content)
 
 // Backends: the bodies behind the one-line presets above.
 

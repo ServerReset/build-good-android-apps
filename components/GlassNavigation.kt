@@ -103,15 +103,7 @@ fun rememberGlassScrollState() : GlassScrollState = rememberGlassScrollStateBack
  * detached orb (search, compose) that stays put beside it.
  */
 @Composable
-fun GlassTabBar(
-    destinations: List<GlassDestination>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    minimized: Boolean = false,
-    onRestore: () -> Unit = {},
-    accessory: GlassAction? = null,
-) = GlassTabBarBackend(destinations = destinations, selected = selected, onSelect = onSelect, modifier = modifier, minimized = minimized, onRestore = onRestore, accessory = accessory)
+fun GlassTabBar(destinations: List<GlassDestination>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, minimized: Boolean = false, onRestore: () -> Unit = {}, accessory: GlassAction? = null) = GlassTabBarBackend(destinations = destinations, selected = selected, onSelect = onSelect, modifier = modifier, minimized = minimized, onRestore = onRestore, accessory = accessory)
 
 @Composable
 private fun TabFace(d: GlassDestination, active: Boolean) = TabFaceBackend(d = d, active = active)
@@ -162,25 +154,11 @@ fun GlassTopBar(
 
 /** The same destinations as a side rail for medium and wider windows; labels appear when [expanded]. */
 @Composable
-fun GlassSideRail(
-    destinations: List<GlassDestination>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    expanded: Boolean = false,
-    header: (@Composable () -> Unit)? = null,
-) = GlassSideRailBackend(destinations = destinations, selected = selected, onSelect = onSelect, modifier = modifier, expanded = expanded, header = header)
+fun GlassSideRail(destinations: List<GlassDestination>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, expanded: Boolean = false, header: (@Composable () -> Unit)? = null) = GlassSideRailBackend(destinations = destinations, selected = selected, onSelect = onSelect, modifier = modifier, expanded = expanded, header = header)
 
 /** Search on glass: grows its clear button with the text, submits from the keyboard. */
 @Composable
-fun GlassSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String = "Search",
-    onSearch: (String) -> Unit = {},
-    trailing: GlassAction? = null,
-) = GlassSearchFieldBackend(query = query, onQueryChange = onQueryChange, modifier = modifier, placeholder = placeholder, onSearch = onSearch, trailing = trailing)
+fun GlassSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier, placeholder: String = "Search", onSearch: (String) -> Unit = {}, trailing: GlassAction? = null) = GlassSearchFieldBackend(query = query, onQueryChange = onQueryChange, modifier = modifier, placeholder = placeholder, onSearch = onSearch, trailing = trailing)
 
 /** Page dots where the current page is a stretched drop that flows to the next one. */
 @Composable

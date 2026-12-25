@@ -22,12 +22,7 @@ import com.lordreset.fnb58.ui.theme.StudioShape
  * tail corner (the one square corner points at the sender, BLOO-style).
  */
 @Composable
-fun MessageBubble(
-    text: String,
-    mine: Boolean,
-    modifier: Modifier = Modifier,
-    time: String? = null,
-) = MessageBubbleBackend(text = text, mine = mine, modifier = modifier, time = time)
+fun MessageBubble(text: String, mine: Boolean, modifier: Modifier = Modifier, time: String? = null) = MessageBubbleBackend(text = text, mine = mine, modifier = modifier, time = time)
 
 // Backends: the bodies behind the one-line presets above.
 

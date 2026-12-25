@@ -31,21 +31,11 @@ import com.lordreset.fnb58.core.R
  * companion to the horizontal [StepIndicator].
  */
 @Composable
-fun VerticalStepper(
-    steps: List<String>,
-    current: Int,
-    modifier: Modifier = Modifier,
-    details: List<String?> = emptyList(),
-) = VerticalStepperBackend(steps = steps, current = current, modifier = modifier, details = details)
+fun VerticalStepper(steps: List<String>, current: Int, modifier: Modifier = Modifier, details: List<String?> = emptyList()) = VerticalStepperBackend(steps = steps, current = current, modifier = modifier, details = details)
 
 /** A table of contents: numbered entries, the active one marked. */
 @Composable
-fun TableOfContents(
-    entries: List<String>,
-    active: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = TableOfContentsBackend(entries = entries, active = active, onSelect = onSelect, modifier = modifier)
+fun TableOfContents(entries: List<String>, active: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = TableOfContentsBackend(entries = entries, active = active, onSelect = onSelect, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

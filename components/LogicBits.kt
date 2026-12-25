@@ -98,35 +98,19 @@ fun formatCountdown(remainingMs: Long): String {
 
 /** A credit card visual. */
 @Composable
-fun CreditCardDisplay(
-    number: String,
-    name: String,
-    expiry: String,
-    modifier: Modifier = Modifier,
-) = CreditCardDisplayBackend(number = number, name = name, expiry = expiry, modifier = modifier)
+fun CreditCardDisplay(number: String, name: String, expiry: String, modifier: Modifier = Modifier) = CreditCardDisplayBackend(number = number, name = name, expiry = expiry, modifier = modifier)
 
 /** Avatar group with overflow. */
 @Composable
-fun AvatarGroup(
-    names: List<String>,
-    maxVisible: Int = 4,
-    modifier: Modifier = Modifier,
-) = AvatarGroupBackend(names = names, maxVisible = maxVisible, modifier = modifier)
+fun AvatarGroup(names: List<String>, maxVisible: Int = 4, modifier: Modifier = Modifier) = AvatarGroupBackend(names = names, maxVisible = maxVisible, modifier = modifier)
 
 /** Breadcrumb row with collapse. */
 @Composable
-fun BreadcrumbBar(
-    items: List<String>,
-    modifier: Modifier = Modifier,
-) = BreadcrumbBarBackend(items = items, modifier = modifier)
+fun BreadcrumbBar(items: List<String>, modifier: Modifier = Modifier) = BreadcrumbBarBackend(items = items, modifier = modifier)
 
 /** Countdown display. */
 @Composable
-fun CountdownCard(
-    remainingMs: Long,
-    label: String = "Time left",
-    modifier: Modifier = Modifier,
-) = CountdownCardBackend(remainingMs = remainingMs, label = label, modifier = modifier)
+fun CountdownCard(remainingMs: Long, label: String = "Time left", modifier: Modifier = Modifier) = CountdownCardBackend(remainingMs = remainingMs, label = label, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

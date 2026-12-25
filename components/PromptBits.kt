@@ -41,31 +41,15 @@ fun npsBucket(score: Int): NpsBucket = when {
  * it, and goes away ("Got it").
  */
 @Composable
-fun CoachMark(
-    title: String,
-    message: String,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-    onSkip: (() -> Unit)? = null,
-) = CoachMarkBackend(title = title, message = message, onDismiss = onDismiss, modifier = modifier, onSkip = onSkip)
+fun CoachMark(title: String, message: String, onDismiss: () -> Unit, modifier: Modifier = Modifier, onSkip: (() -> Unit)? = null) = CoachMarkBackend(title = title, message = message, onDismiss = onDismiss, modifier = modifier, onSkip = onSkip)
 
 /** The 0-10 recommendation scale with its bands and an optional note field spot. */
 @Composable
-fun NpsScale(
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = NpsScaleBackend(selected = selected, onSelect = onSelect, modifier = modifier)
+fun NpsScale(selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = NpsScaleBackend(selected = selected, onSelect = onSelect, modifier = modifier)
 
 /** A survey question with single-choice answers as radio rows. */
 @Composable
-fun SurveyOptions(
-    question: String,
-    options: List<String>,
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = SurveyOptionsBackend(question = question, options = options, selected = selected, onSelect = onSelect, modifier = modifier)
+fun SurveyOptions(question: String, options: List<String>, selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = SurveyOptionsBackend(question = question, options = options, selected = selected, onSelect = onSelect, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

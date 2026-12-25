@@ -50,37 +50,19 @@ fun countdownText(remainingSec: Int): String = formatElapsed(remainingSec.coerce
  * subtitle fades.
  */
 @Composable
-fun CollapsingHeroHeader(
-    title: String,
-    subtitle: String,
-    collapse: Float,
-    modifier: Modifier = Modifier,
-) = CollapsingHeroHeaderBackend(title = title, subtitle = subtitle, collapse = collapse, modifier = modifier)
+fun CollapsingHeroHeader(title: String, subtitle: String, collapse: Float, modifier: Modifier = Modifier) = CollapsingHeroHeaderBackend(title = title, subtitle = subtitle, collapse = collapse, modifier = modifier)
 
 /** Horizontally scrolling story rings: an accent ring marks something unseen. */
 @Composable
-fun StoryRow(
-    names: List<String>,
-    modifier: Modifier = Modifier,
-    unseen: Set<String> = emptySet(),
-    onOpen: (String) -> Unit = {},
-) = StoryRowBackend(names = names, modifier = modifier, unseen = unseen, onOpen = onOpen)
+fun StoryRow(names: List<String>, modifier: Modifier = Modifier, unseen: Set<String> = emptySet(), onOpen: (String) -> Unit = {}) = StoryRowBackend(names = names, modifier = modifier, unseen = unseen, onOpen = onOpen)
 
 /** A scrollable row of pill tabs - the chip-style navigation some screens prefer. */
 @Composable
-fun PillTabs(
-    labels: List<String>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = PillTabsBackend(labels = labels, selected = selected, onSelect = onSelect, modifier = modifier)
+fun PillTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = PillTabsBackend(labels = labels, selected = selected, onSelect = onSelect, modifier = modifier)
 
 /** A small chip counting down (or up) live, one tick a second. */
 @Composable
-fun CountdownChip(
-    startSec: Int,
-    modifier: Modifier = Modifier,
-) = CountdownChipBackend(startSec = startSec, modifier = modifier)
+fun CountdownChip(startSec: Int, modifier: Modifier = Modifier) = CountdownChipBackend(startSec = startSec, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

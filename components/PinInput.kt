@@ -34,11 +34,7 @@ fun sanitizedPin(raw: String, length: Int): String = raw.filter { it.isDigit() }
  * display stays tidy. [onComplete] fires the moment the last digit lands.
  */
 @Composable
-fun PinInput(
-    modifier: Modifier = Modifier,
-    length: Int = 6,
-    onComplete: (String) -> Unit = {},
-) = PinInputBackend(modifier = modifier, length = length, onComplete = onComplete)
+fun PinInput(modifier: Modifier = Modifier, length: Int = 6, onComplete: (String) -> Unit = {}) = PinInputBackend(modifier = modifier, length = length, onComplete = onComplete)
 
 // Backends: the bodies behind the one-line presets above.
 

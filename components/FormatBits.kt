@@ -96,36 +96,19 @@ fun normalizeSegments(weights: List<Float>): List<Float> {
 
 /** A stopwatch readout card. */
 @Composable
-fun StopwatchCard(
-    elapsedMs: Long,
-    laps: List<Long>,
-    running: Boolean,
-    modifier: Modifier = Modifier,
-) = StopwatchCardBackend(elapsedMs = elapsedMs, laps = laps, running = running, modifier = modifier)
+fun StopwatchCard(elapsedMs: Long, laps: List<Long>, running: Boolean, modifier: Modifier = Modifier) = StopwatchCardBackend(elapsedMs = elapsedMs, laps = laps, running = running, modifier = modifier)
 
 /** A transfer stats row. */
 @Composable
-fun TransferStatsCard(
-    bytes: Long,
-    bitrate: Long,
-    modifier: Modifier = Modifier,
-) = TransferStatsCardBackend(bytes = bytes, bitrate = bitrate, modifier = modifier)
+fun TransferStatsCard(bytes: Long, bitrate: Long, modifier: Modifier = Modifier) = TransferStatsCardBackend(bytes = bytes, bitrate = bitrate, modifier = modifier)
 
 /** A row of color swatches with hex labels. */
 @Composable
-fun SwatchRow(
-    colors: List<Color>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = SwatchRowBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
+fun SwatchRow(colors: List<Color>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = SwatchRowBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
 
 /** A multi-segment progress bar. */
 @Composable
-fun SegmentedProgress(
-    segments: List<Pair<Float, Color>>,
-    modifier: Modifier = Modifier,
-) = SegmentedProgressBackend(segments = segments, modifier = modifier)
+fun SegmentedProgress(segments: List<Pair<Float, Color>>, modifier: Modifier = Modifier) = SegmentedProgressBackend(segments = segments, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

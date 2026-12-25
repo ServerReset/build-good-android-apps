@@ -62,13 +62,7 @@ private val Hours = listOf(LakeHour.DUSK, LakeHour.NIGHT, LakeHour.DAWN, LakeHou
 enum class GlassDemo { HOME, LISTEN, CHAT, SHOP, PARTS }
 
 @Composable
-fun GlassGalleryScreen(
-    modifier: Modifier = Modifier,
-    start: GlassDemo = GlassDemo.HOME,
-    glass: Boolean = true,
-    onGlassChange: (Boolean) -> Unit = {},
-    onOpenClassic: (() -> Unit)? = null,
-) = GlassGalleryScreenBackend(modifier = modifier, start = start, glass = glass, onGlassChange = onGlassChange, onOpenClassic = onOpenClassic)
+fun GlassGalleryScreen(modifier: Modifier = Modifier, start: GlassDemo = GlassDemo.HOME, glass: Boolean = true, onGlassChange: (Boolean) -> Unit = {}, onOpenClassic: (() -> Unit)? = null) = GlassGalleryScreenBackend(modifier = modifier, start = start, glass = glass, onGlassChange = onGlassChange, onOpenClassic = onOpenClassic)
 
 @Stable
 internal class DemoState {

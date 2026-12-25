@@ -21,12 +21,7 @@ fun ratingFraction(rating: Int, stars: Int): Float =
  * use the primary colour and the rest a muted outline tone.
  */
 @Composable
-fun RatingStars(
-    rating: Int,
-    onRatingChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    stars: Int = 5,
-) = RatingStarsBackend(rating = rating, onRatingChange = onRatingChange, modifier = modifier, stars = stars)
+fun RatingStars(rating: Int, onRatingChange: (Int) -> Unit, modifier: Modifier = Modifier, stars: Int = 5) = RatingStarsBackend(rating = rating, onRatingChange = onRatingChange, modifier = modifier, stars = stars)
 
 // Backends: the bodies behind the one-line presets above.
 

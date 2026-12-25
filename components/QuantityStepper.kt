@@ -21,14 +21,7 @@ fun clampQuantity(value: Int, min: Int, max: Int): Int = value.coerceIn(min, max
  * (disabled at the ends).
  */
 @Composable
-fun QuantityStepper(
-    value: Int,
-    onValueChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    min: Int = 0,
-    max: Int = 99,
-    step: Int = 1,
-) = QuantityStepperBackend(value = value, onValueChange = onValueChange, modifier = modifier, min = min, max = max, step = step)
+fun QuantityStepper(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = Modifier, min: Int = 0, max: Int = 99, step: Int = 1) = QuantityStepperBackend(value = value, onValueChange = onValueChange, modifier = modifier, min = min, max = max, step = step)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -175,12 +175,7 @@ fun dockScale(slots: Float, peak: Float = 1.6f): Float {
 
 /** A pill of reactions. Slide along it and they rise under the finger; let go to choose. Tapping works too. */
 @Composable
-fun ReactionBar(
-    selected: Int?,
-    onSelect: (Int?) -> Unit,
-    modifier: Modifier = Modifier,
-    reactions: List<EmojiChoice> = DefaultReactions,
-) = ReactionBarBackend(selected = selected, onSelect = onSelect, modifier = modifier, reactions = reactions)
+fun ReactionBar(selected: Int?, onSelect: (Int?) -> Unit, modifier: Modifier = Modifier, reactions: List<EmojiChoice> = DefaultReactions) = ReactionBarBackend(selected = selected, onSelect = onSelect, modifier = modifier, reactions = reactions)
 
 /** A score in shapes. Tap one or slide across; each chosen shape blooms a beat after the one before. */
 @Composable
@@ -209,13 +204,7 @@ fun wheelIndex(degrees: Float, count: Int): Int {
  * worth anything); the wheel only acts it out. Reduced motion goes straight there.
  */
 @Composable
-fun SpinWheel(
-    prizes: List<String>,
-    onResult: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    draw: () -> Int = { prizes.indices.random() },
-) = SpinWheelBackend(prizes = prizes, onResult = onResult, modifier = modifier, enabled = enabled, draw = draw)
+fun SpinWheel(prizes: List<String>, onResult: (Int) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, draw: () -> Int = { prizes.indices.random() }) = SpinWheelBackend(prizes = prizes, onResult = onResult, modifier = modifier, enabled = enabled, draw = draw)
 
 /** Which cells of a foil have been rubbed. Pure state, tested. */
 class ScratchGrid(private val columns: Int = 14, private val rows: Int = 8) {
@@ -234,13 +223,7 @@ class ScratchGrid(private val columns: Int = 14, private val rows: Int = 8) {
 
 /** Foil over a secret. Rub it off with a finger; half gone is enough and the rest melts. TalkBack and keyboards get "Reveal". */
 @Composable
-fun ScratchCard(
-    revealed: Boolean,
-    onReveal: () -> Unit,
-    modifier: Modifier = Modifier,
-    hint: String = "Scratch here",
-    prize: @Composable BoxScope.() -> Unit,
-) = ScratchCardBackend(revealed = revealed, onReveal = onReveal, modifier = modifier, hint = hint, prize = prize)
+fun ScratchCard(revealed: Boolean, onReveal: () -> Unit, modifier: Modifier = Modifier, hint: String = "Scratch here", prize: @Composable BoxScope.() -> Unit) = ScratchCardBackend(revealed = revealed, onReveal = onReveal, modifier = modifier, hint = hint, prize = prize)
 
 /** Where you are and how far to the next level. The level sits in a turning cookie; the bar is a wave. */
 @Composable

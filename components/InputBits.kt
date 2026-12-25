@@ -37,11 +37,7 @@ fun backspace(current: String): String = current.dropLast(1)
  * zero row balanced so the pad stays symmetric at any width.
  */
 @Composable
-fun NumberPad(
-    onDigit: (Char) -> Unit,
-    onBackspace: () -> Unit,
-    modifier: Modifier = Modifier,
-) = NumberPadBackend(onDigit = onDigit, onBackspace = onBackspace, modifier = modifier)
+fun NumberPad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, modifier: Modifier = Modifier) = NumberPadBackend(onDigit = onDigit, onBackspace = onBackspace, modifier = modifier)
 
 /**
  * A grid of colour swatches; the selected one carries a ring. Used for theme
@@ -49,12 +45,7 @@ fun NumberPad(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ColorSwatchPicker(
-    colors: List<Color>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = ColorSwatchPickerBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
+fun ColorSwatchPicker(colors: List<Color>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = ColorSwatchPickerBackend(colors = colors, selected = selected, onSelect = onSelect, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

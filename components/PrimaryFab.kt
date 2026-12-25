@@ -120,12 +120,7 @@ private fun VibrantFab(primary: PrimaryAction) = VibrantFabBackend(primary = pri
  * [VibrantFab]: surface, recording pulse over it, icon+label on top.
  */
 @Composable
-fun ExtendedFab(
-    primary: PrimaryAction,
-    glass: Boolean,
-    hazeState: HazeState?,
-    modifier: Modifier = Modifier,
-) = ExtendedFabBackend(primary = primary, glass = glass, hazeState = hazeState, modifier = modifier)
+fun ExtendedFab(primary: PrimaryAction, glass: Boolean, hazeState: HazeState?, modifier: Modifier = Modifier) = ExtendedFabBackend(primary = primary, glass = glass, hazeState = hazeState, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -15,17 +15,11 @@ import androidx.compose.ui.unit.dp
 
 /** A single-line horizontally scrollable text (marquee-like). */
 @Composable
-fun MarqueeText(
-    text: String,
-    modifier: Modifier = Modifier,
-) = MarqueeTextBackend(text = text, modifier = modifier)
+fun MarqueeText(text: String, modifier: Modifier = Modifier) = MarqueeTextBackend(text = text, modifier = modifier)
 
 /** A horizontal divider with a centered label. */
 @Composable
-fun DividerWithLabel(
-    label: String,
-    modifier: Modifier = Modifier,
-) = DividerWithLabelBackend(label = label, modifier = modifier)
+fun DividerWithLabel(label: String, modifier: Modifier = Modifier) = DividerWithLabelBackend(label = label, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

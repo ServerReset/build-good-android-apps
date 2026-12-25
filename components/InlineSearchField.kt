@@ -34,16 +34,7 @@ import androidx.compose.ui.unit.dp
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InlineSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onSearch: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    focusRequester: FocusRequester? = null,
-    onFocusChanged: (Boolean) -> Unit = {},
-    trailingIcon: (@Composable () -> Unit)? = null,
-) = InlineSearchFieldBackend(query = query, onQueryChange = onQueryChange, onSearch = onSearch, placeholder = placeholder, modifier = modifier, focusRequester = focusRequester, onFocusChanged = onFocusChanged, trailingIcon = trailingIcon)
+fun InlineSearchField(query: String, onQueryChange: (String) -> Unit, onSearch: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, onFocusChanged: (Boolean) -> Unit = {}, trailingIcon: (@Composable () -> Unit)? = null) = InlineSearchFieldBackend(query = query, onQueryChange = onQueryChange, onSearch = onSearch, placeholder = placeholder, modifier = modifier, focusRequester = focusRequester, onFocusChanged = onFocusChanged, trailingIcon = trailingIcon)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -100,17 +100,7 @@ fun playTime(ms: Long): String {
 
 /** The full player: art, a scrubber that swells under the finger, and transport in descending weight. */
 @Composable
-fun GlassNowPlaying(
-    track: NowPlaying,
-    positionMs: Long,
-    playing: Boolean,
-    onPlayPause: () -> Unit,
-    onSeek: (Long) -> Unit,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    modifier: Modifier = Modifier,
-    art: @Composable BoxScope.() -> Unit = { CoverArt(track.title) },
-) = GlassNowPlayingBackend(track = track, positionMs = positionMs, playing = playing, onPlayPause = onPlayPause, onSeek = onSeek, onPrevious = onPrevious, onNext = onNext, modifier = modifier, art = art)
+fun GlassNowPlaying(track: NowPlaying, positionMs: Long, playing: Boolean, onPlayPause: () -> Unit, onSeek: (Long) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier, art: @Composable BoxScope.() -> Unit = { CoverArt(track.title) }) = GlassNowPlayingBackend(track = track, positionMs = positionMs, playing = playing, onPlayPause = onPlayPause, onSeek = onSeek, onPrevious = onPrevious, onNext = onNext, modifier = modifier, art = art)
 
 /** Play is a circle, pause a rounded square: the shape itself says which. */
 @Composable
@@ -118,25 +108,11 @@ fun PlayPauseButton(playing: Boolean, onClick: () -> Unit, modifier: Modifier = 
 
 /** The one-line player that sits on top of a tab bar. The hairline along the foot is the position. */
 @Composable
-fun GlassMiniPlayer(
-    track: NowPlaying,
-    fraction: Float,
-    playing: Boolean,
-    onPlayPause: () -> Unit,
-    onNext: () -> Unit,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) = GlassMiniPlayerBackend(track = track, fraction = fraction, playing = playing, onPlayPause = onPlayPause, onNext = onNext, onOpen = onOpen, modifier = modifier)
+fun GlassMiniPlayer(track: NowPlaying, fraction: Float, playing: Boolean, onPlayPause: () -> Unit, onNext: () -> Unit, onOpen: () -> Unit, modifier: Modifier = Modifier) = GlassMiniPlayerBackend(track = track, fraction = fraction, playing = playing, onPlayPause = onPlayPause, onNext = onNext, onOpen = onOpen, modifier = modifier)
 
 /** In-call controls: toggles that read as toggles, and End as the only red thing on screen. */
 @Composable
-fun GlassCallBar(
-    muted: Boolean, onMuted: (Boolean) -> Unit,
-    video: Boolean, onVideo: (Boolean) -> Unit,
-    speaker: Boolean, onSpeaker: (Boolean) -> Unit,
-    onEnd: () -> Unit,
-    modifier: Modifier = Modifier,
-) = GlassCallBarBackend(muted = muted, onMuted = onMuted, video = video, onVideo = onVideo, speaker = speaker, onSpeaker = onSpeaker, onEnd = onEnd, modifier = modifier)
+fun GlassCallBar(muted: Boolean, onMuted: (Boolean) -> Unit, video: Boolean, onVideo: (Boolean) -> Unit, speaker: Boolean, onSpeaker: (Boolean) -> Unit, onEnd: () -> Unit, modifier: Modifier = Modifier) = GlassCallBarBackend(muted = muted, onMuted = onMuted, video = video, onVideo = onVideo, speaker = speaker, onSpeaker = onSpeaker, onEnd = onEnd, modifier = modifier)
 
 @Composable
 private fun CallToggle(@DrawableRes icon: Int, label: String, on: Boolean, onChange: (Boolean) -> Unit) {
@@ -157,16 +133,7 @@ private fun CallToggle(@DrawableRes icon: Int, label: String, on: Boolean, onCha
 
 /** Glass over a photo: caption and actions on one lens that keeps the picture visible. */
 @Composable
-fun GlassMediaCard(
-    title: String,
-    caption: String,
-    modifier: Modifier = Modifier,
-    liked: Boolean = false,
-    onLikedChange: ((Boolean) -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
-    aspect: Float = 1.5f,
-    image: @Composable BoxScope.() -> Unit = { CoverArt(title) },
-) = GlassMediaCardBackend(title = title, caption = caption, modifier = modifier, liked = liked, onLikedChange = onLikedChange, onClick = onClick, aspect = aspect, image = image)
+fun GlassMediaCard(title: String, caption: String, modifier: Modifier = Modifier, liked: Boolean = false, onLikedChange: ((Boolean) -> Unit)? = null, onClick: (() -> Unit)? = null, aspect: Float = 1.5f, image: @Composable BoxScope.() -> Unit = { CoverArt(title) }) = GlassMediaCardBackend(title = title, caption = caption, modifier = modifier, liked = liked, onLikedChange = onLikedChange, onClick = onClick, aspect = aspect, image = image)
 
 /** A heart that pops, and throws a handful of shapes when liked. */
 @Composable

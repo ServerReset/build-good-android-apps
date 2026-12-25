@@ -54,22 +54,7 @@ import kotlin.math.roundToInt
  * growth + morph press feedback.
  */
 @Composable
-fun MorphButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    active: Boolean = false,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    activeContainerColor: Color = containerColor,
-    disabledContainerColor: Color? = null,
-    border: BorderStroke? = null,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    pillCornerPercent: Float = 50f,
-    morphedCornerPercent: Float = 28f,
-    contentPadding: PaddingValues = PaddingValues(horizontal = Space.Loose, vertical = Space.Compact),
-    interactionSource: MutableInteractionSource? = null,
-    content: @Composable RowScope.() -> Unit,
-) = MorphButtonBackend(onClick = onClick, modifier = modifier, enabled = enabled, active = active, containerColor = containerColor, activeContainerColor = activeContainerColor, disabledContainerColor = disabledContainerColor, border = border, contentColor = contentColor, pillCornerPercent = pillCornerPercent, morphedCornerPercent = morphedCornerPercent, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
+fun MorphButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, active: Boolean = false, containerColor: Color = MaterialTheme.colorScheme.primary, activeContainerColor: Color = containerColor, disabledContainerColor: Color? = null, border: BorderStroke? = null, contentColor: Color = MaterialTheme.colorScheme.onPrimary, pillCornerPercent: Float = 50f, morphedCornerPercent: Float = 28f, contentPadding: PaddingValues = PaddingValues(horizontal = Space.Loose, vertical = Space.Compact), interactionSource: MutableInteractionSource? = null, content: @Composable RowScope.() -> Unit) = MorphButtonBackend(onClick = onClick, modifier = modifier, enabled = enabled, active = active, containerColor = containerColor, activeContainerColor = activeContainerColor, disabledContainerColor = disabledContainerColor, border = border, contentColor = contentColor, pillCornerPercent = pillCornerPercent, morphedCornerPercent = morphedCornerPercent, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
 
 /**
  * BLOO MorphIconButton: an icon-only [MorphButton] — press morph feedback
@@ -133,12 +118,7 @@ fun rememberConfirmArm(resetMillis: Long = 4000L) : ConfirmArm = rememberConfirm
  * for the spoken label; the arm resets itself after a moment.
  */
 @Composable
-fun ArmedDeleteButton(
-    name: String,
-    onConfirm: () -> Unit,
-    modifier: Modifier = Modifier,
-    glyphSize: androidx.compose.ui.unit.Dp = Space.Wide,
-) = ArmedDeleteButtonBackend(name = name, onConfirm = onConfirm, modifier = modifier, glyphSize = glyphSize)
+fun ArmedDeleteButton(name: String, onConfirm: () -> Unit, modifier: Modifier = Modifier, glyphSize: androidx.compose.ui.unit.Dp = Space.Wide) = ArmedDeleteButtonBackend(name = name, onConfirm = onConfirm, modifier = modifier, glyphSize = glyphSize)
 
 @Composable
 private fun BoxScope.MorphChrome(

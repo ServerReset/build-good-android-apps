@@ -30,14 +30,7 @@ import com.lordreset.fnb58.core.R
  * width, and the whole row is bounded to the card.
  */
 @Composable
-fun MediaPlayerBar(
-    title: String,
-    artist: String,
-    playing: Boolean,
-    onPlayPause: () -> Unit,
-    modifier: Modifier = Modifier,
-    progress: Float = 0.3f,
-) = MediaPlayerBarBackend(title = title, artist = artist, playing = playing, onPlayPause = onPlayPause, modifier = modifier, progress = progress)
+fun MediaPlayerBar(title: String, artist: String, playing: Boolean, onPlayPause: () -> Unit, modifier: Modifier = Modifier, progress: Float = 0.3f) = MediaPlayerBarBackend(title = title, artist = artist, playing = playing, onPlayPause = onPlayPause, modifier = modifier, progress = progress)
 
 // Backends: the bodies behind the one-line presets above.
 

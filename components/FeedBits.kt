@@ -39,36 +39,15 @@ fun pollFractions(votes: List<Int>): List<Float> {
  * the time, and an optional dismiss action.
  */
 @Composable
-fun NotificationRow(
-    title: String,
-    body: String,
-    time: String,
-    modifier: Modifier = Modifier,
-    icon: Int = R.drawable.ic_bolt,
-    unread: Boolean = true,
-    onDismiss: (() -> Unit)? = null,
-) = NotificationRowBackend(title = title, body = body, time = time, modifier = modifier, icon = icon, unread = unread, onDismiss = onDismiss)
+fun NotificationRow(title: String, body: String, time: String, modifier: Modifier = Modifier, icon: Int = R.drawable.ic_bolt, unread: Boolean = true, onDismiss: (() -> Unit)? = null) = NotificationRowBackend(title = title, body = body, time = time, modifier = modifier, icon = icon, unread = unread, onDismiss = onDismiss)
 
 /** A commerce row: thumbnail, title/subtitle, price and a trailing slot. */
 @Composable
-fun ProductRow(
-    title: String,
-    subtitle: String,
-    price: String,
-    modifier: Modifier = Modifier,
-    icon: Int = R.drawable.ic_usb,
-    trailing: @Composable (() -> Unit)? = null,
-) = ProductRowBackend(title = title, subtitle = subtitle, price = price, modifier = modifier, icon = icon, trailing = trailing)
+fun ProductRow(title: String, subtitle: String, price: String, modifier: Modifier = Modifier, icon: Int = R.drawable.ic_usb, trailing: @Composable (() -> Unit)? = null) = ProductRowBackend(title = title, subtitle = subtitle, price = price, modifier = modifier, icon = icon, trailing = trailing)
 
 /** A poll answer: the label with its share as a background fill and the percentage. */
 @Composable
-fun PollOption(
-    label: String,
-    fraction: Float,
-    modifier: Modifier = Modifier,
-    selected: Boolean = false,
-    onClick: (() -> Unit)? = null,
-) = PollOptionBackend(label = label, fraction = fraction, modifier = modifier, selected = selected, onClick = onClick)
+fun PollOption(label: String, fraction: Float, modifier: Modifier = Modifier, selected: Boolean = false, onClick: (() -> Unit)? = null) = PollOptionBackend(label = label, fraction = fraction, modifier = modifier, selected = selected, onClick = onClick)
 
 /** A row of big numbers with small captions - a profile or dashboard header. */
 @Composable

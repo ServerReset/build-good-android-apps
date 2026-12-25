@@ -32,22 +32,14 @@ import com.lordreset.fnb58.core.R
 
 /** A payment-card visual: gradient, holder, masked number and expiry. */
 @Composable
-fun WalletCard(
-    holder: String,
-    last4: String,
-    expiry: String,
-    modifier: Modifier = Modifier,
-) = WalletCardBackend(holder = holder, last4 = last4, expiry = expiry, modifier = modifier)
+fun WalletCard(holder: String, last4: String, expiry: String, modifier: Modifier = Modifier) = WalletCardBackend(holder = holder, last4 = last4, expiry = expiry, modifier = modifier)
 
 /**
  * A full-bleed image pager: one page at a time, a counter pill on top and
  * dots below. Stands in for a photo viewer (tonal pages here).
  */
 @Composable
-fun ImagePager(
-    count: Int,
-    modifier: Modifier = Modifier,
-) = ImagePagerBackend(count = count, modifier = modifier)
+fun ImagePager(count: Int, modifier: Modifier = Modifier) = ImagePagerBackend(count = count, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

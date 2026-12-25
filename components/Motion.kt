@@ -50,15 +50,7 @@ private const val DialogExitMillis = 140
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AnimatedAlertDialog(
-    visible: Boolean,
-    onDismissRequest: () -> Unit,
-    title: @Composable () -> Unit,
-    text: @Composable () -> Unit,
-    confirmButton: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    dismissButton: (@Composable () -> Unit)? = null,
-) = AnimatedAlertDialogBackend(visible = visible, onDismissRequest = onDismissRequest, title = title, text = text, confirmButton = confirmButton, modifier = modifier, dismissButton = dismissButton)
+fun AnimatedAlertDialog(visible: Boolean, onDismissRequest: () -> Unit, title: @Composable () -> Unit, text: @Composable () -> Unit, confirmButton: @Composable () -> Unit, modifier: Modifier = Modifier, dismissButton: (@Composable () -> Unit)? = null) = AnimatedAlertDialogBackend(visible = visible, onDismissRequest = onDismissRequest, title = title, text = text, confirmButton = confirmButton, modifier = modifier, dismissButton = dismissButton)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -57,11 +57,7 @@ fun Waveform(modifier: Modifier = Modifier, bars: Int = 32, active: Boolean = tr
 
 /** ‹ date › navigator for day-stepping a view. */
 @Composable
-fun DateNavigator(
-    isoDate: String,
-    onDateChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = DateNavigatorBackend(isoDate = isoDate, onDateChange = onDateChange, modifier = modifier)
+fun DateNavigator(isoDate: String, onDateChange: (String) -> Unit, modifier: Modifier = Modifier) = DateNavigatorBackend(isoDate = isoDate, onDateChange = onDateChange, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -35,34 +35,18 @@ import com.lordreset.fnb58.core.R
 
 /** A selectable language row: native name, locale label, radio. */
 @Composable
-fun LanguageRow(
-    language: String,
-    nativeName: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-) = LanguageRowBackend(language = language, nativeName = nativeName, selected = selected, onSelect = onSelect, modifier = modifier)
+fun LanguageRow(language: String, nativeName: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) = LanguageRowBackend(language = language, nativeName = nativeName, selected = selected, onSelect = onSelect, modifier = modifier)
 
 /**
  * A value that turns into a text field when tapped: edit in place, with
  * confirm and cancel, and the old value kept until confirmed.
  */
 @Composable
-fun InlineEditRow(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = InlineEditRowBackend(label = label, value = value, onValueChange = onValueChange, modifier = modifier)
+fun InlineEditRow(label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) = InlineEditRowBackend(label = label, value = value, onValueChange = onValueChange, modifier = modifier)
 
 /** A testimonial: big quote with an accent edge, attributed. */
 @Composable
-fun PullQuote(
-    quote: String,
-    author: String,
-    modifier: Modifier = Modifier,
-    accent: Color = MaterialTheme.colorScheme.primary,
-) = PullQuoteBackend(quote = quote, author = author, modifier = modifier, accent = accent)
+fun PullQuote(quote: String, author: String, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) = PullQuoteBackend(quote = quote, author = author, modifier = modifier, accent = accent)
 
 // Backends: the bodies behind the one-line presets above.
 

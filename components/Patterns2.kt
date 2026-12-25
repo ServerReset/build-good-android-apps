@@ -41,11 +41,7 @@ data class BannerItem(val title: String, val body: String, val icon: Int = R.dra
  * the dwell because the timer waits on the settled page.
  */
 @Composable
-fun BannerCarousel(
-    items: List<BannerItem>,
-    modifier: Modifier = Modifier,
-    autoAdvanceMs: Long = 3500,
-) = BannerCarouselBackend(items = items, modifier = modifier, autoAdvanceMs = autoAdvanceMs)
+fun BannerCarousel(items: List<BannerItem>, modifier: Modifier = Modifier, autoAdvanceMs: Long = 3500) = BannerCarouselBackend(items = items, modifier = modifier, autoAdvanceMs = autoAdvanceMs)
 
 /** Adds a query to the front of a history: trimmed, deduped, capped. Pure, tested. */
 fun searchHistoryAdd(history: List<String>, query: String, max: Int = 8): List<String> {
@@ -56,22 +52,11 @@ fun searchHistoryAdd(history: List<String>, query: String, max: Int = 8): List<S
 
 /** Recent searches with a clear-all action. */
 @Composable
-fun SearchHistory(
-    history: List<String>,
-    onPick: (String) -> Unit,
-    onClear: () -> Unit,
-    modifier: Modifier = Modifier,
-) = SearchHistoryBackend(history = history, onPick = onPick, onClear = onClear, modifier = modifier)
+fun SearchHistory(history: List<String>, onPick: (String) -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) = SearchHistoryBackend(history = history, onPick = onPick, onClear = onClear, modifier = modifier)
 
 /** The end of a flow: the big check, a title, a message, and the way onward. */
 @Composable
-fun SuccessScreen(
-    title: String,
-    message: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier,
-) = SuccessScreenBackend(title = title, message = message, actionLabel = actionLabel, onAction = onAction, modifier = modifier)
+fun SuccessScreen(title: String, message: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier) = SuccessScreenBackend(title = title, message = message, actionLabel = actionLabel, onAction = onAction, modifier = modifier)
 
 /**
  * A decorative separator: a soft wave drawn across the width, tinted, that

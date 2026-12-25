@@ -527,13 +527,7 @@ private fun DrawScope.drawLitPill(left: Float, width: Float, color: Color) {
 
 /** On/off. The thumb grows as it crosses. */
 @Composable
-fun GlassSwitch(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) = GlassSwitchBackend(checked = checked, onCheckedChange = onCheckedChange, label = label, modifier = modifier, enabled = enabled)
+fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true) = GlassSwitchBackend(checked = checked, onCheckedChange = onCheckedChange, label = label, modifier = modifier, enabled = enabled)
 
 /** The switch as a picture, for a row that is itself the control. */
 @Composable
@@ -541,13 +535,7 @@ internal fun SwitchFace(checked: Boolean, modifier: Modifier = Modifier, pressed
 
 /** A small count with minus and plus on one pill. Ends disable themselves. */
 @Composable
-fun GlassStepper(
-    value: Int,
-    onValueChange: (Int) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    range: IntRange = 0..99,
-) = GlassStepperBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, range = range)
+fun GlassStepper(value: Int, onValueChange: (Int) -> Unit, label: String, modifier: Modifier = Modifier, range: IntRange = 0..99) = GlassStepperBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, range = range)
 
 /** Shared slider behaviour: tap, drag, arrow keys and TalkBack all move the same value. */
 @Composable

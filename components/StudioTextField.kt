@@ -16,16 +16,7 @@ import androidx.compose.ui.Modifier
  * density, shape and focus/border colors stay identical app-wide.
  */
 @Composable
-fun StudioTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    placeholder: String? = null,
-    singleLine: Boolean = true,
-    enabled: Boolean = true,
-    trailingIcon: (@Composable () -> Unit)? = null,
-) = StudioTextFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, singleLine = singleLine, enabled = enabled, trailingIcon = trailingIcon)
+fun StudioTextField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, placeholder: String? = null, singleLine: Boolean = true, enabled: Boolean = true, trailingIcon: (@Composable () -> Unit)? = null) = StudioTextFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, singleLine = singleLine, enabled = enabled, trailingIcon = trailingIcon)
 
 // Backends: the bodies behind the one-line presets above.
 

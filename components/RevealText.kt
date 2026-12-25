@@ -75,17 +75,7 @@ private fun textRevealAllowed(): Boolean =
     !LocalReduceMotion.current && LocalPowerTier.current == PowerTier.LIQUID
 
 @Composable
-fun RevealText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    textAlign: TextAlign = TextAlign.Start,
-    overflow: TextOverflow = TextOverflow.Clip,
-    softWrap: Boolean = true,
-    maxLines: Int = Int.MAX_VALUE,
-    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
-    style: TextStyle = LocalTextStyle.current,
-) = RevealTextBackend(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, softWrap = softWrap, maxLines = maxLines, onTextLayout = onTextLayout, style = style)
+fun RevealText(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, textAlign: TextAlign = TextAlign.Start, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true, maxLines: Int = Int.MAX_VALUE, onTextLayout: ((TextLayoutResult) -> Unit)? = null, style: TextStyle = LocalTextStyle.current) = RevealTextBackend(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, softWrap = softWrap, maxLines = maxLines, onTextLayout = onTextLayout, style = style)
 
 // Backends: the bodies behind the one-line presets above.
 

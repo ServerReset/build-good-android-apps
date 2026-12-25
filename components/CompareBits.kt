@@ -21,19 +21,10 @@ import androidx.compose.ui.unit.dp
 data class ComparisonRow(val label: String, val values: List<Boolean>)
 
 @Composable
-fun ComparisonTable(
-    plans: List<String>,
-    rows: List<ComparisonRow>,
-    modifier: Modifier = Modifier,
-) = ComparisonTableBackend(plans = plans, rows = rows, modifier = modifier)
+fun ComparisonTable(plans: List<String>, rows: List<ComparisonRow>, modifier: Modifier = Modifier) = ComparisonTableBackend(plans = plans, rows = rows, modifier = modifier)
 
 @Composable
-fun SectionHeaderWithAction(
-    title: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier,
-) = SectionHeaderWithActionBackend(title = title, actionLabel = actionLabel, onAction = onAction, modifier = modifier)
+fun SectionHeaderWithAction(title: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier) = SectionHeaderWithActionBackend(title = title, actionLabel = actionLabel, onAction = onAction, modifier = modifier)
 
 data class Reaction(val emoji: String, val count: Int)
 
@@ -41,12 +32,7 @@ data class Reaction(val emoji: String, val count: Int)
 fun reactionTotal(reactions: List<Reaction>): Int = reactions.sumOf { it.count }
 
 @Composable
-fun ReactionRow(
-    reactions: List<Reaction>,
-    myReaction: String?,
-    onToggle: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = ReactionRowBackend(reactions = reactions, myReaction = myReaction, onToggle = onToggle, modifier = modifier)
+fun ReactionRow(reactions: List<Reaction>, myReaction: String?, onToggle: (String) -> Unit, modifier: Modifier = Modifier) = ReactionRowBackend(reactions = reactions, myReaction = myReaction, onToggle = onToggle, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

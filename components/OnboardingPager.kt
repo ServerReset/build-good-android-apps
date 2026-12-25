@@ -33,11 +33,7 @@ data class OnboardingPage(val title: String, val body: String)
  * flips on the last page.
  */
 @Composable
-fun OnboardingPager(
-    pages: List<OnboardingPage>,
-    modifier: Modifier = Modifier,
-    onDone: () -> Unit = {},
-) = OnboardingPagerBackend(pages = pages, modifier = modifier, onDone = onDone)
+fun OnboardingPager(pages: List<OnboardingPage>, modifier: Modifier = Modifier, onDone: () -> Unit = {}) = OnboardingPagerBackend(pages = pages, modifier = modifier, onDone = onDone)
 
 // Backends: the bodies behind the one-line presets above.
 

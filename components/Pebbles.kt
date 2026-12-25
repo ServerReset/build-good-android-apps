@@ -242,16 +242,7 @@ private fun ColumnScope.PebbleBody(expanded: Boolean, content: @Composable () ->
  * past the limit you set. While [live], it fizzes.
  */
 @Composable
-fun LevelBar(
-    fraction: Float,
-    modifier: Modifier = Modifier,
-    limit: Float? = null,
-    live: Boolean = false,
-    height: Dp = 18.dp,
-    fill: Pair<Color, Color> = Art.LevelGreen,
-    track: Color = LocalContentColor.current.copy(alpha = 0.36f),
-    label: String = "Level",
-) = LevelBarBackend(fraction = fraction, modifier = modifier, limit = limit, live = live, height = height, fill = fill, track = track, label = label)
+fun LevelBar(fraction: Float, modifier: Modifier = Modifier, limit: Float? = null, live: Boolean = false, height: Dp = 18.dp, fill: Pair<Color, Color> = Art.LevelGreen, track: Color = LocalContentColor.current.copy(alpha = 0.36f), label: String = "Level") = LevelBarBackend(fraction = fraction, modifier = modifier, limit = limit, live = live, height = height, fill = fill, track = track, label = label)
 
 /**
  * The one card that is the opposite of the page: dark on light, light on dark,
@@ -352,16 +343,7 @@ fun StepSlider(
 
 /** A big rolling number over its slider. */
 @Composable
-fun BigValue(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    label: String,
-    range: ClosedFloatingPointRange<Float>,
-    steps: Int,
-    modifier: Modifier = Modifier,
-    valueText: String = value.roundToInt().toString(),
-    accent: Color = MaterialTheme.colorScheme.primary,
-) = BigValueBackend(value = value, onValueChange = onValueChange, label = label, range = range, steps = steps, modifier = modifier, valueText = valueText, accent = accent)
+fun BigValue(value: Float, onValueChange: (Float) -> Unit, label: String, range: ClosedFloatingPointRange<Float>, steps: Int, modifier: Modifier = Modifier, valueText: String = value.roundToInt().toString(), accent: Color = MaterialTheme.colorScheme.primary) = BigValueBackend(value = value, onValueChange = onValueChange, label = label, range = range, steps = steps, modifier = modifier, valueText = valueText, accent = accent)
 
 
 /** Text in a tint must still read on the surface it sits on. */

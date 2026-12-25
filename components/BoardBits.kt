@@ -34,14 +34,7 @@ data class BoardCard(val title: String, val tag: String = "", val count: Int = 0
  * stacked. Pair several in a horizontally scrollable Row for a board.
  */
 @Composable
-fun KanbanColumn(
-    title: String,
-    cards: List<BoardCard>,
-    modifier: Modifier = Modifier,
-    accent: Color = MaterialTheme.colorScheme.primary,
-    onCardClick: (BoardCard) -> Unit = {},
-    onAdd: (() -> Unit)? = null,
-) = KanbanColumnBackend(title = title, cards = cards, modifier = modifier, accent = accent, onCardClick = onCardClick, onAdd = onAdd)
+fun KanbanColumn(title: String, cards: List<BoardCard>, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary, onCardClick: (BoardCard) -> Unit = {}, onAdd: (() -> Unit)? = null) = KanbanColumnBackend(title = title, cards = cards, modifier = modifier, accent = accent, onCardClick = onCardClick, onAdd = onAdd)
 
 /** The separator a chat uses between days, or the "new messages" line. */
 @Composable
@@ -49,13 +42,7 @@ fun ChatSeparator(label: String, modifier: Modifier = Modifier, unread: Boolean 
 
 /** A calendar event: time column, title/location, and a colour bar for its calendar. */
 @Composable
-fun EventRow(
-    time: String,
-    title: String,
-    location: String,
-    modifier: Modifier = Modifier,
-    accent: Color = MaterialTheme.colorScheme.tertiary,
-) = EventRowBackend(time = time, title = title, location = location, modifier = modifier, accent = accent)
+fun EventRow(time: String, title: String, location: String, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.tertiary) = EventRowBackend(time = time, title = title, location = location, modifier = modifier, accent = accent)
 
 // Backends: the bodies behind the one-line presets above.
 

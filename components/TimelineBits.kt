@@ -38,11 +38,7 @@ fun stepStates(count: Int, currentIndex: Int): List<StepState> = List(count) { i
 
 /** Vertical timeline/stepper. */
 @Composable
-fun VerticalTimeline(
-    steps: List<String>,
-    currentIndex: Int,
-    modifier: Modifier = Modifier,
-) = VerticalTimelineBackend(steps = steps, currentIndex = currentIndex, modifier = modifier)
+fun VerticalTimeline(steps: List<String>, currentIndex: Int, modifier: Modifier = Modifier) = VerticalTimelineBackend(steps = steps, currentIndex = currentIndex, modifier = modifier)
 
 /** Pads/splits an OTP string into fixed-size slots. Pure, tested. */
 fun otpSlots(code: String, length: Int = 6): List<Char?> {
@@ -52,21 +48,11 @@ fun otpSlots(code: String, length: Int = 6): List<Char?> {
 
 /** OTP slot row display. */
 @Composable
-fun OtpCodeDisplay(
-    code: String,
-    length: Int = 6,
-    modifier: Modifier = Modifier,
-) = OtpCodeDisplayBackend(code = code, length = length, modifier = modifier)
+fun OtpCodeDisplay(code: String, length: Int = 6, modifier: Modifier = Modifier) = OtpCodeDisplayBackend(code = code, length = length, modifier = modifier)
 
 /** A notification/inbox row. */
 @Composable
-fun InboxItem(
-    title: String,
-    body: String,
-    time: String,
-    unread: Boolean,
-    modifier: Modifier = Modifier,
-) = InboxItemBackend(title = title, body = body, time = time, unread = unread, modifier = modifier)
+fun InboxItem(title: String, body: String, time: String, unread: Boolean, modifier: Modifier = Modifier) = InboxItemBackend(title = title, body = body, time = time, unread = unread, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

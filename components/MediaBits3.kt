@@ -35,30 +35,16 @@ import com.lordreset.fnb58.ui.theme.StudioShape
 
 /** A horizontal strip of media thumbnails; the picked one gets a ring. */
 @Composable
-fun MediaThumbnailStrip(
-    count: Int,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = MediaThumbnailStripBackend(count = count, selected = selected, onSelect = onSelect, modifier = modifier)
+fun MediaThumbnailStrip(count: Int, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = MediaThumbnailStripBackend(count = count, selected = selected, onSelect = onSelect, modifier = modifier)
 
 /** Wrapping tag cloud: each tag a pill, sizes stepping down so a big set still reads. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TagCloud(
-    tags: List<String>,
-    modifier: Modifier = Modifier,
-    onTagClick: (String) -> Unit = {},
-) = TagCloudBackend(tags = tags, modifier = modifier, onTagClick = onTagClick)
+fun TagCloud(tags: List<String>, modifier: Modifier = Modifier, onTagClick: (String) -> Unit = {}) = TagCloudBackend(tags = tags, modifier = modifier, onTagClick = onTagClick)
 
 /** An avatar with a camera badge: tap to pick a new photo. */
 @Composable
-fun AvatarUpload(
-    name: String,
-    onPick: () -> Unit,
-    modifier: Modifier = Modifier,
-    size: androidx.compose.ui.unit.Dp = 72.dp,
-) = AvatarUploadBackend(name = name, onPick = onPick, modifier = modifier, size = size)
+fun AvatarUpload(name: String, onPick: () -> Unit, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 72.dp) = AvatarUploadBackend(name = name, onPick = onPick, modifier = modifier, size = size)
 
 // Backends: the bodies behind the one-line presets above.
 

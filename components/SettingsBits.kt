@@ -49,23 +49,14 @@ fun filterSettings(query: String, entries: List<SettingsEntry>): List<SettingsEn
  * and a no-match line appears instead of an empty card.
  */
 @Composable
-fun SearchableSettings(
-    entries: List<SettingsEntry>,
-    modifier: Modifier = Modifier,
-    onEntryClick: (SettingsEntry) -> Unit = {},
-) = SearchableSettingsBackend(entries = entries, modifier = modifier, onEntryClick = onEntryClick)
+fun SearchableSettings(entries: List<SettingsEntry>, modifier: Modifier = Modifier, onEntryClick: (SettingsEntry) -> Unit = {}) = SearchableSettingsBackend(entries = entries, modifier = modifier, onEntryClick = onEntryClick)
 
 /**
  * A group of switch rows over one card, each toggling independently - the
  * "notification preferences" block every settings screen has.
  */
 @Composable
-fun ToggleRowGroup(
-    title: String,
-    items: List<Pair<String, Boolean>>,
-    onToggle: (index: Int, checked: Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) = ToggleRowGroupBackend(title = title, items = items, onToggle = onToggle, modifier = modifier)
+fun ToggleRowGroup(title: String, items: List<Pair<String, Boolean>>, onToggle: (index: Int, checked: Boolean) -> Unit, modifier: Modifier = Modifier) = ToggleRowGroupBackend(title = title, items = items, onToggle = onToggle, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

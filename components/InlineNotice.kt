@@ -31,14 +31,7 @@ enum class NoticeTone { INFO, SUCCESS, WARNING, ERROR }
  * after a save): tone-coloured surface, icon, optional title, optional action.
  */
 @Composable
-fun InlineNotice(
-    text: String,
-    modifier: Modifier = Modifier,
-    tone: NoticeTone = NoticeTone.INFO,
-    title: String? = null,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-) = InlineNoticeBackend(text = text, modifier = modifier, tone = tone, title = title, actionLabel = actionLabel, onAction = onAction)
+fun InlineNotice(text: String, modifier: Modifier = Modifier, tone: NoticeTone = NoticeTone.INFO, title: String? = null, actionLabel: String? = null, onAction: (() -> Unit)? = null) = InlineNoticeBackend(text = text, modifier = modifier, tone = tone, title = title, actionLabel = actionLabel, onAction = onAction)
 
 /**
  * A single number that matters, with an optional delta: the arrow and colour
@@ -46,15 +39,7 @@ fun InlineNotice(
  * carries the context.
  */
 @Composable
-fun StatCard(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    unit: String = "",
-    delta: Float? = null,
-    deltaGood: Boolean = true,
-    footnote: String? = null,
-) = StatCardBackend(label = label, value = value, modifier = modifier, unit = unit, delta = delta, deltaGood = deltaGood, footnote = footnote)
+fun StatCard(label: String, value: String, modifier: Modifier = Modifier, unit: String = "", delta: Float? = null, deltaGood: Boolean = true, footnote: String? = null) = StatCardBackend(label = label, value = value, modifier = modifier, unit = unit, delta = delta, deltaGood = deltaGood, footnote = footnote)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -44,25 +44,11 @@ fun hueColor(hue: Float): Color =
  * behind it.
  */
 @Composable
-fun HueSlider(
-    hue: Float,
-    onHueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Accent",
-) = HueSliderBackend(hue = hue, onHueChange = onHueChange, modifier = modifier, label = label)
+fun HueSlider(hue: Float, onHueChange: (Float) -> Unit, modifier: Modifier = Modifier, label: String = "Accent") = HueSliderBackend(hue = hue, onHueChange = onHueChange, modifier = modifier, label = label)
 
 /** A full player: artwork, title/artist, seek line with times, and the transport row. */
 @Composable
-fun FullPlayerControls(
-    title: String,
-    artist: String,
-    positionSec: Int,
-    durationSec: Int,
-    playing: Boolean,
-    onPlayPause: () -> Unit,
-    modifier: Modifier = Modifier,
-    onSeek: (Int) -> Unit = {},
-) = FullPlayerControlsBackend(title = title, artist = artist, positionSec = positionSec, durationSec = durationSec, playing = playing, onPlayPause = onPlayPause, modifier = modifier, onSeek = onSeek)
+fun FullPlayerControls(title: String, artist: String, positionSec: Int, durationSec: Int, playing: Boolean, onPlayPause: () -> Unit, modifier: Modifier = Modifier, onSeek: (Int) -> Unit = {}) = FullPlayerControlsBackend(title = title, artist = artist, positionSec = positionSec, durationSec = durationSec, playing = playing, onPlayPause = onPlayPause, modifier = modifier, onSeek = onSeek)
 
 // Backends: the bodies behind the one-line presets above.
 

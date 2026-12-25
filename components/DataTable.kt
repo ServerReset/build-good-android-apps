@@ -23,11 +23,7 @@ data class TableColumn(val header: String, val numeric: Boolean = false)
  * column. Cells are one line, ellipsized - a table is for scanning.
  */
 @Composable
-fun StudioTable(
-    columns: List<TableColumn>,
-    rows: List<List<String>>,
-    modifier: Modifier = Modifier,
-) = StudioTableBackend(columns = columns, rows = rows, modifier = modifier)
+fun StudioTable(columns: List<TableColumn>, rows: List<List<String>>, modifier: Modifier = Modifier) = StudioTableBackend(columns = columns, rows = rows, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

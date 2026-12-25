@@ -38,22 +38,11 @@ import com.lordreset.fnb58.ui.theme.StudioShape
  * the list is longer than [max].
  */
 @Composable
-fun AvatarStack(
-    names: List<String>,
-    modifier: Modifier = Modifier,
-    size: Dp = 36.dp,
-    max: Int = 4,
-) = AvatarStackBackend(names = names, modifier = modifier, size = size, max = max)
+fun AvatarStack(names: List<String>, modifier: Modifier = Modifier, size: Dp = 36.dp, max: Int = 4) = AvatarStackBackend(names = names, modifier = modifier, size = size, max = max)
 
 /** An attachment: leading icon tile, name and size, optional remove action. */
 @Composable
-fun FileRow(
-    name: String,
-    sizeText: String,
-    modifier: Modifier = Modifier,
-    icon: Int = R.drawable.ic_code,
-    onRemove: (() -> Unit)? = null,
-) = FileRowBackend(name = name, sizeText = sizeText, modifier = modifier, icon = icon, onRemove = onRemove)
+fun FileRow(name: String, sizeText: String, modifier: Modifier = Modifier, icon: Int = R.drawable.ic_code, onRemove: (() -> Unit)? = null) = FileRowBackend(name = name, sizeText = sizeText, modifier = modifier, icon = icon, onRemove = onRemove)
 
 /** Label/value detail rows with hairline dividers - the "about this item" block. */
 @Composable
@@ -61,20 +50,11 @@ fun DetailRows(rows: List<Pair<String, String>>, modifier: Modifier = Modifier) 
 
 /** A path of ancestors; the last item is the current page and is not clickable. */
 @Composable
-fun Breadcrumbs(
-    items: List<String>,
-    modifier: Modifier = Modifier,
-    onItemClick: (Int) -> Unit = {},
-) = BreadcrumbsBackend(items = items, modifier = modifier, onItemClick = onItemClick)
+fun Breadcrumbs(items: List<String>, modifier: Modifier = Modifier, onItemClick: (Int) -> Unit = {}) = BreadcrumbsBackend(items = items, modifier = modifier, onItemClick = onItemClick)
 
 /** A to-do row: checkbox, text that strikes through and mutes when done. */
 @Composable
-fun ChecklistRow(
-    text: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) = ChecklistRowBackend(text = text, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier)
+fun ChecklistRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) = ChecklistRowBackend(text = text, checked = checked, onCheckedChange = onCheckedChange, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

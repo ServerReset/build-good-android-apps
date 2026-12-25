@@ -76,23 +76,10 @@ import dev.chrisbanes.haze.HazeState
  * of the screen height with a thin scrollbar; buttons stack full-width.
  */
 @Composable
-fun GlassAlertDialog(
-    onDismissRequest: () -> Unit,
-    title: String,
-    text: @Composable ColumnScope.() -> Unit,
-    buttons: @Composable ColumnScope.() -> Unit,
-    icon: (@Composable () -> Unit)? = null,
-    titleTrailing: (@Composable () -> Unit)? = null,
-) = GlassAlertDialogBackend(onDismissRequest = onDismissRequest, title = title, text = text, buttons = buttons, icon = icon, titleTrailing = titleTrailing)
+fun GlassAlertDialog(onDismissRequest: () -> Unit, title: String, text: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit, icon: (@Composable () -> Unit)? = null, titleTrailing: (@Composable () -> Unit)? = null) = GlassAlertDialogBackend(onDismissRequest = onDismissRequest, title = title, text = text, buttons = buttons, icon = icon, titleTrailing = titleTrailing)
 
 @Composable
-private fun DialogCardContent(
-    icon: (@Composable () -> Unit)?,
-    title: String,
-    titleTrailing: (@Composable () -> Unit)?,
-    text: @Composable ColumnScope.() -> Unit,
-    buttons: @Composable ColumnScope.() -> Unit,
-) = DialogCardContentBackend(icon = icon, title = title, titleTrailing = titleTrailing, text = text, buttons = buttons)
+private fun DialogCardContent(icon: (@Composable () -> Unit)?, title: String, titleTrailing: (@Composable () -> Unit)?, text: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit) = DialogCardContentBackend(icon = icon, title = title, titleTrailing = titleTrailing, text = text, buttons = buttons)
 
 /** A thin scrollbar on a dialog body, shown only while there is more to scroll (BLOO). */
 @Composable
@@ -125,12 +112,7 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
  * sheet's own; the shell is ordinary content inside it.
  */
 @Composable
-fun GlassSheetShell(
-    hazeState: dev.chrisbanes.haze.HazeState? = null,
-    fallbackColor: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) = GlassSheetShellBackend(hazeState = hazeState, fallbackColor = fallbackColor, modifier = modifier, content = content)
+fun GlassSheetShell(hazeState: dev.chrisbanes.haze.HazeState? = null, fallbackColor: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) = GlassSheetShellBackend(hazeState = hazeState, fallbackColor = fallbackColor, modifier = modifier, content = content)
 
 // --- BLOO dialog layer (DialogMotion.kt): every dialog drawn by one host in
 // the app's own window, with the app's one pop motion in and out. ---

@@ -43,12 +43,7 @@ fun formatMbps(mbps: Float): String = String.format(Locale.US, "%.1f", mbps.coer
 
 /** A network speed-test result: the big number, then download / upload / ping rows. */
 @Composable
-fun SpeedTestCard(
-    downloadMbps: Float,
-    uploadMbps: Float,
-    pingMs: Int,
-    modifier: Modifier = Modifier,
-) = SpeedTestCardBackend(downloadMbps = downloadMbps, uploadMbps = uploadMbps, pingMs = pingMs, modifier = modifier)
+fun SpeedTestCard(downloadMbps: Float, uploadMbps: Float, pingMs: Int, modifier: Modifier = Modifier) = SpeedTestCardBackend(downloadMbps = downloadMbps, uploadMbps = uploadMbps, pingMs = pingMs, modifier = modifier)
 
 /** A launch view: app mark, name and a calm breathing dot row. */
 @Composable

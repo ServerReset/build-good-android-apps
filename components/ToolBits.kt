@@ -61,11 +61,7 @@ fun contrastGrade(ratio: Float): String = when {
  * grade - the tool you want before shipping a palette.
  */
 @Composable
-fun ContrastChecker(
-    foreground: Color,
-    background: Color,
-    modifier: Modifier = Modifier,
-) = ContrastCheckerBackend(foreground = foreground, background = background, modifier = modifier)
+fun ContrastChecker(foreground: Color, background: Color, modifier: Modifier = Modifier) = ContrastCheckerBackend(foreground = foreground, background = background, modifier = modifier)
 
 /** One unit of a [UnitConverter]: its label and how many base units it is. */
 data class UnitOption(val label: String, val factor: Float)
@@ -79,23 +75,14 @@ fun convertUnits(value: Float, from: UnitOption, to: UnitOption): Float =
 
 /** Two dropdowns and a value field, converting live between the chosen units. */
 @Composable
-fun UnitConverter(
-    groups: List<UnitGroup>,
-    modifier: Modifier = Modifier,
-) = UnitConverterBackend(groups = groups, modifier = modifier)
+fun UnitConverter(groups: List<UnitGroup>, modifier: Modifier = Modifier) = UnitConverterBackend(groups = groups, modifier = modifier)
 
 /**
  * Before/after comparison: two full-bleed panes with a draggable divider. The
  * fraction is clamped by [splitFraction], so neither side can vanish.
  */
 @Composable
-fun BeforeAfterSlider(
-    modifier: Modifier = Modifier,
-    beforeColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    afterColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
-    beforeLabel: String = "Before",
-    afterLabel: String = "After",
-) = BeforeAfterSliderBackend(modifier = modifier, beforeColor = beforeColor, afterColor = afterColor, beforeLabel = beforeLabel, afterLabel = afterLabel)
+fun BeforeAfterSlider(modifier: Modifier = Modifier, beforeColor: Color = MaterialTheme.colorScheme.primaryContainer, afterColor: Color = MaterialTheme.colorScheme.tertiaryContainer, beforeLabel: String = "Before", afterLabel: String = "After") = BeforeAfterSliderBackend(modifier = modifier, beforeColor = beforeColor, afterColor = afterColor, beforeLabel = beforeLabel, afterLabel = afterLabel)
 
 // Backends: the bodies behind the one-line presets above.
 

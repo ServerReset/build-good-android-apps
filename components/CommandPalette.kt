@@ -71,13 +71,7 @@ fun KeyCapRow(keys: List<String>, modifier: Modifier = Modifier) = KeyCapRowBack
  * than by a window.
  */
 @Composable
-fun CommandPalette(
-    visible: Boolean,
-    commands: List<PaletteCommand>,
-    onDismiss: () -> Unit,
-    onCommand: (PaletteCommand) -> Unit,
-    modifier: Modifier = Modifier,
-) = CommandPaletteBackend(visible = visible, commands = commands, onDismiss = onDismiss, onCommand = onCommand, modifier = modifier)
+fun CommandPalette(visible: Boolean, commands: List<PaletteCommand>, onDismiss: () -> Unit, onCommand: (PaletteCommand) -> Unit, modifier: Modifier = Modifier) = CommandPaletteBackend(visible = visible, commands = commands, onDismiss = onDismiss, onCommand = onCommand, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

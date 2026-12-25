@@ -30,12 +30,7 @@ fun toggleAll(selected: Set<Int>, all: Set<Int>): Set<Int> =
  * every list screen needs. The caller owns the selection.
  */
 @Composable
-fun SelectionList(
-    items: List<String>,
-    selected: Set<Int>,
-    onSelectionChange: (Set<Int>) -> Unit,
-    modifier: Modifier = Modifier,
-) = SelectionListBackend(items = items, selected = selected, onSelectionChange = onSelectionChange, modifier = modifier)
+fun SelectionList(items: List<String>, selected: Set<Int>, onSelectionChange: (Set<Int>) -> Unit, modifier: Modifier = Modifier) = SelectionListBackend(items = items, selected = selected, onSelectionChange = onSelectionChange, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

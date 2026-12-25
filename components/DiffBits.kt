@@ -45,20 +45,11 @@ fun DiffBlock(lines: List<DiffLine>, modifier: Modifier = Modifier) = DiffBlockB
 
 /** A review summary: the average, the star row and how many votes per star. */
 @Composable
-fun RatingSummary(
-    average: Float,
-    distribution: List<Int>,
-    modifier: Modifier = Modifier,
-) = RatingSummaryBackend(average = average, distribution = distribution, modifier = modifier)
+fun RatingSummary(average: Float, distribution: List<Int>, modifier: Modifier = Modifier) = RatingSummaryBackend(average = average, distribution = distribution, modifier = modifier)
 
 /** A multi-segment ring (storage, categories): each segment's arc, gapped. */
 @Composable
-fun SegmentedRing(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    ringWidth: androidx.compose.ui.unit.Dp = Space.Trim,
-    center: @Composable () -> Unit = {},
-) = SegmentedRingBackend(values = values, modifier = modifier, ringWidth = ringWidth, center = center)
+fun SegmentedRing(values: List<Float>, modifier: Modifier = Modifier, ringWidth: androidx.compose.ui.unit.Dp = Space.Trim, center: @Composable () -> Unit = {}) = SegmentedRingBackend(values = values, modifier = modifier, ringWidth = ringWidth, center = center)
 
 // Backends: the bodies behind the one-line presets above.
 

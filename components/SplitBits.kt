@@ -48,12 +48,7 @@ fun trimRange(start: Float, end: Float, duration: Float, minLength: Float = 1f):
 
 /** Two panes with a draggable divider between them (the classic resizable split). */
 @Composable
-fun SplitPane(
-    modifier: Modifier = Modifier,
-    initialFraction: Float = 0.5f,
-    left: @Composable () -> Unit,
-    right: @Composable () -> Unit,
-) = SplitPaneBackend(modifier = modifier, initialFraction = initialFraction, left = left, right = right)
+fun SplitPane(modifier: Modifier = Modifier, initialFraction: Float = 0.5f, left: @Composable () -> Unit, right: @Composable () -> Unit) = SplitPaneBackend(modifier = modifier, initialFraction = initialFraction, left = left, right = right)
 
 /** Accumulates per-event drag deltas inside one gesture. */
 private class DragAccumulator {
@@ -69,13 +64,7 @@ private class DragAccumulator {
  * dimmed, and two draggable handles that respect [trimRange].
  */
 @Composable
-fun TrimBar(
-    start: Float,
-    end: Float,
-    duration: Float,
-    onRangeChange: (Float, Float) -> Unit,
-    modifier: Modifier = Modifier,
-) = TrimBarBackend(start = start, end = end, duration = duration, onRangeChange = onRangeChange, modifier = modifier)
+fun TrimBar(start: Float, end: Float, duration: Float, onRangeChange: (Float, Float) -> Unit, modifier: Modifier = Modifier) = TrimBarBackend(start = start, end = end, duration = duration, onRangeChange = onRangeChange, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

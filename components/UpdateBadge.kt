@@ -28,11 +28,7 @@ import androidx.compose.ui.unit.dp
  * behind the corner. No animation under reduced motion.
  */
 @Composable
-fun UpdateBadged(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) = UpdateBadgedBackend(visible = visible, modifier = modifier, content = content)
+fun UpdateBadged(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) = UpdateBadgedBackend(visible = visible, modifier = modifier, content = content)
 
 // Backends: the bodies behind the one-line presets above.
 

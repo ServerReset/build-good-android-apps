@@ -67,43 +67,23 @@ fun levelBars(amplitude: Float, bars: Int = 8): Int {
 
 /** Uptime bar row. */
 @Composable
-fun UptimeBars(
-    samples: List<Boolean>,
-    modifier: Modifier = Modifier,
-) = UptimeBarsBackend(samples = samples, modifier = modifier)
+fun UptimeBars(samples: List<Boolean>, modifier: Modifier = Modifier) = UptimeBarsBackend(samples = samples, modifier = modifier)
 
 /** Macro summary. */
 @Composable
-fun MacroSummary(
-    split: MacroSplit,
-    modifier: Modifier = Modifier,
-) = MacroSummaryBackend(split = split, modifier = modifier)
+fun MacroSummary(split: MacroSplit, modifier: Modifier = Modifier) = MacroSummaryBackend(split = split, modifier = modifier)
 
 /** Seat picker. */
 @Composable
-fun SeatPicker(
-    rows: Int = 3,
-    cols: Int = 6,
-    state: Map<String, SeatState>,
-    onToggle: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = SeatPickerBackend(rows = rows, cols = cols, state = state, onToggle = onToggle, modifier = modifier)
+fun SeatPicker(rows: Int = 3, cols: Int = 6, state: Map<String, SeatState>, onToggle: (String) -> Unit, modifier: Modifier = Modifier) = SeatPickerBackend(rows = rows, cols = cols, state = state, onToggle = onToggle, modifier = modifier)
 
 /** Kanban lane summary. */
 @Composable
-fun KanbanSummary(
-    lanes: List<String>,
-    counts: Map<String, Int>,
-    modifier: Modifier = Modifier,
-) = KanbanSummaryBackend(lanes = lanes, counts = counts, modifier = modifier)
+fun KanbanSummary(lanes: List<String>, counts: Map<String, Int>, modifier: Modifier = Modifier) = KanbanSummaryBackend(lanes = lanes, counts = counts, modifier = modifier)
 
 /** Audio level meter. */
 @Composable
-fun AudioLevelMeter(
-    amplitude: Float,
-    bars: Int = 10,
-    modifier: Modifier = Modifier,
-) = AudioLevelMeterBackend(amplitude = amplitude, bars = bars, modifier = modifier)
+fun AudioLevelMeter(amplitude: Float, bars: Int = 10, modifier: Modifier = Modifier) = AudioLevelMeterBackend(amplitude = amplitude, bars = bars, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -36,11 +36,7 @@ fun confettiParticle(index: Int, phase: Float): Triple<Float, Float, Float> {
  * is deterministic per index, so a reduced-motion device shows a still scatter.
  */
 @Composable
-fun Confetti(
-    modifier: Modifier = Modifier,
-    count: Int = 36,
-    active: Boolean = true,
-) = ConfettiBackend(modifier = modifier, count = count, active = active)
+fun Confetti(modifier: Modifier = Modifier, count: Int = 36, active: Boolean = true) = ConfettiBackend(modifier = modifier, count = count, active = active)
 
 // Backends: the bodies behind the one-line presets above.
 

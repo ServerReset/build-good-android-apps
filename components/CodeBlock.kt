@@ -24,12 +24,7 @@ import com.lordreset.fnb58.ui.theme.StudioShape
  * than wrapping (code wraps badly).
  */
 @Composable
-fun CodeBlock(
-    code: String,
-    modifier: Modifier = Modifier,
-    caption: String? = null,
-    onCopy: (() -> Unit)? = null,
-) = CodeBlockBackend(code = code, modifier = modifier, caption = caption, onCopy = onCopy)
+fun CodeBlock(code: String, modifier: Modifier = Modifier, caption: String? = null, onCopy: (() -> Unit)? = null) = CodeBlockBackend(code = code, modifier = modifier, caption = caption, onCopy = onCopy)
 
 // Backends: the bodies behind the one-line presets above.
 

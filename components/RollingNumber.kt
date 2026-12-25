@@ -20,12 +20,7 @@ import androidx.compose.ui.text.TextStyle
 
 /** Per-character rolling digits; cheap enough for a 4 Hz readout and gives the hero real motion. Under reduced motion digits simply change (BLOO AnimatedValue). */
 @Composable
-fun RollingNumber(
-    value: String,
-    style: TextStyle,
-    color: Color,
-    modifier: Modifier = Modifier,
-) = RollingNumberBackend(value = value, style = style, color = color, modifier = modifier)
+fun RollingNumber(value: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) = RollingNumberBackend(value = value, style = style, color = color, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -39,25 +39,14 @@ fun isPlausibleEmail(email: String): Boolean {
  * primary action (disabled until both are valid), and a helper row underneath.
  */
 @Composable
-fun SignInForm(
-    modifier: Modifier = Modifier,
-    onSubmit: (email: String, password: String) -> Unit = { _, _ -> },
-    onForgot: () -> Unit = {},
-) = SignInFormBackend(modifier = modifier, onSubmit = onSubmit, onForgot = onForgot)
+fun SignInForm(modifier: Modifier = Modifier, onSubmit: (email: String, password: String) -> Unit = { _, _ -> }, onForgot: () -> Unit = {}) = SignInFormBackend(modifier = modifier, onSubmit = onSubmit, onForgot = onForgot)
 
 /**
  * The permission gate every app needs: why it is asked, and the two honest
  * answers. [onAllow] is the primary action; [onDeny] is quiet.
  */
 @Composable
-fun PermissionCard(
-    title: String,
-    message: String,
-    onAllow: () -> Unit,
-    onDeny: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: Int = R.drawable.ic_bluetooth,
-) = PermissionCardBackend(title = title, message = message, onAllow = onAllow, onDeny = onDeny, modifier = modifier, icon = icon)
+fun PermissionCard(title: String, message: String, onAllow: () -> Unit, onDeny: () -> Unit, modifier: Modifier = Modifier, icon: Int = R.drawable.ic_bluetooth) = PermissionCardBackend(title = title, message = message, onAllow = onAllow, onDeny = onDeny, modifier = modifier, icon = icon)
 
 // Backends: the bodies behind the one-line presets above.
 

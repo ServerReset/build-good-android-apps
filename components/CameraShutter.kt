@@ -26,12 +26,7 @@ import androidx.compose.ui.unit.dp
  * `Surface as MaterialSurface` when `android.view.Surface` is also in the file.
  */
 @Composable
-fun CameraShutter(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) = CameraShutterBackend(label = label, onClick = onClick, modifier = modifier, enabled = enabled)
+fun CameraShutter(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) = CameraShutterBackend(label = label, onClick = onClick, modifier = modifier, enabled = enabled)
 
 // Backends: the bodies behind the one-line presets above.
 

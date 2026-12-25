@@ -43,12 +43,7 @@ fun sparklinePoints(values: List<Float>, width: Float, height: Float): List<Offs
  * invalidates drawing only - never composition.
  */
 @Composable
-fun Gauge(
-    value: Float,
-    modifier: Modifier = Modifier,
-    label: String = "",
-    max: Float = 1f,
-) = GaugeBackend(value = value, modifier = modifier, label = label, max = max)
+fun Gauge(value: Float, modifier: Modifier = Modifier, label: String = "", max: Float = 1f) = GaugeBackend(value = value, modifier = modifier, label = label, max = max)
 
 /** A bare trend line for cards and rows: no axes, no labels, just the shape of the data. */
 @Composable

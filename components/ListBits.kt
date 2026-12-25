@@ -35,23 +35,14 @@ import com.lordreset.fnb58.core.R
  * the rows show through it.
  */
 @Composable
-fun StickyHeaderList(
-    groups: List<Pair<String, List<String>>>,
-    modifier: Modifier = Modifier,
-    onItemClick: (String) -> Unit = {},
-) = StickyHeaderListBackend(groups = groups, modifier = modifier, onItemClick = onItemClick)
+fun StickyHeaderList(groups: List<Pair<String, List<String>>>, modifier: Modifier = Modifier, onItemClick: (String) -> Unit = {}) = StickyHeaderListBackend(groups = groups, modifier = modifier, onItemClick = onItemClick)
 
 /**
  * A side panel that collapses to a rail: the width animates, its content fades
  * out, and the chevron turns. The content beside it keeps the rest of the room.
  */
 @Composable
-fun CollapsiblePanel(
-    title: String,
-    modifier: Modifier = Modifier,
-    defaultOpen: Boolean = true,
-    content: @Composable () -> Unit,
-) = CollapsiblePanelBackend(title = title, modifier = modifier, defaultOpen = defaultOpen, content = content)
+fun CollapsiblePanel(title: String, modifier: Modifier = Modifier, defaultOpen: Boolean = true, content: @Composable () -> Unit) = CollapsiblePanelBackend(title = title, modifier = modifier, defaultOpen = defaultOpen, content = content)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -27,12 +27,7 @@ fun avatarInitials(name: String): String =
  * trailing action. One line each, ellipsized, so it holds at 320dp.
  */
 @Composable
-fun AvatarHeader(
-    name: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    action: @Composable (() -> Unit)? = null,
-) = AvatarHeaderBackend(name = name, subtitle = subtitle, modifier = modifier, action = action)
+fun AvatarHeader(name: String, subtitle: String, modifier: Modifier = Modifier, action: @Composable (() -> Unit)? = null) = AvatarHeaderBackend(name = name, subtitle = subtitle, modifier = modifier, action = action)
 
 // Backends: the bodies behind the one-line presets above.
 

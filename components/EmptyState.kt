@@ -26,27 +26,14 @@ import com.lordreset.fnb58.core.R
  * an icon, a title, a line of body text and an optional action.
  */
 @Composable
-fun EmptyState(
-    icon: Int,
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-) = EmptyStateBackend(icon = icon, title = title, message = message, modifier = modifier, actionLabel = actionLabel, onAction = onAction)
+fun EmptyState(icon: Int, title: String, message: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null) = EmptyStateBackend(icon = icon, title = title, message = message, modifier = modifier, actionLabel = actionLabel, onAction = onAction)
 
 /**
  * The "something went wrong" state: same layout as [EmptyState], error tones,
  * and a retry action that is the point of the component.
  */
 @Composable
-fun ErrorState(
-    title: String,
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-    retryLabel: String = "Try again",
-) = ErrorStateBackend(title = title, message = message, onRetry = onRetry, modifier = modifier, retryLabel = retryLabel)
+fun ErrorState(title: String, message: String, onRetry: () -> Unit, modifier: Modifier = Modifier, retryLabel: String = "Try again") = ErrorStateBackend(title = title, message = message, onRetry = onRetry, modifier = modifier, retryLabel = retryLabel)
 
 // Backends: the bodies behind the one-line presets above.
 

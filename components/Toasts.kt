@@ -397,12 +397,7 @@ private fun BoxScope.ToastSlot(
 }
 
 @Composable
-private fun ToastCard(
-    entry: ToastEntry,
-    hazeState: HazeState?,
-    onDismiss: () -> Unit,
-    onTap: (() -> Unit)?,
-) = ToastCardBackend(entry = entry, hazeState = hazeState, onDismiss = onDismiss, onTap = onTap)
+private fun ToastCard(entry: ToastEntry, hazeState: HazeState?, onDismiss: () -> Unit, onTap: (() -> Unit)?) = ToastCardBackend(entry = entry, hazeState = hazeState, onDismiss = onDismiss, onTap = onTap)
 
 /** Stack placement math, pure for tests: older-toast offset at fold fraction [expandFrac]. */
 internal fun toastStackOffsetPx(slot: Float, stepPx: Float, peekPx: Float, expandFrac: Float): Float {

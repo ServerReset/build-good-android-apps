@@ -79,13 +79,7 @@ fun mapScreenPosition(
  * with `Modifier.offset { }` (layout phase).
  */
 @Composable
-fun StudioMap(
-    markers: List<MapMarker>,
-    modifier: Modifier = Modifier,
-    selectedId: String? = null,
-    onMarkerClick: (MapMarker) -> Unit = {},
-    popup: @Composable ((MapMarker) -> Unit)? = null,
-) = StudioMapBackend(markers = markers, modifier = modifier, selectedId = selectedId, onMarkerClick = onMarkerClick, popup = popup)
+fun StudioMap(markers: List<MapMarker>, modifier: Modifier = Modifier, selectedId: String? = null, onMarkerClick: (MapMarker) -> Unit = {}, popup: @Composable ((MapMarker) -> Unit)? = null) = StudioMapBackend(markers = markers, modifier = modifier, selectedId = selectedId, onMarkerClick = onMarkerClick, popup = popup)
 
 // Backends: the bodies behind the one-line presets above.
 

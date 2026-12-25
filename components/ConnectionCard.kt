@@ -20,15 +20,7 @@ import androidx.compose.ui.unit.dp
 
 /** A connected-device card showing transport, signal and battery. */
 @Composable
-fun ConnectionCard(
-    name: String,
-    transport: String,
-    rssi: Int,
-    battery: Float,
-    charging: Boolean,
-    onDisconnect: () -> Unit,
-    modifier: Modifier = Modifier,
-) = ConnectionCardBackend(name = name, transport = transport, rssi = rssi, battery = battery, charging = charging, onDisconnect = onDisconnect, modifier = modifier)
+fun ConnectionCard(name: String, transport: String, rssi: Int, battery: Float, charging: Boolean, onDisconnect: () -> Unit, modifier: Modifier = Modifier) = ConnectionCardBackend(name = name, transport = transport, rssi = rssi, battery = battery, charging = charging, onDisconnect = onDisconnect, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

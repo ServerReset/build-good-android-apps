@@ -54,22 +54,12 @@ fun paginationWindow(current: Int, total: Int, window: Int = 5): List<Int> {
 
 /** A page control: previous, the windowed page pills, next. */
 @Composable
-fun Pagination(
-    current: Int,
-    total: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = PaginationBackend(current = current, total = total, onSelect = onSelect, modifier = modifier)
+fun Pagination(current: Int, total: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) = PaginationBackend(current = current, total = total, onSelect = onSelect, modifier = modifier)
 
 /** A grid of emoji, one ringed when picked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EmojiPicker(
-    emojis: List<String>,
-    selected: String?,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = EmojiPickerBackend(emojis = emojis, selected = selected, onSelect = onSelect, modifier = modifier)
+fun EmojiPicker(emojis: List<String>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) = EmojiPickerBackend(emojis = emojis, selected = selected, onSelect = onSelect, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

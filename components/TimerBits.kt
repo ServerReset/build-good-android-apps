@@ -48,22 +48,14 @@ fun formatElapsed(ms: Long): String {
  * [running].
  */
 @Composable
-fun TimerDisplay(
-    running: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) = TimerDisplayBackend(running = running, onToggle = onToggle, modifier = modifier)
+fun TimerDisplay(running: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) = TimerDisplayBackend(running = running, onToggle = onToggle, modifier = modifier)
 
 /**
  * A peek carousel: pages sized to the width minus a peek, so the next card
  * shows at the edge, with dots that widen for the current page.
  */
 @Composable
-fun CardCarousel(
-    count: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable (Int) -> Unit,
-) = CardCarouselBackend(count = count, modifier = modifier, content = content)
+fun CardCarousel(count: Int, modifier: Modifier = Modifier, content: @Composable (Int) -> Unit) = CardCarouselBackend(count = count, modifier = modifier, content = content)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -47,37 +47,19 @@ fun stackFractions(values: List<Float>): List<Float> {
 
 /** Numeric stepper. */
 @Composable
-fun NumericStepper(
-    value: Int,
-    onValueChange: (Int) -> Unit,
-    minValue: Int = 0,
-    maxValue: Int = 99,
-    label: String = "Quantity",
-    modifier: Modifier = Modifier,
-) = NumericStepperBackend(value = value, onValueChange = onValueChange, minValue = minValue, maxValue = maxValue, label = label, modifier = modifier)
+fun NumericStepper(value: Int, onValueChange: (Int) -> Unit, minValue: Int = 0, maxValue: Int = 99, label: String = "Quantity", modifier: Modifier = Modifier) = NumericStepperBackend(value = value, onValueChange = onValueChange, minValue = minValue, maxValue = maxValue, label = label, modifier = modifier)
 
 /** Multi-select filter chips with clear-all. */
 @Composable
-fun FilterChipGroup(
-    options: List<String>,
-    selected: Set<String>,
-    onSelectedChange: (Set<String>) -> Unit,
-    modifier: Modifier = Modifier,
-) = FilterChipGroupBackend(options = options, selected = selected, onSelectedChange = onSelectedChange, modifier = modifier)
+fun FilterChipGroup(options: List<String>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit, modifier: Modifier = Modifier) = FilterChipGroupBackend(options = options, selected = selected, onSelectedChange = onSelectedChange, modifier = modifier)
 
 /** Stacked bar with legend. */
 @Composable
-fun StackedBar(
-    segments: List<Triple<String, Float, androidx.compose.ui.graphics.Color>>,
-    modifier: Modifier = Modifier,
-) = StackedBarBackend(segments = segments, modifier = modifier)
+fun StackedBar(segments: List<Triple<String, Float, androidx.compose.ui.graphics.Color>>, modifier: Modifier = Modifier) = StackedBarBackend(segments = segments, modifier = modifier)
 
 /** Skeleton/shimmer placeholder lines (static, no animation dependency). */
 @Composable
-fun SkeletonList(
-    rows: Int = 3,
-    modifier: Modifier = Modifier,
-) = SkeletonListBackend(rows = rows, modifier = modifier)
+fun SkeletonList(rows: Int = 3, modifier: Modifier = Modifier) = SkeletonListBackend(rows = rows, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

@@ -68,25 +68,13 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = Space.Airy, container: C
 fun Modifier.announcesChanges(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
 
 @Composable
-fun StatusPill(
-    ui: MeterUiState,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = StatusPillBackend(ui = ui, onClick = onClick, modifier = modifier)
+fun StatusPill(ui: MeterUiState, onClick: () -> Unit, modifier: Modifier = Modifier) = StatusPillBackend(ui = ui, onClick = onClick, modifier = modifier)
 
 @Composable
 fun PulsingDot(color: Color, pulsing: Boolean, size: Dp = Space.Small) = PulsingDotBackend(color = color, pulsing = pulsing, size = size)
 
 @Composable
-fun PageHeader(
-    eyebrow: String,
-    title: String,
-    subtitle: String?,
-    ui: MeterUiState,
-    onStatusClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = PageHeaderBackend(eyebrow = eyebrow, title = title, subtitle = subtitle, ui = ui, onStatusClick = onStatusClick, onSettingsClick = onSettingsClick, modifier = modifier)
+fun PageHeader(eyebrow: String, title: String, subtitle: String?, ui: MeterUiState, onStatusClick: () -> Unit, onSettingsClick: () -> Unit, modifier: Modifier = Modifier) = PageHeaderBackend(eyebrow = eyebrow, title = title, subtitle = subtitle, ui = ui, onStatusClick = onStatusClick, onSettingsClick = onSettingsClick, modifier = modifier)
 
 @Composable
 fun SectionTitle(title: String, subtitle: String? = null, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) = SectionTitleBackend(title = title, subtitle = subtitle, modifier = modifier, trailing = trailing)
@@ -106,26 +94,14 @@ fun InfoTag(text: String, icon: Int? = null, container: Color = MaterialTheme.co
  * Carries heading() semantics so assistive tech can navigate by section.
  */
 @Composable
-fun SectionHeading(
-    title: String,
-    icon: Int? = null,
-    modifier: Modifier = Modifier,
-    trailing: String? = null,
-) = SectionHeadingBackend(title = title, icon = icon, modifier = modifier, trailing = trailing)
+fun SectionHeading(title: String, icon: Int? = null, modifier: Modifier = Modifier, trailing: String? = null) = SectionHeadingBackend(title = title, icon = icon, modifier = modifier, trailing = trailing)
 
 /**
  * A name and, under it, what it is (BLOO TitleSubtitle, condensed): the two
  * lines of a card header, both through RevealText. Null subtitle = title only.
  */
 @Composable
-fun TitleSubtitle(
-    title: String,
-    subtitle: String?,
-    modifier: Modifier = Modifier,
-    titleColor: Color = Color.Unspecified,
-    subtitleColor: Color = Color.Unspecified,
-    maxLines: Int = 2,
-) = TitleSubtitleBackend(title = title, subtitle = subtitle, modifier = modifier, titleColor = titleColor, subtitleColor = subtitleColor, maxLines = maxLines)
+fun TitleSubtitle(title: String, subtitle: String?, modifier: Modifier = Modifier, titleColor: Color = Color.Unspecified, subtitleColor: Color = Color.Unspecified, maxLines: Int = 2) = TitleSubtitleBackend(title = title, subtitle = subtitle, modifier = modifier, titleColor = titleColor, subtitleColor = subtitleColor, maxLines = maxLines)
 
 @Composable
 fun EmptyState(

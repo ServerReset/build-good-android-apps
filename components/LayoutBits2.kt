@@ -26,27 +26,15 @@ import androidx.compose.ui.unit.dp
 
 /** Simple FAQ/accordion item. */
 @Composable
-fun AccordionItem(
-    question: String,
-    answer: String,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) = AccordionItemBackend(question = question, answer = answer, expanded = expanded, onToggle = onToggle, modifier = modifier)
+fun AccordionItem(question: String, answer: String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) = AccordionItemBackend(question = question, answer = answer, expanded = expanded, onToggle = onToggle, modifier = modifier)
 
 /** A small FAQ list. */
 @Composable
-fun FaqList(
-    items: List<Pair<String, String>>,
-    modifier: Modifier = Modifier,
-) = FaqListBackend(items = items, modifier = modifier)
+fun FaqList(items: List<Pair<String, String>>, modifier: Modifier = Modifier) = FaqListBackend(items = items, modifier = modifier)
 
 /** A grid of KPI metric tiles (2 columns). */
 @Composable
-fun MetricGrid(
-    metrics: List<Pair<String, String>>,
-    modifier: Modifier = Modifier,
-) = MetricGridBackend(metrics = metrics, modifier = modifier)
+fun MetricGrid(metrics: List<Pair<String, String>>, modifier: Modifier = Modifier) = MetricGridBackend(metrics = metrics, modifier = modifier)
 
 /** Normalizes a tag: trims, collapses spaces, drops empties/dupes (case-insensitive). Pure, tested. */
 fun normalizeTags(raw: List<String>): List<String> {
@@ -71,11 +59,7 @@ fun addTag(existing: List<String>, candidate: String): List<String> {
 
 /** A tag/chip input display. */
 @Composable
-fun TagRow(
-    tags: List<String>,
-    onRemove: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = TagRowBackend(tags = tags, onRemove = onRemove, modifier = modifier)
+fun TagRow(tags: List<String>, onRemove: (String) -> Unit, modifier: Modifier = Modifier) = TagRowBackend(tags = tags, onRemove = onRemove, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

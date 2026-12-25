@@ -45,29 +45,11 @@ import androidx.compose.ui.input.key.*
 
 /** Fields share one shape and colour so a form reads as one thing. */
 @Composable
-internal fun FieldShell(
-    label: String,
-    focused: Boolean,
-    modifier: Modifier = Modifier,
-    error: String? = null,
-    helper: String? = null,
-    content: @Composable () -> Unit,
-) = FieldShellBackend(label = label, focused = focused, modifier = modifier, error = error, helper = helper, content = content)
+internal fun FieldShell(label: String, focused: Boolean, modifier: Modifier = Modifier, error: String? = null, helper: String? = null, content: @Composable () -> Unit) = FieldShellBackend(label = label, focused = focused, modifier = modifier, error = error, helper = helper, content = content)
 
 /** A labelled field with helper, error and counter in one place. Multi-line when [minLines] > 1. */
 @Composable
-fun ExpressiveField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-    placeholder: String = "",
-    helper: String? = null,
-    error: String? = null,
-    minLines: Int = 1,
-    maxChars: Int? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-) = ExpressiveFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, helper = helper, error = error, minLines = minLines, maxChars = maxChars, keyboardOptions = keyboardOptions)
+fun ExpressiveField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", helper: String? = null, error: String? = null, minLines: Int = 1, maxChars: Int? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default) = ExpressiveFieldBackend(value = value, onValueChange = onValueChange, label = label, modifier = modifier, placeholder = placeholder, helper = helper, error = error, minLines = minLines, maxChars = maxChars, keyboardOptions = keyboardOptions)
 
 /** Suggestions for [query]: starts-with first, then contains, never the exact text again. Pure, tested. */
 fun rankSuggestions(query: String, options: List<String>, limit: Int = 5): List<String> {
@@ -105,11 +87,7 @@ fun dialFraction(dx: Float, dy: Float): Float {
 
 /** A round dial for one value (thermostat, gain). Drag anywhere on it. */
 @Composable
-fun DialKnob(
-    value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, label: String,
-    modifier: Modifier = Modifier, size: Dp = 200.dp, steps: Int = 0, caption: String? = null,
-    format: (Float) -> String = { it.roundToInt().toString() },
-) = DialKnobBackend(value = value, onValueChange = onValueChange, range = range, label = label, modifier = modifier, size = size, steps = steps, caption = caption, format = format)
+fun DialKnob(value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier = Modifier, size: Dp = 200.dp, steps: Int = 0, caption: String? = null, format: (Float) -> String = { it.roundToInt().toString() }) = DialKnobBackend(value = value, onValueChange = onValueChange, range = range, label = label, modifier = modifier, size = size, steps = steps, caption = caption, format = format)
 
 /** Arrow keys, Home and End for anything with a range. */
 internal fun Modifier.keyNudge(range: ClosedFloatingPointRange<Float>, steps: Int, get: () -> Float, set: (Float) -> Unit): Modifier =
@@ -202,10 +180,7 @@ fun SwipeToConfirm(label: String, onConfirm: () -> Unit, modifier: Modifier = Mo
 
 /** A price range you can see: how many things fall in each bar, with the chosen span lit. */
 @Composable
-fun HistogramRange(
-    counts: List<Int>, selected: ClosedFloatingPointRange<Float>, onSelectedChange: (ClosedFloatingPointRange<Float>) -> Unit,
-    range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier = Modifier, format: (Float) -> String = { it.roundToInt().toString() },
-) = HistogramRangeBackend(counts = counts, selected = selected, onSelectedChange = onSelectedChange, range = range, label = label, modifier = modifier, format = format)
+fun HistogramRange(counts: List<Int>, selected: ClosedFloatingPointRange<Float>, onSelectedChange: (ClosedFloatingPointRange<Float>) -> Unit, range: ClosedFloatingPointRange<Float>, label: String, modifier: Modifier = Modifier, format: (Float) -> String = { it.roundToInt().toString() }) = HistogramRangeBackend(counts = counts, selected = selected, onSelectedChange = onSelectedChange, range = range, label = label, modifier = modifier, format = format)
 
 /** A two-axis pad (pan and tilt, tone and warmth). Both values run -1..1. */
 @Composable

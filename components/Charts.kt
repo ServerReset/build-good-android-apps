@@ -47,23 +47,14 @@ fun barFractions(values: List<Float>): List<Float> {
  * separated by a hairline gap so neighbouring segments read apart.
  */
 @Composable
-fun DonutChart(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    centerLabel: String? = null,
-    size: Dp = 140.dp,
-) = DonutChartBackend(values = values, modifier = modifier, centerLabel = centerLabel, size = size)
+fun DonutChart(values: List<Float>, modifier: Modifier = Modifier, centerLabel: String? = null, size: Dp = 140.dp) = DonutChartBackend(values = values, modifier = modifier, centerLabel = centerLabel, size = size)
 
 /**
  * A simple column chart: equal-width bars, heights normalized to the tallest,
  * rounded at the top only, with optional labels underneath.
  */
 @Composable
-fun BarChart(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    labels: List<String> = emptyList(),
-) = BarChartBackend(values = values, modifier = modifier, labels = labels)
+fun BarChart(values: List<Float>, modifier: Modifier = Modifier, labels: List<String> = emptyList()) = BarChartBackend(values = values, modifier = modifier, labels = labels)
 
 // Backends: the bodies behind the one-line presets above.
 

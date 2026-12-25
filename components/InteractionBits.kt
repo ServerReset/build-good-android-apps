@@ -51,15 +51,7 @@ fun holdFraction(elapsedMs: Long, holdMs: Long): Float =
  * safety matters more than the animation.
  */
 @Composable
-fun HoldToConfirmButton(
-    label: String,
-    onConfirm: () -> Unit,
-    modifier: Modifier = Modifier,
-    holdMs: Long = 1200,
-    containerColor: Color = MaterialTheme.colorScheme.errorContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onErrorContainer,
-    confirmLabel: String = "Hold to confirm",
-) = HoldToConfirmButtonBackend(label = label, onConfirm = onConfirm, modifier = modifier, holdMs = holdMs, containerColor = containerColor, contentColor = contentColor, confirmLabel = confirmLabel)
+fun HoldToConfirmButton(label: String, onConfirm: () -> Unit, modifier: Modifier = Modifier, holdMs: Long = 1200, containerColor: Color = MaterialTheme.colorScheme.errorContainer, contentColor: Color = MaterialTheme.colorScheme.onErrorContainer, confirmLabel: String = "Hold to confirm") = HoldToConfirmButtonBackend(label = label, onConfirm = onConfirm, modifier = modifier, holdMs = holdMs, containerColor = containerColor, contentColor = contentColor, confirmLabel = confirmLabel)
 
 /**
  * An animated success mark: the disc scales in and the check draws itself.

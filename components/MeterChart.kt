@@ -160,14 +160,7 @@ private fun fmtTick(v: Float, step: Float): String {
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MeterChartCard(
-    samples: List<Sample>,
-    modifier: Modifier = Modifier,
-    title: String = "Trends",
-    relativeLabels: Boolean = true,
-    initialWindowMs: Long? = 120_000L,
-    initialMetric: ChartMetric = ChartMetric.POWER,
-) = MeterChartCardBackend(samples = samples, modifier = modifier, title = title, relativeLabels = relativeLabels, initialWindowMs = initialWindowMs, initialMetric = initialMetric)
+fun MeterChartCard(samples: List<Sample>, modifier: Modifier = Modifier, title: String = "Trends", relativeLabels: Boolean = true, initialWindowMs: Long? = 120_000L, initialMetric: ChartMetric = ChartMetric.POWER) = MeterChartCardBackend(samples = samples, modifier = modifier, title = title, relativeLabels = relativeLabels, initialWindowMs = initialWindowMs, initialMetric = initialMetric)
 
 // Backends: the bodies behind the one-line presets above.
 

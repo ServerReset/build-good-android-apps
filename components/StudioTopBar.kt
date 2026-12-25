@@ -8,11 +8,7 @@ import androidx.compose.runtime.Composable
 
 /** Material 3 Expressive flexible top app bar shared by the three destinations. */
 @Composable
-fun StudioTopBar(
-    title: String,
-    subtitle: String,
-    actions: @Composable RowScope.() -> Unit = {},
-) = StudioTopBarBackend(title = title, subtitle = subtitle, actions = actions)
+fun StudioTopBar(title: String, subtitle: String, actions: @Composable RowScope.() -> Unit = {}) = StudioTopBarBackend(title = title, subtitle = subtitle, actions = actions)
 
 // Backends: the bodies behind the one-line presets above.
 

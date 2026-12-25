@@ -75,14 +75,7 @@ fun menuPosition(anchor: IntRect, menu: IntSize, window: IntSize, margin: Int, r
 
 /** Wraps an anchor and grows [popup] out of it as glass in the app's own window. */
 @Composable
-private fun GlassAnchored(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    modifier: Modifier,
-    paneName: String,
-    popup: @Composable () -> Unit,
-    anchor: @Composable () -> Unit,
-) = GlassAnchoredBackend(expanded = expanded, onDismiss = onDismiss, modifier = modifier, paneName = paneName, popup = popup, anchor = anchor)
+private fun GlassAnchored(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier, paneName: String, popup: @Composable () -> Unit, anchor: @Composable () -> Unit) = GlassAnchoredBackend(expanded = expanded, onDismiss = onDismiss, modifier = modifier, paneName = paneName, popup = popup, anchor = anchor)
 
 /** A menu that pours out of whatever opened it. */
 @Composable
@@ -181,24 +174,11 @@ fun settleDetent(height: Float, velocity: Float, detents: List<SheetDetent>): Sh
  * and docks to them as it fills the window.
  */
 @Composable
-fun GlassSheet(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    title: String,
-    detents: List<SheetDetent> = listOf(SheetDetent.HALF, SheetDetent.FULL),
-    actions: (@Composable RowScope.() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) = GlassSheetBackend(visible = visible, onDismiss = onDismiss, title = title, detents = detents, actions = actions, content = content)
+fun GlassSheet(visible: Boolean, onDismiss: () -> Unit, title: String, detents: List<SheetDetent> = listOf(SheetDetent.HALF, SheetDetent.FULL), actions: (@Composable RowScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) = GlassSheetBackend(visible = visible, onDismiss = onDismiss, title = title, detents = detents, actions = actions, content = content)
 
 /** A short list of choices rising from the bottom, with Cancel as its own drop. */
 @Composable
-fun GlassActionSheet(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    title: String,
-    items: List<GlassMenuItem>,
-    message: String? = null,
-) = GlassActionSheetBackend(visible = visible, onDismiss = onDismiss, title = title, items = items, message = message)
+fun GlassActionSheet(visible: Boolean, onDismiss: () -> Unit, title: String, items: List<GlassMenuItem>, message: String? = null) = GlassActionSheetBackend(visible = visible, onDismiss = onDismiss, title = title, items = items, message = message)
 
 /** A decision. Two buttons sit side by side while they fit; the safe one is always first. */
 @Composable
@@ -286,15 +266,7 @@ fun GlassBanner(
 
 /** "Deleted. Undo": a pill at the bottom with a draining ring, so the time left is visible. */
 @Composable
-fun GlassUndoBar(
-    visible: Boolean,
-    message: String,
-    onUndo: () -> Unit,
-    onTimeout: () -> Unit,
-    modifier: Modifier = Modifier,
-    bottomInset: Dp = 96.dp,
-    millis: Int = 5000,
-) = GlassUndoBarBackend(visible = visible, message = message, onUndo = onUndo, onTimeout = onTimeout, modifier = modifier, bottomInset = bottomInset, millis = millis)
+fun GlassUndoBar(visible: Boolean, message: String, onUndo: () -> Unit, onTimeout: () -> Unit, modifier: Modifier = Modifier, bottomInset: Dp = 96.dp, millis: Int = 5000) = GlassUndoBarBackend(visible = visible, message = message, onUndo = onUndo, onTimeout = onTimeout, modifier = modifier, bottomInset = bottomInset, millis = millis)
 
 /**
  * A live activity: a pill that says what is going on and opens into the whole

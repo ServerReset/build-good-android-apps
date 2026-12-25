@@ -82,17 +82,7 @@ private fun bluetoothEnabled(context: Context): Boolean {
 @android.annotation.SuppressLint("MissingPermission")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DeviceSheet(
-    ui: MeterUiState,
-    onDismiss: () -> Unit,
-    onStartScan: () -> Unit,
-    onStopScan: () -> Unit,
-    onConnect: (String, String) -> Unit,
-    onConnectDemo: () -> Unit,
-    onDisconnect: () -> Unit,
-    attachedUsbDevices: () -> List<UsbDevice> = { emptyList() },
-    onConnectUsb: (UsbDevice) -> Unit = {},
-) = DeviceSheetBackend(ui = ui, onDismiss = onDismiss, onStartScan = onStartScan, onStopScan = onStopScan, onConnect = onConnect, onConnectDemo = onConnectDemo, onDisconnect = onDisconnect, attachedUsbDevices = attachedUsbDevices, onConnectUsb = onConnectUsb)
+fun DeviceSheet(ui: MeterUiState, onDismiss: () -> Unit, onStartScan: () -> Unit, onStopScan: () -> Unit, onConnect: (String, String) -> Unit, onConnectDemo: () -> Unit, onDisconnect: () -> Unit, attachedUsbDevices: () -> List<UsbDevice> = { emptyList() }, onConnectUsb: (UsbDevice) -> Unit = {}) = DeviceSheetBackend(ui = ui, onDismiss = onDismiss, onStartScan = onStartScan, onStopScan = onStopScan, onConnect = onConnect, onConnectDemo = onConnectDemo, onDisconnect = onDisconnect, attachedUsbDevices = attachedUsbDevices, onConnectUsb = onConnectUsb)
 
 @Composable
 private fun ConnectedCard(ui: MeterUiState, onDisconnect: () -> Unit, onDismiss: () -> Unit) = ConnectedCardBackend(ui = ui, onDisconnect = onDisconnect, onDismiss = onDismiss)
@@ -107,10 +97,7 @@ private fun ScanHint(scanning: Boolean) = ScanHintBackend(scanning = scanning)
 private fun DeviceRow(device: DiscoveredDevice, onConnect: () -> Unit) = DeviceRowBackend(device = device, onConnect = onConnect)
 
 @Composable
-private fun UsbDevicesCard(
-    attachedUsbDevices: () -> List<UsbDevice>,
-    onConnectUsb: (UsbDevice) -> Unit,
-) = UsbDevicesCardBackend(attachedUsbDevices = attachedUsbDevices, onConnectUsb = onConnectUsb)
+private fun UsbDevicesCard(attachedUsbDevices: () -> List<UsbDevice>, onConnectUsb: (UsbDevice) -> Unit) = UsbDevicesCardBackend(attachedUsbDevices = attachedUsbDevices, onConnectUsb = onConnectUsb)
 
 @Composable
 private fun DemoCard(onConnectDemo: () -> Unit, connectedAsDemo: Boolean) = DemoCardBackend(onConnectDemo = onConnectDemo, connectedAsDemo = connectedAsDemo)

@@ -47,14 +47,7 @@ fun <T> sortRows(rows: List<T>, dir: SortDir, key: (T) -> String): List<T> = whe
 
 /** A tiny sortable two-column table. */
 @Composable
-fun SortableTable(
-    headers: Pair<String, String>,
-    rows: List<Pair<String, String>>,
-    sortColumn: Int,
-    sortDir: SortDir,
-    onSort: (Int, SortDir) -> Unit,
-    modifier: Modifier = Modifier,
-) = SortableTableBackend(headers = headers, rows = rows, sortColumn = sortColumn, sortDir = sortDir, onSort = onSort, modifier = modifier)
+fun SortableTable(headers: Pair<String, String>, rows: List<Pair<String, String>>, sortColumn: Int, sortDir: SortDir, onSort: (Int, SortDir) -> Unit, modifier: Modifier = Modifier) = SortableTableBackend(headers = headers, rows = rows, sortColumn = sortColumn, sortDir = sortDir, onSort = onSort, modifier = modifier)
 
 /** Percent (0..100) for each star bucket 5 down to 1. Pure, tested. */
 fun ratingPercents(countsByStar: Map<Int, Int>): List<Pair<Int, Int>> {
@@ -75,10 +68,7 @@ fun ratingAverage(countsByStar: Map<Int, Int>): Float {
 
 /** A 5-star rating histogram with average. */
 @Composable
-fun RatingBreakdown(
-    countsByStar: Map<Int, Int>,
-    modifier: Modifier = Modifier,
-) = RatingBreakdownBackend(countsByStar = countsByStar, modifier = modifier)
+fun RatingBreakdown(countsByStar: Map<Int, Int>, modifier: Modifier = Modifier) = RatingBreakdownBackend(countsByStar = countsByStar, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

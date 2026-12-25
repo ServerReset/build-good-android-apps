@@ -24,13 +24,7 @@ import kotlin.math.roundToInt
  * button so its press state drives the growth.
  */
 @Composable
-fun PressGrowBox(
-    interactionSource: InteractionSource,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    fillOnPress: Boolean = false,
-    content: @Composable () -> Unit,
-) = PressGrowBoxBackend(interactionSource = interactionSource, modifier = modifier, enabled = enabled, fillOnPress = fillOnPress, content = content)
+fun PressGrowBox(interactionSource: InteractionSource, modifier: Modifier = Modifier, enabled: Boolean = true, fillOnPress: Boolean = false, content: @Composable () -> Unit) = PressGrowBoxBackend(interactionSource = interactionSource, modifier = modifier, enabled = enabled, fillOnPress = fillOnPress, content = content)
 
 private class NaturalWidthCache {
     var width: Int = 0

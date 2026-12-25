@@ -89,13 +89,7 @@ fun WeatherCard(
 
 /** A square of artwork with its title. The whole tile plays. */
 @Composable
-fun AlbumTile(
-    title: String,
-    artist: String,
-    onPlay: () -> Unit,
-    modifier: Modifier = Modifier,
-    artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) },
-) = AlbumTileBackend(title = title, artist = artist, onPlay = onPlay, modifier = modifier, artwork = artwork)
+fun AlbumTile(title: String, artist: String, onPlay: () -> Unit, modifier: Modifier = Modifier, artwork: @Composable BoxScope.() -> Unit = { CoverArt(title) }) = AlbumTileBackend(title = title, artist = artist, onPlay = onPlay, modifier = modifier, artwork = artwork)
 
 /** Where a player stands: the level in a shape, and how far the next one is. */
 @Composable

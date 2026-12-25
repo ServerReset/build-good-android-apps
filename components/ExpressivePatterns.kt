@@ -50,10 +50,7 @@ data class PaywallPlan(val name: String, val price: String, val per: String, val
 
 /** What you get, what it costs, and a way out that is as easy to find as the way in. */
 @Composable
-fun Paywall(
-    title: String, benefits: List<Pair<Int, String>>, plans: List<PaywallPlan>, selected: Int, onSelect: (Int) -> Unit,
-    onSubscribe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier, terms: String = "Cancel any time.",
-) = PaywallBackend(title = title, benefits = benefits, plans = plans, selected = selected, onSelect = onSelect, onSubscribe = onSubscribe, onNotNow = onNotNow, modifier = modifier, terms = terms)
+fun Paywall(title: String, benefits: List<Pair<Int, String>>, plans: List<PaywallPlan>, selected: Int, onSelect: (Int) -> Unit, onSubscribe: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier, terms: String = "Cancel any time.") = PaywallBackend(title = title, benefits = benefits, plans = plans, selected = selected, onSelect = onSelect, onSubscribe = onSubscribe, onNotNow = onNotNow, modifier = modifier, terms = terms)
 
 /** Consent with refusing exactly as easy as accepting. */
 @Composable

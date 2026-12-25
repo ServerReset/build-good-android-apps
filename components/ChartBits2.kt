@@ -32,20 +32,11 @@ fun normalizeBars(values: List<Float>): List<Float> {
 
 /** Simple vertical bar chart. */
 @Composable
-fun SparkBarChart(
-    values: List<Float>,
-    labels: List<String> = emptyList(),
-    modifier: Modifier = Modifier,
-) = SparkBarChartBackend(values = values, labels = labels, modifier = modifier)
+fun SparkBarChart(values: List<Float>, labels: List<String> = emptyList(), modifier: Modifier = Modifier) = SparkBarChartBackend(values = values, labels = labels, modifier = modifier)
 
 /** A file/download row. */
 @Composable
-fun FileRow(
-    name: String,
-    meta: String,
-    size: String,
-    modifier: Modifier = Modifier,
-) = FileRowBackend(name = name, meta = meta, size = size, modifier = modifier)
+fun FileRow(name: String, meta: String, size: String, modifier: Modifier = Modifier) = FileRowBackend(name = name, meta = meta, size = size, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

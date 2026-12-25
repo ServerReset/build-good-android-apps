@@ -56,22 +56,11 @@ fun passwordLabel(score: Int): String = listOf("Too short", "Weak", "Fair", "Goo
  * as the score rises and the tone moves from error to primary.
  */
 @Composable
-fun PasswordStrength(
-    password: String,
-    onPasswordChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Password",
-) = PasswordStrengthBackend(password = password, onPasswordChange = onPasswordChange, modifier = modifier, label = label)
+fun PasswordStrength(password: String, onPasswordChange: (String) -> Unit, modifier: Modifier = Modifier, label: String = "Password") = PasswordStrengthBackend(password = password, onPasswordChange = onPasswordChange, modifier = modifier, label = label)
 
 /** A chat composer: growing message field plus the send FAB (disabled while empty). */
 @Composable
-fun ChatInputBar(
-    value: String,
-    onValueChange: (String) -> Unit,
-    onSend: () -> Unit,
-    modifier: Modifier = Modifier,
-    placeholder: String = "Message",
-) = ChatInputBarBackend(value = value, onValueChange = onValueChange, onSend = onSend, modifier = modifier, placeholder = placeholder)
+fun ChatInputBar(value: String, onValueChange: (String) -> Unit, onSend: () -> Unit, modifier: Modifier = Modifier, placeholder: String = "Message") = ChatInputBarBackend(value = value, onValueChange = onValueChange, onSend = onSend, modifier = modifier, placeholder = placeholder)
 
 /**
  * A card that expands to show its content: the chevron turns on the expressive
@@ -79,12 +68,7 @@ fun ChatInputBar(
  * is a scannable stack.
  */
 @Composable
-fun ExpandableCard(
-    title: String,
-    modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false,
-    content: @Composable () -> Unit,
-) = ExpandableCardBackend(title = title, modifier = modifier, initiallyExpanded = initiallyExpanded, content = content)
+fun ExpandableCard(title: String, modifier: Modifier = Modifier, initiallyExpanded: Boolean = false, content: @Composable () -> Unit) = ExpandableCardBackend(title = title, modifier = modifier, initiallyExpanded = initiallyExpanded, content = content)
 
 // Backends: the bodies behind the one-line presets above.
 

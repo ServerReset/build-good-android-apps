@@ -99,27 +99,11 @@ object BarMetrics {
  * material pill. The FAB beside it carries its own complete rim.
  */
 @Composable
-private fun BarPillSurface(
-    glass: Boolean,
-    hazeState: HazeState?,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) = BarPillSurfaceBackend(glass = glass, hazeState = hazeState, modifier = modifier, content = content)
+private fun BarPillSurface(glass: Boolean, hazeState: HazeState?, modifier: Modifier = Modifier, content: @Composable () -> Unit) = BarPillSurfaceBackend(glass = glass, hazeState = hazeState, modifier = modifier, content = content)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun StudioHorizontalFloatingBar(
-    tabs: List<Pair<String, Int>>,
-    selectedTab: Int,
-    onSelectTab: (Int) -> Unit,
-    primary: PrimaryAction,
-    showPair: Boolean,
-    onPair: () -> Unit,
-    recording: Boolean = false,
-    modifier: Modifier = Modifier,
-    glass: Boolean = false,
-    hazeState: HazeState? = null,
-) = StudioHorizontalFloatingBarBackend(tabs = tabs, selectedTab = selectedTab, onSelectTab = onSelectTab, primary = primary, showPair = showPair, onPair = onPair, recording = recording, modifier = modifier, glass = glass, hazeState = hazeState)
+fun StudioHorizontalFloatingBar(tabs: List<Pair<String, Int>>, selectedTab: Int, onSelectTab: (Int) -> Unit, primary: PrimaryAction, showPair: Boolean, onPair: () -> Unit, recording: Boolean = false, modifier: Modifier = Modifier, glass: Boolean = false, hazeState: HazeState? = null) = StudioHorizontalFloatingBarBackend(tabs = tabs, selectedTab = selectedTab, onSelectTab = onSelectTab, primary = primary, showPair = showPair, onPair = onPair, recording = recording, modifier = modifier, glass = glass, hazeState = hazeState)
 
 /**
  * Vertical floating chrome for medium/expanded (and foldable) windows:
@@ -128,15 +112,7 @@ fun StudioHorizontalFloatingBar(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun StudioVerticalFloatingBar(
-    primary: PrimaryAction,
-    showPair: Boolean,
-    onPair: () -> Unit,
-    onShowShortcuts: () -> Unit,
-    modifier: Modifier = Modifier,
-    glass: Boolean = false,
-    hazeState: HazeState? = null,
-) = StudioVerticalFloatingBarBackend(primary = primary, showPair = showPair, onPair = onPair, onShowShortcuts = onShowShortcuts, modifier = modifier, glass = glass, hazeState = hazeState)
+fun StudioVerticalFloatingBar(primary: PrimaryAction, showPair: Boolean, onPair: () -> Unit, onShowShortcuts: () -> Unit, modifier: Modifier = Modifier, glass: Boolean = false, hazeState: HazeState? = null) = StudioVerticalFloatingBarBackend(primary = primary, showPair = showPair, onPair = onPair, onShowShortcuts = onShowShortcuts, modifier = modifier, glass = glass, hazeState = hazeState)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

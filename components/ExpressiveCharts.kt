@@ -92,15 +92,7 @@ fun compactNumber(v: Float): String {
 
 /** The frame: heading, legend, plot, and the same data as a table on request. */
 @Composable
-fun ChartCard(
-    title: String,
-    columns: List<String>,
-    rows: List<List<String>>,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    legend: List<Pair<String, Color>> = emptyList(),
-    plot: @Composable () -> Unit,
-) = ChartCardBackend(title = title, columns = columns, rows = rows, modifier = modifier, subtitle = subtitle, legend = legend, plot = plot)
+fun ChartCard(title: String, columns: List<String>, rows: List<List<String>>, modifier: Modifier = Modifier, subtitle: String? = null, legend: List<Pair<String, Color>> = emptyList(), plot: @Composable () -> Unit) = ChartCardBackend(title = title, columns = columns, rows = rows, modifier = modifier, subtitle = subtitle, legend = legend, plot = plot)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -25,25 +25,14 @@ import androidx.compose.ui.unit.dp
  * settings screen is this shape.
  */
 @Composable
-fun SettingsGroup(
-    title: String? = null,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) = SettingsGroupBackend(title = title, modifier = modifier, content = content)
+fun SettingsGroup(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = SettingsGroupBackend(title = title, modifier = modifier, content = content)
 
 /**
  * One row of a [SettingsGroup]: leading icon, title + optional supporting line,
  * and any trailing content (a switch, a value, a chevron).
  */
 @Composable
-fun SettingRow(
-    title: String,
-    modifier: Modifier = Modifier,
-    icon: Int? = null,
-    subtitle: String? = null,
-    onClick: (() -> Unit)? = null,
-    trailing: @Composable (() -> Unit)? = null,
-) = SettingRowBackend(title = title, modifier = modifier, icon = icon, subtitle = subtitle, onClick = onClick, trailing = trailing)
+fun SettingRow(title: String, modifier: Modifier = Modifier, icon: Int? = null, subtitle: String? = null, onClick: (() -> Unit)? = null, trailing: @Composable (() -> Unit)? = null) = SettingRowBackend(title = title, modifier = modifier, icon = icon, subtitle = subtitle, onClick = onClick, trailing = trailing)
 
 // Backends: the bodies behind the one-line presets above.
 

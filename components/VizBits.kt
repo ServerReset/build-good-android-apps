@@ -38,12 +38,7 @@ fun clampStep(index: Int, total: Int, delta: Int): Int =
  * in one draw pass.
  */
 @Composable
-fun ActivityRings(
-    values: List<Float>,
-    modifier: Modifier = Modifier,
-    labels: List<String> = listOf("Move", "Exercise", "Stand"),
-    showLegend: Boolean = true,
-) = ActivityRingsBackend(values = values, modifier = modifier, labels = labels, showLegend = showLegend)
+fun ActivityRings(values: List<Float>, modifier: Modifier = Modifier, labels: List<String> = listOf("Move", "Exercise", "Stand"), showLegend: Boolean = true) = ActivityRingsBackend(values = values, modifier = modifier, labels = labels, showLegend = showLegend)
 
 /** One row of a [ProgressList]. */
 data class ProgressRow(val label: String, val value: Float, val caption: String = "")
@@ -58,16 +53,7 @@ fun ProgressList(rows: List<ProgressRow>, modifier: Modifier = Modifier) = Progr
  * the end.
  */
 @Composable
-fun WizardCard(
-    steps: List<String>,
-    current: Int,
-    onStepChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    canAdvance: (Int) -> Boolean = { true },
-    finishLabel: String = "Finish",
-    onFinish: () -> Unit = {},
-    content: @Composable (Int) -> Unit,
-) = WizardCardBackend(steps = steps, current = current, onStepChange = onStepChange, modifier = modifier, canAdvance = canAdvance, finishLabel = finishLabel, onFinish = onFinish, content = content)
+fun WizardCard(steps: List<String>, current: Int, onStepChange: (Int) -> Unit, modifier: Modifier = Modifier, canAdvance: (Int) -> Boolean = { true }, finishLabel: String = "Finish", onFinish: () -> Unit = {}, content: @Composable (Int) -> Unit) = WizardCardBackend(steps = steps, current = current, onStepChange = onStepChange, modifier = modifier, canAdvance = canAdvance, finishLabel = finishLabel, onFinish = onFinish, content = content)
 
 // Backends: the bodies behind the one-line presets above.
 

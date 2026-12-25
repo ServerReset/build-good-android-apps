@@ -36,45 +36,22 @@ import com.lordreset.fnb58.core.R
  * action and the actions for the selection.
  */
 @Composable
-fun SelectionActionBar(
-    count: Int,
-    actions: List<Pair<Int, String>>,
-    modifier: Modifier = Modifier,
-    onClose: () -> Unit = {},
-    onAction: (Int) -> Unit = {},
-) = SelectionActionBarBackend(count = count, actions = actions, modifier = modifier, onClose = onClose, onAction = onAction)
+fun SelectionActionBar(count: Int, actions: List<Pair<Int, String>>, modifier: Modifier = Modifier, onClose: () -> Unit = {}, onAction: (Int) -> Unit = {}) = SelectionActionBarBackend(count = count, actions = actions, modifier = modifier, onClose = onClose, onAction = onAction)
 
 /**
  * A media grid: square rounded tiles in rows of [columns], each tappable, with
  * an index badge. Placeholder tones stand in for photos.
  */
 @Composable
-fun PhotoGrid(
-    count: Int,
-    modifier: Modifier = Modifier,
-    columns: Int = 3,
-    onOpen: (Int) -> Unit = {},
-) = PhotoGridBackend(count = count, modifier = modifier, columns = columns, onOpen = onOpen)
+fun PhotoGrid(count: Int, modifier: Modifier = Modifier, columns: Int = 3, onOpen: (Int) -> Unit = {}) = PhotoGridBackend(count = count, modifier = modifier, columns = columns, onOpen = onOpen)
 
 /** The call controls: mute, camera and the red end button, as round actions. */
 @Composable
-fun CallControls(
-    muted: Boolean,
-    cameraOn: Boolean,
-    onToggleMute: () -> Unit,
-    onToggleCamera: () -> Unit,
-    onEnd: () -> Unit,
-    modifier: Modifier = Modifier,
-) = CallControlsBackend(muted = muted, cameraOn = cameraOn, onToggleMute = onToggleMute, onToggleCamera = onToggleCamera, onEnd = onEnd, modifier = modifier)
+fun CallControls(muted: Boolean, cameraOn: Boolean, onToggleMute: () -> Unit, onToggleCamera: () -> Unit, onEnd: () -> Unit, modifier: Modifier = Modifier) = CallControlsBackend(muted = muted, cameraOn = cameraOn, onToggleMute = onToggleMute, onToggleCamera = onToggleCamera, onEnd = onEnd, modifier = modifier)
 
 /** A ticket / receipt card: header, dashed tear line, and a monospace code row. */
 @Composable
-fun TicketCard(
-    title: String,
-    subtitle: String,
-    code: String,
-    modifier: Modifier = Modifier,
-) = TicketCardBackend(title = title, subtitle = subtitle, code = code, modifier = modifier)
+fun TicketCard(title: String, subtitle: String, code: String, modifier: Modifier = Modifier) = TicketCardBackend(title = title, subtitle = subtitle, code = code, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

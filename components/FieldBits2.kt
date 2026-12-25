@@ -45,30 +45,15 @@ fun formatUsPhone(raw: String): String {
 
 /** A money field that formats while you type. */
 @Composable
-fun CurrencyField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Amount",
-) = CurrencyFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
+fun CurrencyField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, label: String = "Amount") = CurrencyFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
 
 /** A phone field that formats as US while you type. */
 @Composable
-fun PhoneField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Phone",
-) = PhoneFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
+fun PhoneField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, label: String = "Phone") = PhoneFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
 
 /** A password field with a Show/Hide toggle (no eye glyph needed). */
 @Composable
-fun PasswordField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: String = "Password",
-) = PasswordFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
+fun PasswordField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, label: String = "Password") = PasswordFieldBackend(value = value, onValueChange = onValueChange, modifier = modifier, label = label)
 
 // Backends: the bodies behind the one-line presets above.
 

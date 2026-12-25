@@ -100,16 +100,7 @@ fun ShapeAvatar(name: String, modifier: Modifier = Modifier, size: Dp = Space.Br
 
 /** The screen's opening statement: one number or phrase, one action, a big soft shape turning slowly behind. */
 @Composable
-fun ExpressiveHero(
-    eyebrow: String,
-    headline: String,
-    modifier: Modifier = Modifier,
-    supporting: String? = null,
-    tone: ShapeTone = ShapeTone.PRIMARY,
-    motif: RoundedPolygon = MaterialShapes.Cookie12Sided,
-    friend: RoundedPolygon = MaterialShapes.Clover4Leaf,
-    action: (@Composable () -> Unit)? = null,
-) = ExpressiveHeroBackend(eyebrow = eyebrow, headline = headline, modifier = modifier, supporting = supporting, tone = tone, motif = motif, friend = friend, action = action)
+fun ExpressiveHero(eyebrow: String, headline: String, modifier: Modifier = Modifier, supporting: String? = null, tone: ShapeTone = ShapeTone.PRIMARY, motif: RoundedPolygon = MaterialShapes.Cookie12Sided, friend: RoundedPolygon = MaterialShapes.Clover4Leaf, action: (@Composable () -> Unit)? = null) = ExpressiveHeroBackend(eyebrow = eyebrow, headline = headline, modifier = modifier, supporting = supporting, tone = tone, motif = motif, friend = friend, action = action)
 
 /**
  * Corners of row [index] in a connected group of [count]: big on the outside,
@@ -205,23 +196,11 @@ fun ExpressiveEmpty(
 
 /** A goal as a filled shape: it fills from the foot like water and bursts into a badge at 100%. */
 @Composable
-fun ShapeGoal(
-    progress: Float,
-    label: String,
-    modifier: Modifier = Modifier,
-    size: Dp = 132.dp,
-    shape: RoundedPolygon = MaterialShapes.Cookie7Sided,
-) = ShapeGoalBackend(progress = progress, label = label, modifier = modifier, size = size, shape = shape)
+fun ShapeGoal(progress: Float, label: String, modifier: Modifier = Modifier, size: Dp = 132.dp, shape: RoundedPolygon = MaterialShapes.Cookie7Sided) = ShapeGoalBackend(progress = progress, label = label, modifier = modifier, size = size, shape = shape)
 
 /** A question on one side, the answer on the other. Tap to turn. */
 @Composable
-fun FlipCard(
-    flipped: Boolean,
-    onFlip: () -> Unit,
-    modifier: Modifier = Modifier,
-    front: @Composable BoxScope.() -> Unit,
-    back: @Composable BoxScope.() -> Unit,
-) = FlipCardBackend(flipped = flipped, onFlip = onFlip, modifier = modifier, front = front, back = back)
+fun FlipCard(flipped: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier, front: @Composable BoxScope.() -> Unit, back: @Composable BoxScope.() -> Unit) = FlipCardBackend(flipped = flipped, onFlip = onFlip, modifier = modifier, front = front, back = back)
 
 /** Something earned. Locked badges keep their shape but lose their colour, and say so. */
 @Composable

@@ -37,30 +37,15 @@ fun formatCompactCount(count: Int): String = when {
 
 /** Up / score / down, with the current vote tinted. */
 @Composable
-fun VoteRow(
-    up: Int,
-    down: Int,
-    myVote: Int,
-    onVote: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = VoteRowBackend(up = up, down = down, myVote = myVote, onVote = onVote, modifier = modifier)
+fun VoteRow(up: Int, down: Int, myVote: Int, onVote: (Int) -> Unit, modifier: Modifier = Modifier) = VoteRowBackend(up = up, down = down, myVote = myVote, onVote = onVote, modifier = modifier)
 
 /** A row of share targets: round icon buttons with small captions. */
 @Composable
-fun ShareRow(
-    targets: List<Pair<Int, String>>,
-    onShare: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) = ShareRowBackend(targets = targets, onShare = onShare, modifier = modifier)
+fun ShareRow(targets: List<Pair<Int, String>>, onShare: (Int) -> Unit, modifier: Modifier = Modifier) = ShareRowBackend(targets = targets, onShare = onShare, modifier = modifier)
 
 /** A label + value that copies itself when tapped - the "API key / address" row. */
 @Composable
-fun CopyableValue(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    onCopy: (String) -> Unit = {},
-) = CopyableValueBackend(label = label, value = value, modifier = modifier, onCopy = onCopy)
+fun CopyableValue(label: String, value: String, modifier: Modifier = Modifier, onCopy: (String) -> Unit = {}) = CopyableValueBackend(label = label, value = value, modifier = modifier, onCopy = onCopy)
 
 // Backends: the bodies behind the one-line presets above.
 

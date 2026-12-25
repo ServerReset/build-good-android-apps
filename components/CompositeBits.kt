@@ -23,29 +23,15 @@ import androidx.compose.ui.draw.rotate
 
 /** A metric with its trend: value, delta and the sparkline shape of the series. */
 @Composable
-fun TrendCard(
-    label: String,
-    value: String,
-    series: List<Float>,
-    modifier: Modifier = Modifier,
-    unit: String = "",
-) = TrendCardBackend(label = label, value = value, series = series, modifier = modifier, unit = unit)
+fun TrendCard(label: String, value: String, series: List<Float>, modifier: Modifier = Modifier, unit: String = "") = TrendCardBackend(label = label, value = value, series = series, modifier = modifier, unit = unit)
 
 /** A voice recorder card: timer, live waveform and the record / stop control. */
 @Composable
-fun RecorderCard(
-    recording: Boolean,
-    onToggle: () -> Unit,
-    elapsed: String,
-    modifier: Modifier = Modifier,
-) = RecorderCardBackend(recording = recording, onToggle = onToggle, elapsed = elapsed, modifier = modifier)
+fun RecorderCard(recording: Boolean, onToggle: () -> Unit, elapsed: String, modifier: Modifier = Modifier) = RecorderCardBackend(recording = recording, onToggle = onToggle, elapsed = elapsed, modifier = modifier)
 
 /** An hourly forecast: one column per hour (hour, glyph, temperature). */
 @Composable
-fun WeatherHourlyStrip(
-    hours: List<Triple<String, Int, Int>>,
-    modifier: Modifier = Modifier,
-) = WeatherHourlyStripBackend(hours = hours, modifier = modifier)
+fun WeatherHourlyStrip(hours: List<Triple<String, Int, Int>>, modifier: Modifier = Modifier) = WeatherHourlyStripBackend(hours = hours, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

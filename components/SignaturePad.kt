@@ -36,10 +36,7 @@ import com.lordreset.fnb58.ui.theme.StudioShape
  * snapshot list so each finished line is one Path, not a per-frame allocation.
  */
 @Composable
-fun SignaturePad(
-    modifier: Modifier = Modifier,
-    onChanged: (Boolean) -> Unit = {},
-) = SignaturePadBackend(modifier = modifier, onChanged = onChanged)
+fun SignaturePad(modifier: Modifier = Modifier, onChanged: (Boolean) -> Unit = {}) = SignaturePadBackend(modifier = modifier, onChanged = onChanged)
 
 // Backends: the bodies behind the one-line presets above.
 

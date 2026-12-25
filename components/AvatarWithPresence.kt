@@ -17,12 +17,7 @@ import androidx.compose.ui.unit.dp
 
 /** Avatar circle with initials and optional online presence dot. */
 @Composable
-fun AvatarWithPresence(
-    name: String,
-    online: Boolean = false,
-    size: Dp = Space.Gap,
-    modifier: Modifier = Modifier,
-) = AvatarWithPresenceBackend(name = name, online = online, size = size, modifier = modifier)
+fun AvatarWithPresence(name: String, online: Boolean = false, size: Dp = Space.Gap, modifier: Modifier = Modifier) = AvatarWithPresenceBackend(name = name, online = online, size = size, modifier = modifier)
 
 // Backends: the bodies behind the one-line presets above.
 

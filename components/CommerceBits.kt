@@ -36,15 +36,7 @@ fun formatCents(cents: Long): String = "$%d.%02d".format(cents / 100, kotlin.mat
  * filled surface and a filled CTA.
  */
 @Composable
-fun PlanCard(
-    title: String,
-    price: String,
-    period: String,
-    features: List<String>,
-    onChoose: () -> Unit,
-    modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
-) = PlanCardBackend(title = title, price = price, period = period, features = features, onChoose = onChoose, modifier = modifier, highlighted = highlighted)
+fun PlanCard(title: String, price: String, period: String, features: List<String>, onChoose: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false) = PlanCardBackend(title = title, price = price, period = period, features = features, onChoose = onChoose, modifier = modifier, highlighted = highlighted)
 
 /** Line items with a divider and the total - the checkout block. */
 @Composable

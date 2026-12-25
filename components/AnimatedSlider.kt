@@ -96,19 +96,7 @@ private const val SliderFillTail = 0.82f
 private const val SliderGlow = 0.38f
 
 @Composable
-fun AnimatedSlider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-    steps: Int,
-    modifier: Modifier = Modifier,
-    accent: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-    inactiveColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest,
-    reduceMotion: Boolean = LocalReduceMotion.current,
-    onStepTick: () -> Unit = {},
-    onSettle: () -> Unit = {},
-    enabled: Boolean = true,
-) = AnimatedSliderBackend(value = value, onValueChange = onValueChange, valueRange = valueRange, steps = steps, modifier = modifier, accent = accent, inactiveColor = inactiveColor, reduceMotion = reduceMotion, onStepTick = onStepTick, onSettle = onSettle, enabled = enabled)
+fun AnimatedSlider(value: Float, onValueChange: (Float) -> Unit, valueRange: ClosedFloatingPointRange<Float>, steps: Int, modifier: Modifier = Modifier, accent: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary, inactiveColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest, reduceMotion: Boolean = LocalReduceMotion.current, onStepTick: () -> Unit = {}, onSettle: () -> Unit = {}, enabled: Boolean = true) = AnimatedSliderBackend(value = value, onValueChange = onValueChange, valueRange = valueRange, steps = steps, modifier = modifier, accent = accent, inactiveColor = inactiveColor, reduceMotion = reduceMotion, onStepTick = onStepTick, onSettle = onSettle, enabled = enabled)
 
 /**
  * Tap-vs-horizontal-drag gesture (BLOO TapOrDrag): a press that lifts without

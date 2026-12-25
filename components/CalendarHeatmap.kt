@@ -32,11 +32,7 @@ fun heatLevel(count: Int, max: Int): Int {
  * this is plain boxes and therefore cheap at any size.
  */
 @Composable
-fun CalendarHeatmap(
-    counts: List<Int>,
-    modifier: Modifier = Modifier,
-    weeks: Int = 10,
-) = CalendarHeatmapBackend(counts = counts, modifier = modifier, weeks = weeks)
+fun CalendarHeatmap(counts: List<Int>, modifier: Modifier = Modifier, weeks: Int = 10) = CalendarHeatmapBackend(counts = counts, modifier = modifier, weeks = weeks)
 
 // Backends: the bodies behind the one-line presets above.
 

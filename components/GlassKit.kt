@@ -345,34 +345,7 @@ enum class GlassRole(override val shape: RoundedCornerShape, override val tone: 
 
 /** A glass surface for a [GlassRole]. */
 @Composable
-fun GlassPanel(
-    style: GlassStyle,
-    modifier: Modifier = Modifier,
-    elevation: Dp = Space.Compact,
-    onClick: (() -> Unit)? = null,
-    enabled: Boolean = true,
-    contentDescription: String? = null,
-    contentAlignment: Alignment = Alignment.Center,
-    content: @Composable BoxScope.() -> Unit,
-) = GlassPanel(
-    modifier = modifier, shape = style.shape, tone = style.tone, elevation = elevation, onClick = onClick,
-    enabled = enabled, contentDescription = contentDescription, contentAlignment = contentAlignment, content = content,
-)
-
-@Composable
-fun GlassPanel(
-    modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = GlassPanelShape,
-    tone: GlassTone = GlassTone.REGULAR,
-    elevation: Dp = Space.Compact,
-    onClick: (() -> Unit)? = null,
-    enabled: Boolean = true,
-    role: Role = Role.Button,
-    contentDescription: String? = null,
-    contentAlignment: Alignment = Alignment.Center,
-    interactionSource: MutableInteractionSource? = null,
-    content: @Composable BoxScope.() -> Unit,
-) = GlassPanelBackend(modifier = modifier, shape = shape, tone = tone, elevation = elevation, onClick = onClick, enabled = enabled, role = role, contentDescription = contentDescription, contentAlignment = contentAlignment, interactionSource = interactionSource, content = content)
+fun GlassPanel(style: GlassStyle, modifier: Modifier = Modifier, elevation: Dp = Space.Compact, onClick: (() -> Unit)? = null, enabled: Boolean = true, contentDescription: String? = null, contentAlignment: Alignment = Alignment.Center, content: @Composable BoxScope.() -> Unit) = GlassPanel(modifier = modifier, shape = style.shape, tone = style.tone, elevation = elevation, onClick = onClick, enabled = enabled, contentDescription = contentDescription, contentAlignment = contentAlignment, content = content)  @Composable fun GlassPanel(modifier: Modifier = Modifier, shape: RoundedCornerShape = GlassPanelShape, tone: GlassTone = GlassTone.REGULAR, elevation: Dp = Space.Compact, onClick: (() -> Unit)? = null, enabled: Boolean = true, role: Role = Role.Button, contentDescription: String? = null, contentAlignment: Alignment = Alignment.Center, interactionSource: MutableInteractionSource? = null, content: @Composable BoxScope.() -> Unit) = GlassPanelBackend(modifier = modifier, shape = shape, tone = tone, elevation = elevation, onClick = onClick, enabled = enabled, role = role, contentDescription = contentDescription, contentAlignment = contentAlignment, interactionSource = interactionSource, content = content)
 
 /** Opaque colour a veil resolves to over [backdrop]: what text is actually read against. Pure, tested. */
 fun veilOver(veil: Color, backdrop: Color): Color = veil.compositeOver(backdrop)
@@ -404,14 +377,7 @@ val LocalGlassOverlayHost = staticCompositionLocalOf<GlassOverlayHostState?> { n
  * bends the backdrop, chrome bends the content, and overlays bend everything.
  */
 @Composable
-fun GlassHost(
-    modifier: Modifier = Modifier,
-    glassEnabled: Boolean = true,
-    settings: GlassSettings = GlassSettings(),
-    backdrop: @Composable () -> Unit = { AuroraBackdrop() },
-    chrome: @Composable BoxScope.() -> Unit = {},
-    content: @Composable BoxScope.() -> Unit,
-) = GlassHostBackend(modifier = modifier, glassEnabled = glassEnabled, settings = settings, backdrop = backdrop, chrome = chrome, content = content)
+fun GlassHost(modifier: Modifier = Modifier, glassEnabled: Boolean = true, settings: GlassSettings = GlassSettings(), backdrop: @Composable () -> Unit = { AuroraBackdrop() }, chrome: @Composable BoxScope.() -> Unit = {}, content: @Composable BoxScope.() -> Unit) = GlassHostBackend(modifier = modifier, glassEnabled = glassEnabled, settings = settings, backdrop = backdrop, chrome = chrome, content = content)
 
 /**
  * Puts [content] in the overlay layer for as long as this call is composed.
@@ -425,13 +391,7 @@ fun GlassOverlay(modal: Boolean = false, content: @Composable BoxScope.() -> Uni
  * 0..1 progress (it may pass 1 a little on the way in).
  */
 @Composable
-fun GlassPresence(
-    visible: Boolean,
-    modal: Boolean = false,
-    enter: AnimationSpec<Float> = motion(Feel.STANDARD),
-    exit: AnimationSpec<Float> = motion(Feel.QUICK),
-    content: @Composable BoxScope.(progress: State<Float>) -> Unit,
-) = GlassPresenceBackend(visible = visible, modal = modal, enter = enter, exit = exit, content = content)
+fun GlassPresence(visible: Boolean, modal: Boolean = false, enter: AnimationSpec<Float> = motion(Feel.STANDARD), exit: AnimationSpec<Float> = motion(Feel.QUICK), content: @Composable BoxScope.(progress: State<Float>) -> Unit) = GlassPresenceBackend(visible = visible, modal = modal, enter = enter, exit = exit, content = content)
 
 /** Dims the page behind a modal and closes it on tap. */
 @Composable
