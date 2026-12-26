@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import com.lordreset.fnb58.concepts.ConceptHub
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
                 saved.edit().putBoolean("glass", settings.liquidGlass).apply()
             }
             var classic by rememberSaveable { mutableStateOf(false) }
+            var gallery by rememberSaveable { mutableStateOf(false) }
             Fnb58Theme(settings) {
                 CompositionLocalProvider(
                     LocalReduceMotion provides (settings.reduceMotion || systemReduceMotion(this)),
@@ -50,12 +52,15 @@ class MainActivity : ComponentActivity() {
                     if (classic) {
                         BackHandler { classic = false }
                         ComponentsGalleryScreen(onBack = { classic = false }, settings = settings, onSettingsChange = { settings = it })
-                    } else {
+                    } else if (gallery) {
+                        BackHandler { gallery = false }
                         GlassGalleryScreen(
                             glass = settings.liquidGlass,
                             onGlassChange = { settings = settings.copy(liquidGlass = it) },
                             onOpenClassic = { classic = true },
                         )
+                    } else {
+                        ConceptHub(onOpenGallery = { gallery = true })
                     }
                 }
             }
