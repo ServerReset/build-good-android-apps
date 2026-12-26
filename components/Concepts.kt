@@ -108,7 +108,7 @@ private fun GlucoseScreen(onBack: () -> Unit) = ConceptScaffold("Glucose", "Last
     var target by remember { mutableStateOf(0.6f) }
     GlassSegmented(listOf("Today", "Week", "Month"), selected = window, onSelect = { window = it })
     Card {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Gauge(value = 0.56f, label = "mmol/L", max = 1f, valueText = "5.6")
         }
     }
@@ -260,7 +260,7 @@ private fun WeatherScreen(onBack: () -> Unit) = ConceptScaffold("Weather", "Lake
     PillTabs(listOf("°C", "°F"), selected = unit, onSelect = { unit = it })
     Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         MetricTile(R.drawable.ic_rainy, "Rain", "70", "chance today", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f), unit = "%")
-        MetricTile(R.drawable.ic_waves, "Wind", "12", "km/h", MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1f), unit = "km/h")
+        MetricTile(R.drawable.ic_waves, "Wind", "12", "gusts 20", MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1f), unit = "km/h")
     }
 }
 
