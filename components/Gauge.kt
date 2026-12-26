@@ -33,7 +33,7 @@ fun sparklinePoints(values: List<Float>, width: Float, height: Float) : List<Off
  * invalidates drawing only - never composition.
  */
 @Composable
-fun Gauge(value: Float, modifier: Modifier = Modifier, label: String = "", max: Float = 1f) = GaugeBackend(value = value, modifier = modifier, label = label, max = max)
+fun Gauge(value: Float, modifier: Modifier = Modifier, label: String = "", max: Float = 1f, valueText: String? = null) = GaugeBackend(value = value, modifier = modifier, label = label, max = max, valueText = valueText)
 
 /** A bare trend line for cards and rows: no axes, no labels, just the shape of the data. */
 @Composable
@@ -42,7 +42,7 @@ fun Sparkline(values: List<Float>, modifier: Modifier = Modifier) = SparklineBac
 // Backends: the bodies behind the one-line presets above.
 
 @Composable
-fun GaugeBackend(value: Float, modifier: Modifier, label: String, max: Float) {
+fun GaugeBackend(value: Float, modifier: Modifier, label: String, max: Float, valueText: String?) {
     val colors = MaterialTheme.colorScheme
     val animated = animateFloatAsState(
         targetValue = value.coerceIn(0f, max),
@@ -74,7 +74,7 @@ fun GaugeBackend(value: Float, modifier: Modifier, label: String, max: Float) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${(value / if (max > 0f) max else 1f).coerceIn(0f, 1f).times(100).roundToInt()}%", style = MaterialTheme.typography.headlineMedium)
+            Text(valueText ?: "${(value / if (max > 0f) max else 1f).coerceIn(0f, 1f).times(100).roundToInt()}%", style = MaterialTheme.typography.headlineMedium)
             if (label.isNotEmpty()) {
                 Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
