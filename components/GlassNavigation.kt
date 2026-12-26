@@ -382,6 +382,6 @@ fun GlassFabMenuBackend(expanded: Boolean, onExpandedChange: (Boolean) -> Unit, 
                 GlassButton(a.label, { onExpandedChange(false); a.onClick() }, Modifier.heightIn(min = 60.dp), icon = a.icon, enabled = a.enabled)
             }
         }
-        GlassPanel(style = glass(RoundedCornerShape((26 + 10 * turn).dp.coerceIn(Space.None, 36.dp)), GlassTone.PROMINENT), modifier = Modifier.size(72.dp), onClick = { onExpandedChange(!expanded) }, contentDescription = if (expanded) "Close menu" else label) { Icon(painterResource(icon), null, Modifier.size(Space.Airy).graphicsLayer { rotationZ = 45f * turn }) }
+        GlassPanel(style = glass(RoundedCornerShape((26 + 10 * turn).dp.coerceIn(Space.None, StudioShape.Hero)), GlassTone.PROMINENT), modifier = Modifier.size(72.dp), onClick = { onExpandedChange(!expanded) }, contentDescription = if (expanded) "Close menu" else label) { Icon(painterResource(icon), null, Modifier.size(Space.Airy).graphicsLayer { rotationZ = 45f * turn }) }
     }
 }

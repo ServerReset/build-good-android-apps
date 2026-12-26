@@ -564,7 +564,7 @@ fun SplitActionBackend(label: String, onClick: () -> Unit, more: List<GlassMenuI
         }
         GlassMenu(open, { open = false }, more) {
             val seam = (8f + 22f * f).coerceAtLeast(0f).dp
-            GlassPanel(style = glass(RoundedCornerShape(seam, 30.dp, 30.dp, seam), tone), modifier = Modifier.size(60.dp), elevation = Space.Snug, onClick = { open = !open }, contentDescription = moreLabel) {
+            GlassPanel(style = glass(RoundedCornerShape(seam, StudioShape.Field, StudioShape.Field, seam), tone), modifier = Modifier.size(60.dp), elevation = Space.Snug, onClick = { open = !open }, contentDescription = moreLabel) {
                 Icon(painterResource(R.drawable.ic_keyboard_arrow_down), null, Modifier.size(Space.Deep).graphicsLayer { rotationZ = 180f * f })
             }
         }

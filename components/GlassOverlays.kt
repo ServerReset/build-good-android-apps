@@ -248,7 +248,7 @@ fun GlassSheetBackend(visible: Boolean, onDismiss: () -> Unit, title: String, de
             SideEffect { stops = if (snug != null) listOf(detents.minBy { it.fraction }) else detents }
             fun shown(h: Float) = if (snug == null) h else if (h <= low) (snug + h - low).coerceAtLeast(0.02f) else snug + (h - low) * 0.12f
             val full by remember(snug == null) { derivedStateOf { if (snug != null) 0f else ((height.value - 0.6f) / 0.3f).coerceIn(0f, 1f) } }
-            GlassPanel(style = glass(RoundedCornerShape(topStart = 44.dp, topEnd = 44.dp, bottomStart = 44.dp * (1f - full), bottomEnd = 44.dp * (1f - full)), GlassTone.THICK), modifier = Modifier
+            GlassPanel(style = glass(RoundedCornerShape(topStart = StudioShape.Huge, topEnd = StudioShape.Huge, bottomStart = StudioShape.Huge * (1f - full), bottomEnd = StudioShape.Huge * (1f - full)), GlassTone.THICK), modifier = Modifier
                     .padding(horizontal = Space.Compact * (1f - full))
                     .windowInsetsPadding(WindowInsets.ime)
                     .padding(bottom = Space.Compact * (1f - full))
