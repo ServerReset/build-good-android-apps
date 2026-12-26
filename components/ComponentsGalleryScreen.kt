@@ -615,6 +615,9 @@ import com.lordreset.fnb58.ui.components.ConflictCard
 import com.lordreset.fnb58.ui.components.ShareSplitCard
 import com.lordreset.fnb58.ui.components.UvQuotaCard
 import com.lordreset.fnb58.ui.components.MovingAvgPaceCard
+import com.lordreset.fnb58.ui.components.RomanRoundTripCard
+import com.lordreset.fnb58.ui.components.CompoundMentionCard
+import com.lordreset.fnb58.ui.components.DeliveryTempCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4373,6 +4376,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Moving avg + pace (BLOO)") {
             MovingAvgPaceCard(values = listOf(10f, 12f, 9f, 14f, 11f), distanceM = 400f, seconds = 480)
+        }
+
+
+        GallerySection("Roman round trip (BLOO)") {
+            RomanRoundTripCard(value = 2026)
+        }
+
+        GallerySection("Compound + mentions (BLOO)") {
+            CompoundMentionCard(principalCents = 100000, rate = 8f, years = 5, text = "Thanks @adi and @maya for the review")
+        }
+
+        GallerySection("Delivery + temp (BLOO)") {
+            DeliveryTempCard(startHour = 9, endHour = 17, todayC = 21.5f, yesterdayC = 18f)
         }
 
         if (showStockDialog) {
