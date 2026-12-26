@@ -609,6 +609,9 @@ import com.lordreset.fnb58.ui.components.InitialsCard
 import com.lordreset.fnb58.ui.components.SubjectStepsCard
 import com.lordreset.fnb58.ui.components.ParkingSplitCard
 import com.lordreset.fnb58.ui.components.DedupeCard
+import com.lordreset.fnb58.ui.components.ExamCard
+import com.lordreset.fnb58.ui.components.WindPathCard
+import com.lordreset.fnb58.ui.components.ConflictCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4341,6 +4344,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Dedupe name (BLOO)") {
             DedupeCard(name = "report.pdf", existing = listOf("report.pdf", "report (2).pdf"))
+        }
+
+
+        GallerySection("Exam needed (BLOO)") {
+            ExamCard(currentAvg = 82f, finalWeight = 40f, target = 90f)
+        }
+
+        GallerySection("Wind + path (BLOO)") {
+            WindPathCard(tempC = 2f, windKmh = 25f, path = "/home/adi/projects/fnb58/README.md")
+        }
+
+        GallerySection("Booking conflicts (BLOO)") {
+            ConflictCard(intervals = listOf(9 to 11, 10 to 12, 13 to 14))
         }
 
         if (showStockDialog) {
