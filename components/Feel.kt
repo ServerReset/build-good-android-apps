@@ -93,13 +93,13 @@ object Timing {
 }
 
 /**
- * The Material 3 expressive motion scheme, by name. Call sites ask for a
- * meaning (fast, default, spatial or effects) and never reach the scheme
- * directly, so the scheme can be swapped in one place.
+ * Motion by meaning: fast or default, spatial (moves something) or effects
+ * (fades or recolours). Each one is a [Feel] preset, so the whole app moves
+ * from one set of springs.
  */
 object Motion {
-    @Composable fun <T> fastSpatial(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.fastSpatialSpec()
-    @Composable fun <T> defaultSpatial(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()
-    @Composable fun <T> fastEffects(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.fastEffectsSpec()
-    @Composable fun <T> defaultEffects(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()
+    @Composable fun <T> fastSpatial(): FiniteAnimationSpec<T> = Feel.QUICK.spring()
+    @Composable fun <T> defaultSpatial(): FiniteAnimationSpec<T> = Feel.STANDARD.spring()
+    @Composable fun <T> fastEffects(): FiniteAnimationSpec<T> = Feel.FADE.spring()
+    @Composable fun <T> defaultEffects(): FiniteAnimationSpec<T> = Feel.FADE.spring()
 }
