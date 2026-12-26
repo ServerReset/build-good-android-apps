@@ -23,7 +23,7 @@ import com.lordreset.fnb58.ui.screens.ComponentsGalleryScreen
 import com.lordreset.fnb58.ui.theme.Fnb58Theme
 
 /**
- * Starter host: boots into the glass gallery (five small apps and every kit
+ * Starter host: boots into the concept hub (15 app concepts). The glass gallery (five small apps and every kit
  * component), with the full component library one tap away on its Parts tab.
  *
  * Scaffold a new app by copying this project, then replace the gallery with
