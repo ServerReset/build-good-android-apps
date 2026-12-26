@@ -22,6 +22,6 @@ class StarterLaunchTest {
         val app = ApplicationProvider.getApplicationContext<android.content.Context>()
         val launch = app.packageManager.getLaunchIntentForPackage(app.packageName)!!
         assertEquals(MainActivity::class.java.name, launch.component!!.className)
-        ActivityScenario.launch<MainActivity>(launch).use { rule.onNodeWithText("Good evening").assertIsDisplayed() }
+        ActivityScenario.launch<MainActivity>(launch).use { rule.onNodeWithText("Concept apps").assertIsDisplayed() }
     }
 }
