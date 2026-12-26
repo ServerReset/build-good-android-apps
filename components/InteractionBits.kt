@@ -120,7 +120,7 @@ fun SuccessCheckBackend(shown: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val progress = animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        animationSpec = Motion.defaultSpatial(),
         label = "successCheck",
     )
     Canvas(modifier.size(Space.Vast)) {

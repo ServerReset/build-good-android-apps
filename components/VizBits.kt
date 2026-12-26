@@ -65,7 +65,7 @@ fun ActivityRingsBackend(values: List<Float>, modifier: Modifier, labels: List<S
     val animated = values.map { value ->
         androidx.compose.animation.core.animateFloatAsState(
             targetValue = value.coerceIn(0f, 1f),
-            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            animationSpec = Motion.defaultSpatial(),
             label = "ring",
         )
     }

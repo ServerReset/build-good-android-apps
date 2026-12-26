@@ -102,7 +102,7 @@ fun RevealTextBackend(text: String, modifier: Modifier, color: Color, textAlign:
     // not a recomposition.
     val changeFade = remember { Animatable(1f) }
     var seenOnce by remember { mutableStateOf(false) }
-    val changeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val changeSpec = Motion.fastEffects<Float>()
     LaunchedEffect(text) {
         if (!seenOnce) {
             seenOnce = true

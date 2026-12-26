@@ -46,7 +46,7 @@ fun GaugeBackend(value: Float, modifier: Modifier, label: String, max: Float, va
     val colors = MaterialTheme.colorScheme
     val animated = animateFloatAsState(
         targetValue = value.coerceIn(0f, max),
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        animationSpec = Motion.defaultSpatial(),
         label = "gauge",
     )
     Box(modifier.size(150.dp), contentAlignment = Alignment.Center) {

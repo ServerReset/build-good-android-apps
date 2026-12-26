@@ -54,7 +54,7 @@ fun Modifier.fadeSlideEntranceBackend(delayMillis: Long, entranceKey: String?) :
     val progress by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
         // M3 Expressive motion scheme: the framework's own entering spring
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>(),
+        animationSpec = Motion.defaultSpatial<Float>(),
         label = "entrance",
     )
     val risePx = with(androidx.compose.ui.platform.LocalDensity.current) { Space.Loose.toPx() }

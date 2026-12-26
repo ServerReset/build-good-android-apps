@@ -91,3 +91,15 @@ object Timing {
     const val SECOND = 1000L
     const val REFRESH = 1400L
 }
+
+/**
+ * The Material 3 expressive motion scheme, by name. Call sites ask for a
+ * meaning (fast, default, spatial or effects) and never reach the scheme
+ * directly, so the scheme can be swapped in one place.
+ */
+object Motion {
+    @Composable fun <T> fastSpatial(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.fastSpatialSpec()
+    @Composable fun <T> defaultSpatial(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()
+    @Composable fun <T> fastEffects(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.fastEffectsSpec()
+    @Composable fun <T> defaultEffects(): FiniteAnimationSpec<T> = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()
+}

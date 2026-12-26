@@ -210,7 +210,7 @@ private fun DialogCardContentBackend(icon: (@Composable () -> Unit)?, title: Str
         Modifier
             .animateContentSize(
                 if (LocalReduceMotion.current) androidx.compose.animation.core.tween(Timing.INSTANT)
-                else MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>(),
+                else Motion.defaultSpatial<IntSize>(),
             )
             .heightIn(max = screenHDp * 0.9f)
             .padding(Space.Loose),

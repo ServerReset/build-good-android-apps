@@ -128,7 +128,7 @@ fun ExpandableCardBackend(title: String, modifier: Modifier, initiallyExpanded: 
     val reduce = LocalReduceMotion.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = if (reduce) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.fastSpatialSpec(),
+        animationSpec = if (reduce) androidx.compose.animation.core.tween(Timing.INSTANT) else Motion.fastSpatial(),
         label = "chevron",
     )
     Surface(shape = MaterialTheme.shapes.largeIncreased, color = colors.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {

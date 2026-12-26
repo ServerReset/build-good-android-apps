@@ -1,5 +1,6 @@
 package com.lordreset.fnb58.ui.screens
 
+import com.lordreset.fnb58.ui.components.Motion
 import com.lordreset.fnb58.ui.components.Space
 
 import androidx.compose.foundation.BorderStroke
@@ -3507,8 +3508,8 @@ private fun ExpressiveShapesMaterialshapesSectionBackend() {
                 label = "shapeSpinAngle",
             )
             // Motion scheme specs are @Composable: read them outside transitionSpec.
-            val heroEnter = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-            val heroExit = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+            val heroEnter = Motion.defaultSpatial<Float>()
+            val heroExit = Motion.fastSpatial<Float>()
             AnimatedContent(
                 targetState = heroIndex,
                 transitionSpec = {

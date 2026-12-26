@@ -82,7 +82,7 @@ fun CollapsiblePanelBackend(title: String, modifier: Modifier, defaultOpen: Bool
     val reduce = LocalReduceMotion.current
     val width by animateDpAsState(
         targetValue = if (open) 170.dp else 60.dp,
-        animationSpec = if (reduce) androidx.compose.animation.core.tween(Timing.INSTANT) else MaterialTheme.motionScheme.defaultSpatialSpec(),
+        animationSpec = if (reduce) androidx.compose.animation.core.tween(Timing.INSTANT) else Motion.defaultSpatial(),
         label = "panelWidth",
     )
     Row(modifier.fillMaxWidth().fillMaxHeight(0.6f)) {

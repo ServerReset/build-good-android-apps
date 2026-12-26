@@ -230,7 +230,7 @@ private fun DestinationButtonBackend(label: String, icon: Int, selected: Boolean
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.88f else 1f,
         animationSpec = if (LocalReduceMotion.current) androidx.compose.animation.core.tween(Timing.PRESS)
-            else MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
+            else Motion.fastSpatial<Float>(),
         label = "destinationPressScale",
     )
     TooltipBox(

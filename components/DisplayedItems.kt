@@ -77,7 +77,7 @@ fun Modifier.leavingFadeBackend(leaving: Boolean) : Modifier {
     }
     val progress by animateFloatAsState(
         targetValue = if (gone) 0f else 1f,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+        animationSpec = Motion.defaultEffects<Float>(),
         label = "leavingFade",
     )
     if (progress >= 1f) return this

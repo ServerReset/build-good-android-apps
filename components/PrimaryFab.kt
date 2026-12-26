@@ -115,10 +115,10 @@ fun ExtendedFab(primary: PrimaryAction, glass: Boolean, hazeState: HazeState?, m
 @Composable
 private fun AnimatedPrimaryIconBackend(primary: PrimaryAction, tint: Color, modifier: Modifier) {
     // Motion scheme specs are @Composable: hoist them out of transitionSpec.
-    val enterSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val enterEffects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val exitEffects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val exitSpatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val enterSpatial = Motion.defaultSpatial<Float>()
+    val enterEffects = Motion.defaultEffects<Float>()
+    val exitEffects = Motion.fastEffects<Float>()
+    val exitSpatial = Motion.fastSpatial<Float>()
     AnimatedContent(
         targetState = primary.icon,
         transitionSpec = {

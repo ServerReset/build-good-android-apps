@@ -156,8 +156,8 @@ fun expressivePressFractionBackend(interactionSource: InteractionSource, enabled
     val tierNow = androidx.compose.runtime.rememberUpdatedState(LocalPowerTier.current)
     val reduceNow = androidx.compose.runtime.rememberUpdatedState(LocalReduceMotion.current)
     // Motion scheme specs are @Composable: hoist them out of the effect.
-    val pressSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val finishMotionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val pressSpec = Motion.fastSpatial<Float>()
+    val finishMotionSpec = Motion.fastSpatial<Float>()
     LaunchedEffect(interactionSource) {
         // Under the flat tier or reduced motion springs become plain tweens (BLOO gates).
         val calm = tierNow.value == PowerTier.FLAT || reduceNow.value
