@@ -612,6 +612,9 @@ import com.lordreset.fnb58.ui.components.DedupeCard
 import com.lordreset.fnb58.ui.components.ExamCard
 import com.lordreset.fnb58.ui.components.WindPathCard
 import com.lordreset.fnb58.ui.components.ConflictCard
+import com.lordreset.fnb58.ui.components.ShareSplitCard
+import com.lordreset.fnb58.ui.components.UvQuotaCard
+import com.lordreset.fnb58.ui.components.MovingAvgPaceCard
 import com.lordreset.fnb58.ui.components.InfoTag
 import com.lordreset.fnb58.ui.components.LocalGlassHazeState
 import com.lordreset.fnb58.ui.components.MorphButton
@@ -4357,6 +4360,19 @@ fun ComponentsGalleryScreen(
 
         GallerySection("Booking conflicts (BLOO)") {
             ConflictCard(intervals = listOf(9 to 11, 10 to 12, 13 to 14))
+        }
+
+
+        GallerySection("Share split (BLOO)") {
+            ShareSplitCard(totalCents = 10000, names = listOf("Adi", "Maya", "Tom"), shares = listOf(3, 2, 1))
+        }
+
+        GallerySection("UV + quota (BLOO)") {
+            UvQuotaCard(uv = 7.5f, used = 8200, total = 10000)
+        }
+
+        GallerySection("Moving avg + pace (BLOO)") {
+            MovingAvgPaceCard(values = listOf(10f, 12f, 9f, 14f, 11f), distanceM = 400f, seconds = 480)
         }
 
         if (showStockDialog) {
