@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.lordreset.fnb58.core.R
 import com.lordreset.fnb58.ui.components.ActivityRings
+import com.lordreset.fnb58.ui.components.BarChart
+import com.lordreset.fnb58.ui.components.CouponField
 import com.lordreset.fnb58.ui.components.AvailabilityCard
 import com.lordreset.fnb58.ui.components.ChatInputBar
 import com.lordreset.fnb58.ui.components.ChatListRow
@@ -102,6 +104,9 @@ private fun GlucoseScreen(onBack: () -> Unit) = ConceptScaffold("Glucose", "Last
             Gauge(value = 0.56f, label = "mmol/L", max = 1f, valueText = "5.6")
         }
     }
+    Card {
+        BarChart(values = listOf(0.62f, 0.55f, 0.71f, 0.58f, 0.66f, 0.49f, 0.56f), labels = listOf("M", "T", "W", "T", "F", "S", "S"))
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
         MetricTile(R.drawable.ic_monitoring, "Glucose", "5.6", "In range", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f), unit = "mmol/L")
         MetricTile(R.drawable.ic_timer, "Time in range", "82", "% this week", MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1f), unit = "%")
@@ -135,6 +140,8 @@ private fun CheckoutScreen(onBack: () -> Unit) = ConceptScaffold("Checkout", "2 
     var expiry by remember { mutableStateOf("") }
     var iban by remember { mutableStateOf("") }
     var quantity by remember { mutableStateOf(1) }
+    var coupon by remember { mutableStateOf("") }
+    Card { CouponField(value = coupon, onValueChange = { coupon = it }, onApply = {}) }
     Card { CheckoutSummary(items = listOf("Desk lamp" to "$49.00", "Shipping" to "$5.00"), total = "$54.00") }
     Card { PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it }) }
     GlassBuyBar(price = "$49.00", quantity = quantity, onQuantity = { quantity = it }, onBuy = {}, buyLabel = "Place order")
