@@ -38,12 +38,12 @@ internal fun metricTileColors(alert: Boolean, valueColor: Color, container: Colo
  * data tints (e.g. temperature) through the contrast guard.
  */
 @Composable
-fun MetricTile(@DrawableRes icon: Int, label: String, value: String, footnote: String, container: Color, modifier: Modifier = Modifier, unit: String = "", alert: Boolean = false, valueColor: Color = Color.Unspecified,) = MetricTileBackend(icon = icon, label = label, value = value, footnote = footnote, container = container, modifier = modifier, unit = unit, alert = alert, valueColor = valueColor)
+fun MetricTile(@DrawableRes icon: Int, label: String, value: String, footnote: String, container: Color, modifier: Modifier = Modifier, unit: String = "", alert: Boolean = false, valueColor: Color = Color.Unspecified, trend: List<Float> = emptyList(),) = MetricTileBackend(icon = icon, label = label, value = value, footnote = footnote, container = container, modifier = modifier, unit = unit, alert = alert, valueColor = valueColor, trend = trend)
 
 // Backends: the bodies behind the one-line presets above.
 
 @Composable
-fun MetricTileBackend(icon: Int, label: String, value: String, footnote: String, container: Color, modifier: Modifier, unit: String, alert: Boolean, valueColor: Color) {
+fun MetricTileBackend(icon: Int, label: String, value: String, footnote: String, container: Color, modifier: Modifier, unit: String, alert: Boolean, valueColor: Color, trend: List<Float>) {
     val colors = MaterialTheme.colorScheme
     val resolved = metricTileColors(alert, valueColor, container, colors.errorContainer, colors.error)
     Surface(
@@ -73,6 +73,10 @@ fun MetricTileBackend(icon: Int, label: String, value: String, footnote: String,
             }
             Spacer(Modifier.height(Space.Tiny))
             Text(footnote, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (trend.isNotEmpty()) {
+                Spacer(Modifier.height(Space.Small))
+                Sparkline(trend)
+            }
         }
     }
 }

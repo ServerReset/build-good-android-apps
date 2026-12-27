@@ -108,7 +108,7 @@ private fun GlucoseScreen(onBack: () -> Unit) = ConceptScaffold("Glucose", "Last
         BarChart(values = listOf(0.62f, 0.55f, 0.71f, 0.58f, 0.66f, 0.49f, 0.56f), labels = listOf("M", "T", "W", "T", "F", "S", "S"))
     }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
-        MetricTile(R.drawable.ic_monitoring, "Glucose", "5.6", "In range", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f), unit = "mmol/L")
+        MetricTile(R.drawable.ic_monitoring, "Glucose", "5.6", "In range", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f), unit = "mmol/L", trend = listOf(0.62f, 0.55f, 0.71f, 0.58f, 0.66f, 0.49f, 0.56f))
         MetricTile(R.drawable.ic_timer, "Time in range", "82", "% this week", MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1f), unit = "%")
     }
     GlassSlider(value = target, onValueChange = { target = it }, label = "Target", valueText = "${(target * 10 + 4).toInt() / 10f} mmol/L")
@@ -256,7 +256,7 @@ private fun WeatherScreen(onBack: () -> Unit) = ConceptScaffold("Weather", "Lake
     ExpressiveHero(eyebrow = "Now", headline = "14°", supporting = "Light rain from 17:00")
     PillTabs(listOf("°C", "°F"), selected = unit, onSelect = { unit = it })
     Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
-        MetricTile(R.drawable.ic_rainy, "Rain", "70", "chance today", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f), unit = "%")
+        MetricTile(R.drawable.ic_rainy, "Rain", "70", "chance today", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f), unit = "%", trend = listOf(0.1f, 0.2f, 0.35f, 0.5f, 0.7f, 0.7f, 0.9f))
         MetricTile(R.drawable.ic_waves, "Wind", "12", "gusts 20", MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1f), unit = "km/h")
     }
 }
