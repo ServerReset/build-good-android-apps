@@ -169,11 +169,14 @@ private fun RideScreen(onBack: () -> Unit) = ConceptScaffold("Ride", "Where to?"
     var tier by remember { mutableStateOf(0) }
     GlassSearchField(query = query, onQueryChange = { query = it }, placeholder = "Where to?")
     GlassSegmented(listOf("Go", "Comfort", "XL"), selected = tier, onSelect = { tier = it })
+    val pickup = listOf("4 min", "6 min", "9 min")[tier]
+    val fare = listOf("$14", "$19", "$26")[tier]
+    val seats = listOf("Up to 3", "Roomy", "Up to 6")[tier]
     Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
-        MetricTile(R.drawable.ic_directions_walk, "Pickup", "4 min", "Nearby", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f))
-        MetricTile(R.drawable.ic_schedule, "Trip", "$14", "18 min", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f))
+        MetricTile(R.drawable.ic_directions_walk, "Pickup", pickup, "Nearby", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f), trend = listOf(0.9f, 0.7f, 0.6f, 0.45f, 0.3f, 0.2f))
+        MetricTile(R.drawable.ic_schedule, "Trip", fare, "18 min · $seats", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f))
     }
-    GlassButton("Request ride", onClick = {}, modifier = Modifier.fillMaxWidth())
+    GlassButton("Request ${listOf("Go", "Comfort", "XL")[tier]}", onClick = {}, modifier = Modifier.fillMaxWidth())
 }
 
 // 6. Fitness -----------------------------------------------------------------
