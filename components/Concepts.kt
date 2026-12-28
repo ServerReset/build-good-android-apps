@@ -266,8 +266,24 @@ private fun ChatScreen(onBack: () -> Unit) = ConceptScaffold("Maya", "Active now
 private fun CalendarScreen(onBack: () -> Unit) = ConceptScaffold("Calendar", "This week", onBack) {
     var day by remember { mutableStateOf(0) }
     GlassSegmented(listOf("Mon", "Tue", "Wed", "Thu", "Fri"), selected = day, onSelect = { day = it })
-    AvailabilityCard(slots = listOf(true, false, true, true, false, false, true, true))
-    Card { ChatListRow("Standup", "09:30 · 15 min", "Now", onClick = {}) }
+    val slots = listOf(
+        listOf(true, false, true, true, false, false, true, true),
+        listOf(false, true, true, false, true, true, false, true),
+        listOf(true, true, false, false, true, true, true, false),
+        listOf(false, false, true, true, true, false, true, true),
+        listOf(true, true, true, false, false, true, true, true),
+    )[day]
+    AvailabilityCard(slots = slots)
+    val agenda = listOf(
+        listOf("Standup" to "09:30 · 15 min", "Lunch with Sam" to "12:30 · Cafe Lis"),
+        listOf("Design review" to "11:00 · 45 min", "Gym" to "18:00 · 1 h"),
+        listOf("Dentist" to "08:45 · 1 h", "Budget" to "15:00 · 30 min"),
+        listOf("Team sync" to "10:00 · 30 min"),
+        listOf("Plan the trip" to "14:00 · 1 h", "Drinks" to "19:30 · late"),
+    )[day]
+    Card {
+        agenda.forEachIndexed { i, (title, detail) -> ChatListRow(title, detail, if (i == 0) "Next" else "", onClick = {}) }
+    }
 }
 
 // 12. Recipes ------------------------------------------------------------------
