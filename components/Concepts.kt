@@ -188,7 +188,12 @@ private fun FitnessScreen(onBack: () -> Unit) = ConceptScaffold("Fitness", "Toda
     PillTabs(listOf("Day", "Week"), selected = tab, onSelect = { tab = it })
     Card { ActivityRings(listOf(0.82f, 0.64f, 0.5f)) }
     GlassStepper(value = sets, onValueChange = { sets = it }, label = "Sets", range = 1..10)
-    MetricTile(R.drawable.ic_fitness_center, "Workout", "42", "minutes today", MaterialTheme.colorScheme.secondaryContainer, unit = "min")
+    val minutes = 14 * sets
+    if (tab == 0) {
+        MetricTile(R.drawable.ic_fitness_center, "Workout", "$minutes", "minutes today", MaterialTheme.colorScheme.secondaryContainer, unit = "min")
+    } else {
+        MetricTile(R.drawable.ic_fitness_center, "Workout", "${minutes * 5}", "minutes this week", MaterialTheme.colorScheme.secondaryContainer, unit = "min", trend = listOf(0.3f, 0.5f, 0.4f, 0.8f, 0.6f, 0.9f, 0.7f))
+    }
 }
 
 // 7. Banking -------------------------------------------------------------
