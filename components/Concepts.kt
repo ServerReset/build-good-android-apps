@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -155,8 +156,12 @@ private fun CheckoutScreen(onBack: () -> Unit) = ConceptScaffold("Checkout", "2 
     var iban by remember { mutableStateOf("") }
     var quantity by remember { mutableStateOf(1) }
     var coupon by remember { mutableStateOf("") }
-    Card { CouponField(value = coupon, onValueChange = { coupon = it }, onApply = {}) }
-    Card { CheckoutSummary(items = listOf("Desk lamp" to "$49.00", "Shipping" to "$5.00"), total = "$54.00") }
+    var applied by remember { mutableStateOf(false) }
+    Card { CouponField(value = coupon, onValueChange = { coupon = it; applied = false }, onApply = { applied = coupon.trim().equals("SAVE10", ignoreCase = true) }) }
+    Card {
+        if (applied) CheckoutSummary(items = listOf("Desk lamp" to "$49.00", "Shipping" to "$5.00", "Coupon SAVE10" to "−$4.90"), total = "$49.10")
+        else CheckoutSummary(items = listOf("Desk lamp" to "$49.00", "Shipping" to "$5.00"), total = "$54.00")
+    }
     Card { PaymentFields(expiry = expiry, onExpiryChange = { expiry = it }, iban = iban, onIbanChange = { iban = it }) }
     GlassBuyBar(price = "$49.00", quantity = quantity, onQuantity = { quantity = it }, onBuy = {}, buyLabel = "Place order")
 }
@@ -255,9 +260,11 @@ private fun MusicScreen(onBack: () -> Unit) = ConceptScaffold("Now playing", "Gl
 @Composable
 private fun ChatScreen(onBack: () -> Unit) = ConceptScaffold("Maya", "Active now", onBack) {
     var draft by remember { mutableStateOf("") }
+    val sent = remember { mutableStateListOf<String>() }
     MessageBubble("Are we still on for Saturday?", mine = false, time = "18:02")
     MessageBubble("Yes! Bringing the big thermos", mine = true, time = "18:04")
-    ChatInputBar(value = draft, onValueChange = { draft = it }, onSend = { draft = "" })
+    sent.forEach { MessageBubble(it, mine = true, time = "now") }
+    ChatInputBar(value = draft, onValueChange = { draft = it }, onSend = { if (draft.isNotBlank()) { sent.add(draft.trim()); draft = "" } })
 }
 
 // 11. Calendar ----------------------------------------------------------------
