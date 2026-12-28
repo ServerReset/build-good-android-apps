@@ -85,9 +85,23 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope
 @Composable
 private fun DeliveryScreen(onBack: () -> Unit) = ConceptScaffold("Delivery", "Arriving 18:40", onBack) {
     val steps = buildTrackSteps(listOf("Ordered", "Packed", "On the way", "Delivered"), listOf("18:02", "18:15", "18:22", null), lastDoneIndex = 2)
+    var drop by remember { mutableStateOf(0) }
+    var tip by remember { mutableStateOf(1) }
     Card { OrderTracking(steps) }
     Card {
-        OrderSummary(listOf(OrderLine("Margherita", 1199), OrderLine("Garlic bread", 450), OrderLine("Delivery", 299)), taxCents = 176)
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+            Text("Leave it", style = MaterialTheme.typography.labelLarge)
+            GlassSegmented(listOf("At the door", "Hand to me", "Front desk"), selected = drop, onSelect = { drop = it })
+        }
+    }
+    Card {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+            Text("Tip your driver", style = MaterialTheme.typography.labelLarge)
+            GlassSegmented(listOf("None", "$2", "$5"), selected = tip, onSelect = { tip = it })
+        }
+    }
+    Card {
+        OrderSummary(listOf(OrderLine("Margherita", 1199), OrderLine("Garlic bread", 450), OrderLine("Delivery", 299)) + listOf(0, 200, 500)[tip].let { if (it > 0) listOf(OrderLine("Driver tip", it.toLong())) else emptyList() }, taxCents = 176)
     }
     GlassButton("Message driver", onClick = {}, modifier = Modifier.fillMaxWidth())
 }
