@@ -201,12 +201,20 @@ private fun FitnessScreen(onBack: () -> Unit) = ConceptScaffold("Fitness", "Toda
 @Composable
 private fun BankingScreen(onBack: () -> Unit) = ConceptScaffold("Accounts", "Updated just now", onBack) {
     var tab by remember { mutableStateOf(0) }
-    MetricTile(R.drawable.ic_payments, "Balance", "$4,812.40", "Checking", MaterialTheme.colorScheme.primaryContainer)
+    var account by remember { mutableStateOf(0) }
+    GlassSegmented(listOf("Checking", "Savings"), selected = account, onSelect = { account = it })
+    val balance = listOf("$4,812.40", "$18,060.00")[account]
+    MetricTile(R.drawable.ic_payments, "Balance", balance, listOf("Checking", "Savings")[account], MaterialTheme.colorScheme.primaryContainer, trend = listOf(0.4f, 0.45f, 0.38f, 0.6f, 0.55f, 0.7f, 0.66f))
     PillTabs(listOf("Recent", "Upcoming"), selected = tab, onSelect = { tab = it })
     Card {
-        ChatListRow("Coffee Co.", "Card payment", "−$4.50", onClick = {})
-        ChatListRow("Salary", "Deposit", "+$2,100.00", onClick = {})
-        ChatListRow("Rent", "Scheduled 1 Feb", "−$1,250.00", onClick = {})
+        if (tab == 0) {
+            ChatListRow("Coffee Co.", "Card payment", "−$4.50", onClick = {})
+            ChatListRow("Salary", "Deposit", "+$2,100.00", onClick = {})
+            ChatListRow("Rent", "Scheduled 1 Feb", "−$1,250.00", onClick = {})
+        } else {
+            ChatListRow("Rent", "1 Feb · Checking", "−$1,250.00", onClick = {})
+            ChatListRow("Gym", "3 Feb · Checking", "−$39.00", onClick = {})
+        }
     }
 }
 
