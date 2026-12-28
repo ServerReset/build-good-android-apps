@@ -37,6 +37,7 @@ import com.lordreset.fnb58.ui.components.GlassBuyBar
 import com.lordreset.fnb58.ui.components.GlassPanel
 import com.lordreset.fnb58.ui.components.GlassRole
 import com.lordreset.fnb58.ui.components.GlassSearchField
+import com.lordreset.fnb58.ui.components.GlassAlertDialog
 import com.lordreset.fnb58.ui.components.GlassSegmented
 import com.lordreset.fnb58.ui.components.GlassSlider
 import com.lordreset.fnb58.ui.components.GlassStepper
@@ -207,18 +208,25 @@ private fun FitnessScreen(onBack: () -> Unit) = ConceptScaffold("Fitness", "Toda
 private fun BankingScreen(onBack: () -> Unit) = ConceptScaffold("Accounts", "Updated just now", onBack) {
     var tab by remember { mutableStateOf(0) }
     var account by remember { mutableStateOf(0) }
+    var open by remember { mutableStateOf<Pair<String, String>?>(null) }
     GlassSegmented(listOf("Checking", "Savings"), selected = account, onSelect = { account = it })
     val balance = listOf("$4,812.40", "$18,060.00")[account]
     MetricTile(R.drawable.ic_payments, "Balance", balance, listOf("Checking", "Savings")[account], MaterialTheme.colorScheme.primaryContainer, trend = listOf(0.4f, 0.45f, 0.38f, 0.6f, 0.55f, 0.7f, 0.66f))
     PillTabs(listOf("Recent", "Upcoming"), selected = tab, onSelect = { tab = it })
+    val current = open
+    if (current != null) {
+        GlassAlertDialog(onDismissRequest = { open = null }, title = current.first, text = { Text(current.second) }, buttons = {
+            GlassButton("Done", onClick = { open = null }, modifier = Modifier.fillMaxWidth())
+        })
+    }
     Card {
         if (tab == 0) {
-            ChatListRow("Coffee Co.", "Card payment", "−$4.50", onClick = {})
-            ChatListRow("Salary", "Deposit", "+$2,100.00", onClick = {})
-            ChatListRow("Rent", "Scheduled 1 Feb", "−$1,250.00", onClick = {})
+            ChatListRow("Coffee Co.", "Card payment", "−$4.50", onClick = { open = "Coffee Co." to "Card payment, 18:20, Rua Augusta. Categorised as Food & drink." })
+            ChatListRow("Salary", "Deposit", "+$2,100.00", onClick = { open = "Salary" to "Deposit from Harbour Ltd, 28 Dec. Goes to Checking." })
+            ChatListRow("Rent", "Scheduled 1 Feb", "−$1,250.00", onClick = { open = "Rent" to "Scheduled transfer on 1 Feb to Lake Lettings. You can edit or cancel it." })
         } else {
-            ChatListRow("Rent", "1 Feb · Checking", "−$1,250.00", onClick = {})
-            ChatListRow("Gym", "3 Feb · Checking", "−$39.00", onClick = {})
+            ChatListRow("Rent", "1 Feb · Checking", "−$1,250.00", onClick = { open = "Rent" to "Scheduled transfer on 1 Feb to Lake Lettings." })
+            ChatListRow("Gym", "3 Feb · Checking", "−$39.00", onClick = { open = "Gym" to "Monthly membership, charged on 3 Feb." })
         }
     }
 }
