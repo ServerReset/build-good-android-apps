@@ -176,7 +176,7 @@ private fun RideScreen(onBack: () -> Unit) = ConceptScaffold("Ride", "Where to?"
         MetricTile(R.drawable.ic_directions_walk, "Pickup", pickup, "Nearby", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f), trend = listOf(0.9f, 0.7f, 0.6f, 0.45f, 0.3f, 0.2f))
         MetricTile(R.drawable.ic_schedule, "Trip", fare, "18 min · $seats", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f))
     }
-    GlassButton("Request ${listOf("Go", "Comfort", "XL")[tier]}", onClick = {}, modifier = Modifier.fillMaxWidth())
+    GlassButton("Request ${listOf("Go", "Comfort", "XL")[tier]} ride", onClick = {}, modifier = Modifier.fillMaxWidth())
 }
 
 // 6. Fitness -----------------------------------------------------------------
