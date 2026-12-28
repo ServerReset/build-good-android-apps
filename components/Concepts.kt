@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,10 +83,23 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope
     }
 }
 
+/** One confirmation dialog for every concept action that has no real backend. */
+@Composable
+private fun ConceptNotice(notice: MutableState<Pair<String, String>?>) {
+    val current = notice.value
+    if (current != null) {
+        GlassAlertDialog(onDismissRequest = { notice.value = null }, title = current.first, text = { Text(current.second) }, buttons = {
+            GlassButton("Done", onClick = { notice.value = null }, modifier = Modifier.fillMaxWidth())
+        })
+    }
+}
+
 // 1. Delivery ----------------------------------------------------------------
 
 @Composable
 private fun DeliveryScreen(onBack: () -> Unit) = ConceptScaffold("Delivery", "Arriving 18:40", onBack) {
+    val notice = remember { mutableStateOf<Pair<String, String>?>(null) }
+    ConceptNotice(notice)
     val steps = buildTrackSteps(listOf("Ordered", "Packed", "On the way", "Delivered"), listOf("18:02", "18:15", "18:22", null), lastDoneIndex = 2)
     var drop by remember { mutableStateOf(0) }
     var tip by remember { mutableStateOf(1) }
@@ -105,7 +119,7 @@ private fun DeliveryScreen(onBack: () -> Unit) = ConceptScaffold("Delivery", "Ar
     Card {
         OrderSummary(listOf(OrderLine("Margherita", 1199), OrderLine("Garlic bread", 450), OrderLine("Delivery", 299)) + listOf(0, 200, 500)[tip].let { if (it > 0) listOf(OrderLine("Driver tip", it.toLong())) else emptyList() }, taxCents = 176)
     }
-    GlassButton("Message driver", onClick = {}, modifier = Modifier.fillMaxWidth())
+    GlassButton("Message driver", onClick = { notice.value = "Driver" to "Message sent to your driver. They reply in the chat." }, modifier = Modifier.fillMaxWidth())
 }
 
 // 2. Blood glucose ---------------------------------------------------------
@@ -134,6 +148,8 @@ private fun GlucoseScreen(onBack: () -> Unit) = ConceptScaffold("Glucose", "Last
 
 @Composable
 private fun AirlineScreen(onBack: () -> Unit) = ConceptScaffold("Flights", "Tue, 14 Jan", onBack) {
+    val notice = remember { mutableStateOf<Pair<String, String>?>(null) }
+    ConceptNotice(notice)
     var cabin by remember { mutableStateOf(0) }
     var passengers by remember { mutableStateOf(2) }
     Card {
@@ -146,7 +162,7 @@ private fun AirlineScreen(onBack: () -> Unit) = ConceptScaffold("Flights", "Tue,
     Card {
         OrderSummary(listOf(OrderLine("Economy × $passengers", 28900, passengers), OrderLine("Bags", 6000)), taxCents = 2400)
     }
-    GlassButton("Book seats", onClick = {}, modifier = Modifier.fillMaxWidth())
+    GlassButton("Book seats", onClick = { notice.value = "Booked" to "Seats held for 10 minutes. Check in from the trip card." }, modifier = Modifier.fillMaxWidth())
 }
 
 // 4. Store checkout ---------------------------------------------------------
@@ -171,6 +187,8 @@ private fun CheckoutScreen(onBack: () -> Unit) = ConceptScaffold("Checkout", "2 
 
 @Composable
 private fun RideScreen(onBack: () -> Unit) = ConceptScaffold("Ride", "Where to?", onBack) {
+    val notice = remember { mutableStateOf<Pair<String, String>?>(null) }
+    ConceptNotice(notice)
     var query by remember { mutableStateOf("") }
     var tier by remember { mutableStateOf(0) }
     GlassSearchField(query = query, onQueryChange = { query = it }, placeholder = "Where to?")
@@ -182,7 +200,7 @@ private fun RideScreen(onBack: () -> Unit) = ConceptScaffold("Ride", "Where to?"
         MetricTile(R.drawable.ic_directions_walk, "Pickup", pickup, "Nearby", MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f), trend = listOf(0.9f, 0.7f, 0.6f, 0.45f, 0.3f, 0.2f))
         MetricTile(R.drawable.ic_schedule, "Trip", fare, "18 min · $seats", MaterialTheme.colorScheme.tertiaryContainer, Modifier.weight(1f))
     }
-    GlassButton("Request ${listOf("Go", "Comfort", "XL")[tier]} ride", onClick = {}, modifier = Modifier.fillMaxWidth())
+    GlassButton("Request ${listOf("Go", "Comfort", "XL")[tier]} ride", onClick = { notice.value = "Requested" to "Finding your ${listOf("Go", "Comfort", "XL")[tier]} driver, about ${listOf("4", "6", "9")[tier]} minutes away." }, modifier = Modifier.fillMaxWidth())
 }
 
 // 6. Fitness -----------------------------------------------------------------
@@ -279,6 +297,8 @@ private fun ChatScreen(onBack: () -> Unit) = ConceptScaffold("Maya", "Active now
 
 @Composable
 private fun CalendarScreen(onBack: () -> Unit) = ConceptScaffold("Calendar", "This week", onBack) {
+    val notice = remember { mutableStateOf<Pair<String, String>?>(null) }
+    ConceptNotice(notice)
     var day by remember { mutableStateOf(0) }
     GlassSegmented(listOf("Mon", "Tue", "Wed", "Thu", "Fri"), selected = day, onSelect = { day = it })
     val slots = listOf(
@@ -297,7 +317,7 @@ private fun CalendarScreen(onBack: () -> Unit) = ConceptScaffold("Calendar", "Th
         listOf("Plan the trip" to "14:00 · 1 h", "Drinks" to "19:30 · late"),
     )[day]
     Card {
-        agenda.forEachIndexed { i, (title, detail) -> ChatListRow(title, detail, if (i == 0) "Next" else "", onClick = {}) }
+        agenda.forEachIndexed { i, (title, detail) -> ChatListRow(title, detail, if (i == 0) "Next" else "", onClick = { notice.value = title to detail }) }
     }
 }
 
@@ -305,6 +325,8 @@ private fun CalendarScreen(onBack: () -> Unit) = ConceptScaffold("Calendar", "Th
 
 @Composable
 private fun RecipesScreen(onBack: () -> Unit) = ConceptScaffold("Recipes", "Dinner for four", onBack) {
+    val notice = remember { mutableStateOf<Pair<String, String>?>(null) }
+    ConceptNotice(notice)
     var servings by remember { mutableStateOf(4) }
     var pick by remember { mutableStateOf(setOf("Vegetarian")) }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
@@ -313,7 +335,7 @@ private fun RecipesScreen(onBack: () -> Unit) = ConceptScaffold("Recipes", "Dinn
         }
     }
     GlassStepper(value = servings, onValueChange = { servings = it }, label = "Servings", range = 1..12)
-    Card { ChatListRow("Lemon pasta", "20 min · easy", "★ 4.8", onClick = {}) }
+    Card { ChatListRow("Lemon pasta", "20 min · easy", "★ 4.8", onClick = { notice.value = "Lemon pasta" to "20 min, easy. Saved to this week's plan." }) }
 }
 
 // 13. Weather ----------------------------------------------------------------
@@ -346,10 +368,12 @@ private fun PharmacyScreen(onBack: () -> Unit) = ConceptScaffold("Prescriptions"
 
 @Composable
 private fun ParkingScreen(onBack: () -> Unit) = ConceptScaffold("Parking", "Zone B · 2 h", onBack) {
+    val notice = remember { mutableStateOf<Pair<String, String>?>(null) }
+    ConceptNotice(notice)
     var hours by remember { mutableStateOf(2) }
     GlassStepper(value = hours, onValueChange = { hours = it }, label = "Hours", range = 1..8)
     Card { OrderSummary(listOf(OrderLine("Parking, $hours h", 450L * hours)), taxCents = 0) }
-    GlassButton("Pay and park", onClick = {}, modifier = Modifier.fillMaxWidth())
+    GlassButton("Pay and park", onClick = { notice.value = "Paid" to "Parking paid for 2 h. Receipt sent to your email." }, modifier = Modifier.fillMaxWidth())
 }
 
 val concepts: List<Concept> = listOf(
