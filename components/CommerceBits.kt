@@ -36,7 +36,7 @@ fun formatCents(cents: Long): String = "$%d.%02d".format(cents / 100, kotlin.mat
  * filled surface and a filled CTA.
  */
 @Composable
-fun PlanCard(title: String, price: String, period: String, features: List<String>, onChoose: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false) = PlanCardBackend(title = title, price = price, period = period, features = features, onChoose = onChoose, modifier = modifier, highlighted = highlighted)
+fun PlanCard(title: String, price: String, period: String, features: List<String>, onChoose: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false, cta: String = "") = PlanCardBackend(title = title, price = price, period = period, features = features, onChoose = onChoose, modifier = modifier, highlighted = highlighted, cta = cta)
 
 /** Line items with a divider and the total - the checkout block. */
 @Composable
@@ -45,7 +45,7 @@ fun OrderSummary(lines: List<OrderLine>, modifier: Modifier = Modifier, taxCents
 // Backends: the bodies behind the one-line presets above.
 
 @Composable
-fun PlanCardBackend(title: String, price: String, period: String, features: List<String>, onChoose: () -> Unit, modifier: Modifier, highlighted: Boolean) {
+fun PlanCardBackend(title: String, price: String, period: String, features: List<String>, onChoose: () -> Unit, modifier: Modifier, highlighted: Boolean, cta: String) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.largeIncreased,
@@ -80,7 +80,7 @@ fun PlanCardBackend(title: String, price: String, period: String, features: List
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = if (highlighted) colors.primary else colors.secondaryContainer,
                 contentColor = if (highlighted) colors.onPrimary else colors.onSecondaryContainer,
-            ) { Text(if (highlighted) "Choose Pro" else "Choose Basic") }
+            ) { Text(cta.ifBlank { if (highlighted) "Choose Pro" else "Choose Basic" }) }
         }
     }
 }

@@ -211,8 +211,15 @@ private fun HotelScreen(onBack: () -> Unit) = ConceptScaffold("Stays", "Lisbon �
     ExpressiveHero(eyebrow = "Featured", headline = "River view suite", supporting = "Breakfast included")
     GlassSlider(value = price, onValueChange = { price = it }, label = "Max price", valueText = "€${(120 + price * 200).toInt()}")
     GlassStepper(value = guests, onValueChange = { guests = it }, label = "Guests", range = 1..6)
+    var room by remember { mutableStateOf(2) }
+    GlassSegmented(listOf("Standard", "River view", "Suite"), selected = room, onSelect = { room = it })
     AvailabilityCard(slots = listOf(true, true, false, true, false, true, true))
-    PlanCard(title = "Suite", price = "€189", period = "night", features = listOf("River view", "Breakfast", "Late checkout"), onChoose = {}, highlighted = true)
+    val plan = listOf(
+        Triple("Standard", "€109", listOf("Queen bed", "Wi-Fi")),
+        Triple("River view", "€159", listOf("River view", "Wi-Fi", "Breakfast")),
+        Triple("Suite", "€189", listOf("River view", "Breakfast", "Late checkout")),
+    )[room]
+    PlanCard(title = plan.first, price = plan.second, period = "night", features = plan.third, onChoose = {}, highlighted = true, cta = "Book ${plan.first.lowercase()}")
 }
 
 // 9. Music -------------------------------------------------------------------
